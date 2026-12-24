@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Buku Panduan Operasional Sistem Terpadu - SMK Muhammadiyah Denpasar</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    body { font-family: 'Plus Jakarta Sans', sans-serif; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: white !important; font-size: 11pt; }
+      .print-shadow-none { box-shadow: none !important; border: 1px solid #e2e8f0 !important; }
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 antialiased min-h-screen p-3 sm:p-6 lg:p-10">
+
+  <!-- Header Nav / Action Bar -->
+  <div class="max-w-4xl mx-auto mb-6 flex flex-wrap items-center justify-between gap-3 no-print">
+    <div class="flex items-center gap-2">
+      <span class="px-3 py-1 bg-indigo-600 text-white rounded-lg text-xs font-bold shadow-xs">SMK MUHAMMADIYAH DENPASAR</span>
+      <span class="text-xs text-slate-500 font-medium">Buku Panduan Operasional Resmi TP 2026/2027</span>
+    </div>
+    <div class="flex items-center gap-2">
+      <button onclick="window.print()" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold shadow-sm transition flex items-center gap-1.5">
+        <i data-lucide="printer" class="w-4 h-4"></i> Cetak / Simpan PDF
+      </button>
+      <a href="sistem-seragam/index.html" class="px-4 py-2 bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 rounded-xl text-xs font-bold shadow-xs transition flex items-center gap-1.5">
+        <i data-lucide="shirt" class="w-4 h-4 text-indigo-600"></i> Buka Aplikasi Seragam
+      </a>
+    </div>
+  </div>
+
+  <!-- Document Paper Container -->
+  <main class="max-w-4xl mx-auto bg-white rounded-2xl shadow-xl border border-slate-200 p-6 sm:p-10 lg:p-14 print-shadow-none">
+    
+    <!-- Kop Buku Panduan -->
+    <div class="flex items-center gap-4 pb-6 border-b-2 border-indigo-600 mb-8">
+      <img src="sistem-seragam/logo-smk.png" alt="Logo SMK" class="w-16 h-16 object-contain" onerror="this.style.display='none'">
+      <div>
+        <h1 class="text-lg sm:text-xl font-black text-slate-900 tracking-tight">SMK MUHAMMADIYAH DENPASAR</h1>
+        <p class="text-xs font-bold text-indigo-700 uppercase tracking-wider">Buku Panduan Resmi & Standar Operasional Prosedur (SOP)</p>
+        <p class="text-[11px] text-slate-500">Sistem Informasi Manajemen Terpadu: SPMB, Kesiswaan, Keuangan, & Logistik Seragam</p>
+      </div>
+    </div>
+
+    <!-- Body Rendered from Markdown -->
+    <div class="prose max-w-none text-xs sm:text-sm">
+      <h1 class="text-2xl sm:text-3xl font-black text-slate-900 border-b-2 border-indigo-600 pb-3 mb-6 mt-8">📘 BUKU PANDUAN RESMI OPERASIONAL SISTEM TERPADU</h1>
+<h2 class="text-xl sm:text-2xl font-bold text-slate-800 border-b border-slate-200 pb-2 mb-4 mt-8">SPMB, KESISWAAN, DAN PENGELOLAAN &amp; DISTRIBUSI SERAGAM</h2>
+<h3 class="text-base sm:text-lg font-bold text-indigo-900 mb-3 mt-6 flex items-center gap-2">SMK MUHAMMADIYAH DENPASAR — TAHUN AJARAN 2026/2027</h3>
+
+<hr class="my-8 border-slate-200">
+
+<h2 class="text-xl sm:text-2xl font-bold text-slate-800 border-b border-slate-200 pb-2 mb-4 mt-8">DAFTAR ISI</h2>
+<li class="ml-5 list-decimal text-slate-700 my-1">[BAB 1: Arsitektur Ekosistem &amp; Integrasi Multi-Laptop](#bab-1-arsitektur-ekosistem--integrasi-multi-laptop)</li>
+<li class="ml-5 list-decimal text-slate-700 my-1">[BAB 2: Standar Operasional Koordinator SPMB &amp; Keuangan](#bab-2-standar-operasional-koordinator-spmb--keuangan)</li>
+<li class="ml-5 list-decimal text-slate-700 my-1">[BAB 3: Standar Operasional Koordinator Kesiswaan](#bab-3-standar-operasional-koordinator-kesiswaan)</li>
+<li class="ml-5 list-decimal text-slate-700 my-1">[BAB 4: Standar Operasional Koordinator Seragam &amp; Logistik Gudang](#bab-4-standar-operasional-koordinator-seragam--logistik-gudang)</li>
+<li class="ml-5 list-decimal text-slate-700 my-1">[BAB 5: Prosedur Sinkronisasi Beda Laptop &amp; Disaster Recovery](#bab-5-prosedur-sinkronisasi-beda-laptop--disaster-recovery)</li>
+<li class="ml-5 list-decimal text-slate-700 my-1">[BAB 6: Katalog Master Kode Baku Seragam &amp; Standar Ukuran](#bab-6-katalog-master-kode-baku-seragam--standar-ukuran)</li>
+<li class="ml-5 list-decimal text-slate-700 my-1">[BAB 7: Tanya-Jawab Operasional &amp; Troubleshooting Checklist](#bab-7-tanya-jawab-operasional--troubleshooting-checklist)</li>
+
+<hr class="my-8 border-slate-200">
+
+<h1 class="text-2xl sm:text-3xl font-black text-slate-900 border-b-2 border-indigo-600 pb-3 mb-6 mt-8">BAB 1: ARSITEKTUR EKOSISTEM &amp; INTEGRASI MULTI-LAPTOP</h1>
+
+<h3 class="text-base sm:text-lg font-bold text-indigo-900 mb-3 mt-6 flex items-center gap-2">1.1 Filosofi Pemisahan Sistem (<em>Separation of Duties</em>)</h3>
+<p class="text-slate-700 text-xs sm:text-sm leading-relaxed my-2.5">Untuk menjaga akuntabilitas keuangan dan kelancaran fisik di lapangan, SMK Muhammadiyah Denpasar memisahkan pencatatan administrasi menjadi <strong class="font-bold text-slate-900">2 entitas mandiri yang saling terhubung secara cerdas</strong>:</p>
+
+<p class="text-slate-700 text-xs sm:text-sm leading-relaxed my-2.5">``<code class="px-1.5 py-0.5 bg-slate-100 text-indigo-700 font-mono text-[12px] rounded border border-slate-200"></p>
+<p class="text-slate-700 text-xs sm:text-sm leading-relaxed my-2.5">┌─────────────────────────────────────────────────────────────┐</p>
+<p class="text-slate-700 text-xs sm:text-sm leading-relaxed my-2.5">│                 💻 LAPTOP A: RUANG SPMB &amp; TU                │</p>
+<p class="text-slate-700 text-xs sm:text-sm leading-relaxed my-2.5">│             (Fokus: Finansial &amp; Administrasi Calon Siswa)   │</p>
+<p class="text-slate-700 text-xs sm:text-sm leading-relaxed my-2.5">│                                                             │</p>
+<p class="text-slate-700 text-xs sm:text-sm leading-relaxed my-2.5">│  • Pendaftaran Siswa Baru (SPMB Online)                     │</p>
+<p class="text-slate-700 text-xs sm:text-sm leading-relaxed my-2.5">│  • Kas Penerimaan Pembayaran Biaya Masuk &amp; Seragam         │</p>
+<p class="text-slate-700 text-xs sm:text-sm leading-relaxed my-2.5">│  • Pool Khusus Calon Siswa Baru (Kesiswaan)                 │</p>
+<p class="text-slate-700 text-xs sm:text-sm leading-relaxed my-2.5">│  • Dashboard Manajerial: Total Kas Seragam vs HPP Budget    │</p>
+<p class="text-slate-700 text-xs sm:text-sm leading-relaxed my-2.5">└──────────────────────────────┬──────────────────────────────┘</p>
+<p class="text-slate-700 text-xs sm:text-sm leading-relaxed my-2.5">                               │</p>
+<p class="text-slate-700 text-xs sm:text-sm leading-relaxed my-2.5">                🔄 TRANSFER FILE SINKRONISASI</p>
+<p class="text-slate-700 text-xs sm:text-sm leading-relaxed my-2.5">                (Via Flashdisk / WhatsApp Tim)</p>
+<li class="ml-5 list-decimal text-slate-700 my-1">SYNC_SISWA_SPMB_KE_SERAGAM_[Tgl].json</li>
+<li class="ml-5 list-decimal text-slate-700 my-1">UPDATE_DARI_GUDANG_SERAGAM_[Tgl].json</li>
+<p class="text-slate-700 text-xs sm:text-sm leading-relaxed my-2.5">                               │</p>
+<p class="text-slate-700 text-xs sm:text-sm leading-relaxed my-2.5">┌──────────────────────────────▼──────────────────────────────┐</p>
+<p class="text-slate-700 text-xs sm:text-sm leading-relaxed my-2.5">│             👕 LAPTOP B: RUANG LOGISTIK &amp; SERAGAM           │</p>
+<p class="text-slate-700 text-xs sm:text-sm leading-relaxed my-2.5">│             (Fokus: Fisik Barang, Fitting &amp; Distribusi)     │</p>
+<p class="text-slate-700 text-xs sm:text-sm leading-relaxed my-2.5">│                                                             │</p>
+<p class="text-slate-700 text-xs sm:text-sm leading-relaxed my-2.5">│  • Input Nota Pembelian Grosir Konveksi (Stok Masuk)        │</p>
+<p class="text-slate-700 text-xs sm:text-sm leading-relaxed my-2.5">│  • Retur Seragam Cacat / Rusak ke Supplier                  │</p>
+<p class="text-slate-700 text-xs sm:text-sm leading-relaxed my-2.5">│  • Cek Ukuran Fisik per Item (A1 s/d C5)                    │</p>
+<p class="text-slate-700 text-xs sm:text-sm leading-relaxed my-2.5">│  • Verifikasi Izin Serah Baju (Lunas vs Belum Bayar)        │</p>
+<p class="text-slate-700 text-xs sm:text-sm leading-relaxed my-2.5">│  • Cetak Kwitansi Tanda Terima Bertandatangan Siswa         │</p>
+<p class="text-slate-700 text-xs sm:text-sm leading-relaxed my-2.5">│  • Pencatatan Request Ukuran Khusus / Custom                │</p>
+<p class="text-slate-700 text-xs sm:text-sm leading-relaxed my-2.5">└─────────────────────────────────────────────────────────────┘</p>
+</code>`<code class="px-1.5 py-0.5 bg-slate-100 text-indigo-700 font-mono text-[12px] rounded border border-slate-200">
+
+<h3 class="text-base sm:text-lg font-bold text-indigo-900 mb-3 mt-6 flex items-center gap-2">1.2 Tiga Prinsip Keamanan Data Sekolah</h3>
+<li class="ml-5 list-decimal text-slate-700 my-1"><strong class="font-bold text-slate-900">Prinsip Non-Destruktif (Anti-Overwrite):</strong></li>
+<p class="text-slate-700 text-xs sm:text-sm leading-relaxed my-2.5">   Proses penarikan data calon siswa dari Laptop A ke Laptop B <strong class="font-bold text-slate-900">TIDAK AKAN PERNAH menghapus atau me-reset seragam yang kemarin sudah diserahkan kepada siswa</strong>.</p>
+<li class="ml-5 list-decimal text-slate-700 my-1"><strong class="font-bold text-slate-900">Kemandirian Operasional (100% Offline Capable):</strong></li>
+<p class="text-slate-700 text-xs sm:text-sm leading-relaxed my-2.5">   Kedua laptop dapat beroperasi penuh tanpa bergantung pada internet sekolah. Pertukaran data dilakukan dengan berkas terenkripsi ringan berbasis JSON/Excel.</p>
+<li class="ml-5 list-decimal text-slate-700 my-1"><strong class="font-bold text-slate-900">Perlindungan Snapshot Harian Otomatis:</strong></li>
+<p class="text-slate-700 text-xs sm:text-sm leading-relaxed my-2.5">   Sistem seragam secara otomatis menyimpan salinan memori 7 hari terakhir pada jam pembukaan harian, sehingga kesalahan manusia (<em>human error</em>) dapat dipulihkan dalam 1 klik.</p>
+
+<hr class="my-8 border-slate-200">
+
+<h1 class="text-2xl sm:text-3xl font-black text-slate-900 border-b-2 border-indigo-600 pb-3 mb-6 mt-8">BAB 2: STANDAR OPERASIONAL KOORDINATOR SPMB &amp; KEUANGAN</h1>
+
+<p class="text-slate-700 text-xs sm:text-sm leading-relaxed my-2.5">&gt; <strong class="font-bold text-slate-900">Penanggung Jawab:</strong> Tim Pendaftaran Siswa Baru (SPMB) &amp; Bendahara Penerimaan Sekolah.  </p>
+<p class="text-slate-700 text-xs sm:text-sm leading-relaxed my-2.5">&gt; <strong class="font-bold text-slate-900">Aplikasi yang Digunakan:</strong> </code>spmb-online/index.html<code class="px-1.5 py-0.5 bg-slate-100 text-indigo-700 font-mono text-[12px] rounded border border-slate-200"> dan </code>excel-to-web-app/index.html<code class="px-1.5 py-0.5 bg-slate-100 text-indigo-700 font-mono text-[12px] rounded border border-slate-200">.</p>
+
+<h3 class="text-base sm:text-lg font-bold text-indigo-900 mb-3 mt-6 flex items-center gap-2">2.1 Alur Penerimaan &amp; Verifikasi Pembayaran Seragam</h3>
+<p class="text-slate-700 text-xs sm:text-sm leading-relaxed my-2.5">Setiap calon siswa baru yang mendaftar wajib menyelesaikan administrasi keuangan seragam sebelum diizinkan mengambil seragam fisik di gudang.</p>
+
+</code>`<code class="px-1.5 py-0.5 bg-slate-100 text-indigo-700 font-mono text-[12px] rounded border border-slate-200">
+<p class="text-slate-700 text-xs sm:text-sm leading-relaxed my-2.5">[Siswa Mendaftar] ──&gt; [Bayar ke Kasir SPMB] ──&gt; [Input Kuitansi Kas]</p>
+<p class="text-slate-700 text-xs sm:text-sm leading-relaxed my-2.5">                                                        │</p>
+<p class="text-slate-700 text-xs sm:text-sm leading-relaxed my-2.5">                      ┌─────────────────────────────────┴─────────────────┐</p>
+<p class="text-slate-700 text-xs sm:text-sm leading-relaxed my-2.5">                      ▼                                                   ▼</p>
+<p class="text-slate-700 text-xs sm:text-sm leading-relaxed my-2.5">            [Status: LUNAS]                                     [Status: BELUM BAYAR / ANGSURAN]</p>
+<p class="text-slate-700 text-xs sm:text-sm leading-relaxed my-2.5">                   │                                                              │</p>
+<p class="text-slate-700 text-xs sm:text-sm leading-relaxed my-2.5">   (Diizinkan Mengambil Seragam Lengkap)                       (Kunci Fisik Seragam di Gudang)</p>
+</code>`<code class="px-1.5 py-0.5 bg-slate-100 text-indigo-700 font-mono text-[12px] rounded border border-slate-200">
+
+<h3 class="text-base sm:text-lg font-bold text-indigo-900 mb-3 mt-6 flex items-center gap-2">2.2 Navigasi Menu SPMB &amp; Keuangan Terpadu</h3>
+<li class="ml-5 list-decimal text-slate-700 my-1"><strong class="font-bold text-slate-900">Menu Pendaftaran Siswa Baru (</code>spmb-online<code class="px-1.5 py-0.5 bg-slate-100 text-indigo-700 font-mono text-[12px] rounded border border-slate-200">):</strong></li>
+<li class="ml-5 list-disc text-slate-700 my-1">Menginput data calon siswa: Nama Lengkap, NISN/No Pendaftaran, Jalur Masuk, Jenis Kelamin, Pilihan Jurusan (Kuliner, DKV, Perhotelan), dan No WhatsApp Orang Tua.</li>
+<li class="ml-5 list-disc text-slate-700 my-1">Mengisi perkiraan ukuran paket awal (S, M, L, XL, XXL) sebagai referensi pemesanan bahan konveksi.</li>
+<li class="ml-5 list-decimal text-slate-700 my-1"><strong class="font-bold text-slate-900">Menu Kas &amp; Pembayaran Siswa (</code>excel-to-web-app<code class="px-1.5 py-0.5 bg-slate-100 text-indigo-700 font-mono text-[12px] rounded border border-slate-200">):</strong></li>
+<li class="ml-5 list-disc text-slate-700 my-1"><strong class="font-bold text-slate-900">Kategori Pembayaran Seragam:</strong> Pilih pos penerimaan </code>Seragam Siswa Baru<code class="px-1.5 py-0.5 bg-slate-100 text-indigo-700 font-mono text-[12px] rounded border border-slate-200">.</li>
+<li class="ml-5 list-disc text-slate-700 my-1"><strong class="font-bold text-slate-900">Input Nilai Pembayaran:</strong></li>
+<li class="ml-5 list-disc text-slate-700 my-1">Jika membayar penuh: Set status <strong class="font-bold text-slate-900">Lunas</strong>.</li>
+<li class="ml-5 list-disc text-slate-700 my-1">Jika membayar sebagian (DP): Set status <strong class="font-bold text-slate-900">Angsuran</strong> dan ketik nominal yang disetor.</li>
+<li class="ml-5 list-disc text-slate-700 my-1">Jika belum ada setoran: Biarkan status <strong class="font-bold text-slate-900">Belum Bayar</strong>.</li>
+<li class="ml-5 list-decimal text-slate-700 my-1"><strong class="font-bold text-slate-900">Dashboard Perlengkapan &amp; Seragam (Tingkat Manajerial):</strong></li>
+<li class="ml-5 list-disc text-slate-700 my-1">Menampilkan total penerimaan kas seragam vs HPP pengadaan konveksi.</li>
+<li class="ml-5 list-disc text-slate-700 my-1">Memberikan laporan persentase siswa yang sudah melunasi kewajiban seragam.</li>
+
+<h3 class="text-base sm:text-lg font-bold text-indigo-900 mb-3 mt-6 flex items-center gap-2">2.3 Prosedur Ekspor Data ke Tim Seragam (Setiap Pagi / Saat Ada Siswa Lunas Baru)</h3>
+<li class="ml-5 list-decimal text-slate-700 my-1">Buka aplikasi Kesiswaan / SPMB pada Laptop A.</li>
+<li class="ml-5 list-decimal text-slate-700 my-1">Masuk ke navigasi <strong class="font-bold text-slate-900">Pool Khusus Calon Siswa Baru TP 2026/2027</strong>.</li>
+<li class="ml-5 list-decimal text-slate-700 my-1">Klik tombol biru <strong class="font-bold text-slate-900"></code>[📤 Ekspor ke Laptop Seragam]<code class="px-1.5 py-0.5 bg-slate-100 text-indigo-700 font-mono text-[12px] rounded border border-slate-200"></strong>.</li>
+<li class="ml-5 list-decimal text-slate-700 my-1">Berkas bernama </code>SYNC_SISWA_SPMB_KE_SERAGAM_[Tanggal].json<code class="px-1.5 py-0.5 bg-slate-100 text-indigo-700 font-mono text-[12px] rounded border border-slate-200"> akan otomatis terunduh di folder <em>Downloads</em>.</li>
+<li class="ml-5 list-decimal text-slate-700 my-1">Kirimkan berkas tersebut ke Laptop Tim Seragam melalui WhatsApp Web atau salin ke flashdisk.</li>
+
+<hr class="my-8 border-slate-200">
+
+<h1 class="text-2xl sm:text-3xl font-black text-slate-900 border-b-2 border-indigo-600 pb-3 mb-6 mt-8">BAB 3: STANDAR OPERASIONAL KOORDINATOR KESISWAAN</h1>
+
+<p class="text-slate-700 text-xs sm:text-sm leading-relaxed my-2.5">&gt; <strong class="font-bold text-slate-900">Penanggung Jawab:</strong> Wakil Kepala Sekolah Bidang Kesiswaan &amp; Staf Tata Tertib.  </p>
+<p class="text-slate-700 text-xs sm:text-sm leading-relaxed my-2.5">&gt; <strong class="font-bold text-slate-900">Aplikasi yang Digunakan:</strong> </code>kesiswaan-app/index.html<code class="px-1.5 py-0.5 bg-slate-100 text-indigo-700 font-mono text-[12px] rounded border border-slate-200">.</p>
+
+<h3 class="text-base sm:text-lg font-bold text-indigo-900 mb-3 mt-6 flex items-center gap-2">3.1 Manajemen Pool Khusus Calon Siswa Baru TP 2026/2027</h3>
+<p class="text-slate-700 text-xs sm:text-sm leading-relaxed my-2.5">Agar data buku induk definitif, presensi harian, dan sistem poin merit kelas X, XI, XII yang sedang berjalan tidak tercampur, calon siswa baru ditempatkan di wadah khusus prapenerimaan (<em>Pool Calon Siswa</em>).</p>
+
+<h4 class="text-sm font-bold text-slate-700 mb-2 mt-4">Keuntungan Pool Khusus:</h4>
+<li class="ml-5 list-disc text-slate-700 my-1">Tidak mengacaukan statistik absensi siswa aktif berjalan.</li>
+<li class="ml-5 list-disc text-slate-700 my-1">Data ukuran seragam dan status pembayaran terisolasi rapi sampai Masa Fortasi (MPLS) selesai.</li>
+<li class="ml-5 list-disc text-slate-700 my-1">Saat tahun ajaran baru resmi dimulai, terdapat tombol 1-klik untuk mempromosikan calon siswa ke kelas definitif (X Kuliner, X DKV, X Perhotelan).</li>
+
+<h3 class="text-base sm:text-lg font-bold text-indigo-900 mb-3 mt-6 flex items-center gap-2">3.2 Navigasi &amp; Operasional Menu Kesiswaan</h3>
+<li class="ml-5 list-decimal text-slate-700 my-1"><strong class="font-bold text-slate-900">Navigasi Pool Calon Siswa Baru:</strong></li>
+<li class="ml-5 list-disc text-slate-700 my-1">Memantau total calon siswa yang terdaftar per program studi.</li>
+<li class="ml-5 list-disc text-slate-700 my-1">Melihat indikator:</li>
+<li class="ml-5 list-disc text-slate-700 my-1">🟢 <strong class="font-bold text-slate-900">Lunas Administrasi</strong> (Siap Ambil Seragam).</li>
+<li class="ml-5 list-disc text-slate-700 my-1">🟡 <strong class="font-bold text-slate-900">Angsuran / DP</strong> (Kebijakan Khusus Pimpinan).</li>
+<li class="ml-5 list-disc text-slate-700 my-1">🔴 <strong class="font-bold text-slate-900">Belum Bayar</strong> (Kunci Pengambilan Seragam).</li>
+<li class="ml-5 list-decimal text-slate-700 my-1"><strong class="font-bold text-slate-900">Fitur Ekspor &amp; Update Gudang (Beda Laptop):</strong></li>
+<li class="ml-5 list-disc text-slate-700 my-1">Tombol <strong class="font-bold text-slate-900"></code>+ Tambah Calon Manual<code class="px-1.5 py-0.5 bg-slate-100 text-indigo-700 font-mono text-[12px] rounded border border-slate-200"></strong>: Digunakan jika ada calon siswa yang mendaftar langsung di meja kesiswaan tanpa lewat formulir online.</li>
+<li class="ml-5 list-disc text-slate-700 my-1">Tombol <strong class="font-bold text-slate-900"></code>Ekspor ke Laptop Seragam<code class="px-1.5 py-0.5 bg-slate-100 text-indigo-700 font-mono text-[12px] rounded border border-slate-200"></strong>: Menghasilkan berkas sinkronisasi resmi untuk tim seragam.</li>
+<li class="ml-5 list-disc text-slate-700 my-1">Tombol <strong class="font-bold text-slate-900"></code>Update dari Gudang<code class="px-1.5 py-0.5 bg-slate-100 text-indigo-700 font-mono text-[12px] rounded border border-slate-200"></strong>: Digunakan di sore hari untuk membaca berkas </code>UPDATE_DARI_GUDANG_SERAGAM_[Tanggal].json<code class="px-1.5 py-0.5 bg-slate-100 text-indigo-700 font-mono text-[12px] rounded border border-slate-200"> dari tim gudang. Sistem kesiswaan otomatis mengupdate kolom:</li>
+<li class="ml-5 list-disc text-slate-700 my-1"><em>Status Seragam:</em> Lengkap / Kurang / Belum Mengambil.</li>
+<li class="ml-5 list-disc text-slate-700 my-1"><em>Jumlah Item yang Sudah Diterima:</em> (misal: 4 dari 5 item).</li>
+<li class="ml-5 list-disc text-slate-700 my-1"><em>Kekurangan Seragam:</em> (misal: Baju Batik A2 masih tunggu konveksi).</li>
+<li class="ml-5 list-decimal text-slate-700 my-1"><strong class="font-bold text-slate-900">Komunikasi Orang Tua / Siswa (WhatsApp Gateway):</strong></li>
+<li class="ml-5 list-disc text-slate-700 my-1">Setiap baris siswa memiliki ikon WhatsApp hijau.</li>
+<li class="ml-5 list-disc text-slate-700 my-1">Sekali klik, sistem otomatis menyusun pesan resmi undangan pengambilan seragam lengkap dengan rincian status bayar siswa.</li>
+
+<hr class="my-8 border-slate-200">
+
+<h1 class="text-2xl sm:text-3xl font-black text-slate-900 border-b-2 border-indigo-600 pb-3 mb-6 mt-8">BAB 4: STANDAR OPERASIONAL KOORDINATOR SERAGAM &amp; LOGISTIK GUDANG</h1>
+
+<p class="text-slate-700 text-xs sm:text-sm leading-relaxed my-2.5">&gt; <strong class="font-bold text-slate-900">Penanggung Jawab:</strong> Koordinator Seragam, Petugas Gudang, &amp; Tim Fitting Seragam.  </p>
+<p class="text-slate-700 text-xs sm:text-sm leading-relaxed my-2.5">&gt; <strong class="font-bold text-slate-900">Aplikasi yang Digunakan:</strong> </code>sistem-seragam/index.html<code class="px-1.5 py-0.5 bg-slate-100 text-indigo-700 font-mono text-[12px] rounded border border-slate-200">.</p>
+
+<p class="text-slate-700 text-xs sm:text-sm leading-relaxed my-2.5">Aplikasi ini adalah pusat kendali fisik seluruh inventaris seragam sekolah.</p>
+
+</code>`<code class="px-1.5 py-0.5 bg-slate-100 text-indigo-700 font-mono text-[12px] rounded border border-slate-200">
+<p class="text-slate-700 text-xs sm:text-sm leading-relaxed my-2.5">┌────────────────────────────────────────────────────────────────────────┐</p>
+<p class="text-slate-700 text-xs sm:text-sm leading-relaxed my-2.5">│               NAVIGASI UTAMA SISTEM PENGELOLAAN SERAGAM                │</p>
+<p class="text-slate-700 text-xs sm:text-sm leading-relaxed my-2.5">├────────────────────────────────────────────────────────────────────────┤</p>
+<p class="text-slate-700 text-xs sm:text-sm leading-relaxed my-2.5">│ [📊 Dashboard]    Ringkasan Real-Time Stok, Sisa Fisik Rak, &amp; Nilai Aset│</p>
+<p class="text-slate-700 text-xs sm:text-sm leading-relaxed my-2.5">│ [📥 Stok Masuk]   Input Nota Pembelian dari Toko / Penjahit Konveksi   │</p>
+<p class="text-slate-700 text-xs sm:text-sm leading-relaxed my-2.5">│ [🔄 Retur Gudang] Input Pengembalian Barang Cacat / Salah Jahit        │</p>
+<p class="text-slate-700 text-xs sm:text-sm leading-relaxed my-2.5">│ [👥 Status Siswa] Distribusi Seragam, Mode Cepat &amp; Matriks A1-C5       │</p>
+<p class="text-slate-700 text-xs sm:text-sm leading-relaxed my-2.5">│ [🖨️ Tanda Terima] Cetak Kwitansi Resmi Bukti Penyerahan &amp; Kirim WA    │</p>
+<p class="text-slate-700 text-xs sm:text-sm leading-relaxed my-2.5">│ [📝 Request]      Pencatatan Pesanan Ukuran Khusus / Custom (Jumbo/Kecil)│</p>
+<p class="text-slate-700 text-xs sm:text-sm leading-relaxed my-2.5">│ [🏷️ Master Item]  Katalog Kode Seragam (Kode, Nama, Kategori, Ukuran)  │</p>
+<p class="text-slate-700 text-xs sm:text-sm leading-relaxed my-2.5">│ [⚙️ Pengaturan]   Identitas Sekolah, Snapshot Cadangan, &amp; Clear Data   │</p>
+<p class="text-slate-700 text-xs sm:text-sm leading-relaxed my-2.5">└────────────────────────────────────────────────────────────────────────┘</p>
+</code>`<code class="px-1.5 py-0.5 bg-slate-100 text-indigo-700 font-mono text-[12px] rounded border border-slate-200">
+
+<hr class="my-8 border-slate-200">
+
+<h3 class="text-base sm:text-lg font-bold text-indigo-900 mb-3 mt-6 flex items-center gap-2">4.1 Modul 1: Dashboard &amp; Monitoring Real-Time Stok (Tab 1)</h3>
+<p class="text-slate-700 text-xs sm:text-sm leading-relaxed my-2.5">Menampilkan 4 kartu KPI utama di bagian atas:</p>
+<li class="ml-5 list-decimal text-slate-700 my-1"><strong class="font-bold text-slate-900">Total Stok Masuk:</strong> Akumulasi seluruh seragam yang masuk dari faktur nota konveksi.</li>
+<li class="ml-5 list-decimal text-slate-700 my-1"><strong class="font-bold text-slate-900">Total Keluar ke Siswa:</strong> Jumlah pakaian fisik yang telah diserahkan ke tangan siswa.</li>
+<li class="ml-5 list-decimal text-slate-700 my-1"><strong class="font-bold text-slate-900">Total Retur Supplier:</strong> Pakaian cacat yang dikembalikan ke pihak penjahit.</li>
+<li class="ml-5 list-decimal text-slate-700 my-1"><strong class="font-bold text-slate-900">Sisa Stok Fisik di Rak:</strong> Kuantitas bersih yang wajib ada secara fisik di lemari/rak gudang.</li>
+<p class="text-slate-700 text-xs sm:text-sm leading-relaxed my-2.5">   $$\text{Sisa Stok} = \text{Total Masuk} - \text{Total Keluar} - \text{Total Retur}$$</p>
+
+<p class="text-slate-700 text-xs sm:text-sm leading-relaxed my-2.5">&gt; <strong class="font-bold text-slate-900">Fitur Penting:</strong> Tabel rekapitulasi pada dashboard dilengkapi kolom pencarian dan filter peruntukan (Semua / Putra Saja / Putri Saja). Jika ada sisa stok bernilai kurang dari 5 pcs, baris otomatis berwarna oranye sebagai peringatan <em>Restock</em>.</p>
+
+<hr class="my-8 border-slate-200">
+
+<h3 class="text-base sm:text-lg font-bold text-indigo-900 mb-3 mt-6 flex items-center gap-2">4.2 Modul 2: Input Stok Masuk Berdasarkan Nota Pembelian (Tab 2)</h3>
+<p class="text-slate-700 text-xs sm:text-sm leading-relaxed my-2.5">Digunakan setiap kali kiriman seragam dari konveksi/penjahit datang ke sekolah.</p>
+
+<h4 class="text-sm font-bold text-slate-700 mb-2 mt-4">Langkah Operasional Input Nota:</h4>
+<li class="ml-5 list-decimal text-slate-700 my-1">Klik menu <strong class="font-bold text-slate-900">Input Stok Masuk (Nota Pembelian)</strong>.</li>
+<li class="ml-5 list-decimal text-slate-700 my-1">Klik tombol <strong class="font-bold text-slate-900"></code>+ Catat Stok Masuk<code class="px-1.5 py-0.5 bg-slate-100 text-indigo-700 font-mono text-[12px] rounded border border-slate-200"></strong>.</li>
+<li class="ml-5 list-decimal text-slate-700 my-1">Isi kolom formulir:</li>
+<li class="ml-5 list-disc text-slate-700 my-1"><strong class="font-bold text-slate-900">Tanggal Nota:</strong> Tanggal faktur pengiriman barang.</li>
+<li class="ml-5 list-disc text-slate-700 my-1"><strong class="font-bold text-slate-900">Nomor / Kode Nota:</strong> Misal </code>NOTA-001<code class="px-1.5 py-0.5 bg-slate-100 text-indigo-700 font-mono text-[12px] rounded border border-slate-200">, </code>NOTA-KONVEKSI-05<code class="px-1.5 py-0.5 bg-slate-100 text-indigo-700 font-mono text-[12px] rounded border border-slate-200">.</li>
+<li class="ml-5 list-disc text-slate-700 my-1"><strong class="font-bold text-slate-900">Kode &amp; Nama Item:</strong> Pilih dari dropdown master (misal: </code>A1 - A1 Putih<code class="px-1.5 py-0.5 bg-slate-100 text-indigo-700 font-mono text-[12px] rounded border border-slate-200">).</li>
+<li class="ml-5 list-disc text-slate-700 my-1"><strong class="font-bold text-slate-900">Peruntukan:</strong> Otomatis terisi sesuai master (<em>Umum / Putra / Putri</em>).</li>
+<li class="ml-5 list-disc text-slate-700 my-1"><strong class="font-bold text-slate-900">Pilihan Ukuran:</strong> Pilih ukuran fisik barang yang masuk (misal: </code>14<code class="px-1.5 py-0.5 bg-slate-100 text-indigo-700 font-mono text-[12px] rounded border border-slate-200">, </code>15<code class="px-1.5 py-0.5 bg-slate-100 text-indigo-700 font-mono text-[12px] rounded border border-slate-200">, </code>S<code class="px-1.5 py-0.5 bg-slate-100 text-indigo-700 font-mono text-[12px] rounded border border-slate-200">, </code>M<code class="px-1.5 py-0.5 bg-slate-100 text-indigo-700 font-mono text-[12px] rounded border border-slate-200">, </code>L<code class="px-1.5 py-0.5 bg-slate-100 text-indigo-700 font-mono text-[12px] rounded border border-slate-200">, </code>XL<code class="px-1.5 py-0.5 bg-slate-100 text-indigo-700 font-mono text-[12px] rounded border border-slate-200">, atau </code>All<code class="px-1.5 py-0.5 bg-slate-100 text-indigo-700 font-mono text-[12px] rounded border border-slate-200"> untuk aksesoris).</li>
+<li class="ml-5 list-disc text-slate-700 my-1"><strong class="font-bold text-slate-900">Jumlah (Pcs):</strong> Kuantitas barang yang diterima fisik.</li>
+<li class="ml-5 list-disc text-slate-700 my-1"><strong class="font-bold text-slate-900">Keterangan:</strong> Misal <em>"Pengiriman gelombang 1 bahan katun"</em>.</li>
+<li class="ml-5 list-decimal text-slate-700 my-1">Klik <strong class="font-bold text-slate-900"></code>Simpan Stok Masuk<code class="px-1.5 py-0.5 bg-slate-100 text-indigo-700 font-mono text-[12px] rounded border border-slate-200"></strong>. Stok di dashboard otomatis bertambah real-time.</li>
+
+<hr class="my-8 border-slate-200">
+
+<h3 class="text-base sm:text-lg font-bold text-indigo-900 mb-3 mt-6 flex items-center gap-2">4.3 Modul 3: Pencatatan Retur Gudang ke Supplier (Tab 3)</h3>
+<p class="text-slate-700 text-xs sm:text-sm leading-relaxed my-2.5">Digunakan apabila ditemukan seragam dengan kancing lepas, jahitan sobek, noda kain, atau salah ukuran dari penjahit.</p>
+
+<h4 class="text-sm font-bold text-slate-700 mb-2 mt-4">Langkah Operasional Retur:</h4>
+<li class="ml-5 list-decimal text-slate-700 my-1">Buka menu <strong class="font-bold text-slate-900">Retur Stok Gudang</strong>.</li>
+<li class="ml-5 list-decimal text-slate-700 my-1">Klik tombol <strong class="font-bold text-slate-900"></code>+ Catat Retur Baru<code class="px-1.5 py-0.5 bg-slate-100 text-indigo-700 font-mono text-[12px] rounded border border-slate-200"></strong>.</li>
+<li class="ml-5 list-decimal text-slate-700 my-1">Pilih kode item seragam, nomor nota asal barang, ukuran spesifik yang diretur, jumlah pcs, dan alasan retur (misal: <em>"Resleting rusak"</em>).</li>
+<li class="ml-5 list-decimal text-slate-700 my-1">Klik <strong class="font-bold text-slate-900"></code>Simpan Retur<code class="px-1.5 py-0.5 bg-slate-100 text-indigo-700 font-mono text-[12px] rounded border border-slate-200"></strong>. Kuantitas stok gudang akan otomatis dipotong agar hitungan audit fisik tetap akurat.</li>
+
+<hr class="my-8 border-slate-200">
+
+<h3 class="text-base sm:text-lg font-bold text-indigo-900 mb-3 mt-6 flex items-center gap-2">4.4 Modul 4: Distribusi Siswa &amp; Penyerahan Fisik Seragam (Tab 4)</h3>
+<p class="text-slate-700 text-xs sm:text-sm leading-relaxed my-2.5">Menu ini menyediakan <strong class="font-bold text-slate-900">2 Mode Tampilan Fleksibel</strong>:</p>
+<li class="ml-5 list-disc text-slate-700 my-1"><strong class="font-bold text-slate-900">Mode 1 (Tampilan Ringkas &amp; Cepat - Default):</strong> Sangat mudah dibaca. Menampilkan kolom:</li>
+<li class="ml-5 list-disc text-slate-700 my-1"><em>Identitas Siswa:</em> NIS, Nama, Jurusan, Jenis Kelamin.</li>
+<li class="ml-5 list-disc text-slate-700 my-1"><em>Status Bayar:</em> Lunas (Hijau), Angsuran (Kuning), Belum Bayar (Merah).</li>
+<li class="ml-5 list-disc text-slate-700 my-1"><em>Seragam yang SUDAH Diterima:</em> Ditampilkan dalam tag hijau (misal: </code>A1: 15<code class="px-1.5 py-0.5 bg-slate-100 text-indigo-700 font-mono text-[12px] rounded border border-slate-200">, </code>A2: 15<code class="px-1.5 py-0.5 bg-slate-100 text-indigo-700 font-mono text-[12px] rounded border border-slate-200">, </code>C1: All<code class="px-1.5 py-0.5 bg-slate-100 text-indigo-700 font-mono text-[12px] rounded border border-slate-200">).</li>
+<li class="ml-5 list-disc text-slate-700 my-1"><em>Seragam yang BELUM Diterima (Kekurangan):</em> Ditampilkan dalam tag oranye/merah tebal sehingga petugas langsung tahu baju apa yang harus dicari di rak.</li>
+<li class="ml-5 list-disc text-slate-700 my-1"><strong class="font-bold text-slate-900">Mode 2 (Tampilan Matriks Lengkap A1-C5):</strong> Menampilkan tabel matriks 29 kolom untuk petugas yang ingin memeriksa detail ukuran seluruh item seragam secara mendalam.</li>
+
+<h4 class="text-sm font-bold text-slate-700 mb-2 mt-4">4 Kartu KPI Filter Cepat (1-Klik):</h4>
+<p class="text-slate-700 text-xs sm:text-sm leading-relaxed my-2.5">Di atas tabel terdapat 4 kartu statistik interaktif. Klik salah satu kartu untuk menyaring data siswa seketika:</p>
+<li class="ml-5 list-disc text-slate-700 my-1">🔴 <strong class="font-bold text-slate-900">Belum Mengambil:</strong> Siswa yang belum menerima 1 potong baju pun.</li>
+<li class="ml-5 list-disc text-slate-700 my-1">🟡 <strong class="font-bold text-slate-900">Kurang Seragam:</strong> Siswa yang baru menerima sebagian (ada baju yang masih menunggu stok).</li>
+<li class="ml-5 list-disc text-slate-700 my-1">🟢 <strong class="font-bold text-slate-900">Sudah Lengkap:</strong> Siswa yang seluruh paket seragam wajibnya telah terpenuhi.</li>
+<li class="ml-5 list-disc text-slate-700 my-1">🔵 <strong class="font-bold text-slate-900">Seluruh Siswa:</strong> Menampilkan seluruh siswa terdaftar.</li>
+
+<h4 class="text-sm font-bold text-slate-700 mb-2 mt-4">Alur Penyerahan Fisik Seragam ke Siswa:</h4>
+<li class="ml-5 list-decimal text-slate-700 my-1">Saat siswa datang ke ruang logistik, cari namanya pada kolom pencarian (bisa ketik Nama atau NIS).</li>
+<li class="ml-5 list-decimal text-slate-700 my-1">Periksa badge <strong class="font-bold text-slate-900">Status Pembayaran</strong>:</li>
+<li class="ml-5 list-disc text-slate-700 my-1">Jika <strong class="font-bold text-slate-900">Lunas:</strong> Petugas dapat langsung menyerahkan seragam.</li>
+<li class="ml-5 list-disc text-slate-700 my-1">Jika <strong class="font-bold text-slate-900">Belum Bayar:</strong> Sistem akan menampilkan peringatan kuning tebal: <em>"Peringatan Administrasi: Siswa belum menyelesaikan pembayaran seragam!"</em>. Penyerahan harus dikonfirmasi terlebih dahulu kepada bendahara.</li>
+<li class="ml-5 list-decimal text-slate-700 my-1">Klik tombol biru <strong class="font-bold text-slate-900"></code>[👕 Serah Seragam]<code class="px-1.5 py-0.5 bg-slate-100 text-indigo-700 font-mono text-[12px] rounded border border-slate-200"></strong> pada baris siswa terkait.</li>
+<li class="ml-5 list-decimal text-slate-700 my-1">Muncul jendela <em>Modal Serah Terima Seragam</em>:</li>
+<li class="ml-5 list-disc text-slate-700 my-1">Terdapat daftar seluruh seragam wajib siswa sesuai program studinya.</li>
+<li class="ml-5 list-disc text-slate-700 my-1">Petugas memilih ukuran yang diserahkan untuk setiap item (tersedia tombol cepat <em>[Centang Semua Paket Lengkap]</em>).</li>
+<li class="ml-5 list-disc text-slate-700 my-1">Masukkan nama petugas yang melayani dan tanggal penyerahan.</li>
+<li class="ml-5 list-decimal text-slate-700 my-1">Klik <strong class="font-bold text-slate-900"></code>Simpan Penyerahan Seragam<code class="px-1.5 py-0.5 bg-slate-100 text-indigo-700 font-mono text-[12px] rounded border border-slate-200"></strong>.</li>
+<li class="ml-5 list-disc text-slate-700 my-1">Stok gudang otomatis terpotong saat itu juga.</li>
+<li class="ml-5 list-disc text-slate-700 my-1">Status kelengkapan siswa otomatis berubah (Lengkap / Kurang).</li>
+
+<hr class="my-8 border-slate-200">
+
+<h3 class="text-base sm:text-lg font-bold text-indigo-900 mb-3 mt-6 flex items-center gap-2">4.5 Modul 5: Cetak Tanda Terima Fisik &amp; WhatsApp Notifikasi (Tab 5)</h3>
+<li class="ml-5 list-decimal text-slate-700 my-1"><strong class="font-bold text-slate-900">Cetak Bukti Fisik Kwitansi:</strong></li>
+<li class="ml-5 list-disc text-slate-700 my-1">Pilih siswa dari dropdown pemilih siswa.</li>
+<li class="ml-5 list-disc text-slate-700 my-1">Halaman kwitansi resmi langsung terformat rapi dengan kop sekolah SMK Muhammadiyah Denpasar, logo resmi, rincian seragam yang sudah diserahkan, catatan kekurangan yang belum diserahkan, dan kolom tanda tangan 2 pihak (Petugas Gudang &amp; Siswa/Orang Tua).</li>
+<li class="ml-5 list-disc text-slate-700 my-1">Klik tombol <strong class="font-bold text-slate-900"></code>[🖨️ Cetak Kwitansi]<code class="px-1.5 py-0.5 bg-slate-100 text-indigo-700 font-mono text-[12px] rounded border border-slate-200"></strong> untuk mencetak ke printer (<em>print/PDF</em>).</li>
+<li class="ml-5 list-decimal text-slate-700 my-1"><strong class="font-bold text-slate-900">Kirim Konfirmasi WhatsApp Otomatis:</strong></li>
+<li class="ml-5 list-disc text-slate-700 my-1">Klik tombol hijau <strong class="font-bold text-slate-900"></code>[Kirim Bukti via WhatsApp]<code class="px-1.5 py-0.5 bg-slate-100 text-indigo-700 font-mono text-[12px] rounded border border-slate-200"></strong>.</li>
+<li class="ml-5 list-disc text-slate-700 my-1">Sistem membuka pratinjau pesan WhatsApp yang sudah tersusun otomatis secara personal (menyebut nama siswa, seragam yang diambil, seragam yang kurang, dan tanggal pengambilan).</li>
+<li class="ml-5 list-disc text-slate-700 my-1">Klik <strong class="font-bold text-slate-900"></code>Buka WhatsApp<code class="px-1.5 py-0.5 bg-slate-100 text-indigo-700 font-mono text-[12px] rounded border border-slate-200"></strong> untuk langsung membuka obrolan ke nomor siswa/wali murid.</li>
+
+<hr class="my-8 border-slate-200">
+
+<h3 class="text-base sm:text-lg font-bold text-indigo-900 mb-3 mt-6 flex items-center gap-2">4.6 Modul 6: Permohonan Request Ukuran Khusus / Custom (Tab 6)</h3>
+<p class="text-slate-700 text-xs sm:text-sm leading-relaxed my-2.5">Digunakan jika postur tubuh siswa membutuhkan ukuran di luar standar baku sekolah (misal: ukuran sangat kecil nomor 12, atau ukuran sangat besar jumbo 4L/5L).</p>
+
+<h4 class="text-sm font-bold text-slate-700 mb-2 mt-4">Alur Request Ukuran:</h4>
+<li class="ml-5 list-decimal text-slate-700 my-1">Klik menu <strong class="font-bold text-slate-900">Request Ukuran Khusus</strong>.</li>
+<li class="ml-5 list-decimal text-slate-700 my-1">Klik tombol <strong class="font-bold text-slate-900"></code>+ Catat Permohonan Ukuran<code class="px-1.5 py-0.5 bg-slate-100 text-indigo-700 font-mono text-[12px] rounded border border-slate-200"></strong>.</li>
+<li class="ml-5 list-decimal text-slate-700 my-1">Pilih siswa, pilih item seragam yang diminta, masukkan ukuran kustom yang diinginkan, dan catat lingkar dada/panjang celana pada kolom keterangan.</li>
+<li class="ml-5 list-decimal text-slate-700 my-1">Status request dapat diubah langsung pada tabel:</li>
+<li class="ml-5 list-disc text-slate-700 my-1">🟡 <strong class="font-bold text-slate-900">Menunggu Konveksi</strong> (Sedang dipesankan ke penjahit).</li>
+<li class="ml-5 list-disc text-slate-700 my-1">🔵 <strong class="font-bold text-slate-900">Dalam Proses Jahit</strong>.</li>
+<li class="ml-5 list-disc text-slate-700 my-1">🟢 <strong class="font-bold text-slate-900">Selesai / Siap Ambil</strong> (Barang sudah sampai di gudang dan siap diserahkan).</li>
+
+<hr class="my-8 border-slate-200">
+
+<h3 class="text-base sm:text-lg font-bold text-indigo-900 mb-3 mt-6 flex items-center gap-2">4.7 Modul 7: Master Katalog Kode Item Seragam (Tab 7)</h3>
+<p class="text-slate-700 text-xs sm:text-sm leading-relaxed my-2.5">Katalog baku seragam sekolah bersifat fleksibel dan dapat dikelola secara mandiri (<em>Fully Editable</em>).</p>
+
+</code>`<code class="px-1.5 py-0.5 bg-slate-100 text-indigo-700 font-mono text-[12px] rounded border border-slate-200">
+<p class="text-slate-700 text-xs sm:text-sm leading-relaxed my-2.5">┌────────────────────────────────────────────────────────────────────────┐</p>
+<p class="text-slate-700 text-xs sm:text-sm leading-relaxed my-2.5">│             FITUR PENGELOLAAN MASTER ITEM SERAGAM                      │</p>
+<p class="text-slate-700 text-xs sm:text-sm leading-relaxed my-2.5">├────────────────────────────────────────────────────────────────────────┤</p>
+<p class="text-slate-700 text-xs sm:text-sm leading-relaxed my-2.5">│ 1. Edit Kode Item       Ubah kode (misal A4a menjadi A4-KUL).          │</p>
+<p class="text-slate-700 text-xs sm:text-sm leading-relaxed my-2.5">│                         Sistem otomatis memigrasikan data siswa!       │</p>
+<p class="text-slate-700 text-xs sm:text-sm leading-relaxed my-2.5">│ 2. Edit Nama &amp; Kategori Ubah nama seragam &amp; kelompok kategori.         │</p>
+<p class="text-slate-700 text-xs sm:text-sm leading-relaxed my-2.5">│ 3. Edit Peruntukan      Ubah peruntukan: Umum, Putra Saja, Putri Saja. │</p>
+<p class="text-slate-700 text-xs sm:text-sm leading-relaxed my-2.5">│ 4. Edit Jurusan         Tentukan apakah khusus Kuliner, DKV, Hotel.    │</p>
+<p class="text-slate-700 text-xs sm:text-sm leading-relaxed my-2.5">│ 5. Edit Pilihan Ukuran  Sesuaikan daftar ukuran standar dengan preset. │</p>
+<p class="text-slate-700 text-xs sm:text-sm leading-relaxed my-2.5">│ 6. Tambah Item Baru     Tombol [+ Tambah Master Item] untuk seragam baru│</p>
+<p class="text-slate-700 text-xs sm:text-sm leading-relaxed my-2.5">│ 7. Reset Baku Sekolah   Tombol [🔄 Reset Baku] kembalikan ke default.  │</p>
+<p class="text-slate-700 text-xs sm:text-sm leading-relaxed my-2.5">└────────────────────────────────────────────────────────────────────────┘</p>
+</code>`<code class="px-1.5 py-0.5 bg-slate-100 text-indigo-700 font-mono text-[12px] rounded border border-slate-200">
+
+<h4 class="text-sm font-bold text-slate-700 mb-2 mt-4">Preset Cepat Pilihan Ukuran pada Form Master:</h4>
+<p class="text-slate-700 text-xs sm:text-sm leading-relaxed my-2.5">Untuk mempercepat pengetikan ukuran baru, disediakan tombol chip preset:</p>
+<li class="ml-5 list-disc text-slate-700 my-1"></code>+ Baju (13-20, S-XXXL)<code class="px-1.5 py-0.5 bg-slate-100 text-indigo-700 font-mono text-[12px] rounded border border-slate-200"> $\rightarrow$ Otomatis mengisi ukuran 13 sampai 20 dan S sampai XXXL.</li>
+<li class="ml-5 list-disc text-slate-700 my-1"></code>+ Celana/Rok (26-40 &amp; 7-15)<code class="px-1.5 py-0.5 bg-slate-100 text-indigo-700 font-mono text-[12px] rounded border border-slate-200"> $\rightarrow$ Otomatis mengisi nomor celana putra dan rok putri.</li>
+<li class="ml-5 list-disc text-slate-700 my-1"></code>+ S, M, L, XL, XXL, XXXL<code class="px-1.5 py-0.5 bg-slate-100 text-indigo-700 font-mono text-[12px] rounded border border-slate-200"> $\rightarrow$ Standar ukuran umum.</li>
+<li class="ml-5 list-disc text-slate-700 my-1"></code>+ All (Aksesoris / Standar)<code class="px-1.5 py-0.5 bg-slate-100 text-indigo-700 font-mono text-[12px] rounded border border-slate-200"> $\rightarrow$ Standar sabuk, jilbab, dasi, songkok.</li>
+
+<hr class="my-8 border-slate-200">
+
+<h3 class="text-base sm:text-lg font-bold text-indigo-900 mb-3 mt-6 flex items-center gap-2">4.8 Modul 8: Pengaturan, Backup, &amp; Auto-Daily Snapshot (Tab 8)</h3>
+<li class="ml-5 list-decimal text-slate-700 my-1"><strong class="font-bold text-slate-900">Identitas Sekolah &amp; Kop Cetak:</strong></li>
+<p class="text-slate-700 text-xs sm:text-sm leading-relaxed my-2.5">   Mengatur nama sekolah, alamat, tahun ajaran aktif, nama petugas gudang <em>default</em>, dan format template pesan WhatsApp.</p>
+<li class="ml-5 list-decimal text-slate-700 my-1"><strong class="font-bold text-slate-900">Panel Auto-Daily Snapshot (Pemulihan Cadangan Harian):</strong></li>
+<li class="ml-5 list-disc text-slate-700 my-1">Menampilkan daftar titik cadangan 7 hari terakhir lengkap dengan jam, tanggal, jumlah siswa, dan jumlah transaksi nota masuk.</li>
+<li class="ml-5 list-disc text-slate-700 my-1">Tombol <strong class="font-bold text-slate-900"></code>[Pulihkan]<code class="px-1.5 py-0.5 bg-slate-100 text-indigo-700 font-mono text-[12px] rounded border border-slate-200"></strong>: Sekali klik untuk membatalkan kesalahan dan kembali ke kondisi snapshot terpilih.</li>
+<li class="ml-5 list-disc text-slate-700 my-1">Tombol <strong class="font-bold text-slate-900"></code>[+ Buat Snapshot Sekarang (Checkpoint)]<code class="px-1.5 py-0.5 bg-slate-100 text-indigo-700 font-mono text-[12px] rounded border border-slate-200"></strong>: Digunakan sebelum melakukan impor atau pembersihan data besar.</li>
+<li class="ml-5 list-decimal text-slate-700 my-1"><strong class="font-bold text-slate-900">Backup &amp; Restore File:</strong></li>
+<li class="ml-5 list-disc text-slate-700 my-1"><strong class="font-bold text-slate-900">Backup JSON:</strong> Mengunduh seluruh basis data aplikasi menjadi file cadangan </code>.json<code class="px-1.5 py-0.5 bg-slate-100 text-indigo-700 font-mono text-[12px] rounded border border-slate-200">.</li>
+<li class="ml-5 list-disc text-slate-700 my-1"><strong class="font-bold text-slate-900">Pulihkan JSON:</strong> Mengunggah file cadangan untuk restorasi total.</li>
+<li class="ml-5 list-disc text-slate-700 my-1"><strong class="font-bold text-slate-900">Pusat Pembersihan Data (Clear Data):</strong> Opsi membersihkan data siswa lama dengan perlindungan unduh backup otomatis terlebih dahulu.</li>
+
+<hr class="my-8 border-slate-200">
+
+<h1 class="text-2xl sm:text-3xl font-black text-slate-900 border-b-2 border-indigo-600 pb-3 mb-6 mt-8">BAB 5: PROSEDUR SINKRONISASI BEDA LAPTOP &amp; DISASTER RECOVERY</h1>
+
+<p class="text-slate-700 text-xs sm:text-sm leading-relaxed my-2.5">Bab ini adalah panduan teknis operasional harian ketika aplikasi dijalankan pada <strong class="font-bold text-slate-900">Laptop A (SPMB/Kesiswaan)</strong> dan <strong class="font-bold text-slate-900">Laptop B (Tim Seragam/Gudang)</strong> yang berbeda fisik.</p>
+
+<hr class="my-8 border-slate-200">
+
+<h3 class="text-base sm:text-lg font-bold text-indigo-900 mb-3 mt-6 flex items-center gap-2">5.1 Siklus Sinkronisasi Harian (Pagi &amp; Sore)</h3>
+
+</code>`<code class="px-1.5 py-0.5 bg-slate-100 text-indigo-700 font-mono text-[12px] rounded border border-slate-200">mermaid
+<p class="text-slate-700 text-xs sm:text-sm leading-relaxed my-2.5">sequenceDiagram</p>
+<p class="text-slate-700 text-xs sm:text-sm leading-relaxed my-2.5">    autonumber</p>
+<p class="text-slate-700 text-xs sm:text-sm leading-relaxed my-2.5">    actor AdminSPMB as 💻 Laptop A (SPMB)</p>
+<p class="text-slate-700 text-xs sm:text-sm leading-relaxed my-2.5">    actor Gudang as 👕 Laptop B (Seragam)</p>
+
+<p class="text-slate-700 text-xs sm:text-sm leading-relaxed my-2.5">    Note over AdminSPMB,Gudang: PAGI HARI (Sebelum Pengambilan Seragam)</p>
+<p class="text-slate-700 text-xs sm:text-sm leading-relaxed my-2.5">    AdminSPMB-&gt;&gt;AdminSPMB: Ekspor file SYNC_SISWA_SPMB_KE_SERAGAM_[Tgl].json</p>
+<p class="text-slate-700 text-xs sm:text-sm leading-relaxed my-2.5">    AdminSPMB--&gt;&gt;Gudang: Kirim via WhatsApp Tim / Flashdisk</p>
+<p class="text-slate-700 text-xs sm:text-sm leading-relaxed my-2.5">    Gudang-&gt;&gt;Gudang: Klik "Tarik Siswa SPMB" -&gt; Upload File JSON</p>
+<p class="text-slate-700 text-xs sm:text-sm leading-relaxed my-2.5">    Note over Gudang: 🛡️ Smart-Merge Aktif: Siswa baru masuk, status bayar lunas terupdate,&lt;br/&gt;dan seragam yang kemarin sudah diserahkan TETAP AMAN 100%!</p>
+
+<p class="text-slate-700 text-xs sm:text-sm leading-relaxed my-2.5">    Note over Gudang: SIANG HARI (Pelayanan Fisik di Gudang)</p>
+<p class="text-slate-700 text-xs sm:text-sm leading-relaxed my-2.5">    Gudang-&gt;&gt;Gudang: Penyerahan Baju, Cek Ukuran, &amp; Cetak Kwitansi</p>
+
+<p class="text-slate-700 text-xs sm:text-sm leading-relaxed my-2.5">    Note over AdminSPMB,Gudang: SORE HARI (Penutupan Buku &amp; Laporan)</p>
+<p class="text-slate-700 text-xs sm:text-sm leading-relaxed my-2.5">    Gudang-&gt;&gt;Gudang: Klik "Kirim ke SPMB" -&gt; Unduh UPDATE_DARI_GUDANG_SERAGAM_[Tgl].json</p>
+<p class="text-slate-700 text-xs sm:text-sm leading-relaxed my-2.5">    Gudang--&gt;&gt;AdminSPMB: Kirim file via WhatsApp Tim</p>
+<p class="text-slate-700 text-xs sm:text-sm leading-relaxed my-2.5">    AdminSPMB-&gt;&gt;AdminSPMB: Klik "Update dari Gudang" pada Pool Kesiswaan</p>
+<p class="text-slate-700 text-xs sm:text-sm leading-relaxed my-2.5">    Note over AdminSPMB: Dashboard Kesiswaan langsung terupdate:&lt;br/&gt;Mengetahui berapa siswa yang sudah lengkap &amp; sisa stok!</p>
+</code>`<code class="px-1.5 py-0.5 bg-slate-100 text-indigo-700 font-mono text-[12px] rounded border border-slate-200">
+
+<hr class="my-8 border-slate-200">
+
+<h3 class="text-base sm:text-lg font-bold text-indigo-900 mb-3 mt-6 flex items-center gap-2">5.2 Langkah Demi Langkah di Laptop Tim Seragam (Laptop B)</h3>
+<li class="ml-5 list-decimal text-slate-700 my-1">Buka aplikasi Sistem Seragam di Google Chrome atau Microsoft Edge.</li>
+<li class="ml-5 list-decimal text-slate-700 my-1">Di toolbar atas, klik tombol <strong class="font-bold text-slate-900"></code>[📥 Tarik Siswa SPMB]<code class="px-1.5 py-0.5 bg-slate-100 text-indigo-700 font-mono text-[12px] rounded border border-slate-200"></strong>.</li>
+<li class="ml-5 list-decimal text-slate-700 my-1">Pada jendela yang muncul, perhatikan banner hijau:</li>
+<p class="text-slate-700 text-xs sm:text-sm leading-relaxed my-2.5">   <em></code>🛡️ Jaminan Perlindungan Smart-Merge Non-Destruktif Aktif<code class="px-1.5 py-0.5 bg-slate-100 text-indigo-700 font-mono text-[12px] rounded border border-slate-200"></em>.</p>
+<li class="ml-5 list-decimal text-slate-700 my-1">Pada baris <strong class="font-bold text-slate-900">Cara 1: Unggah File Sinkronisasi dari Laptop SPMB (.json)</strong>, klik <strong class="font-bold text-slate-900"></code>[Pilih File JSON SPMB]<code class="px-1.5 py-0.5 bg-slate-100 text-indigo-700 font-mono text-[12px] rounded border border-slate-200"></strong>.</li>
+<li class="ml-5 list-decimal text-slate-700 my-1">Pilih file </code>SYNC_SISWA_SPMB_KE_SERAGAM_...json<code class="px-1.5 py-0.5 bg-slate-100 text-indigo-700 font-mono text-[12px] rounded border border-slate-200"> yang dikirimkan oleh tim SPMB.</li>
+<li class="ml-5 list-decimal text-slate-700 my-1">Sistem memproses dalam 1 detik dan menampilkan <strong class="font-bold text-slate-900">Jendela Laporan Hasil Smart-Merge</strong>:</li>
+<li class="ml-5 list-disc text-slate-700 my-1">🟢 <strong class="font-bold text-slate-900">Siswa Baru Ditambahkan:</strong> Menampilkan jumlah pendaftar baru yang baru masuk.</li>
+<li class="ml-5 list-disc text-slate-700 my-1">🔵 <strong class="font-bold text-slate-900">Status Bayar Diperbarui:</strong> Menampilkan berapa siswa yang statusnya berubah menjadi <em>Lunas</em>.</li>
+<li class="ml-5 list-disc text-slate-700 my-1">🛡️ <strong class="font-bold text-slate-900">Riwayat Seragam Terlindungi:</strong> Memastikan bahwa siswa yang kemarin sudah mengambil baju tetap utuh (0 terhapus).</li>
+<li class="ml-5 list-disc text-slate-700 my-1">👥 <strong class="font-bold text-slate-900">Total Siswa Aktif Sekarang:</strong> Jumlah total siswa terdaftar di sistem.</li>
+<li class="ml-5 list-decimal text-slate-700 my-1">Klik <strong class="font-bold text-slate-900"></code>Mengerti &amp; Selesai<code class="px-1.5 py-0.5 bg-slate-100 text-indigo-700 font-mono text-[12px] rounded border border-slate-200"></strong>. Data langsung siap digunakan untuk melayani siswa.</li>
+
+<hr class="my-8 border-slate-200">
+
+<h3 class="text-base sm:text-lg font-bold text-indigo-900 mb-3 mt-6 flex items-center gap-2">5.3 Prosedur Ekspor Balasan ke Dashboard SPMB (Sore Hari)</h3>
+<li class="ml-5 list-decimal text-slate-700 my-1">Setelah pelayanan seragam selesai di sore hari, buka tab <strong class="font-bold text-slate-900">Status Siswa &amp; Seragam</strong>.</li>
+<li class="ml-5 list-decimal text-slate-700 my-1">Di sebelah tombol <em>Tarik Siswa SPMB</em>, klik tombol biru langit <strong class="font-bold text-slate-900"></code>[📤 Kirim ke SPMB]<code class="px-1.5 py-0.5 bg-slate-100 text-indigo-700 font-mono text-[12px] rounded border border-slate-200"></strong>.</li>
+<li class="ml-5 list-decimal text-slate-700 my-1">File </code>UPDATE_DARI_GUDANG_SERAGAM_[Tanggal].json<code class="px-1.5 py-0.5 bg-slate-100 text-indigo-700 font-mono text-[12px] rounded border border-slate-200"> otomatis terunduh.</li>
+<li class="ml-5 list-decimal text-slate-700 my-1">Kirimkan file ini ke staf SPMB/Kesiswaan.</li>
+<li class="ml-5 list-decimal text-slate-700 my-1">Staf SPMB cukup membuka aplikasi kesiswaannya dan menekan tombol <strong class="font-bold text-slate-900"></code>[Update dari Gudang]<code class="px-1.5 py-0.5 bg-slate-100 text-indigo-700 font-mono text-[12px] rounded border border-slate-200"></strong>. Dashboard sekolah langsung sinkron menampilkan data siswa yang bajunya sudah lengkap maupun yang masih kurang.</li>
+
+<hr class="my-8 border-slate-200">
+
+<h3 class="text-base sm:text-lg font-bold text-indigo-900 mb-3 mt-6 flex items-center gap-2">5.4 Penanganan Insiden &amp; Pemulihan Cadangan (Disaster Recovery)</h3>
+
+<div class="overflow-x-auto my-4 rounded-xl border border-slate-200 shadow-xs"><table class="w-full text-left text-xs border-collapse">
+<thead class="bg-slate-100 text-slate-700 font-bold border-b border-slate-200"><tr>
+<th class="px-3.5 py-2.5">Kasus Insiden</th>
+<th class="px-3.5 py-2.5">Penyebab</th>
+<th class="px-3.5 py-2.5">Tindakan Solusi Cepat</th>
+</tr></thead><tbody class="divide-y divide-slate-100 bg-white">
+<thead class="bg-slate-100 text-slate-700 font-bold border-b border-slate-200"><tr>
+<th class="px-3.5 py-2.5"><strong class="font-bold text-slate-900">Salah Klik / Data Siswa Terhapus</strong></th>
+<th class="px-3.5 py-2.5">Petugas tidak sengaja menekan menu reset atau hapus siswa</th>
+<th class="px-3.5 py-2.5">1. Buka <strong class="font-bold text-slate-900">Tab 8 (Pengaturan)</strong>.&lt;br&gt;2. Lihat panel <strong class="font-bold text-slate-900">Auto-Daily Snapshot</strong>.&lt;br&gt;3. Cari snapshot sebelum kejadian (misal: snapshot pagi).&lt;br&gt;4. Klik tombol <strong class="font-bold text-slate-900"></code>[Pulihkan]<code class="px-1.5 py-0.5 bg-slate-100 text-indigo-700 font-mono text-[12px] rounded border border-slate-200"></strong>. Seluruh data kembali normal seketika.</th>
+</tr></thead><tbody class="divide-y divide-slate-100 bg-white">
+<thead class="bg-slate-100 text-slate-700 font-bold border-b border-slate-200"><tr>
+<th class="px-3.5 py-2.5"><strong class="font-bold text-slate-900">Laptop Mati Mendadak / Baterai Habis</strong></th>
+<th class="px-3.5 py-2.5">Gangguan daya listrik saat pembagian seragam</th>
+<th class="px-3.5 py-2.5">Cukup nyalakan kembali laptop dan buka browser. Seluruh data terakhir <strong class="font-bold text-slate-900">otomatis tersimpan permanen di memori lokal</strong> dan tidak akan hilang.</th>
+</tr></thead><tbody class="divide-y divide-slate-100 bg-white">
+<thead class="bg-slate-100 text-slate-700 font-bold border-b border-slate-200"><tr>
+<th class="px-3.5 py-2.5"><strong class="font-bold text-slate-900">Muncul Siswa dengan NIS Ganda</strong></th>
+<th class="px-3.5 py-2.5">Input manual ganda di dua menu berbeda</th>
+<th class="px-3.5 py-2.5">Buka tab <strong class="font-bold text-slate-900">Status Siswa</strong>, cari nama siswa, klik tombol merah <strong class="font-bold text-slate-900"></code>[🗑️]<code class="px-1.5 py-0.5 bg-slate-100 text-indigo-700 font-mono text-[12px] rounded border border-slate-200"></strong> pada baris duplikat yang belum memiliki riwayat seragam.</th>
+</tr></thead><tbody class="divide-y divide-slate-100 bg-white">
+<thead class="bg-slate-100 text-slate-700 font-bold border-b border-slate-200"><tr>
+<th class="px-3.5 py-2.5"><strong class="font-bold text-slate-900">Ganti Laptop Baru untuk Tim Seragam</strong></th>
+<th class="px-3.5 py-2.5">Laptop lama diservis atau rusak</th>
+<th class="px-3.5 py-2.5">1. Di laptop lama, klik <strong class="font-bold text-slate-900">Pengaturan</strong> $\rightarrow$ <strong class="font-bold text-slate-900"></code>[Backup JSON]<code class="px-1.5 py-0.5 bg-slate-100 text-indigo-700 font-mono text-[12px] rounded border border-slate-200"></strong>.&lt;br&gt;2. Pindahkan file backup ke laptop baru.&lt;br&gt;3. Buka sistem seragam di laptop baru, klik <strong class="font-bold text-slate-900">Pengaturan</strong> $\rightarrow$ <strong class="font-bold text-slate-900"></code>[Pulihkan dari File JSON]<code class="px-1.5 py-0.5 bg-slate-100 text-indigo-700 font-mono text-[12px] rounded border border-slate-200"></strong>.</th>
+</tr></thead><tbody class="divide-y divide-slate-100 bg-white">
+</tbody></table></div>
+
+<hr class="my-8 border-slate-200">
+
+<h1 class="text-2xl sm:text-3xl font-black text-slate-900 border-b-2 border-indigo-600 pb-3 mb-6 mt-8">BAB 6: KATALOG MASTER KODE BAKU SERAGAM &amp; STANDAR UKURAN</h1>
+
+<p class="text-slate-700 text-xs sm:text-sm leading-relaxed my-2.5">Berikut adalah susunan katalog resmi seragam SMK Muhammadiyah Denpasar:</p>
+
+<h3 class="text-base sm:text-lg font-bold text-indigo-900 mb-3 mt-6 flex items-center gap-2">6.1 Kelompok A: Seragam Atasan Siswa</h3>
+<div class="overflow-x-auto my-4 rounded-xl border border-slate-200 shadow-xs"><table class="w-full text-left text-xs border-collapse">
+<thead class="bg-slate-100 text-slate-700 font-bold border-b border-slate-200"><tr>
+<th class="px-3.5 py-2.5">Kode</th>
+<th class="px-3.5 py-2.5">Nama Resmi Seragam</th>
+<th class="px-3.5 py-2.5">Kategori</th>
+<th class="px-3.5 py-2.5">Peruntukan</th>
+<th class="px-3.5 py-2.5">Pilihan Standar Ukuran</th>
+<th class="px-3.5 py-2.5">Keterangan Jurusan</th>
+</tr></thead><tbody class="divide-y divide-slate-100 bg-white">
+<thead class="bg-slate-100 text-slate-700 font-bold border-b border-slate-200"><tr>
+<th class="px-3.5 py-2.5"><strong class="font-bold text-slate-900">A1</strong></th>
+<th class="px-3.5 py-2.5">A1 Putih</th>
+<th class="px-3.5 py-2.5">Baju Siswa</th>
+<th class="px-3.5 py-2.5">Umum</th>
+<th class="px-3.5 py-2.5">13, 14, 15, 16, 17, 18, 19, 20, S, M, L, XL, XXL, XXXL</th>
+<th class="px-3.5 py-2.5">Semua Jurusan</th>
+</tr></thead><tbody class="divide-y divide-slate-100 bg-white">
+<thead class="bg-slate-100 text-slate-700 font-bold border-b border-slate-200"><tr>
+<th class="px-3.5 py-2.5"><strong class="font-bold text-slate-900">A2</strong></th>
+<th class="px-3.5 py-2.5">A2 Batik</th>
+<th class="px-3.5 py-2.5">Baju Siswa</th>
+<th class="px-3.5 py-2.5">Umum</th>
+<th class="px-3.5 py-2.5">13, 14, 15, 16, 17, 18, 19, 20, S, M, L, XL, XXL, XXXL</th>
+<th class="px-3.5 py-2.5">Semua Jurusan</th>
+</tr></thead><tbody class="divide-y divide-slate-100 bg-white">
+<thead class="bg-slate-100 text-slate-700 font-bold border-b border-slate-200"><tr>
+<th class="px-3.5 py-2.5"><strong class="font-bold text-slate-900">A3</strong></th>
+<th class="px-3.5 py-2.5">A3 HW (Hizbul Wathan)</th>
+<th class="px-3.5 py-2.5">Baju Siswa</th>
+<th class="px-3.5 py-2.5">Umum</th>
+<th class="px-3.5 py-2.5">13, 14, 15, 16, 17, 18, 19, 20, S, M, L, XL, XXL, XXXL</th>
+<th class="px-3.5 py-2.5">Semua Jurusan</th>
+</tr></thead><tbody class="divide-y divide-slate-100 bg-white">
+<thead class="bg-slate-100 text-slate-700 font-bold border-b border-slate-200"><tr>
+<th class="px-3.5 py-2.5"><strong class="font-bold text-slate-900">A4a</strong></th>
+<th class="px-3.5 py-2.5">A4a Kuliner</th>
+<th class="px-3.5 py-2.5">Baju Prodi</th>
+<th class="px-3.5 py-2.5">Umum</th>
+<th class="px-3.5 py-2.5">13, 14, 15, 16, 17, 18, 19, 20, S, M, L, XL, XXL, XXXL</th>
+<th class="px-3.5 py-2.5">Khusus Jurusan Kuliner</th>
+</tr></thead><tbody class="divide-y divide-slate-100 bg-white">
+<thead class="bg-slate-100 text-slate-700 font-bold border-b border-slate-200"><tr>
+<th class="px-3.5 py-2.5"><strong class="font-bold text-slate-900">A4b</strong></th>
+<th class="px-3.5 py-2.5">A4b Perhotelan</th>
+<th class="px-3.5 py-2.5">Baju Prodi</th>
+<th class="px-3.5 py-2.5">Umum</th>
+<th class="px-3.5 py-2.5">13, 14, 15, 16, 17, 18, 19, 20, S, M, L, XL, XXL, XXXL</th>
+<th class="px-3.5 py-2.5">Khusus Jurusan Perhotelan</th>
+</tr></thead><tbody class="divide-y divide-slate-100 bg-white">
+<thead class="bg-slate-100 text-slate-700 font-bold border-b border-slate-200"><tr>
+<th class="px-3.5 py-2.5"><strong class="font-bold text-slate-900">A4c</strong></th>
+<th class="px-3.5 py-2.5">A4c DKV</th>
+<th class="px-3.5 py-2.5">Baju Prodi</th>
+<th class="px-3.5 py-2.5">Umum</th>
+<th class="px-3.5 py-2.5">13, 14, 15, 16, 17, 18, 19, 20, S, M, L, XL, XXL, XXXL</th>
+<th class="px-3.5 py-2.5">Khusus Jurusan DKV</th>
+</tr></thead><tbody class="divide-y divide-slate-100 bg-white">
+<thead class="bg-slate-100 text-slate-700 font-bold border-b border-slate-200"><tr>
+<th class="px-3.5 py-2.5"><strong class="font-bold text-slate-900">A6</strong></th>
+<th class="px-3.5 py-2.5">A6 Rompi Endek</th>
+<th class="px-3.5 py-2.5">Baju Siswa</th>
+<th class="px-3.5 py-2.5">Umum</th>
+<th class="px-3.5 py-2.5">13, 14, 15, 16, 17, 18, 19, 20, S, M, L, XL, XXL, XXXL</th>
+<th class="px-3.5 py-2.5">Semua Jurusan</th>
+</tr></thead><tbody class="divide-y divide-slate-100 bg-white">
+<thead class="bg-slate-100 text-slate-700 font-bold border-b border-slate-200"><tr>
+<th class="px-3.5 py-2.5"><strong class="font-bold text-slate-900">A7</strong></th>
+<th class="px-3.5 py-2.5">A7 Kaos Olahraga</th>
+<th class="px-3.5 py-2.5">Baju Siswa</th>
+<th class="px-3.5 py-2.5">Umum</th>
+<th class="px-3.5 py-2.5">13, 14, 15, 16, 17, 18, 19, 20, S, M, L, XL, XXL, XXXL</th>
+<th class="px-3.5 py-2.5">Semua Jurusan</th>
+</tr></thead><tbody class="divide-y divide-slate-100 bg-white">
+<thead class="bg-slate-100 text-slate-700 font-bold border-b border-slate-200"><tr>
+<th class="px-3.5 py-2.5"><strong class="font-bold text-slate-900">A8</strong></th>
+<th class="px-3.5 py-2.5">A8 Kaos Fortasi</th>
+<th class="px-3.5 py-2.5">Baju TS / Fortasi</th>
+<th class="px-3.5 py-2.5">Umum</th>
+<th class="px-3.5 py-2.5">S, M, L, XL, XXL, XXXL, 5</th>
+<th class="px-3.5 py-2.5">Semua Jurusan</th>
+</tr></thead><tbody class="divide-y divide-slate-100 bg-white">
+<thead class="bg-slate-100 text-slate-700 font-bold border-b border-slate-200"><tr>
+<th class="px-3.5 py-2.5"><strong class="font-bold text-slate-900">A9</strong></th>
+<th class="px-3.5 py-2.5">A9 Baju TS (Tapak Suci)</th>
+<th class="px-3.5 py-2.5">Baju TS / Fortasi</th>
+<th class="px-3.5 py-2.5">Umum</th>
+<th class="px-3.5 py-2.5">S, M, L, XL, XXL, XXXL</th>
+<th class="px-3.5 py-2.5">Semua Jurusan</th>
+</tr></thead><tbody class="divide-y divide-slate-100 bg-white">
+</tbody></table></div>
+
+<hr class="my-8 border-slate-200">
+
+<h3 class="text-base sm:text-lg font-bold text-indigo-900 mb-3 mt-6 flex items-center gap-2">6.2 Kelompok B: Seragam Bawahan Siswa</h3>
+<div class="overflow-x-auto my-4 rounded-xl border border-slate-200 shadow-xs"><table class="w-full text-left text-xs border-collapse">
+<thead class="bg-slate-100 text-slate-700 font-bold border-b border-slate-200"><tr>
+<th class="px-3.5 py-2.5">Kode</th>
+<th class="px-3.5 py-2.5">Nama Resmi Seragam</th>
+<th class="px-3.5 py-2.5">Kategori</th>
+<th class="px-3.5 py-2.5">Peruntukan</th>
+<th class="px-3.5 py-2.5">Pilihan Standar Ukuran</th>
+</tr></thead><tbody class="divide-y divide-slate-100 bg-white">
+<thead class="bg-slate-100 text-slate-700 font-bold border-b border-slate-200"><tr>
+<th class="px-3.5 py-2.5"><strong class="font-bold text-slate-900">B1</strong></th>
+<th class="px-3.5 py-2.5">B1 Abu-Abu (Celana/Rok)</th>
+<th class="px-3.5 py-2.5">Bawahan Siswa</th>
+<th class="px-3.5 py-2.5">Umum</th>
+<th class="px-3.5 py-2.5">7, 8, 9, 10, 11, 12, 13, 14, 15, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40</th>
+</tr></thead><tbody class="divide-y divide-slate-100 bg-white">
+<thead class="bg-slate-100 text-slate-700 font-bold border-b border-slate-200"><tr>
+<th class="px-3.5 py-2.5"><strong class="font-bold text-slate-900">B2</strong></th>
+<th class="px-3.5 py-2.5">B2 Hitam (Celana/Rok)</th>
+<th class="px-3.5 py-2.5">Bawahan Siswa</th>
+<th class="px-3.5 py-2.5">Umum</th>
+<th class="px-3.5 py-2.5">7, 8, 9, 10, 11, 12, 13, 14, 15, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40</th>
+</tr></thead><tbody class="divide-y divide-slate-100 bg-white">
+<thead class="bg-slate-100 text-slate-700 font-bold border-b border-slate-200"><tr>
+<th class="px-3.5 py-2.5"><strong class="font-bold text-slate-900">B3</strong></th>
+<th class="px-3.5 py-2.5">B3 HW Cokelat (Celana/Rok)</th>
+<th class="px-3.5 py-2.5">Bawahan Siswa</th>
+<th class="px-3.5 py-2.5">Umum</th>
+<th class="px-3.5 py-2.5">7, 8, 9, 10, 11, 12, 13, 14, 15, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40</th>
+</tr></thead><tbody class="divide-y divide-slate-100 bg-white">
+<thead class="bg-slate-100 text-slate-700 font-bold border-b border-slate-200"><tr>
+<th class="px-3.5 py-2.5"><strong class="font-bold text-slate-900">B4</strong></th>
+<th class="px-3.5 py-2.5">B4 Training Olahraga</th>
+<th class="px-3.5 py-2.5">Bawahan Siswa</th>
+<th class="px-3.5 py-2.5">Umum</th>
+<th class="px-3.5 py-2.5">7, 8, 9, 10, 11, 12, 13, 14, 15, 26-40, S, M, L, XL, XXL</th>
+</tr></thead><tbody class="divide-y divide-slate-100 bg-white">
+</tbody></table></div>
+
+<hr class="my-8 border-slate-200">
+
+<h3 class="text-base sm:text-lg font-bold text-indigo-900 mb-3 mt-6 flex items-center gap-2">6.3 Kelompok C: Aksesoris Siswa</h3>
+<div class="overflow-x-auto my-4 rounded-xl border border-slate-200 shadow-xs"><table class="w-full text-left text-xs border-collapse">
+<thead class="bg-slate-100 text-slate-700 font-bold border-b border-slate-200"><tr>
+<th class="px-3.5 py-2.5">Kode</th>
+<th class="px-3.5 py-2.5">Nama Resmi Seragam</th>
+<th class="px-3.5 py-2.5">Kategori</th>
+<th class="px-3.5 py-2.5">Peruntukan</th>
+<th class="px-3.5 py-2.5">Pilihan Standar Ukuran</th>
+</tr></thead><tbody class="divide-y divide-slate-100 bg-white">
+<thead class="bg-slate-100 text-slate-700 font-bold border-b border-slate-200"><tr>
+<th class="px-3.5 py-2.5"><strong class="font-bold text-slate-900">C1</strong></th>
+<th class="px-3.5 py-2.5">C1 Sabuk HW</th>
+<th class="px-3.5 py-2.5">Aksesoris</th>
+<th class="px-3.5 py-2.5">Umum</th>
+<th class="px-3.5 py-2.5">All</th>
+</tr></thead><tbody class="divide-y divide-slate-100 bg-white">
+<thead class="bg-slate-100 text-slate-700 font-bold border-b border-slate-200"><tr>
+<th class="px-3.5 py-2.5"><strong class="font-bold text-slate-900">C2</strong></th>
+<th class="px-3.5 py-2.5">C2 Kerudung Putih</th>
+<th class="px-3.5 py-2.5">Aksesoris</th>
+<th class="px-3.5 py-2.5">Khusus Putri</th>
+<th class="px-3.5 py-2.5">All</th>
+</tr></thead><tbody class="divide-y divide-slate-100 bg-white">
+<thead class="bg-slate-100 text-slate-700 font-bold border-b border-slate-200"><tr>
+<th class="px-3.5 py-2.5"><strong class="font-bold text-slate-900">C3</strong></th>
+<th class="px-3.5 py-2.5">C3 Kerudung Abu-Abu</th>
+<th class="px-3.5 py-2.5">Aksesoris</th>
+<th class="px-3.5 py-2.5">Khusus Putri</th>
+<th class="px-3.5 py-2.5">All</th>
+</tr></thead><tbody class="divide-y divide-slate-100 bg-white">
+<thead class="bg-slate-100 text-slate-700 font-bold border-b border-slate-200"><tr>
+<th class="px-3.5 py-2.5"><strong class="font-bold text-slate-900">C4</strong></th>
+<th class="px-3.5 py-2.5">C4 Kerudung Hitam</th>
+<th class="px-3.5 py-2.5">Aksesoris</th>
+<th class="px-3.5 py-2.5">Khusus Putri</th>
+<th class="px-3.5 py-2.5">All</th>
+</tr></thead><tbody class="divide-y divide-slate-100 bg-white">
+<thead class="bg-slate-100 text-slate-700 font-bold border-b border-slate-200"><tr>
+<th class="px-3.5 py-2.5"><strong class="font-bold text-slate-900">C5</strong></th>
+<th class="px-3.5 py-2.5">C5 Kerudung HW</th>
+<th class="px-3.5 py-2.5">Aksesoris</th>
+<th class="px-3.5 py-2.5">Khusus Putri</th>
+<th class="px-3.5 py-2.5">All</th>
+</tr></thead><tbody class="divide-y divide-slate-100 bg-white">
+</tbody></table></div>
+
+<hr class="my-8 border-slate-200">
+
+<h3 class="text-base sm:text-lg font-bold text-indigo-900 mb-3 mt-6 flex items-center gap-2">6.4 Kelompok F: Seragam Guru, Bahan Kain, &amp; Lainnya</h3>
+<div class="overflow-x-auto my-4 rounded-xl border border-slate-200 shadow-xs"><table class="w-full text-left text-xs border-collapse">
+<thead class="bg-slate-100 text-slate-700 font-bold border-b border-slate-200"><tr>
+<th class="px-3.5 py-2.5">Kode</th>
+<th class="px-3.5 py-2.5">Nama Resmi Item</th>
+<th class="px-3.5 py-2.5">Kategori</th>
+<th class="px-3.5 py-2.5">Peruntukan</th>
+<th class="px-3.5 py-2.5">Standar Ukuran</th>
+</tr></thead><tbody class="divide-y divide-slate-100 bg-white">
+<thead class="bg-slate-100 text-slate-700 font-bold border-b border-slate-200"><tr>
+<th class="px-3.5 py-2.5"><strong class="font-bold text-slate-900">F1</strong></th>
+<th class="px-3.5 py-2.5">FGM Putra</th>
+<th class="px-3.5 py-2.5">Seragam Guru</th>
+<th class="px-3.5 py-2.5">Putra</th>
+<th class="px-3.5 py-2.5">M, L, XL, XXL, All</th>
+</tr></thead><tbody class="divide-y divide-slate-100 bg-white">
+<thead class="bg-slate-100 text-slate-700 font-bold border-b border-slate-200"><tr>
+<th class="px-3.5 py-2.5"><strong class="font-bold text-slate-900">F2</strong></th>
+<th class="px-3.5 py-2.5">FGM Putri</th>
+<th class="px-3.5 py-2.5">Seragam Guru</th>
+<th class="px-3.5 py-2.5">Putri</th>
+<th class="px-3.5 py-2.5">M, L, XL, XXL, All</th>
+</tr></thead><tbody class="divide-y divide-slate-100 bg-white">
+<thead class="bg-slate-100 text-slate-700 font-bold border-b border-slate-200"><tr>
+<th class="px-3.5 py-2.5"><strong class="font-bold text-slate-900">F3</strong></th>
+<th class="px-3.5 py-2.5">Jilbab FGM dan HW</th>
+<th class="px-3.5 py-2.5">Aksesoris Guru</th>
+<th class="px-3.5 py-2.5">Umum</th>
+<th class="px-3.5 py-2.5">A, All</th>
+</tr></thead><tbody class="divide-y divide-slate-100 bg-white">
+<thead class="bg-slate-100 text-slate-700 font-bold border-b border-slate-200"><tr>
+<th class="px-3.5 py-2.5"><strong class="font-bold text-slate-900">F4</strong></th>
+<th class="px-3.5 py-2.5">Majelis Putra</th>
+<th class="px-3.5 py-2.5">Seragam Guru</th>
+<th class="px-3.5 py-2.5">Putra</th>
+<th class="px-3.5 py-2.5">M, L, XL, All</th>
+</tr></thead><tbody class="divide-y divide-slate-100 bg-white">
+<thead class="bg-slate-100 text-slate-700 font-bold border-b border-slate-200"><tr>
+<th class="px-3.5 py-2.5"><strong class="font-bold text-slate-900">F5</strong></th>
+<th class="px-3.5 py-2.5">Majelis Putri</th>
+<th class="px-3.5 py-2.5">Seragam Guru</th>
+<th class="px-3.5 py-2.5">Putri</th>
+<th class="px-3.5 py-2.5">M, L, XL, All</th>
+</tr></thead><tbody class="divide-y divide-slate-100 bg-white">
+<thead class="bg-slate-100 text-slate-700 font-bold border-b border-slate-200"><tr>
+<th class="px-3.5 py-2.5"><strong class="font-bold text-slate-900">F6</strong></th>
+<th class="px-3.5 py-2.5">Kain FGM</th>
+<th class="px-3.5 py-2.5">Bahan Kain Guru</th>
+<th class="px-3.5 py-2.5">Umum</th>
+<th class="px-3.5 py-2.5">All, 3.5m</th>
+</tr></thead><tbody class="divide-y divide-slate-100 bg-white">
+<thead class="bg-slate-100 text-slate-700 font-bold border-b border-slate-200"><tr>
+<th class="px-3.5 py-2.5"><strong class="font-bold text-slate-900">F7</strong></th>
+<th class="px-3.5 py-2.5">Kain Batik Majelis</th>
+<th class="px-3.5 py-2.5">Bahan Kain Guru</th>
+<th class="px-3.5 py-2.5">Umum</th>
+<th class="px-3.5 py-2.5">All, 3.5m</th>
+</tr></thead><tbody class="divide-y divide-slate-100 bg-white">
+<thead class="bg-slate-100 text-slate-700 font-bold border-b border-slate-200"><tr>
+<th class="px-3.5 py-2.5"><strong class="font-bold text-slate-900">F8</strong></th>
+<th class="px-3.5 py-2.5">Sampel Celana HW</th>
+<th class="px-3.5 py-2.5">Bawahan Guru</th>
+<th class="px-3.5 py-2.5">Umum</th>
+<th class="px-3.5 py-2.5">All</th>
+</tr></thead><tbody class="divide-y divide-slate-100 bg-white">
+<thead class="bg-slate-100 text-slate-700 font-bold border-b border-slate-200"><tr>
+<th class="px-3.5 py-2.5"><strong class="font-bold text-slate-900">F9</strong></th>
+<th class="px-3.5 py-2.5">Kain Celana HW</th>
+<th class="px-3.5 py-2.5">Bahan Kain Guru</th>
+<th class="px-3.5 py-2.5">Umum</th>
+<th class="px-3.5 py-2.5">All, 3m</th>
+</tr></thead><tbody class="divide-y divide-slate-100 bg-white">
+<thead class="bg-slate-100 text-slate-700 font-bold border-b border-slate-200"><tr>
+<th class="px-3.5 py-2.5"><strong class="font-bold text-slate-900">F10</strong></th>
+<th class="px-3.5 py-2.5">Kain Baju HW</th>
+<th class="px-3.5 py-2.5">Bahan Kain Guru</th>
+<th class="px-3.5 py-2.5">Umum</th>
+<th class="px-3.5 py-2.5">All, 3m</th>
+</tr></thead><tbody class="divide-y divide-slate-100 bg-white">
+<thead class="bg-slate-100 text-slate-700 font-bold border-b border-slate-200"><tr>
+<th class="px-3.5 py-2.5"><strong class="font-bold text-slate-900">F11</strong></th>
+<th class="px-3.5 py-2.5">Celana HW Guru</th>
+<th class="px-3.5 py-2.5">Bawahan Guru</th>
+<th class="px-3.5 py-2.5">Umum</th>
+<th class="px-3.5 py-2.5">34, 37, 39, All</th>
+</tr></thead><tbody class="divide-y divide-slate-100 bg-white">
+<thead class="bg-slate-100 text-slate-700 font-bold border-b border-slate-200"><tr>
+<th class="px-3.5 py-2.5"><strong class="font-bold text-slate-900">F12</strong></th>
+<th class="px-3.5 py-2.5">Songkok Bordir Logo</th>
+<th class="px-3.5 py-2.5">Aksesoris Guru</th>
+<th class="px-3.5 py-2.5">Umum</th>
+<th class="px-3.5 py-2.5">All</th>
+</tr></thead><tbody class="divide-y divide-slate-100 bg-white">
+<thead class="bg-slate-100 text-slate-700 font-bold border-b border-slate-200"><tr>
+<th class="px-3.5 py-2.5"><strong class="font-bold text-slate-900">F13</strong></th>
+<th class="px-3.5 py-2.5">Fortasi Guru</th>
+<th class="px-3.5 py-2.5">Baju Guru</th>
+<th class="px-3.5 py-2.5">Umum</th>
+<th class="px-3.5 py-2.5">S, M, L, XL, XXL, All</th>
+</tr></thead><tbody class="divide-y divide-slate-100 bg-white">
+</tbody></table></div>
+
+<hr class="my-8 border-slate-200">
+
+<h1 class="text-2xl sm:text-3xl font-black text-slate-900 border-b-2 border-indigo-600 pb-3 mb-6 mt-8">BAB 7: TANYA-JAWAB OPERASIONAL &amp; TROUBLESHOOTING CHECKLIST</h1>
+
+<h3 class="text-base sm:text-lg font-bold text-indigo-900 mb-3 mt-6 flex items-center gap-2">Q1: "Apakah aplikasi ini memerlukan koneksi internet untuk bekerja?"</h3>
+<p class="text-slate-700 text-xs sm:text-sm leading-relaxed my-2.5">&gt; <strong class="font-bold text-slate-900">Jawaban:</strong> <strong class="font-bold text-slate-900">TIDAK.</strong> Seluruh aplikasi (</code>sistem-seragam<code class="px-1.5 py-0.5 bg-slate-100 text-indigo-700 font-mono text-[12px] rounded border border-slate-200">, </code>kesiswaan-app<code class="px-1.5 py-0.5 bg-slate-100 text-indigo-700 font-mono text-[12px] rounded border border-slate-200">, dan </code>excel-to-web-app<code class="px-1.5 py-0.5 bg-slate-100 text-indigo-700 font-mono text-[12px] rounded border border-slate-200">) dirancang murni berbasis HTML, CSS, dan JavaScript lokal (<em>Client-Side Engine</em>). Anda dapat membuka dan menjalankan sistem secara penuh di tengah gudang tanpa sinyal internet atau Wi-Fi.</p>
+
+<h3 class="text-base sm:text-lg font-bold text-indigo-900 mb-3 mt-6 flex items-center gap-2">Q2: "Apakah aman mematikan laptop tanpa menekan tombol simpan khusus?"</h3>
+<p class="text-slate-700 text-xs sm:text-sm leading-relaxed my-2.5">&gt; <strong class="font-bold text-slate-900">Jawaban:</strong> <strong class="font-bold text-slate-900">SANGAT AMAN.</strong> Setiap kali Anda selesai menginput nota masuk, mencatat retur, atau membagikan baju ke siswa, sistem secara otomatis mengeksekusi fungsi </code>saveAppState()<code class="px-1.5 py-0.5 bg-slate-100 text-indigo-700 font-mono text-[12px] rounded border border-slate-200"> ke penyimpanan permanen browser (</code>localStorage<code class="px-1.5 py-0.5 bg-slate-100 text-indigo-700 font-mono text-[12px] rounded border border-slate-200">). Anda dapat langsung menutup browser atau mematikan laptop kapan saja.</p>
+
+<h3 class="text-base sm:text-lg font-bold text-indigo-900 mb-3 mt-6 flex items-center gap-2">Q3: "Mengapa siswa tidak muncul saat dicari di menu penyerahan seragam?"</h3>
+<p class="text-slate-700 text-xs sm:text-sm leading-relaxed my-2.5">&gt; <strong class="font-bold text-slate-900">Pemeriksaan Cepat:</strong></p>
+<p class="text-slate-700 text-xs sm:text-sm leading-relaxed my-2.5">&gt; 1. Pastikan data calon siswa baru sudah ditarik dari SPMB (klik tombol <em>Tarik Siswa SPMB</em>).</p>
+<p class="text-slate-700 text-xs sm:text-sm leading-relaxed my-2.5">&gt; 2. Periksa filter status KPI di bagian atas: pastikan memilih <strong class="font-bold text-slate-900">Seluruh Siswa</strong> (bukan sedang terfilter di <em>Sudah Lengkap</em>).</p>
+<p class="text-slate-700 text-xs sm:text-sm leading-relaxed my-2.5">&gt; 3. Periksa ejaan nama atau gunakan pencarian nomor NIS.</p>
+
+<h3 class="text-base sm:text-lg font-bold text-indigo-900 mb-3 mt-6 flex items-center gap-2">Q4: "Bagaimana jika siswa ingin menukar ukuran seragam setelah dibawa pulang?"</h3>
+<p class="text-slate-700 text-xs sm:text-sm leading-relaxed my-2.5">&gt; <strong class="font-bold text-slate-900">Langkah Penukaran:</strong></p>
+<p class="text-slate-700 text-xs sm:text-sm leading-relaxed my-2.5">&gt; 1. Buka menu <strong class="font-bold text-slate-900">Status Siswa &amp; Seragam</strong>.</p>
+<p class="text-slate-700 text-xs sm:text-sm leading-relaxed my-2.5">&gt; 2. Cari nama siswa tersebut, lalu klik ukuran item yang ingin ditukar (misal pada kolom A1 tertulis </code>14<code class="px-1.5 py-0.5 bg-slate-100 text-indigo-700 font-mono text-[12px] rounded border border-slate-200">).</p>
+<p class="text-slate-700 text-xs sm:text-sm leading-relaxed my-2.5">&gt; 3. Jendela edit ukuran cepat (<em>Quick Edit</em>) akan terbuka.</p>
+<p class="text-slate-700 text-xs sm:text-sm leading-relaxed my-2.5">&gt; 4. Ubah nomor </code>14<code class="px-1.5 py-0.5 bg-slate-100 text-indigo-700 font-mono text-[12px] rounded border border-slate-200"> menjadi </code>15<code class="px-1.5 py-0.5 bg-slate-100 text-indigo-700 font-mono text-[12px] rounded border border-slate-200">.</p>
+<p class="text-slate-700 text-xs sm:text-sm leading-relaxed my-2.5">&gt; 5. Klik <strong class="font-bold text-slate-900"></code>Simpan Perubahan<code class="px-1.5 py-0.5 bg-slate-100 text-indigo-700 font-mono text-[12px] rounded border border-slate-200"></strong>. Stok ukuran 14 di gudang otomatis bertambah kembali 1 pcs, dan stok ukuran 15 otomatis terpotong 1 pcs.</p>
+
+<hr class="my-8 border-slate-200">
+
+<h3 class="text-base sm:text-lg font-bold text-indigo-900 mb-3 mt-6 flex items-center gap-2">PANDUAN RINGKAS PETUGAS GUDANG (TEMPEL DI MEJA LOGISTIK)</h3>
+</code>`<code class="px-1.5 py-0.5 bg-slate-100 text-indigo-700 font-mono text-[12px] rounded border border-slate-200">
+<p class="text-slate-700 text-xs sm:text-sm leading-relaxed my-2.5">┌────────────────────────────────────────────────────────────────────────┐</p>
+<p class="text-slate-700 text-xs sm:text-sm leading-relaxed my-2.5">│               CHECKLIST 3 MENIT PETUGAS LOGISTIK SERAGAM               │</p>
+<p class="text-slate-700 text-xs sm:text-sm leading-relaxed my-2.5">├────────────────────────────────────────────────────────────────────────┤</p>
+<p class="text-slate-700 text-xs sm:text-sm leading-relaxed my-2.5">│ 1. [PAGI]      Buka Browser Chrome -&gt; Buka Sistem Seragam              │</p>
+<p class="text-slate-700 text-xs sm:text-sm leading-relaxed my-2.5">│ 2. [SINKRON]   Klik "Tarik Siswa SPMB" -&gt; Upload File JSON dari SPMB   │</p>
+<p class="text-slate-700 text-xs sm:text-sm leading-relaxed my-2.5">│ 3. [LAYANI]    Cari Nama Siswa -&gt; Cek Status Lunas -&gt; Klik Serah Baju  │</p>
+<p class="text-slate-700 text-xs sm:text-sm leading-relaxed my-2.5">│ 4. [CETAK]     Pilih Siswa di Menu Cetak -&gt; Print Kwitansi Tanda Terima│</p>
+<p class="text-slate-700 text-xs sm:text-sm leading-relaxed my-2.5">│ 5. [SORE]      Klik "Kirim ke SPMB" -&gt; Kirim File Hasil ke Tim SPMB    │</p>
+<p class="text-slate-700 text-xs sm:text-sm leading-relaxed my-2.5">│ 6. [SELESAI]   Tutup Browser. Data otomatis aman 100%!                 │</p>
+<p class="text-slate-700 text-xs sm:text-sm leading-relaxed my-2.5">└────────────────────────────────────────────────────────────────────────┘</p>
+</code>``
+
+<hr class="my-8 border-slate-200">
+<em>Buku Panduan ini disusun secara resmi oleh Tim Pengembang Sistem Informasi Sekolah SMK Muhammadiyah Denpasar untuk menjamin tata kelola operasional logistik seragam yang akuntabel, transparan, dan modern.</em>
+
+    </div>
+
+    <!-- Footer Document -->
+    <div class="mt-12 pt-6 border-t border-slate-200 flex flex-wrap items-center justify-between text-xs text-slate-400">
+      <span>SMK Muhammadiyah Denpasar — Tahun Ajaran 2026/2027</span>
+      <span>Dokumen Resmi Tata Kelola Sistem Informasi Sekolah</span>
+    </div>
+  </main>
+
+  <script>
+    if (window.lucide) lucide.createIcons();
+  </script>
+</body>
+</html>

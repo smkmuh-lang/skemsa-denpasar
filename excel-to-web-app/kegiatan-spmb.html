@@ -1,0 +1,925 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RAB Kegiatan SPMB &amp; Honor Visit (Goes to School / Fortasi) — SMK Muhammadiyah Denpasar</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; background: #f8fafc; color: #0f172a; }
+    .font-mono-num { font-variant-numeric: tabular-nums; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #fff !important; }
+      .print-card { border: 1px solid #cbd5e1 !important; box-shadow: none !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen pb-12">
+
+  <!-- TOP NAVBAR -->
+  <header class="no-print bg-slate-900 text-white border-b border-slate-800 sticky top-0 z-30 shadow-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-amber-500 text-slate-950 font-black flex items-center justify-center text-sm shadow">
+          RAB
+        </div>
+        <div>
+          <h1 class="text-sm sm:text-base font-black tracking-tight">Aplikasi Terpisah: RAB Kegiatan SPMB &amp; Honor Visit</h1>
+          <p class="text-[11px] text-slate-300">Goes to School, Fortasi, Roadshow &amp; Event — Terhubung Langsung ke Kas SPMB</p>
+        </div>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <button onclick="exportKegiatanJson()" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 rounded-xl text-xs font-bold transition">
+          Ekspor JSON
+        </button>
+        <label class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 rounded-xl text-xs font-bold transition cursor-pointer">
+          Impor JSON
+          <input type="file" accept=".json" onchange="importKegiatanJson(event)" class="hidden">
+        </label>
+        <button onclick="window.print()" class="px-3.5 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold transition">
+          Cetak RAB (A4)
+        </button>
+        <a href="index.html" class="px-3.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold transition">
+          &larr; Kembali ke Aplikasi Utama SPMB
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 pt-6 space-y-6">
+
+    <!-- 4 KARTU STATUS KAS SPMB & RAB KEGIATAN -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs print-card">
+        <span class="text-[10px] font-bold uppercase text-slate-500 block mb-1">Saldo Kas Riil SPMB (Saat Ini)</span>
+        <div id="kasRiilDisplay" class="text-xl font-black text-blue-700 font-mono-num">Rp 0</div>
+        <span class="text-[10px] text-slate-400">Sumber: Kas Masuk Siswa + Lain &minus; Pengeluaran SPMB</span>
+      </div>
+      <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs print-card">
+        <span class="text-[10px] font-bold uppercase text-slate-500 block mb-1">Saldo Kas Bebas (Netto Hutang HPP)</span>
+        <div id="kasBebasDisplay" class="text-xl font-black text-emerald-700 font-mono-num">Rp 0</div>
+        <span class="text-[10px] text-slate-400">Setelah menyisihkan cadangan HPP vendor seragam</span>
+      </div>
+      <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs print-card">
+        <span class="text-[10px] font-bold uppercase text-slate-500 block mb-1">Total RAB Semua Kegiatan</span>
+        <div id="totalRabAllDisplay" class="text-xl font-black text-amber-700 font-mono-num">Rp 0</div>
+        <span id="totalKegiatanCountLabel" class="text-[10px] text-slate-400">0 Kegiatan terdaftar</span>
+      </div>
+      <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs print-card">
+        <span class="text-[10px] font-bold uppercase text-slate-500 block mb-1">Sudah Diposting ke Kas SPMB</span>
+        <div id="totalPostedDisplay" class="text-xl font-black text-rose-700 font-mono-num">Rp 0</div>
+        <span class="text-[10px] text-slate-400">Otomatis memotong Saldo Kas SPMB</span>
+      </div>
+    </section>
+
+    <!-- PILIH KEGIATAN / TAMBAH KEGIATAN BARU -->
+    <section class="no-print bg-white p-4 rounded-2xl border border-slate-200 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-3">
+      <div class="flex flex-wrap items-center gap-2 flex-1">
+        <span class="text-xs font-bold text-slate-700">Pilih Kegiatan:</span>
+        <select id="kegiatanSelect" onchange="onSelectKegiatan(this.value)" class="px-3 py-2 border border-slate-300 rounded-xl text-xs font-bold text-slate-900 bg-slate-50 min-w-[260px]"></select>
+        <button onclick="addNewKegiatan()" class="px-3.5 py-2 bg-amber-600 hover:bg-amber-700 text-white rounded-xl text-xs font-bold transition">
+          + Tambah Kegiatan Baru
+        </button>
+        <button onclick="deleteCurrentKegiatan()" class="px-3 py-2 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 rounded-xl text-xs font-bold transition">
+          Hapus Kegiatan Ini
+        </button>
+      </div>
+      <div id="postedStatusBadge" class="text-xs font-bold"></div>
+    </section>
+
+    <!-- DETAIL KEGIATAN AKTIF -->
+    <section id="kegiatanDetailContainer" class="space-y-6">
+      <!-- INFO KEGIATAN -->
+      <div class="bg-white p-5 rounded-3xl border border-slate-200 shadow-xs print-card space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
+          <div>
+            <h2 class="text-sm font-black uppercase tracking-wider text-slate-900">1. Identitas &amp; Jadwal Kegiatan SPMB</h2>
+            <p class="text-xs text-slate-500">Atur nama kegiatan, jenis (Goes to School / Fortasi / Promosi), tanggal, dan lokasi/target.</p>
+          </div>
+          <span id="printSyncBadge" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-700">Draft RAB</span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 text-xs">
+          <div>
+            <label class="block font-bold text-slate-600 mb-1">Nama Kegiatan</label>
+            <input type="text" id="kegNama" oninput="updateKegiatanMeta('nama', this.value)" class="w-full px-3 py-2 border border-slate-300 rounded-xl font-bold text-slate-900">
+          </div>
+          <div>
+            <label class="block font-bold text-slate-600 mb-1">Jenis &amp; Pos Kas SPMB</label>
+            <select id="kegJenis" onchange="updateKegiatanMeta('jenis', this.value)" class="w-full px-3 py-2 border border-slate-300 rounded-xl font-semibold text-slate-900">
+              <option value="Goes to School">Goes to School / Safari SMP</option>
+              <option value="Fortasi">Fortasi / MPLS Siswa Baru</option>
+              <option value="Event Promosi">Event Promosi / Lomba</option>
+              <option value="Operasional Lain">Operasional Kegiatan SPMB Lain</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-bold text-slate-600 mb-1">Tanggal Pelaksanaan</label>
+            <input type="date" id="kegTanggal" onchange="updateKegiatanMeta('tanggal', this.value)" class="w-full px-3 py-2 border border-slate-300 rounded-xl font-semibold text-slate-900">
+          </div>
+          <div>
+            <label class="block font-bold text-slate-600 mb-1">Target Lokasi / Sekolah</label>
+            <input type="text" id="kegLokasi" oninput="updateKegiatanMeta('lokasi', this.value)" placeholder="Contoh: 5 SMP Muhammadiyah & Negeri" class="w-full px-3 py-2 border border-slate-300 rounded-xl font-medium text-slate-900">
+          </div>
+          <div>
+            <label class="block font-bold text-indigo-700 mb-1">Status Persetujuan RAB</label>
+            <select id="kegStatusApproval" onchange="updateKegiatanMeta('statusApproval', this.value)" class="w-full px-3 py-2 border border-indigo-300 bg-indigo-50/50 rounded-xl font-bold text-indigo-950">
+              <option value="Draft">Draft (Menunggu Persetujuan)</option>
+              <option value="Disetujui">Disetujui (Siap Cair/Posting)</option>
+              <option value="Selesai">Selesai / LPJ</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. PERHITUNGAN HONOR / UANG VISIT GURU & SISWA PER VISIT -->
+      <div class="bg-white p-5 rounded-3xl border border-slate-200 shadow-xs print-card space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-100">
+          <div>
+            <h2 class="text-sm font-black uppercase tracking-wider text-indigo-900">2. Perhitungan Honor / Transport Guru &amp; Siswa Per Visit</h2>
+            <p class="text-xs text-slate-500">Hitung otomatis biaya per visit untuk Guru Pendamping dan Siswa Duta Promosi / OSIS yang bertugas.</p>
+          </div>
+          <div class="no-print flex flex-wrap items-center gap-2">
+            <button onclick="toggleBatchPersonilPanel()" class="px-3 py-1.5 bg-amber-500 hover:bg-amber-600 text-slate-950 rounded-xl text-xs font-black transition">Pilih / Tambah Banyak Nama</button>
+            <button onclick="addPersonil('Guru')" class="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold transition">+ Tambah Guru</button>
+            <button onclick="addPersonil('Siswa')" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold transition">+ Tambah Siswa</button>
+          </div>
+        </div>
+
+        <!-- PANEL PILIH / TAMBAH BANYAK NAMA GURU & SISWA -->
+        <div id="panelBatchPersonil" class="no-print hidden p-4 bg-slate-50 border border-slate-200 rounded-2xl space-y-4 text-xs">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-2">
+            <div>
+              <h3 class="font-black text-slate-900 uppercase tracking-wide">Daftar Master &amp; Input Cepat Nama Guru &amp; Siswa Bertugas</h3>
+              <p class="text-[11px] text-slate-500">Centang nama dari Master Tim, atau ketik banyak nama sekaligus (1 nama per baris) lalu klik masukkan.</p>
+            </div>
+            <button onclick="toggleBatchPersonilPanel()" class="text-slate-500 hover:text-slate-800 font-bold px-2 py-1">Tutup &times;</button>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <div class="bg-white p-3 rounded-xl border border-indigo-200 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="font-black text-indigo-900">Master Nama Guru</span>
+                <button onclick="selectAllMasterByRole('Guru', true)" class="text-[11px] text-indigo-600 font-bold underline">Pilih Semua</button>
+              </div>
+              <div id="masterGuruChecklist" class="max-h-36 overflow-y-auto space-y-1 text-xs"></div>
+              <textarea id="batchGuruNames" rows="2" placeholder="Tambah banyak nama guru (1 nama per baris)..." class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg text-xs"></textarea>
+            </div>
+
+            <div class="bg-white p-3 rounded-xl border border-emerald-200 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="font-black text-emerald-900">Master Nama Siswa (OSIS / IPM / Duta)</span>
+                <button onclick="selectAllMasterByRole('Siswa', true)" class="text-[11px] text-emerald-600 font-bold underline">Pilih Semua</button>
+              </div>
+              <div id="masterSiswaChecklist" class="max-h-36 overflow-y-auto space-y-1 text-xs"></div>
+              <textarea id="batchSiswaNames" rows="2" placeholder="Tambah banyak nama siswa (1 nama per baris)..." class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg text-xs"></textarea>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-end gap-2">
+            <button onclick="applyBatchPersonilToKegiatan()" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold transition shadow-xs">
+              Simpan ke Master &amp; Masukkan ke Daftar Bertugas
+            </button>
+          </div>
+        </div>
+        <datalist id="masterPersonilDatalist"></datalist>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-indigo-50/60 p-3.5 rounded-2xl border border-indigo-100 text-xs">
+          <div>
+            <label class="block font-bold text-indigo-900 mb-1">Jumlah Visit / Hari Default</label>
+            <input type="number" min="1" step="1" id="kegJmlVisit" oninput="updateKegiatanMeta('jmlVisit', this.value)" class="w-full px-3 py-1.5 border border-indigo-300 rounded-xl bg-white font-mono-num font-bold text-indigo-900">
+          </div>
+          <div>
+            <label class="block font-bold text-indigo-900 mb-1">Tarif Standar Guru / Visit (Rp)</label>
+            <input type="number" min="0" step="5000" id="kegTarifGuru" oninput="updateKegiatanMeta('tarifGuru', this.value)" class="w-full px-3 py-1.5 border border-indigo-300 rounded-xl bg-white font-mono-num font-bold text-indigo-900">
+          </div>
+          <div>
+            <label class="block font-bold text-emerald-900 mb-1">Tarif Standar Siswa / Visit (Rp)</label>
+            <input type="number" min="0" step="5000" id="kegTarifSiswa" oninput="updateKegiatanMeta('tarifSiswa', this.value)" class="w-full px-3 py-1.5 border border-emerald-300 rounded-xl bg-white font-mono-num font-bold text-emerald-900">
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs text-left">
+            <thead>
+              <tr class="bg-slate-50 border-b border-slate-200 text-slate-600 font-bold uppercase text-[10px]">
+                <th class="py-2.5 px-2 text-center w-10">No</th>
+                <th class="py-2.5 px-3">Nama Guru / Siswa Bertugas</th>
+                <th class="py-2.5 px-2 text-center w-24">Peran</th>
+                <th class="py-2.5 px-2 text-center w-24">Jml Visit</th>
+                <th class="py-2.5 px-3 text-right w-32">Tarif / Visit (Rp)</th>
+                <th class="py-2.5 px-3 text-right w-32 font-black text-indigo-800">Total Honor (Rp)</th>
+                <th class="py-2.5 px-2 text-center w-28">Status Bayar</th>
+                <th class="no-print py-2.5 px-2 text-center w-16">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="personilTableBody" class="divide-y divide-slate-100"></tbody>
+            <tfoot id="personilTableFoot" class="bg-slate-50 font-bold border-t border-slate-200"></tfoot>
+          </table>
+        </div>
+      </div>
+
+      <!-- 3. RAB & REALISASI PENGELUARAN KEGIATAN -->
+      <div class="bg-white p-5 rounded-3xl border border-slate-200 shadow-xs print-card space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-100">
+          <div>
+            <h2 class="text-sm font-black uppercase tracking-wider text-amber-900">3. Rincian Item RAB &amp; Pengeluaran Kegiatan</h2>
+            <p class="text-xs text-slate-500">Banner, brosur, konsumsi, transport kendaraan, merchandise, perlengkapan Fortasi, dll.</p>
+          </div>
+          <button onclick="addRabItem()" class="no-print px-3 py-1.5 bg-amber-600 hover:bg-amber-700 text-white rounded-xl text-xs font-bold transition">+ Tambah Item RAB</button>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs text-left">
+            <thead>
+              <tr class="bg-slate-50 border-b border-slate-200 text-slate-600 font-bold uppercase text-[10px]">
+                <th class="py-2.5 px-2 text-center w-10">No</th>
+                <th class="py-2.5 px-3">Uraian Pengeluaran</th>
+                <th class="py-2.5 px-2 text-center w-20">Qty</th>
+                <th class="py-2.5 px-2 text-center w-24">Satuan</th>
+                <th class="py-2.5 px-3 text-right w-32">Harga Satuan (Rp)</th>
+                <th class="py-2.5 px-3 text-right w-32 font-black text-amber-800">Subtotal RAB (Rp)</th>
+                <th class="py-2.5 px-3 text-right w-32 font-bold text-rose-700">Realisasi (Rp)</th>
+                <th class="no-print py-2.5 px-2 text-center w-16">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="rabItemsTableBody" class="divide-y divide-slate-100"></tbody>
+            <tfoot id="rabItemsTableFoot" class="bg-slate-50 font-bold border-t border-slate-200"></tfoot>
+          </table>
+        </div>
+      </div>
+
+      <!-- 4. REKAP TOTAL & POSTING KE KAS SPMB -->
+      <div class="bg-gradient-to-r from-slate-900 to-indigo-950 text-white p-5 rounded-3xl shadow-md space-y-4">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 flex-1">
+            <div>
+              <span class="text-[10px] uppercase text-slate-300 font-bold block">Total Honor Guru</span>
+              <strong id="recapGuruDisplay" class="text-base font-black font-mono-num text-indigo-300">Rp 0</strong>
+            </div>
+            <div>
+              <span class="text-[10px] uppercase text-slate-300 font-bold block">Total Uang Siswa</span>
+              <strong id="recapSiswaDisplay" class="text-base font-black font-mono-num text-emerald-300">Rp 0</strong>
+            </div>
+            <div>
+              <span class="text-[10px] uppercase text-slate-300 font-bold block">Total Item RAB / Realisasi</span>
+              <strong id="recapItemDisplay" class="text-base font-black font-mono-num text-amber-300">Rp 0</strong>
+            </div>
+            <div>
+              <span class="text-[10px] uppercase text-slate-300 font-bold block">Grand Total Dana Kegiatan</span>
+              <strong id="recapGrandTotalDisplay" class="text-lg font-black font-mono-num text-white">Rp 0</strong>
+            </div>
+          </div>
+
+          <div class="no-print flex flex-wrap items-center gap-2 shrink-0">
+            <button id="btnPostKas" onclick="postKegiatanToKasSpmb()" class="px-4 py-2.5 bg-emerald-500 hover:bg-emerald-600 text-slate-950 rounded-xl text-xs font-black shadow transition">
+              Posting / Sinkron ke Kas Pengeluaran SPMB
+            </button>
+            <button onclick="unpostKegiatanFromKasSpmb()" id="btnUnpostKas" class="hidden px-3.5 py-2.5 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-bold transition">
+              Batalkan dari Kas SPMB
+            </button>
+          </div>
+        </div>
+        <div class="text-[11px] text-slate-300 border-t border-white/10 pt-2.5 flex flex-wrap items-center justify-between gap-2">
+          <span>Estimasi Sisa Saldo Kas Riil SPMB Setelah Kegiatan Ini: <strong id="recapSisaKasDisplay" class="font-mono-num text-white">Rp 0</strong></span>
+          <span class="text-slate-400">Menekan "Posting / Sinkron" akan mencatat atau memperbarui pengeluaran resmi di Aplikasi Utama SPMB tanpa duplikasi.</span>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    const KEGIATAN_STORAGE_KEY = 'smkm_kegiatan_spmb_list';
+
+    const defaultKegiatanList = [
+      {
+        id: 'KEG-GTS-2026',
+        nama: 'Goes to School — Safari SMP Gelombang 1',
+        jenis: 'Goes to School',
+        tanggal: new Date().toISOString().slice(0, 10),
+        lokasi: '5 SMP Negeri & Muhammadiyah Denpasar',
+        jmlVisit: 5,
+        tarifGuru: 50000,
+        tarifSiswa: 25000,
+        personil: [
+          { nama: 'Koordinator Tim Guru 1', peran: 'Guru', visit: 5, tarif: 50000, paid: false },
+          { nama: 'Guru Pendamping 2', peran: 'Guru', visit: 5, tarif: 50000, paid: false },
+          { nama: 'Siswa Duta Promosi 1 (OSIS)', peran: 'Siswa', visit: 5, tarif: 25000, paid: false },
+          { nama: 'Siswa Duta Promosi 2 (OSIS)', peran: 'Siswa', visit: 5, tarif: 25000, paid: false }
+        ],
+        rabItems: [
+          { uraian: 'BBM & Transportasi Mobil Sekolah', qty: 5, satuan: 'Visit', harga: 100000, realisasi: 0 },
+          { uraian: 'Konsumsi Tim Guru & Siswa', qty: 20, satuan: 'Kotak', harga: 20000, realisasi: 0 },
+          { uraian: 'Brosur & Map SPMB', qty: 250, satuan: 'Lembar', harga: 1500, realisasi: 0 }
+        ]
+      },
+      {
+        id: 'KEG-FORTASI-2026',
+        nama: 'Fortasi / MPLS Siswa Baru 2026/2027',
+        jenis: 'Fortasi',
+        tanggal: new Date().toISOString().slice(0, 10),
+        lokasi: 'Kampus SMK Muhammadiyah Denpasar',
+        jmlVisit: 3,
+        tarifGuru: 75000,
+        tarifSiswa: 30000,
+        personil: [
+          { nama: 'Panitia Guru Fortasi 1', peran: 'Guru', visit: 3, tarif: 75000, paid: false },
+          { nama: 'Panitia IPM / OSIS 1', peran: 'Siswa', visit: 3, tarif: 30000, paid: false }
+        ],
+        rabItems: [
+          { uraian: 'Spanduk & Dekorasi Fortasi', qty: 2, satuan: 'Pcs', harga: 250000, realisasi: 0 },
+          { uraian: 'Konsumsi Pemateri & Panitia (3 Hari)', qty: 60, satuan: 'Porsi', harga: 20000, realisasi: 0 },
+          { uraian: 'Name Tag & Alat Tulis Peserta', qty: 100, satuan: 'Paket', harga: 10000, realisasi: 0 }
+        ]
+      }
+    ];
+
+    let kegiatanList = [];
+    let activeKegiatanId = '';
+
+    function formatRupiah(num) {
+      const n = Math.round(Number(num) || 0);
+      return (n < 0 ? '-Rp ' : 'Rp ') + Math.abs(n).toLocaleString('id-ID');
+    }
+
+    function readJsonStorage(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch (e) { return fallback; }
+    }
+
+    function loadKegiatanList() {
+      const saved = readJsonStorage(KEGIATAN_STORAGE_KEY, null);
+      if (Array.isArray(saved) && saved.length > 0) {
+        kegiatanList = saved;
+      } else {
+        kegiatanList = JSON.parse(JSON.stringify(defaultKegiatanList));
+        saveKegiatanList();
+      }
+      if (!activeKegiatanId || !kegiatanList.some(k => k.id === activeKegiatanId)) {
+        activeKegiatanId = kegiatanList[0].id;
+      }
+    }
+
+    function saveKegiatanList() {
+      try { localStorage.setItem(KEGIATAN_STORAGE_KEY, JSON.stringify(kegiatanList)); } catch (e) {}
+    }
+
+    function getActiveKegiatan() {
+      return kegiatanList.find(k => k.id === activeKegiatanId) || kegiatanList[0];
+    }
+
+    function computeKegiatanTotals(k) {
+      let honorGuru = 0, honorSiswa = 0, guruCount = 0, siswaCount = 0;
+      (k.personil || []).forEach(p => {
+        const sub = (parseInt(p.visit) || 0) * (parseFloat(p.tarif) || 0);
+        if (p.peran === 'Siswa') {
+          honorSiswa += sub;
+          siswaCount++;
+        } else {
+          honorGuru += sub;
+          guruCount++;
+        }
+      });
+      let totalRabItem = 0, totalRealisasiItem = 0;
+      (k.rabItems || []).forEach(it => {
+        const subRab = (parseFloat(it.qty) || 0) * (parseFloat(it.harga) || 0);
+        const real = parseFloat(it.realisasi) || 0;
+        totalRabItem += subRab;
+        totalRealisasiItem += real > 0 ? real : subRab;
+      });
+      const grandTotalRab = honorGuru + honorSiswa + totalRabItem;
+      const grandTotalRealisasi = honorGuru + honorSiswa + totalRealisasiItem;
+      return { honorGuru, honorSiswa, guruCount, siswaCount, totalRabItem, totalRealisasiItem, grandTotalRab, grandTotalRealisasi };
+    }
+
+    function computeKasSpmbSummary() {
+      const students = readJsonStorage('smkm_spmb_students_data', []);
+      const pemasukanLain = readJsonStorage('smkm_spmb_pemasukan_lain', []);
+      const pengeluaran = readJsonStorage('smkm_spmb_pengeluaran', []);
+      const seragamOrders = readJsonStorage('smkm_seragam_orders', []);
+
+      let bayarSiswa = 0;
+      (Array.isArray(students) ? students : []).forEach(s => {
+        if (s.statusSiswa === 'mundur') return;
+        bayarSiswa += (Number(s.pemb1) || 0) + (Number(s.pemb2) || 0) + (Number(s.pemb3) || 0);
+      });
+      let masukLain = 0;
+      (Array.isArray(pemasukanLain) ? pemasukanLain : []).forEach(p => {
+        masukLain += (parseFloat(p.nominal) || 0);
+      });
+      let keluarTotal = 0, bayarVendorSeragam = 0;
+      (Array.isArray(pengeluaran) ? pengeluaran : []).forEach(it => {
+        const nom = parseFloat(it.nominal) || 0;
+        keluarTotal += nom;
+        if (/vendor\s*seragam/i.test(it.kat || '') || String(it.noRo || '').startsWith('NOTA-')) {
+          bayarVendorSeragam += nom;
+        }
+      });
+      let totalHppSeragam = 0;
+      (Array.isArray(seragamOrders) ? seragamOrders : []).forEach(s => {
+        totalHppSeragam += (parseFloat(s.totalHpp) || 0);
+      });
+
+      const saldoKasRiil = (bayarSiswa + masukLain) - keluarTotal;
+      const sisaHutangHpp = Math.max(0, totalHppSeragam - bayarVendorSeragam);
+      const saldoKasBebas = saldoKasRiil - sisaHutangHpp;
+      return { saldoKasRiil, saldoKasBebas, pengeluaran };
+    }
+
+    function renderAll() {
+      const kas = computeKasSpmbSummary();
+      document.getElementById('kasRiilDisplay').textContent = formatRupiah(kas.saldoKasRiil);
+      document.getElementById('kasBebasDisplay').textContent = formatRupiah(kas.saldoKasBebas);
+
+      let totalAllRab = 0, totalPosted = 0;
+      kegiatanList.forEach(k => {
+        totalAllRab += computeKegiatanTotals(k).grandTotalRab;
+      });
+      kas.pengeluaran.forEach(p => {
+        if (p.kegiatanId) totalPosted += (parseFloat(p.nominal) || 0);
+      });
+      document.getElementById('totalRabAllDisplay').textContent = formatRupiah(totalAllRab);
+      document.getElementById('totalKegiatanCountLabel').textContent = `${kegiatanList.length} Kegiatan terdaftar`;
+      document.getElementById('totalPostedDisplay').textContent = formatRupiah(totalPosted);
+
+      const sel = document.getElementById('kegiatanSelect');
+      sel.innerHTML = kegiatanList.map(k => `<option value="${k.id}" ${k.id === activeKegiatanId ? 'selected' : ''}>${k.nama} (${k.jenis})</option>`).join('');
+
+      const k = getActiveKegiatan();
+      if (!k) return;
+
+      document.getElementById('kegNama').value = k.nama || '';
+      document.getElementById('kegJenis').value = k.jenis || 'Goes to School';
+      document.getElementById('kegTanggal').value = k.tanggal || '';
+      document.getElementById('kegLokasi').value = k.lokasi || '';
+      const statusApp = k.statusApproval || 'Draft';
+      const selStatusApp = document.getElementById('kegStatusApproval');
+      if (selStatusApp) selStatusApp.value = statusApp;
+      document.getElementById('kegJmlVisit').value = k.jmlVisit || 1;
+      document.getElementById('kegTarifGuru').value = k.tarifGuru || 0;
+      document.getElementById('kegTarifSiswa').value = k.tarifSiswa || 0;
+
+      const postedEntry = kas.pengeluaran.find(p => p.kegiatanId === k.id);
+      const badgeEl = document.getElementById('postedStatusBadge');
+      const printBadge = document.getElementById('printSyncBadge');
+      const btnUnpost = document.getElementById('btnUnpostKas');
+      const btnPostKas = document.getElementById('btnPostKas');
+      if (postedEntry) {
+        badgeEl.innerHTML = `<span class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200">${statusApp} &bull; Tercatat di Kas SPMB: ${formatRupiah(postedEntry.nominal)}</span>`;
+        printBadge.textContent = `${statusApp} • Tercatat di Kas SPMB (${formatRupiah(postedEntry.nominal)})`;
+        printBadge.className = 'text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800';
+        btnUnpost.classList.remove('hidden');
+        if (btnPostKas) btnPostKas.className = 'px-4 py-2.5 bg-emerald-500 hover:bg-emerald-600 text-slate-950 rounded-xl text-xs font-black shadow transition';
+      } else if (statusApp === 'Draft') {
+        badgeEl.innerHTML = `<span class="px-3 py-1 rounded-full bg-slate-200 text-slate-700 border border-slate-300">Draft RAB (Belum Disetujui)</span>`;
+        printBadge.textContent = 'Draft RAB (Menunggu Persetujuan)';
+        printBadge.className = 'text-[11px] font-bold px-2.5 py-1 rounded-full bg-slate-200 text-slate-700';
+        btnUnpost.classList.add('hidden');
+        if (btnPostKas) btnPostKas.className = 'px-4 py-2.5 bg-slate-600 hover:bg-slate-500 text-slate-200 rounded-xl text-xs font-bold shadow transition';
+      } else {
+        badgeEl.innerHTML = `<span class="px-3 py-1 rounded-full bg-amber-100 text-amber-800 border border-amber-200">${statusApp} &bull; Siap Diposting ke Kas SPMB</span>`;
+        printBadge.textContent = `${statusApp} (Siap Posting Kas)`;
+        printBadge.className = 'text-[11px] font-bold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800';
+        btnUnpost.classList.add('hidden');
+        if (btnPostKas) btnPostKas.className = 'px-4 py-2.5 bg-emerald-500 hover:bg-emerald-600 text-slate-950 rounded-xl text-xs font-black shadow transition';
+      }
+
+      renderPersonilTable(k);
+      renderRabItemsTable(k);
+      renderRecap(k, kas, postedEntry);
+    }
+
+    function renderPersonilTable(k) {
+      const tbody = document.getElementById('personilTableBody');
+      const tfoot = document.getElementById('personilTableFoot');
+      let sumHonor = 0, guruCount = 0, siswaCount = 0, guruHonor = 0, siswaHonor = 0;
+      tbody.innerHTML = (k.personil || []).map((p, idx) => {
+        const sub = (parseInt(p.visit) || 0) * (parseFloat(p.tarif) || 0);
+        sumHonor += sub;
+        if (p.peran === 'Siswa') { siswaCount++; siswaHonor += sub; }
+        else { guruCount++; guruHonor += sub; }
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="py-2 px-2 text-center text-slate-400 font-mono">${idx + 1}</td>
+            <td class="py-2 px-3">
+              <input type="text" list="masterPersonilDatalist" value="${(p.nama || '').replace(/"/g, '&quot;')}" oninput="updatePersonil(${idx}, 'nama', this.value)" placeholder="Ketik atau pilih nama..." class="w-full px-2 py-1 border border-slate-300 rounded-lg font-bold text-slate-900">
+            </td>
+            <td class="py-2 px-2 text-center">
+              <select onchange="updatePersonil(${idx}, 'peran', this.value)" class="px-2 py-1 border border-slate-300 rounded-lg font-bold ${p.peran === 'Siswa' ? 'text-emerald-700 bg-emerald-50' : 'text-indigo-700 bg-indigo-50'}">
+                <option value="Guru" ${p.peran === 'Guru' ? 'selected' : ''}>Guru</option>
+                <option value="Siswa" ${p.peran === 'Siswa' ? 'selected' : ''}>Siswa</option>
+              </select>
+            </td>
+            <td class="py-2 px-2 text-center">
+              <input type="number" min="0" step="1" value="${p.visit || 0}" oninput="updatePersonil(${idx}, 'visit', this.value)" class="w-16 text-center px-1.5 py-1 border border-slate-300 rounded-lg font-mono-num font-bold">
+            </td>
+            <td class="py-2 px-3 text-right">
+              <input type="number" min="0" step="5000" value="${p.tarif || 0}" oninput="updatePersonil(${idx}, 'tarif', this.value)" class="w-28 text-right px-2 py-1 border border-slate-300 rounded-lg font-mono-num font-bold">
+            </td>
+            <td class="py-2 px-3 text-right font-mono-num font-black text-indigo-800">${formatRupiah(sub)}</td>
+            <td class="py-2 px-2 text-center">
+              <button onclick="togglePersonilPaid(${idx})" class="px-2.5 py-1 rounded-lg text-[10px] font-bold ${p.paid ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-600'}">
+                ${p.paid ? 'Sudah Dibayar' : 'Belum'}
+              </button>
+            </td>
+            <td class="no-print py-2 px-2 text-center">
+              <button onclick="deletePersonil(${idx})" class="text-rose-500 hover:text-rose-700 font-bold text-xs">Hapus</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+      tfoot.innerHTML = `
+        <tr>
+          <td colspan="5" class="py-2.5 px-3 text-right text-[11px] text-slate-600">
+            Guru: <strong class="text-indigo-800">${guruCount} org (${formatRupiah(guruHonor)})</strong> &bull;
+            Siswa: <strong class="text-emerald-800">${siswaCount} org (${formatRupiah(siswaHonor)})</strong> &bull;
+            <span class="uppercase text-[10px]">Total Honor:</span>
+          </td>
+          <td class="py-2.5 px-3 text-right font-mono-num font-black text-indigo-900">${formatRupiah(sumHonor)}</td>
+          <td colspan="2"></td>
+        </tr>
+      `;
+    }
+
+    function renderRabItemsTable(k) {
+      const tbody = document.getElementById('rabItemsTableBody');
+      const tfoot = document.getElementById('rabItemsTableFoot');
+      let sumRab = 0, sumReal = 0;
+      tbody.innerHTML = (k.rabItems || []).map((it, idx) => {
+        const sub = (parseFloat(it.qty) || 0) * (parseFloat(it.harga) || 0);
+        const real = parseFloat(it.realisasi) || 0;
+        sumRab += sub;
+        sumReal += real > 0 ? real : sub;
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="py-2 px-2 text-center text-slate-400 font-mono">${idx + 1}</td>
+            <td class="py-2 px-3">
+              <input type="text" value="${(it.uraian || '').replace(/"/g, '&quot;')}" oninput="updateRabItem(${idx}, 'uraian', this.value)" class="w-full px-2 py-1 border border-slate-300 rounded-lg font-bold text-slate-900">
+            </td>
+            <td class="py-2 px-2 text-center">
+              <input type="number" min="0" step="1" value="${it.qty || 0}" oninput="updateRabItem(${idx}, 'qty', this.value)" class="w-16 text-center px-1.5 py-1 border border-slate-300 rounded-lg font-mono-num font-bold">
+            </td>
+            <td class="py-2 px-2 text-center">
+              <input type="text" value="${(it.satuan || '').replace(/"/g, '&quot;')}" oninput="updateRabItem(${idx}, 'satuan', this.value)" class="w-20 text-center px-1.5 py-1 border border-slate-300 rounded-lg">
+            </td>
+            <td class="py-2 px-3 text-right">
+              <input type="number" min="0" step="1000" value="${it.harga || 0}" oninput="updateRabItem(${idx}, 'harga', this.value)" class="w-28 text-right px-2 py-1 border border-slate-300 rounded-lg font-mono-num font-bold">
+            </td>
+            <td class="py-2 px-3 text-right font-mono-num font-black text-amber-800">${formatRupiah(sub)}</td>
+            <td class="py-2 px-3 text-right">
+              <input type="number" min="0" step="1000" value="${it.realisasi || 0}" oninput="updateRabItem(${idx}, 'realisasi', this.value)" placeholder="0 = ikut RAB" class="w-28 text-right px-2 py-1 border border-rose-200 rounded-lg font-mono-num font-bold text-rose-700">
+            </td>
+            <td class="no-print py-2 px-2 text-center">
+              <button onclick="deleteRabItem(${idx})" class="text-rose-500 hover:text-rose-700 font-bold text-xs">Hapus</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+      tfoot.innerHTML = `
+        <tr>
+          <td colspan="5" class="py-2.5 px-3 text-right uppercase text-[10px] text-slate-600">Total Item RAB vs Realisasi:</td>
+          <td class="py-2.5 px-3 text-right font-mono-num font-black text-amber-900">${formatRupiah(sumRab)}</td>
+          <td class="py-2.5 px-3 text-right font-mono-num font-black text-rose-700">${formatRupiah(sumReal)}</td>
+          <td class="no-print"></td>
+        </tr>
+      `;
+    }
+
+    function renderRecap(k, kas, postedEntry) {
+      const t = computeKegiatanTotals(k);
+      document.getElementById('recapGuruDisplay').textContent = `${formatRupiah(t.honorGuru)} (${t.guruCount} org)`;
+      document.getElementById('recapSiswaDisplay').textContent = `${formatRupiah(t.honorSiswa)} (${t.siswaCount} org)`;
+      document.getElementById('recapItemDisplay').textContent = formatRupiah(t.grandTotalRealisasi !== t.grandTotalRab ? t.totalRealisasiItem : t.totalRabItem);
+      document.getElementById('recapGrandTotalDisplay').textContent = formatRupiah(t.grandTotalRealisasi);
+
+      const alreadyInKas = postedEntry ? (parseFloat(postedEntry.nominal) || 0) : 0;
+      const delta = t.grandTotalRealisasi - alreadyInKas;
+      document.getElementById('recapSisaKasDisplay').textContent = formatRupiah(kas.saldoKasRiil - delta);
+    }
+
+    function onSelectKegiatan(id) {
+      activeKegiatanId = id;
+      renderAll();
+    }
+
+    function updateKegiatanMeta(field, val) {
+      const k = getActiveKegiatan();
+      if (!k) return;
+      if (field === 'jmlVisit' || field === 'tarifGuru' || field === 'tarifSiswa') {
+        k[field] = Math.max(0, parseFloat(val) || 0);
+      } else {
+        k[field] = val;
+      }
+      saveKegiatanList();
+      if (field === 'nama' || field === 'jenis' || field === 'statusApproval') renderAll();
+      else renderRecap(k, computeKasSpmbSummary(), computeKasSpmbSummary().pengeluaran.find(p => p.kegiatanId === k.id));
+    }
+
+    function addNewKegiatan() {
+      const nama = prompt('Nama Kegiatan Baru (contoh: Goes to School Tahap 2):', 'Kegiatan SPMB Baru');
+      if (!nama) return;
+      const id = 'KEG-' + Date.now();
+      kegiatanList.unshift({
+        id,
+        nama: nama.trim(),
+        jenis: 'Goes to School',
+        tanggal: new Date().toISOString().slice(0, 10),
+        lokasi: '',
+        jmlVisit: 1,
+        tarifGuru: 50000,
+        tarifSiswa: 25000,
+        personil: [],
+        rabItems: []
+      });
+      activeKegiatanId = id;
+      saveKegiatanList();
+      renderAll();
+    }
+
+    function deleteCurrentKegiatan() {
+      if (kegiatanList.length <= 1) return alert('Minimal harus ada 1 kegiatan.');
+      const k = getActiveKegiatan();
+      if (!confirm(`Hapus kegiatan "${k.nama}"?`)) return;
+      kegiatanList = kegiatanList.filter(x => x.id !== k.id);
+      activeKegiatanId = kegiatanList[0].id;
+      saveKegiatanList();
+      renderAll();
+    }
+
+    function addPersonil(peran) {
+      const k = getActiveKegiatan();
+      if (!k) return;
+      const tarif = peran === 'Siswa' ? (k.tarifSiswa || 25000) : (k.tarifGuru || 50000);
+      k.personil.push({ nama: `${peran} Bertugas`, peran, visit: k.jmlVisit || 1, tarif, paid: false });
+      saveKegiatanList();
+      renderAll();
+    }
+
+    function updatePersonil(idx, field, val) {
+      const k = getActiveKegiatan();
+      if (!k || !k.personil[idx]) return;
+      if (field === 'visit' || field === 'tarif') k.personil[idx][field] = Math.max(0, parseFloat(val) || 0);
+      else k.personil[idx][field] = val;
+      saveKegiatanList();
+      const kas = computeKasSpmbSummary();
+      renderRecap(k, kas, kas.pengeluaran.find(p => p.kegiatanId === k.id));
+    }
+
+    function togglePersonilPaid(idx) {
+      const k = getActiveKegiatan();
+      if (!k || !k.personil[idx]) return;
+      k.personil[idx].paid = !k.personil[idx].paid;
+      saveKegiatanList();
+      renderAll();
+    }
+
+    function deletePersonil(idx) {
+      const k = getActiveKegiatan();
+      if (!k) return;
+      k.personil.splice(idx, 1);
+      saveKegiatanList();
+      renderAll();
+    }
+
+    function addRabItem() {
+      const k = getActiveKegiatan();
+      if (!k) return;
+      k.rabItems.push({ uraian: 'Item Pengeluaran Baru', qty: 1, satuan: 'Paket', harga: 0, realisasi: 0 });
+      saveKegiatanList();
+      renderAll();
+    }
+
+    function updateRabItem(idx, field, val) {
+      const k = getActiveKegiatan();
+      if (!k || !k.rabItems[idx]) return;
+      if (field === 'qty' || field === 'harga' || field === 'realisasi') k.rabItems[idx][field] = Math.max(0, parseFloat(val) || 0);
+      else k.rabItems[idx][field] = val;
+      saveKegiatanList();
+      const kas = computeKasSpmbSummary();
+      renderRecap(k, kas, kas.pengeluaran.find(p => p.kegiatanId === k.id));
+    }
+
+    function deleteRabItem(idx) {
+      const k = getActiveKegiatan();
+      if (!k) return;
+      k.rabItems.splice(idx, 1);
+      saveKegiatanList();
+      renderAll();
+    }
+
+    function mapJenisToKasKategori(jenis) {
+      if (jenis === 'Goes to School') return 'Safari / Roadshow Sosialisasi SMP';
+      if (jenis === 'Fortasi' || jenis === 'Event Promosi') return 'Event Promosi & Lomba Siswa';
+      return 'Biaya Operasional Tak Terduga';
+    }
+
+    function postKegiatanToKasSpmb() {
+      const k = getActiveKegiatan();
+      if (!k) return;
+      if ((k.statusApproval || 'Draft') === 'Draft') {
+        alert('RAB masih berstatus "Draft". Ubah Status Persetujuan RAB menjadi "Disetujui" oleh Ketua SPMB terlebih dahulu sebelum mem-posting ke Kas SPMB!');
+        return;
+      }
+      const t = computeKegiatanTotals(k);
+      if (t.grandTotalRealisasi <= 0) return alert('Total dana kegiatan masih Rp 0. Isi RAB atau honor visit terlebih dahulu.');
+
+      const pengeluaran = readJsonStorage('smkm_spmb_pengeluaran', []);
+      const desc = `[RAB Kegiatan] ${k.nama} (${t.guruCount} Guru: ${formatRupiah(t.honorGuru)}, ${t.siswaCount} Siswa: ${formatRupiah(t.honorSiswa)}, Item RAB: ${formatRupiah(t.totalRealisasiItem)})`;
+      const kat = mapJenisToKasKategori(k.jenis);
+      const tgl = k.tanggal || new Date().toISOString().slice(0, 10);
+
+      const existingIdx = pengeluaran.findIndex(p => p.kegiatanId === k.id);
+      if (existingIdx !== -1) {
+        pengeluaran[existingIdx] = {
+          ...pengeluaran[existingIdx],
+          tgl, kat, desc,
+          nominal: t.grandTotalRealisasi,
+          verif: pengeluaran[existingIdx].verif || 'Kas Tunai Bendahara'
+        };
+      } else {
+        const newId = pengeluaran.length > 0 ? Math.max(...pengeluaran.map(p => Number(p.id) || 0)) + 1 : 1;
+        pengeluaran.unshift({
+          id: newId,
+          kegiatanId: k.id,
+          tgl, kat, desc,
+          nominal: t.grandTotalRealisasi,
+          verif: 'Kas Tunai Bendahara',
+          noRo: ''
+        });
+      }
+
+      try { localStorage.setItem('smkm_spmb_pengeluaran', JSON.stringify(pengeluaran)); } catch (e) {}
+      renderAll();
+      alert(`Berhasil! Dana "${k.nama}" sebesar ${formatRupiah(t.grandTotalRealisasi)} telah tercatat ke Kas Pengeluaran SPMB dan memotong Saldo Kas SPMB.`);
+    }
+
+    function unpostKegiatanFromKasSpmb() {
+      const k = getActiveKegiatan();
+      if (!k) return;
+      if (!confirm(`Batalkan pencatatan "${k.nama}" dari Kas Pengeluaran SPMB?`)) return;
+      let pengeluaran = readJsonStorage('smkm_spmb_pengeluaran', []);
+      pengeluaran = pengeluaran.filter(p => p.kegiatanId !== k.id);
+      try { localStorage.setItem('smkm_spmb_pengeluaran', JSON.stringify(pengeluaran)); } catch (e) {}
+      renderAll();
+    }
+
+    function exportKegiatanJson() {
+      const blob = new Blob([JSON.stringify(kegiatanList, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `RAB_Kegiatan_SPMB_${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+    }
+
+    function importKegiatanJson(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const data = JSON.parse(reader.result);
+          if (!Array.isArray(data)) throw new Error('Format JSON tidak valid');
+          kegiatanList = data;
+          activeKegiatanId = kegiatanList[0]?.id || '';
+          saveKegiatanList();
+          renderAll();
+          alert('Data RAB Kegiatan berhasil diimpor!');
+        } catch (err) {
+          alert('Gagal mengimpor file JSON: ' + err.message);
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    const MASTER_TIM_STORAGE_KEY = 'smkm_kegiatan_tim_master';
+
+    function loadMasterTim() {
+      const saved = readJsonStorage(MASTER_TIM_STORAGE_KEY, null);
+      if (saved && Array.isArray(saved.guru) && Array.isArray(saved.siswa)) return saved;
+      const initial = {
+        guru: ['Ronny Irvano (Ketua Panitia)', 'Koordinator Tim Guru 1', 'Guru Pendamping 2'],
+        siswa: ['Siswa Duta Promosi 1 (OSIS)', 'Siswa Duta Promosi 2 (OSIS)']
+      };
+      try { localStorage.setItem(MASTER_TIM_STORAGE_KEY, JSON.stringify(initial)); } catch (e) {}
+      return initial;
+    }
+
+    function saveMasterTim(tim) {
+      try { localStorage.setItem(MASTER_TIM_STORAGE_KEY, JSON.stringify(tim)); } catch (e) {}
+    }
+
+    function renderMasterTimUI() {
+      const tim = loadMasterTim();
+      const dl = document.getElementById('masterPersonilDatalist');
+      if (dl) {
+        dl.innerHTML = [...tim.guru, ...tim.siswa].map(n => `<option value="${n.replace(/"/g, '&quot;')}"></option>`).join('');
+      }
+      const guruBox = document.getElementById('masterGuruChecklist');
+      if (guruBox) {
+        guruBox.innerHTML = tim.guru.length === 0
+          ? '<span class="text-slate-400 italic">Belum ada master nama guru.</span>'
+          : tim.guru.map((n, i) => `
+              <div class="flex items-center justify-between gap-2 py-0.5">
+                <label class="flex items-center gap-2 cursor-pointer">
+                  <input type="checkbox" class="chk-master-guru accent-indigo-600" value="${n.replace(/"/g, '&quot;')}">
+                  <span class="font-semibold text-slate-800">${n}</span>
+                </label>
+                <button type="button" onclick="removeMasterTimName('guru', ${i})" class="text-[10px] text-rose-500 hover:text-rose-700">&times;</button>
+              </div>
+            `).join('');
+      }
+      const siswaBox = document.getElementById('masterSiswaChecklist');
+      if (siswaBox) {
+        siswaBox.innerHTML = tim.siswa.length === 0
+          ? '<span class="text-slate-400 italic">Belum ada master nama siswa.</span>'
+          : tim.siswa.map((n, i) => `
+              <div class="flex items-center justify-between gap-2 py-0.5">
+                <label class="flex items-center gap-2 cursor-pointer">
+                  <input type="checkbox" class="chk-master-siswa accent-emerald-600" value="${n.replace(/"/g, '&quot;')}">
+                  <span class="font-semibold text-slate-800">${n}</span>
+                </label>
+                <button type="button" onclick="removeMasterTimName('siswa', ${i})" class="text-[10px] text-rose-500 hover:text-rose-700">&times;</button>
+              </div>
+            `).join('');
+      }
+    }
+
+    function toggleBatchPersonilPanel() {
+      const panel = document.getElementById('panelBatchPersonil');
+      if (!panel) return;
+      panel.classList.toggle('hidden');
+      renderMasterTimUI();
+    }
+
+    function selectAllMasterByRole(role, checked) {
+      const cls = role === 'Siswa' ? '.chk-master-siswa' : '.chk-master-guru';
+      document.querySelectorAll(cls).forEach(el => { el.checked = checked; });
+    }
+
+    function removeMasterTimName(roleKey, idx) {
+      const tim = loadMasterTim();
+      if (Array.isArray(tim[roleKey])) {
+        tim[roleKey].splice(idx, 1);
+        saveMasterTim(tim);
+        renderMasterTimUI();
+      }
+    }
+
+    function applyBatchPersonilToKegiatan() {
+      const k = getActiveKegiatan();
+      if (!k) return;
+      const tim = loadMasterTim();
+      const addedGuru = [];
+      const addedSiswa = [];
+
+      document.querySelectorAll('.chk-master-guru:checked').forEach(el => addedGuru.push(el.value));
+      document.querySelectorAll('.chk-master-siswa:checked').forEach(el => addedSiswa.push(el.value));
+
+      const rawGuru = (document.getElementById('batchGuruNames')?.value || '').split(/\r?\n|,/).map(s => s.trim()).filter(Boolean);
+      const rawSiswa = (document.getElementById('batchSiswaNames')?.value || '').split(/\r?\n|,/).map(s => s.trim()).filter(Boolean);
+
+      rawGuru.forEach(n => {
+        if (!tim.guru.includes(n)) tim.guru.push(n);
+        if (!addedGuru.includes(n)) addedGuru.push(n);
+      });
+      rawSiswa.forEach(n => {
+        if (!tim.siswa.includes(n)) tim.siswa.push(n);
+        if (!addedSiswa.includes(n)) addedSiswa.push(n);
+      });
+      saveMasterTim(tim);
+
+      const existingNames = new Set((k.personil || []).map(p => (p.nama || '').trim().toLowerCase()));
+      let countAdded = 0;
+      addedGuru.forEach(n => {
+        if (!existingNames.has(n.toLowerCase())) {
+          k.personil.push({ nama: n, peran: 'Guru', visit: k.jmlVisit || 1, tarif: k.tarifGuru || 50000, paid: false });
+          existingNames.add(n.toLowerCase());
+          countAdded++;
+        }
+      });
+      addedSiswa.forEach(n => {
+        if (!existingNames.has(n.toLowerCase())) {
+          k.personil.push({ nama: n, peran: 'Siswa', visit: k.jmlVisit || 1, tarif: k.tarifSiswa || 25000, paid: false });
+          existingNames.add(n.toLowerCase());
+          countAdded++;
+        }
+      });
+
+      if (document.getElementById('batchGuruNames')) document.getElementById('batchGuruNames').value = '';
+      if (document.getElementById('batchSiswaNames')) document.getElementById('batchSiswaNames').value = '';
+      saveKegiatanList();
+      renderMasterTimUI();
+      renderAll();
+      alert(`${countAdded} nama guru/siswa berhasil ditambahkan ke daftar bertugas kegiatan ini!`);
+    }
+
+    loadKegiatanList();
+    renderMasterTimUI();
+    renderAll();
+  </script>
+</body>
+</html>

@@ -1,0 +1,25 @@
+body {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+}
+.font-mono-num {
+  font-family: 'JetBrains Mono', monospace;
+}
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: #f1f5f9; }
+::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+
+@media print {
+  @page { size: A4 portrait; margin: 16mm; }
+  body { background: #ffffff !important; color: #0f172a !important; }
+  .no-print, #appSidebar, #topBar, #toastContainer {
+    display: none !important;
+  }
+  #mainShell {
+    padding-left: 0 !important;
+  }
+  .print-letter {
+    box-shadow: none !important;
+    border: none !important;
+    padding: 0 !important;
+  }
+}

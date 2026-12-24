@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SIM Kesiswaan & Merit System - SMK Muhammadiyah Denpasar</title>
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Google Fonts: Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Libre+Barcode+39&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+            barcode: ['"Libre Barcode 39"', 'cursive'],
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+              800: '#3730a3',
+              900: '#312e81',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    @media print {
+      body * {
+        visibility: hidden;
+      }
+      #printableArea, #printableArea * {
+        visibility: visible;
+      }
+      #printableArea {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        background: white !important;
+        color: black !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        border: none !important;
+        box-shadow: none !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .print-page-break {
+        page-break-after: always;
+      }
+      * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+    }
+    .custom-scrollbar::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 4px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+    /* Kartu Pelajar Proportions (Standard CR80 85.6mm x 54mm) */
+    .id-card-box {
+      width: 350px;
+      height: 220px;
+      position: relative;
+      box-sizing: border-box;
+      border-radius: 14px;
+      overflow: hidden;
+    }
+    @media print {
+      .id-card-box {
+        width: 85.6mm !important;
+        height: 53.98mm !important;
+        box-shadow: none !important;
+        border: 1px solid #cbd5e1 !important;
+        page-break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased min-h-screen flex flex-col">
+
+  <!-- ========================================== -->
+  <!-- 1. TOP HEADER & NAVBAR (KESISWAAN ONLY) -->
+  <!-- ========================================== -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-40 shadow-xs">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16">
+        <!-- Logo & Identitas Sekolah -->
+        <div class="flex items-center space-x-3">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-rose-600 to-indigo-600 flex items-center justify-center text-white shadow-md">
+            <i data-lucide="shield-check" class="w-6 h-6"></i>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <span id="hdrSchoolName" class="text-sm font-extrabold tracking-tight text-slate-900">SMK MUHAMMADIYAH DENPASAR</span>
+              <span class="text-[10px] bg-rose-100 text-rose-800 font-bold px-2 py-0.5 rounded-full">SIM KESISWAAN</span>
+              <button onclick="openSchoolSettingsModal()" title="Edit Profil Sekolah & Tahun Ajaran" class="text-slate-400 hover:text-indigo-600 transition p-0.5">
+                <i data-lucide="edit-3" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+            <p id="hdrSchoolSub" class="text-[11px] text-slate-500 font-medium">Terakreditasi A • NPSN: 69587343 • Merit System & Disiplin Karakter</p>
+          </div>
+        </div>
+
+        <!-- Role User & Aksi Cepat -->
+        <div class="flex items-center space-x-2 sm:space-x-3">
+          <!-- Tombol Pengaturan Profil Sekolah & TA -->
+          <button onclick="openSchoolSettingsModal()" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold flex items-center gap-1.5 transition" title="Edit Detail SMK, NPSN, Tahun Ajaran, & Pejabat">
+            <i data-lucide="settings" class="w-3.5 h-3.5 text-indigo-600"></i>
+            <span class="hidden md:inline">Profil Sekolah & TA</span>
+          </button>
+
+          <!-- Tombol Backup & Restore -->
+          <button onclick="openModalBackupRestore()" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold flex items-center gap-1.5 transition" title="Backup dan Restore File Data Kesiswaan">
+            <i data-lucide="hard-drive" class="w-3.5 h-3.5 text-emerald-600"></i>
+            <span class="hidden md:inline">Backup/Restore</span>
+          </button>
+
+          <!-- Tombol Catat Poin Cepat -->
+          <button onclick="openModalCatatPoin()" class="px-3 py-1.5 bg-gradient-to-r from-rose-600 to-indigo-600 hover:from-rose-700 hover:to-indigo-700 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-sm transition">
+            <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i>
+            <span class="hidden sm:inline">Catat Poin</span>
+          </button>
+
+          <!-- User Badge & Switch Role -->
+          <button onclick="openLoginOverlay()" class="flex items-center gap-2 px-3 py-1.5 rounded-xl border border-slate-200 hover:bg-slate-100 transition text-xs font-medium">
+            <div class="w-2.5 h-2.5 rounded-full bg-emerald-500"></div>
+            <span id="currentUserLabel" class="font-bold text-slate-800">Kaur Kesiswaan</span>
+            <span id="headerRoleBadge" class="text-[10px] bg-slate-200 text-slate-700 font-mono font-bold px-1.5 py-0.5 rounded">KESISWAAN</span>
+            <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-slate-400"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs (Murni Kesiswaan) -->
+      <nav id="mainNavTabs" class="flex space-x-1 sm:space-x-4 border-t border-slate-100 text-xs sm:text-sm font-semibold overflow-x-auto py-1 custom-scrollbar">
+        <button onclick="switchTab('dashboard')" id="tab-btn-dashboard" class="py-2.5 px-3 border-b-2 border-indigo-600 text-indigo-600 font-bold whitespace-nowrap flex items-center gap-1.5">
+          <i data-lucide="layout-dashboard" class="w-4 h-4"></i> Dashboard Kesiswaan
+        </button>
+        <button onclick="switchTab('database-siswa')" id="tab-btn-database-siswa" class="py-2.5 px-3 border-b-2 border-transparent text-slate-500 hover:text-slate-900 whitespace-nowrap flex items-center gap-1.5">
+          <i data-lucide="users" class="w-4 h-4 text-indigo-600"></i> Database Pokok Siswa
+        </button>
+        <button onclick="switchTab('kedisiplinan')" id="tab-btn-kedisiplinan" class="py-2.5 px-3 border-b-2 border-transparent text-slate-500 hover:text-slate-900 whitespace-nowrap flex items-center gap-1.5">
+          <i data-lucide="alert-circle" class="w-4 h-4 text-rose-600"></i> Merit System 1.000 Poin
+        </button>
+        <button onclick="switchTab('ekskul')" id="tab-btn-ekskul" class="py-2.5 px-3 border-b-2 border-transparent text-slate-500 hover:text-slate-900 whitespace-nowrap flex items-center gap-1.5">
+          <i data-lucide="activity" class="w-4 h-4 text-amber-600"></i> Ekstrakurikuler SMKM
+        </button>
+        <button onclick="switchTab('alumni')" id="tab-btn-alumni" class="py-2.5 px-3 border-b-2 border-transparent text-slate-500 hover:text-slate-900 whitespace-nowrap flex items-center gap-1.5">
+          <i data-lucide="graduation-cap" class="w-4 h-4 text-purple-600"></i> BKK & Tracer Alumni
+        </button>
+        <button onclick="switchTab('dokumen')" id="tab-btn-dokumen" class="py-2.5 px-3 border-b-2 border-transparent text-slate-500 hover:text-slate-900 whitespace-nowrap flex items-center gap-1.5">
+          <i data-lucide="file-text" class="w-4 h-4 text-slate-600"></i> Cetak Dokumen & Kartu Pelajar
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ========================================== -->
+  <!-- 2. LOGIN & ROLE SWITCHER OVERLAY -->
+  <!-- ========================================== -->
+  <div id="loginOverlay" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full shadow-2xl border border-slate-200 p-6 space-y-4">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+        <div>
+          <h3 class="font-extrabold text-slate-900 text-base">Pilih Akses Pengguna Kesiswaan</h3>
+          <p class="text-xs text-slate-500">Pilih peran sesuai wewenang pembinaan siswa</p>
+        </div>
+        <button onclick="closeModal('loginOverlay')" class="text-slate-400 hover:text-slate-600 p-1"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+
+      <div class="space-y-2">
+        <button onclick="selectLoginRole('kesiswaan')" class="w-full p-3 rounded-2xl border border-slate-200 hover:border-indigo-500 hover:bg-indigo-50/50 flex items-center gap-3 text-left transition group">
+          <div class="w-10 h-10 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center font-bold group-hover:scale-105 transition"><i data-lucide="shield-check" class="w-5 h-5"></i></div>
+          <div><div id="roleUserKaurLabel" class="font-bold text-xs text-slate-900">Kaur Kesiswaan (Ronny Irvano, S.Kom.)</div><div class="text-[11px] text-slate-500">Akses penuh pembinaan karakter, merit poin & ekskul</div></div>
+        </button>
+
+        <button onclick="selectLoginRole('bk')" class="w-full p-3 rounded-2xl border border-slate-200 hover:border-amber-500 hover:bg-amber-50/50 flex items-center gap-3 text-left transition group">
+          <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center font-bold group-hover:scale-105 transition"><i data-lucide="heart-handshake" class="w-5 h-5"></i></div>
+          <div><div class="font-bold text-xs text-slate-900">Guru Bimbingan Konseling (BK)</div><div class="text-[11px] text-slate-500">Konseling siswa zona waspada & penerbitan SP</div></div>
+        </button>
+
+        <button onclick="selectLoginRole('piket')" class="w-full p-3 rounded-2xl border border-slate-200 hover:border-rose-500 hover:bg-rose-50/50 flex items-center gap-3 text-left transition group">
+          <div class="w-10 h-10 rounded-xl bg-rose-100 text-rose-700 flex items-center justify-center font-bold group-hover:scale-105 transition"><i data-lucide="clipboard-edit" class="w-5 h-5"></i></div>
+          <div><div class="font-bold text-xs text-slate-900">Guru Piket Sekolah</div><div class="text-[11px] text-slate-500">Input keterlambatan & pelanggaran harian</div></div>
+        </button>
+
+        <button onclick="selectLoginRole('kepsek')" class="w-full p-3 rounded-2xl border border-slate-200 hover:border-emerald-500 hover:bg-emerald-50/50 flex items-center gap-3 text-left transition group">
+          <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold group-hover:scale-105 transition"><i data-lucide="award" class="w-5 h-5"></i></div>
+          <div><div id="roleUserKepsekLabel" class="font-bold text-xs text-slate-900">Kepala Sekolah (D.M. Edy Suprayitno, S.Pd.,Gr.)</div><div class="text-[11px] text-slate-500">Executive dashboard & penandatanganan raport/SP</div></div>
+        </button>
+
+        <button onclick="selectLoginRole('admin')" class="w-full p-3 rounded-2xl border border-slate-200 hover:border-purple-500 hover:bg-purple-50/50 flex items-center gap-3 text-left transition group">
+          <div class="w-10 h-10 rounded-xl bg-purple-100 text-purple-700 flex items-center justify-center font-bold group-hover:scale-105 transition"><i data-lucide="sliders" class="w-5 h-5"></i></div>
+          <div><div class="font-bold text-xs text-slate-900">Super Administrator</div><div class="text-[11px] text-slate-500">Akses penuh seluruh data, presensi & katalog aturan</div></div>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- 3. MAIN APPLICATION VIEWS -->
+  <!-- ========================================== -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 w-full flex-1">

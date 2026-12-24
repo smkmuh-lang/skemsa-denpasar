@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Penilaian Ujian AI (Gemini) - PG &amp; Essay HOTS</title>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- SheetJS for Excel (.xlsx / .xls / .csv) read & export -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <!-- Mammoth.js for reading .docx Word files -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.8.0/mammoth.browser.min.js"></script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+              800: '#3730a3',
+              900: '#312e81',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { font-family: 'Plus Jakarta Sans', sans-serif; }
+    .step-badge { transition: all 0.2s ease; }
+    .custom-scrollbar::-webkit-scrollbar { width: 6px; height: 6px; }
+    .custom-scrollbar::-webkit-scrollbar-track { background: #f1f5f9; }
+    .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+  <!-- Top Navbar -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 flex items-center justify-center text-white shadow-md">
+          <i data-lucide="sparkles" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-bold text-slate-900 leading-tight">Asisten Penilaian Ujian AI</h1>
+          <p class="text-xs text-slate-500">PG (A–E) &amp; 5 Essay (Biasa / HOTS) • Powered by Gemini • Ekspor Excel</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <span id="apiStatusBadge" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200">
+          <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+          API Key Belum Diatur
+        </span>
+        <button onclick="openSettingsModal()" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-sm font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
+          <i data-lucide="key-round" class="w-4 h-4 text-indigo-600"></i>
+          <span>Pengaturan Gemini</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6 flex-1">
+
+    <!-- Stepper Navigation -->
+    <div class="bg-white rounded-2xl border border-slate-200 p-3 shadow-sm">
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-2">
+        <button onclick="goToStep(1)" id="tabStep1" class="step-tab flex items-center gap-3 p-3 rounded-xl text-left border transition">
+          <span class="step-num w-8 h-8 rounded-lg flex items-center justify-center font-bold text-sm shrink-0">1</span>
+          <div class="min-w-0">
+            <div class="text-xs font-semibold uppercase tracking-wider opacity-75">Langkah 1</div>
+            <div class="text-sm font-bold truncate">Unggah Soal &amp; Kunci</div>
+          </div>
+        </button>
+        <button onclick="goToStep(2)" id="tabStep2" class="step-tab flex items-center gap-3 p-3 rounded-xl text-left border transition">
+          <span class="step-num w-8 h-8 rounded-lg flex items-center justify-center font-bold text-sm shrink-0">2</span>
+          <div class="min-w-0">
+            <div class="text-xs font-semibold uppercase tracking-wider opacity-75">Langkah 2</div>
+            <div class="text-sm font-bold truncate">Unggah Jawaban Siswa</div>
+          </div>
+        </button>
+        <button onclick="goToStep(3)" id="tabStep3" class="step-tab flex items-center gap-3 p-3 rounded-xl text-left border transition">
+          <span class="step-num w-8 h-8 rounded-lg flex items-center justify-center font-bold text-sm shrink-0">3</span>
+          <div class="min-w-0">
+            <div class="text-xs font-semibold uppercase tracking-wider opacity-75">Langkah 3</div>
+            <div class="text-sm font-bold truncate">Proses Nilai Gemini</div>
+          </div>
+        </button>
+        <button onclick="goToStep(4)" id="tabStep4" class="step-tab flex items-center gap-3 p-3 rounded-xl text-left border transition">
+          <span class="step-num w-8 h-8 rounded-lg flex items-center justify-center font-bold text-sm shrink-0">4</span>
+          <div class="min-w-0">
+            <div class="text-xs font-semibold uppercase tracking-wider opacity-75">Langkah 4</div>
+            <div class="text-sm font-bold truncate">Tabel &amp; Ekspor Excel</div>
+          </div>
+        </button>
+      </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- STEP 1: UNGGAH SOAL & GENERATE KUNCI JAWABAN                          -->
+    <!-- ===================================================================== -->
+    <section id="step1Section" class="space-y-6">
+      <!-- Identitas & Bobot Penilaian -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+        <h2 class="text-base font-bold text-slate-900 mb-4 flex items-center gap-2">
+          <i data-lucide="sliders-horizontal" class="w-4 h-4 text-indigo-600"></i>
+          Konfigurasi Ujian &amp; Bobot Nilai
+        </h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-4">
+          <div class="lg:col-span-2">
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Mata Pelajaran</label>
+            <input id="cfgMapel" type="text" value="Produktif / Umum" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Kelas</label>
+            <input id="cfgKelas" type="text" value="X / XI / XII" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Bobot PG (%)</label>
+            <input id="cfgBobotPG" type="number" min="0" max="100" value="60" oninput="syncBobot('pg')" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 font-mono">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Bobot Essay (%)</label>
+            <input id="cfgBobotEssay" type="number" min="0" max="100" value="40" oninput="syncBobot('essay')" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 font-mono">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">KKM</label>
+            <input id="cfgKKM" type="number" min="0" max="100" value="75" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 font-mono">
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-4 pt-4 border-t border-slate-100">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Tipe Soal Essay (5 Soal)</label>
+            <select id="cfgEssayMode" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500">
+              <option value="auto">Deteksi Otomatis oleh Gemini (Biasa / HOTS)</option>
+              <option value="biasa">Semua Essay Biasa (Pemahaman Konsep)</option>
+              <option value="hots">Semua Essay HOTS (Analisis, Evaluasi, Penalaran)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Jumlah Soal Essay</label>
+            <input id="cfgEssayCount" type="number" min="1" max="10" value="5" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 font-mono">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Guru Pengampu</label>
+            <input id="cfgGuru" type="text" placeholder="Opsional (untuk header Excel)" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500">
+          </div>
+        </div>
+      </div>
+
+      <!-- Upload Soal Card -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col">
+          <h2 class="text-base font-bold text-slate-900 mb-2 flex items-center gap-2">
+            <i data-lucide="file-up" class="w-4 h-4 text-indigo-600"></i>
+            Unggah Dokumen Soal Ujian
+          </h2>
+          <p class="text-xs text-slate-500 mb-4">Mendukung file <strong>.docx</strong> (Word), <strong>.pdf</strong>, <strong>.txt</strong>, <strong>.xlsx/.csv</strong>, atau <strong>foto/scan soal (.jpg/.png)</strong>. Gemini akan membaca soal dan membuatkan kunci jawaban PG (A–E) serta kunci &amp; rubrik 5 soal Essay.</p>
+
+          <label for="soalFileInput" class="border-2 border-dashed border-slate-300 hover:border-indigo-400 hover:bg-indigo-50/40 rounded-xl p-6 text-center cursor-pointer transition flex flex-col items-center justify-center gap-2">
+            <div class="w-12 h-12 rounded-full bg-indigo-50 text-indigo-600 flex items-center justify-center">
+              <i data-lucide="upload-cloud" class="w-6 h-6"></i>
+            </div>
+            <div class="text-sm font-semibold text-slate-700">Klik untuk pilih file soal atau seret ke sini</div>
+            <div class="text-xs text-slate-400">.docx, .pdf, .txt, .xlsx, .csv, .png, .jpg</div>
+            <input id="soalFileInput" type="file" accept=".docx,.pdf,.txt,.csv,.xlsx,.xls,.png,.jpg,.jpeg,.webp" class="hidden" onchange="handleSoalFileUpload(event)">
+          </label>
+
+          <div id="soalFileStatus" class="hidden mt-3 p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-800 flex items-center justify-between gap-2">
+            <span id="soalFileName" class="font-semibold truncate"></span>
+            <button onclick="clearSoalInput()" class="text-rose-600 hover:underline font-semibold shrink-0">Hapus</button>
+          </div>
+
+          <div class="mt-4 flex-1 flex flex-col">
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Atau Tempel (Paste) Teks Soal di Sini:</label>
+            <textarea id="soalTextInput" rows="7" placeholder="Contoh:&#10;1. Ibu kota negara Indonesia adalah...&#10;A. Bandung  B. Surabaya  C. Jakarta  D. Medan  E. Denpasar&#10;...&#10;ESSAY:&#10;1. Jelaskan dampak perubahan iklim terhadap..." class="w-full flex-1 px-3 py-2 text-xs font-mono border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500 custom-scrollbar"></textarea>
+          </div>
+
+          <div class="mt-4 flex flex-wrap items-center gap-3">
+            <button id="btnGenerateKunci" onclick="generateKunciWithGemini()" class="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm shadow-sm transition">
+              <i data-lucide="wand-2" class="w-4 h-4"></i>
+              <span>Proses Soal &amp; Buat Kunci Jawaban (Gemini)</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Ringkasan & Status Kunci Jawaban -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col">
+          <div class="flex items-center justify-between mb-3">
+            <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
+              <i data-lucide="check-square" class="w-4 h-4 text-emerald-600"></i>
+              Hasil Kunci Jawaban &amp; Rubrik
+            </h2>
+            <div class="flex items-center gap-2">
+              <button onclick="downloadKunciExcel()" class="text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 inline-flex items-center gap-1">
+                <i data-lucide="download" class="w-3.5 h-3.5"></i> Kunci (.xlsx)
+              </button>
+            </div>
+          </div>
+
+          <div id="kunciEmptyState" class="flex-1 flex flex-col items-center justify-center text-center py-10 px-4 border border-dashed border-slate-200 rounded-xl bg-slate-50/50">
+            <i data-lucide="bot" class="w-10 h-10 text-slate-300 mb-2"></i>
+            <p class="text-sm font-semibold text-slate-600">Belum ada kunci jawaban</p>
+            <p class="text-xs text-slate-400 mt-1 max-w-sm">Unggah file soal lalu klik "Proses Soal &amp; Buat Kunci Jawaban (Gemini)", atau tambahkan kunci secara manual di bawah.</p>
+            <button onclick="initManualKunci()" class="mt-4 px-3 py-1.5 rounded-lg text-xs font-semibold bg-white border border-slate-300 hover:bg-slate-50 text-slate-700">
+              Buat Template Kunci Manual (10 PG + 5 Essay)
+            </button>
+          </div>
+
+          <div id="kunciPreviewContainer" class="hidden space-y-4 flex-1 flex flex-col">
+            <div class="grid grid-cols-2 gap-3">
+              <div class="p-3 rounded-xl bg-indigo-50 border border-indigo-100">
+                <div class="text-xs text-indigo-600 font-semibold">Soal Pilihan Ganda (A–E)</div>
+                <div id="countPGDisplay" class="text-2xl font-extrabold text-indigo-900">0 Soal</div>
+              </div>
+              <div class="p-3 rounded-xl bg-violet-50 border border-violet-100">
+                <div class="text-xs text-violet-600 font-semibold">Soal Essay (Biasa / HOTS)</div>
+                <div id="countEssayDisplay" class="text-2xl font-extrabold text-violet-900">0 Soal</div>
+              </div>
+            </div>
+
+            <div class="text-xs text-slate-500">
+              Anda dapat memeriksa dan mengedit kunci jawaban PG maupun rubrik Essay di bawah ini sebelum lanjut ke unggah jawaban siswa.
+            </div>
+
+            <div class="mt-auto pt-2 flex justify-end">
+              <button onclick="goToStep(2)" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm shadow-sm transition">
+                <span>Lanjut ke Unggah Jawaban Siswa</span>
+                <i data-lucide="arrow-right" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Editor Detail Kunci PG & Essay -->
+      <div id="kunciEditorSection" class="hidden space-y-6">
+        <!-- Kunci PG -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <div>
+              <h3 class="text-sm font-bold text-slate-900">Kunci Jawaban Pilihan Ganda (A / B / C / D / E)</h3>
+              <p class="text-xs text-slate-500">Klik huruf A–E untuk mengubah kunci jika perlu.</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button onclick="addPGQuestion()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-50 text-indigo-700 hover:bg-indigo-100">+ Tambah No PG</button>
+              <button onclick="removeLastPGQuestion()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-rose-50 text-rose-700 hover:bg-rose-100">- Hapus Terakhir</button>
+            </div>
+          </div>
+          <div id="pgKunciGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 max-h-96 overflow-y-auto custom-scrollbar pr-1"></div>
+        </div>
+
+        <!-- Kunci & Rubrik Essay -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <div>
+              <h3 class="text-sm font-bold text-slate-900">Kunci Jawaban &amp; Rubrik Penilaian Essay (Biasa / HOTS)</h3>
+              <p class="text-xs text-slate-500">Gemini akan menggunakan kunci, rubrik, dan tipe soal (Biasa/HOTS) ini saat menilai jawaban siswa.</p>
+            </div>
+            <button onclick="addEssayQuestion()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-violet-50 text-violet-700 hover:bg-violet-100">+ Tambah Soal Essay</button>
+          </div>
+          <div id="essayKunciList" class="space-y-4"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- STEP 2: UNGGAH JAWABAN SISWA                                          -->
+    <!-- ===================================================================== -->
+    <section id="step2Section" class="hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Cara A: Excel / CSV -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col">
+          <div class="flex items-center justify-between mb-2">
+            <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
+              <i data-lucide="file-spreadsheet" class="w-4 h-4 text-emerald-600"></i>
+              Cara 1: Unggah Excel / CSV Jawaban Siswa
+            </h2>
+            <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-700">Direkomendasikan</span>
+          </div>
+          <p class="text-xs text-slate-500 mb-4">Cocok untuk rekap jawaban banyak siswa sekaligus (misalnya ekspor Google Form atau template Excel). Kolom: <code class="bg-slate-100 px-1 rounded">Nama</code>, <code class="bg-slate-100 px-1 rounded">Kelas</code>, <code class="bg-slate-100 px-1 rounded">PG_1..PG_N</code> (atau <code class="bg-slate-100 px-1 rounded">Jawaban_PG</code>), dan <code class="bg-slate-100 px-1 rounded">Essay_1..Essay_5</code>.</p>
+
+          <div class="mb-4">
+            <button onclick="downloadStudentTemplate()" class="w-full inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-semibold text-xs transition">
+              <i data-lucide="download" class="w-4 h-4"></i>
+              Download Template Excel Jawaban Siswa (Sesuai Jumlah Soal Saat Ini)
+            </button>
+          </div>
+
+          <label for="siswaExcelInput" class="border-2 border-dashed border-slate-300 hover:border-emerald-400 hover:bg-emerald-50/40 rounded-xl p-6 text-center cursor-pointer transition flex flex-col items-center justify-center gap-2 flex-1">
+            <div class="w-11 h-11 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center">
+              <i data-lucide="table" class="w-5 h-5"></i>
+            </div>
+            <div class="text-sm font-semibold text-slate-700">Unggah File Excel / CSV (.xlsx, .xls, .csv)</div>
+            <div class="text-xs text-slate-400">Otomatis membaca seluruh baris siswa</div>
+            <input id="siswaExcelInput" type="file" accept=".xlsx,.xls,.csv" class="hidden" onchange="handleSiswaExcelUpload(event)">
+          </label>
+        </div>
+
+        <!-- Cara B: Dokumen / Foto / PDF per Siswa (Batch) -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col">
+          <h2 class="text-base font-bold text-slate-900 mb-2 flex items-center gap-2">
+            <i data-lucide="files" class="w-4 h-4 text-indigo-600"></i>
+            Cara 2: Unggah Dokumen / Foto Lembar Jawab Siswa
+          </h2>
+          <p class="text-xs text-slate-500 mb-4">Unggah satu atau banyak file jawaban siswa sekaligus (<strong>.docx</strong>, <strong>.pdf</strong>, <strong>.txt</strong>, atau foto/scan <strong>.jpg/.png</strong>). Gemini akan mengekstrak nama siswa, jawaban PG, dan 5 jawaban Essay dari tiap file.</p>
+
+          <label for="siswaDocsInput" class="border-2 border-dashed border-slate-300 hover:border-indigo-400 hover:bg-indigo-50/40 rounded-xl p-6 text-center cursor-pointer transition flex flex-col items-center justify-center gap-2 flex-1">
+            <div class="w-11 h-11 rounded-full bg-indigo-50 text-indigo-600 flex items-center justify-center">
+              <i data-lucide="file-plus-2" class="w-5 h-5"></i>
+            </div>
+            <div class="text-sm font-semibold text-slate-700">Pilih Banyak File Jawaban Siswa Sekaligus</div>
+            <div class="text-xs text-slate-400">.docx, .pdf, .txt, .jpg, .png (bisa multi-select)</div>
+            <input id="siswaDocsInput" type="file" multiple accept=".docx,.pdf,.txt,.png,.jpg,.jpeg,.webp" class="hidden" onchange="handleSiswaDocsUpload(event)">
+          </label>
+
+          <div id="docsExtractProgress" class="hidden mt-3 p-3 rounded-xl bg-indigo-50 border border-indigo-200 text-xs text-indigo-800 font-medium"></div>
+        </div>
+      </div>
+
+      <!-- Daftar Siswa Terunggah -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div>
+            <h3 class="text-base font-bold text-slate-900">Daftar Jawaban Siswa (<span id="siswaCountBadge">0</span> Siswa)</h3>
+            <p class="text-xs text-slate-500">Periksa data siswa sebelum diproses oleh Gemini AI.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="openManualSiswaModal()" class="px-3 py-2 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700">+ Tambah Manual 1 Siswa</button>
+            <button onclick="clearAllSiswa()" class="px-3 py-2 rounded-lg text-xs font-semibold bg-rose-50 hover:bg-rose-100 text-rose-700">Kosongkan Daftar</button>
+            <button onclick="goToStep(3)" class="px-4 py-2 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white inline-flex items-center gap-1.5 shadow-sm">
+              <span>Lanjut Proses Nilai</span>
+              <i data-lucide="arrow-right" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto custom-scrollbar border border-slate-200 rounded-xl">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead class="bg-slate-50 text-slate-600 uppercase font-semibold border-b border-slate-200">
+              <tr>
+                <th class="px-3 py-2.5 w-10">No</th>
+                <th class="px-3 py-2.5">Nama Siswa</th>
+                <th class="px-3 py-2.5">Kelas</th>
+                <th class="px-3 py-2.5">Jawaban PG Terbaca</th>
+                <th class="px-3 py-2.5">Jawaban Essay Terbaca</th>
+                <th class="px-3 py-2.5 text-right">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="siswaPreviewTbody" class="divide-y divide-slate-100">
+              <tr>
+                <td colspan="6" class="px-4 py-8 text-center text-slate-400">Belum ada data jawaban siswa yang diunggah.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- STEP 3: PROSES PENILAIAN GEMINI AI                                    -->
+    <!-- ===================================================================== -->
+    <section id="step3Section" class="hidden space-y-6">
+      <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-5 border-b border-slate-100">
+          <div>
+            <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+              <i data-lucide="cpu" class="w-5 h-5 text-indigo-600"></i>
+              Proses Penilaian Otomatis oleh Gemini AI
+            </h2>
+            <p class="text-xs text-slate-500 mt-1">
+              Pilihan Ganda (A–E) dinilai secara eksak terhadap kunci jawaban. 5 Soal Essay dinilai oleh Gemini berdasarkan kunci jawaban, rubrik, dan tipe soal (Biasa / HOTS).
+            </p>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <button id="btnStartGrading" onclick="startGradingAll()" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm shadow-sm transition">
+              <i data-lucide="play" class="w-4 h-4"></i>
+              <span>Proses &amp; Keluarkan Nilai Sekarang</span>
+            </button>
+            <button id="btnStopGrading" onclick="stopGrading()" class="hidden inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-semibold text-sm transition">
+              <i data-lucide="square" class="w-4 h-4"></i>
+              <span>Hentikan</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Progress Bar -->
+        <div class="mt-5 space-y-2">
+          <div class="flex items-center justify-between text-xs font-semibold">
+            <span id="gradingStatusText" class="text-slate-600">Siap memproses penilaian siswa.</span>
+            <span id="gradingPercentText" class="font-mono text-indigo-600">0%</span>
+          </div>
+          <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden">
+            <div id="gradingProgressBar" class="h-full bg-gradient-to-r from-indigo-500 to-emerald-500 transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <!-- Log Proses -->
+        <div class="mt-5">
+          <div class="text-xs font-semibold text-slate-600 mb-2">Log Penilaian Real-time:</div>
+          <div id="gradingLogBox" class="h-64 overflow-y-auto custom-scrollbar bg-slate-900 text-slate-200 font-mono text-xs p-4 rounded-xl space-y-1.5">
+            <div class="text-slate-400">Menunggu proses dimulai...</div>
+          </div>
+        </div>
+
+        <div class="mt-5 flex justify-end">
+          <button onclick="goToStep(4)" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm shadow-sm transition">
+            <span>Lihat Tabel Nilai &amp; Ekspor Excel</span>
+            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- STEP 4: TABEL NILAI & EKSPOR EXCEL                                    -->
+    <!-- ===================================================================== -->
+    <section id="step4Section" class="hidden space-y-6">
+      <!-- Summary Cards -->
+      <div class="grid grid-cols-2 lg:grid-cols-5 gap-4">
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+          <div class="text-xs font-semibold text-slate-500">Total Siswa Dinilai</div>
+          <div id="statTotalSiswa" class="text-2xl font-extrabold text-slate-900 mt-1">0</div>
+        </div>
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+          <div class="text-xs font-semibold text-slate-500">Rata-rata Kelas</div>
+          <div id="statRataRata" class="text-2xl font-extrabold text-indigo-600 mt-1">0</div>
+        </div>
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+          <div class="text-xs font-semibold text-slate-500">Nilai Tertinggi</div>
+          <div id="statTertinggi" class="text-2xl font-extrabold text-emerald-600 mt-1">0</div>
+        </div>
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+          <div class="text-xs font-semibold text-slate-500">Nilai Terendah</div>
+          <div id="statTerendah" class="text-2xl font-extrabold text-rose-600 mt-1">0</div>
+        </div>
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm col-span-2 lg:col-span-1">
+          <div class="text-xs font-semibold text-slate-500">Ketuntasan (≥ KKM)</div>
+          <div id="statKetuntasan" class="text-2xl font-extrabold text-violet-600 mt-1">0%</div>
+        </div>
+      </div>
+
+      <!-- Tabel Nilai -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">Tabel Rekapitulasi Nilai Siswa</h2>
+            <p class="text-xs text-slate-500">Klik tombol "Detail" pada baris siswa untuk melihat alasan/feedback Gemini per soal essay.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <input id="searchHasilInput" type="text" oninput="renderHasilTable()" placeholder="Cari nama / kelas..." class="px-3 py-2 text-xs border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500">
+            <button onclick="exportNilaiToExcel()" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs shadow-sm transition">
+              <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
+              <span>Download Tabel Nilai Excel (.xlsx)</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto custom-scrollbar border border-slate-200 rounded-xl">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead class="bg-slate-50 text-slate-700 uppercase font-bold border-b border-slate-200">
+              <tr>
+                <th class="px-3 py-3">No</th>
+                <th class="px-3 py-3">Nama Siswa</th>
+                <th class="px-3 py-3">Kelas</th>
+                <th class="px-3 py-3 text-center">Benar PG</th>
+                <th class="px-3 py-3 text-center">Nilai PG</th>
+                <th class="px-3 py-3 text-center">E1</th>
+                <th class="px-3 py-3 text-center">E2</th>
+                <th class="px-3 py-3 text-center">E3</th>
+                <th class="px-3 py-3 text-center">E4</th>
+                <th class="px-3 py-3 text-center">E5</th>
+                <th class="px-3 py-3 text-center">Nilai Essay</th>
+                <th class="px-3 py-3 text-center bg-indigo-50 text-indigo-900">Nilai Akhir</th>
+                <th class="px-3 py-3 text-center">Predikat</th>
+                <th class="px-3 py-3 text-center">Status</th>
+                <th class="px-3 py-3 text-right">Detail</th>
+              </tr>
+            </thead>
+            <tbody id="hasilNilaiTbody" class="divide-y divide-slate-100">
+              <tr>
+                <td colspan="15" class="px-4 py-10 text-center text-slate-400">Belum ada hasil penilaian. Silakan proses nilai pada Langkah 3.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ======================================================================= -->
+  <!-- MODAL PENGATURAN GEMINI API                                             -->
+  <!-- ======================================================================= -->
+  <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
+          <i data-lucide="key-round" class="w-4 h-4 text-indigo-600"></i>
+          Pengaturan Gemini API
+        </h3>
+        <button onclick="closeSettingsModal()" class="text-slate-400 hover:text-slate-600">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Gemini API Key</label>
+          <div class="relative">
+            <input id="geminiApiKeyInput" type="password" placeholder="AIzaSy..." class="w-full pr-16 pl-3 py-2 text-sm font-mono border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500">
+            <button type="button" onclick="toggleApiKeyVisibility()" class="absolute right-2 top-1/2 -translate-y-1/2 text-xs text-slate-500 hover:text-slate-800 px-2 py-1">Lihat</button>
+          </div>
+          <p class="text-[11px] text-slate-500 mt-1">
+            API Key disimpan secara lokal di browser Anda (localStorage). Dapatkan API Key di Google AI Studio.
+          </p>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <label class="block text-xs font-semibold text-slate-700">Model Gemini (3.5 ke atas)</label>
+            <button type="button" onclick="fetchAvailableModels()" class="text-[11px] font-semibold text-indigo-600 hover:underline">Muat Model dari API Key</button>
+          </div>
+          <select id="geminiModelSelect" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500">
+            <option value="gemini-3.8-flash">gemini-3.8-flash (Cepat &amp; Akurat — Rekomendasi)</option>
+            <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (Super Cepat &amp; Hemat)</option>
+            <option value="gemini-4-argon">gemini-4-argon (Penalaran Tinggi untuk Soal HOTS)</option>
+            <option value="gemini-4-carbon">gemini-4-carbon (Flagship Penalaran Kompleks)</option>
+          </select>
+          <p class="text-[11px] text-slate-400 mt-1">Klik "Muat Model dari API Key" untuk mengambil daftar model aktif terbaru langsung dari akun Google AI Studio Anda.</p>
+        </div>
+      </div>
+
+      <div id="apiTestResult" class="hidden text-xs p-2.5 rounded-lg"></div>
+
+      <div class="flex items-center justify-end gap-2 pt-2">
+        <button onclick="testGeminiConnection()" class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700">Tes Koneksi</button>
+        <button onclick="saveGeminiSettings()" class="px-4 py-2 rounded-lg text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white">Simpan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- MODAL INPUT MANUAL 1 SISWA                                              -->
+  <!-- ======================================================================= -->
+  <div id="manualSiswaModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-xl w-full p-6 shadow-xl space-y-4 max-h-[90vh] overflow-y-auto custom-scrollbar">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-slate-900">Tambah Jawaban Siswa Manual</h3>
+        <button onclick="closeManualSiswaModal()" class="text-slate-400 hover:text-slate-600">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Siswa</label>
+          <input id="manualNama" type="text" placeholder="Contoh: Ahmad Fauzi" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Kelas</label>
+          <input id="manualKelas" type="text" placeholder="Contoh: X DKV 1" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg">
+        </div>
+      </div>
+      <div>
+        <label class="block text-xs font-semibold text-slate-600 mb-1">Jawaban PG (pisahkan koma atau tanpa spasi, misal: A,B,C,D,E atau ABCDE)</label>
+        <input id="manualPG" type="text" placeholder="A, B, C, D, E, ..." class="w-full px-3 py-2 text-sm font-mono border border-slate-300 rounded-lg">
+      </div>
+      <div id="manualEssayInputs" class="space-y-3"></div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="closeManualSiswaModal()" class="px-4 py-2 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700">Batal</button>
+        <button onclick="saveManualSiswa()" class="px-4 py-2 rounded-lg text-xs font-semibold bg-indigo-600 text-white">Tambahkan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- MODAL DETAIL PENILAIAN SISWA                                            -->
+  <!-- ======================================================================= -->
+  <div id="detailSiswaModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-3xl w-full p-6 shadow-xl space-y-4 max-h-[90vh] overflow-y-auto custom-scrollbar">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div>
+          <h3 id="detailModalTitle" class="text-base font-bold text-slate-900">Detail Penilaian Siswa</h3>
+          <p id="detailModalSubtitle" class="text-xs text-slate-500"></p>
+        </div>
+        <button onclick="closeDetailSiswaModal()" class="text-slate-400 hover:text-slate-600">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div id="detailModalBody" class="space-y-4 text-xs"></div>
+    </div>
+  </div>
+
+  <script src="penilaian-ai.js"></script>
+</body>
+</html>

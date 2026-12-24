@@ -1,0 +1,1193 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SIM Sarpras & Pengadaan - SMK Muhammadiyah Denpasar</title>
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Google Fonts: Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            brand: {
+              50: '#f0fdfa',
+              100: '#ccfbf1',
+              500: '#14b8a6',
+              600: '#0d9488',
+              700: '#0f766e',
+              800: '#115e59',
+              900: '#134e4a',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    @media print {
+      body * {
+        visibility: hidden;
+      }
+      #printableArea, #printableArea * {
+        visibility: visible;
+      }
+      #printableArea {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        background: white !important;
+        color: black !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+    }
+    .custom-scrollbar::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 4px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased min-h-screen flex flex-col">
+
+  <!-- ========================================== -->
+  <!-- 1. TOP HEADER & NAVBAR -->
+  <!-- ========================================== -->
+  <!-- SIDEBAR NAVIGASI KIRI (MINIMALIS & MODERN) -->
+  <div id="sidebarBackdrop" onclick="toggleAppSidebar(true)" class="no-print fixed inset-0 bg-slate-900/40 backdrop-blur-[2px] z-30 hidden lg:hidden" style="display: none;"></div>
+  <aside id="appSidebar" class="no-print fixed inset-y-0 left-0 z-40 w-64 bg-white border-r border-slate-200/80 flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-out shadow-xs">
+    <div class="h-16 px-4 border-b border-slate-100 flex items-center justify-between gap-2 shrink-0">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-teal-700 flex items-center justify-center text-white shadow-xs shrink-0"><i data-lucide="archive" class="w-4 h-4"></i></div>
+        <div class="min-w-0">
+          <span class="block text-xs font-extrabold tracking-tight text-slate-900 truncate">SMK MUHAMMADIYAH</span>
+          <span class="text-[9px] bg-teal-50 text-teal-700 border border-teal-200 font-bold px-1.5 py-0.2 rounded-full uppercase">SIM Sarpras</span>
+        </div>
+      </div>
+      <button type="button" onclick="toggleAppSidebar(true)" class="lg:hidden p-1.5 text-slate-400 hover:text-slate-700 rounded-lg"><i data-lucide="x" class="w-4 h-4"></i></button>
+    </div>
+
+    <nav id="mainNavTabs" class="flex-1 overflow-y-auto custom-scrollbar px-3 py-4 space-y-5">
+      <div>
+        <div class="px-3 mb-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400">Menu Sarpras</div>
+        <div class="space-y-1">
+          <button type="button" onclick="switchTab('dashboard')" id="tab-btn-dashboard" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-bold bg-teal-50 text-teal-700 ring-1 ring-teal-200/70 shadow-2xs transition text-left">
+            <i data-lucide="layout-dashboard" class="w-4 h-4 shrink-0"></i> <span class="truncate">Dashboard Sarpras</span>
+          </button>
+          <button type="button" onclick="switchTab('sarpras-aset')" id="tab-btn-sarpras-aset" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100/80 hover:text-slate-900 transition text-left">
+            <i data-lucide="archive" class="w-4 h-4 text-teal-600 shrink-0"></i> <span class="truncate">Buku Induk Inventaris</span>
+          </button>
+          <button type="button" onclick="switchTab('sarpras-po')" id="tab-btn-sarpras-po" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100/80 hover:text-slate-900 transition text-left">
+            <i data-lucide="shopping-cart" class="w-4 h-4 text-blue-600 shrink-0"></i> <span class="truncate">Purchase Order (PO)</span>
+          </button>
+          <button type="button" onclick="switchTab('dokumen')" id="tab-btn-dokumen" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100/80 hover:text-slate-900 transition text-left">
+            <i data-lucide="file-text" class="w-4 h-4 text-slate-500 shrink-0"></i> <span class="truncate">Cetak Dokumen PO</span>
+          </button>
+        </div>
+      </div>
+
+      <div>
+        <div class="px-3 mb-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400">Modul Terpadu</div>
+        <div class="space-y-1">
+          <a href="../index.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-bold text-slate-700 bg-slate-100/80 hover:bg-slate-200/80 transition">
+            <i data-lucide="layout-grid" class="w-4 h-4 text-slate-700 shrink-0"></i> <span class="truncate">&larr; Portal SKeMSA</span>
+          </a>
+        </div>
+      </div>
+    </nav>
+
+    <div class="p-3 border-t border-slate-100 bg-slate-50/70 shrink-0">
+      <button type="button" onclick="openLoginOverlay()" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl border border-slate-200/80 bg-white hover:bg-slate-100 transition text-xs font-medium shadow-2xs">
+        <div class="w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0"></div>
+        <div class="min-w-0 flex-1 text-left">
+          <span id="currentUserLabel" class="block font-bold text-slate-800 text-[11px] truncate">Koord. Sarpras</span>
+          <span id="headerRoleBadge" class="text-[9px] bg-slate-100 text-slate-600 font-mono font-bold px-1.5 py-0.2 rounded">SARPRAS</span>
+        </div>
+        <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-slate-400 shrink-0"></i>
+      </button>
+    </div>
+  </aside>
+
+  <!-- ========================================== -->
+  <!-- 2. LOGIN & ROLE SWITCHER OVERLAY -->
+  <!-- ========================================== -->
+  <div id="loginOverlay" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full shadow-2xl border border-slate-200 p-6 space-y-4">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+        <div>
+          <h3 class="font-extrabold text-slate-900 text-base">Pilih Akses Pengguna Sarpras</h3>
+          <p class="text-xs text-slate-500">Pilih peran sesuai wewenang inventaris dan logistik</p>
+        </div>
+        <button onclick="closeModal('loginOverlay')" class="text-slate-400 hover:text-slate-600 p-1"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+
+      <div class="space-y-2">
+        <button onclick="selectLoginRole('sarpras')" class="w-full p-3 rounded-2xl border border-slate-200 hover:border-teal-500 hover:bg-teal-50/50 flex items-center gap-3 text-left transition group">
+          <div class="w-10 h-10 rounded-xl bg-teal-100 text-teal-700 flex items-center justify-center font-bold group-hover:scale-105 transition"><i data-lucide="archive" class="w-5 h-5"></i></div>
+          <div><div class="font-bold text-xs text-slate-900">Koordinator Sarpras (Ronny Irvano, S.Kom.)</div><div class="text-[11px] text-slate-500">Pencatatan inventaris, kondisi barang & pengajuan PO</div></div>
+        </button>
+
+        <button onclick="selectLoginRole('kepsek')" class="w-full p-3 rounded-2xl border border-slate-200 hover:border-emerald-500 hover:bg-emerald-50/50 flex items-center gap-3 text-left transition group">
+          <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold group-hover:scale-105 transition"><i data-lucide="check-circle-2" class="w-5 h-5"></i></div>
+          <div><div class="font-bold text-xs text-slate-900">Kepala Sekolah (D.M. Edy Suprayitno, S.Pd.,Gr.)</div><div class="text-[11px] text-slate-500">Executive dashboard & persetujuan belanja Purchase Order</div></div>
+        </button>
+
+        <button onclick="selectLoginRole('perlengkapan')" class="w-full p-3 rounded-2xl border border-slate-200 hover:border-blue-500 hover:bg-blue-50/50 flex items-center gap-3 text-left transition group">
+          <div class="w-10 h-10 rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center font-bold group-hover:scale-105 transition"><i data-lucide="package-check" class="w-5 h-5"></i></div>
+          <div><div class="font-bold text-xs text-slate-900">Staff Perlengkapan & Logistik</div><div class="text-[11px] text-slate-500">Penerimaan fisik barang & pemeliharaan berkala</div></div>
+        </button>
+
+        <button onclick="selectLoginRole('admin')" class="w-full p-3 rounded-2xl border border-slate-200 hover:border-purple-500 hover:bg-purple-50/50 flex items-center gap-3 text-left transition group">
+          <div class="w-10 h-10 rounded-xl bg-purple-100 text-purple-700 flex items-center justify-center font-bold group-hover:scale-105 transition"><i data-lucide="shield-check" class="w-5 h-5"></i></div>
+          <div><div class="font-bold text-xs text-slate-900">Super Administrator</div><div class="text-[11px] text-slate-500">Akses penuh database inventaris, master ruangan & audit</div></div>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="app-shell-main lg:pl-64 min-h-screen flex flex-col flex-1 w-full">
+    <header class="no-print app-topbar bg-white/90 backdrop-blur-md border-b border-slate-200/80 sticky top-0 z-20">
+      <div class="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 h-14 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <button type="button" onclick="toggleAppSidebar()" class="lg:hidden p-2 -ml-1 text-slate-600 hover:bg-slate-100 rounded-xl"><i data-lucide="menu" class="w-5 h-5"></i></button>
+          <p class="text-[11px] text-slate-500 font-medium truncate">SMK Muhammadiyah Denpasar &bull; Inventaris Aset &amp; Purchase Order</p>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button onclick="openModalAddAset()" class="px-3 py-1.5 bg-teal-600 hover:bg-teal-700 text-white rounded-xl text-xs font-bold flex items-center gap-1.5"><i data-lucide="plus" class="w-3.5 h-3.5"></i> <span class="hidden sm:inline">Tambah Aset</span></button>
+          <button onclick="openModalAddPo()" class="px-3 py-1.5 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-bold flex items-center gap-1.5"><i data-lucide="shopping-cart" class="w-3.5 h-3.5"></i> <span class="hidden sm:inline">Buat PO</span></button>
+        </div>
+      </div>
+    </header>
+    <main class="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 py-6 w-full flex-1">
+    <!-- ========================================== -->
+    <!-- VIEW 1: DASHBOARD EKSEKUTIF SARPRAS -->
+    <!-- ========================================== -->
+    <section id="view-dashboard" class="space-y-6">
+      <!-- Welcome Banner -->
+      <div class="bg-gradient-to-r from-slate-900 via-teal-950 to-slate-900 text-white p-6 rounded-3xl shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="bg-teal-500/20 text-teal-300 border border-teal-400/30 text-[10px] font-bold px-2.5 py-0.5 rounded-full uppercase">Pusat Kendali Sarpras</span>
+            <span class="text-xs text-slate-400">Tahun Anggaran 2026</span>
+          </div>
+          <h2 class="text-xl font-black mt-1">DASHBOARD SARANA PRASARANA & PURCHASE ORDER</h2>
+          <p class="text-xs text-slate-300">Monitoring aset fasilitas laboratorium, utilitas KBM sekolah, kondisi fisik, dan alur pengadaan barang (PO).</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="openModalAddAset()" class="px-3.5 py-2 bg-teal-600 hover:bg-teal-700 text-white rounded-xl text-xs font-bold transition flex items-center gap-1.5 shadow-sm">
+            <i data-lucide="plus" class="w-4 h-4"></i> Tambah Aset
+          </button>
+          <button onclick="openModalAddPo()" class="px-3.5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold transition flex items-center gap-1.5 shadow-sm">
+            <i data-lucide="shopping-cart" class="w-4 h-4"></i> Buat PO Pengadaan
+          </button>
+        </div>
+      </div>
+
+      <!-- KPI Stat Cards Sarpras -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <!-- Total Aset -->
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
+          <div class="flex items-center justify-between text-slate-400 mb-1">
+            <span class="text-xs font-semibold text-slate-500 uppercase">Total Unit Aset</span>
+            <i data-lucide="package" class="w-4 h-4 text-teal-600"></i>
+          </div>
+          <div class="text-2xl font-black text-slate-900 font-mono" id="dashTotalAsetUnit">248 Unit</div>
+          <div class="text-[11px] text-slate-500 mt-1">18 Kategori Fasilitas KBM</div>
+        </div>
+
+        <!-- Nilai Investasi Aset -->
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
+          <div class="flex items-center justify-between text-slate-400 mb-1">
+            <span class="text-xs font-semibold text-teal-700 uppercase">Nilai Investasi Aset</span>
+            <i data-lucide="dollar-sign" class="w-4 h-4 text-teal-600"></i>
+          </div>
+          <div class="text-2xl font-black text-teal-700 font-mono" id="dashTotalAsetNilai">Rp 485.500.000</div>
+          <div class="text-[11px] text-teal-700 font-semibold mt-1">Akumulasi Nilai Perolehan</div>
+        </div>
+
+        <!-- Kondisi Siap Pakai -->
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
+          <div class="flex items-center justify-between text-slate-400 mb-1">
+            <span class="text-xs font-semibold text-emerald-700 uppercase">Kondisi Baik (Siap Pakai)</span>
+            <i data-lucide="check-circle" class="w-4 h-4 text-emerald-600"></i>
+          </div>
+          <div class="text-2xl font-black text-emerald-600 font-mono" id="dashAsetBaikCount">235 Unit</div>
+          <div class="text-[11px] text-emerald-600 font-semibold mt-1">94.8% Siap Operasional KBM</div>
+        </div>
+
+        <!-- Purchase Order (PO) 2026 -->
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
+          <div class="flex items-center justify-between text-slate-400 mb-1">
+            <span class="text-xs font-semibold text-blue-700 uppercase">Realisasi PO 2026</span>
+            <i data-lucide="shopping-bag" class="w-4 h-4 text-blue-600"></i>
+          </div>
+          <div class="text-2xl font-black text-blue-700 font-mono" id="dashTotalPoNilai">Rp 38.650.000</div>
+          <div class="text-[11px] text-blue-700 font-semibold mt-1">5 Pengadaan Terencana</div>
+        </div>
+      </div>
+
+      <!-- Dua Kolom: Sebaran Aset Ruangan & Status PO -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Sebaran Nilai Aset per Laboratorium & Ruangan -->
+        <div class="bg-white rounded-3xl border border-slate-200 shadow-xs p-5 space-y-3">
+          <div class="flex items-center justify-between pb-2 border-b border-slate-100">
+            <h3 class="font-bold text-slate-900 text-xs uppercase tracking-wider flex items-center gap-2">
+              <i data-lucide="pie-chart" class="w-4 h-4 text-teal-600"></i> Sebaran Aset Fasilitas Laboratorium & Ruang
+            </h3>
+            <button onclick="switchTab('sarpras-aset')" class="text-[11px] text-teal-600 font-bold hover:underline">Kelola &rarr;</button>
+          </div>
+          <div class="space-y-2 text-xs">
+            <div class="flex justify-between items-center p-2.5 bg-slate-50 rounded-xl">
+              <div><strong class="text-slate-800">Lab Komputer & Multimedia (DKV)</strong><div class="text-[10px] text-slate-500">iMac M3, Huion Tablet, Kamera Sony A7IV</div></div>
+              <div class="text-right"><strong class="font-mono text-slate-800">85 Unit</strong><div class="text-[10px] text-teal-700 font-bold">Rp 185.000.000</div></div>
+            </div>
+            <div class="flex justify-between items-center p-2.5 bg-slate-50 rounded-xl">
+              <div><strong class="text-slate-800">Dapur Praktik & Bakery (Kuliner)</strong><div class="text-[10px] text-slate-500">Oven Komersial, Stove 4-Burner, Mixer KitchenAid</div></div>
+              <div class="text-right"><strong class="font-mono text-slate-800">62 Unit</strong><div class="text-[10px] text-teal-700 font-bold">Rp 142.500.000</div></div>
+            </div>
+            <div class="flex justify-between items-center p-2.5 bg-slate-50 rounded-xl">
+              <div><strong class="text-slate-800">Mini Hotel & Mockup Room (Perhotelan)</strong><div class="text-[10px] text-slate-500">King Bed Suite, Front Desk, RFID Door Lock</div></div>
+              <div class="text-right"><strong class="font-mono text-slate-800">38 Unit</strong><div class="text-[10px] text-teal-700 font-bold">Rp 68.000.000</div></div>
+            </div>
+            <div class="flex justify-between items-center p-2.5 bg-slate-50 rounded-xl">
+              <div><strong class="text-slate-800">Ruang Kelas Teori & Kantor Pimpinan</strong><div class="text-[10px] text-slate-500">Smart TV 75", Proyektor Epson, Sound System</div></div>
+              <div class="text-right"><strong class="font-mono text-slate-800">63 Unit</strong><div class="text-[10px] text-teal-700 font-bold">Rp 90.000.000</div></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Status Alur Pengadaan PO Terkini -->
+        <div class="bg-white rounded-3xl border border-slate-200 shadow-xs p-5 space-y-3">
+          <div class="flex items-center justify-between pb-2 border-b border-slate-100">
+            <h3 class="font-bold text-slate-900 text-xs uppercase tracking-wider flex items-center gap-2">
+              <i data-lucide="shopping-bag" class="w-4 h-4 text-blue-600"></i> Status Alur Purchase Order (PO) 2026
+            </h3>
+            <button onclick="switchTab('sarpras-po')" class="text-[11px] text-blue-600 font-bold hover:underline">Semua PO &rarr;</button>
+          </div>
+          <div class="space-y-2 text-xs" id="dashPoListContainer">
+            <!-- Dynamically populated from purchaseOrders -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Dua Kolom Bawah: Pemeliharaan & Vendor -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Pemantauan Aset Rusak & Butuh Servis -->
+        <div class="bg-white rounded-3xl border border-slate-200 shadow-xs p-5 space-y-3">
+          <div class="flex items-center justify-between pb-2 border-b border-slate-100">
+            <h3 class="font-bold text-slate-900 text-xs uppercase tracking-wider flex items-center gap-2">
+              <i data-lucide="tool" class="w-4 h-4 text-amber-600"></i> Aset Butuh Servis & Pemeliharaan Segera
+            </h3>
+            <span class="text-[10px] bg-amber-100 text-amber-800 font-bold px-2 py-0.5 rounded-full">Tindakan Cepat</span>
+          </div>
+          <div class="space-y-2 text-xs" id="dashAsetMaintenanceContainer">
+            <!-- Dynamically populated -->
+          </div>
+        </div>
+
+        <!-- Rekanan & Vendor Pengadaan -->
+        <div class="bg-white rounded-3xl border border-slate-200 shadow-xs p-5 space-y-3">
+          <div class="flex items-center justify-between pb-2 border-b border-slate-100">
+            <h3 class="font-bold text-slate-900 text-xs uppercase tracking-wider flex items-center gap-2">
+              <i data-lucide="building" class="w-4 h-4 text-slate-600"></i> Daftar Vendor / Rekanan Pengadaan
+            </h3>
+            <span class="text-[10px] bg-slate-100 text-slate-600 font-bold px-2 py-0.5 rounded-full">Mitra Sah</span>
+          </div>
+          <div class="space-y-2 text-xs">
+            <div class="p-2.5 bg-slate-50 rounded-xl border border-slate-200 flex justify-between items-center">
+              <div><strong class="text-slate-800">PT Datascrip Bali</strong><div class="text-[10px] text-slate-500">Penyedia Peralatan IT, Komputer, Drawing Tablet & Printer</div></div>
+              <span class="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded">Vendor Utama</span>
+            </div>
+            <div class="p-2.5 bg-slate-50 rounded-xl border border-slate-200 flex justify-between items-center">
+              <div><strong class="text-slate-800">CV Bali Kitchen Pro</strong><div class="text-[10px] text-slate-500">Peralatan Restoran, Oven Komersial, Mixer & Servis</div></div>
+              <span class="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded">Vendor Utama</span>
+            </div>
+            <div class="p-2.5 bg-slate-50 rounded-xl border border-slate-200 flex justify-between items-center">
+              <div><strong class="text-slate-800">UD Dewata Tekstil & Hotel Supplies</strong><div class="text-[10px] text-slate-500">Linen Hotel, Sprei, Selimut & Perlengkapan Kamar</div></div>
+              <span class="text-[10px] font-bold text-blue-700 bg-blue-50 px-2 py-0.5 rounded">Vendor Rekanan</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section id="view-sarpras-aset" class="hidden space-y-6">
+      <div class="bg-gradient-to-r from-teal-900 via-slate-900 to-indigo-950 text-white p-6 rounded-3xl shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+        <div>
+          <span class="bg-teal-500/30 text-teal-200 border border-teal-400/30 text-[10px] font-bold px-2.5 py-0.5 rounded-full uppercase">Manajemen Sarana & Prasarana</span>
+          <h2 class="text-xl font-black mt-1">BUKU INDUK INVENTARIS ASET & BARANG SEKOLAH</h2>
+          <p class="text-xs text-slate-300">Pencatatan aset lab DKV, kitchen bakery Kuliner, mockup room Hotel, dan fasilitas gedung.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="openModalAddAset()" class="px-4 py-2 bg-teal-600 hover:bg-teal-700 text-white rounded-xl text-xs font-bold transition flex items-center gap-1.5 shadow-sm">
+            <i data-lucide="plus" class="w-4 h-4"></i> + Tambah Aset Baru
+          </button>
+        </div>
+      </div>
+
+      <!-- Filter Ruangan & Kategori Aset -->
+      <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs flex flex-col sm:flex-row items-center justify-between gap-3">
+        <div class="flex items-center gap-2 w-full sm:w-auto">
+          <select id="filterAsetRuangan" onchange="renderInventarisTable()" class="px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl font-semibold">
+            <option value="ALL">Semua Ruangan / Lokasi</option>
+            <option value="Lab Komputer DKV">Lab Komputer DKV</option>
+            <option value="Kitchen Bakery">Kitchen & Bakery</option>
+            <option value="Mockup Room Hotel">Mockup Room Hotel</option>
+            <option value="Aula Utama">Aula Utama & Lapangan</option>
+            <option value="Ruang Guru & Kelas">Ruang Guru & Kelas</option>
+          </select>
+          <select id="filterAsetKondisi" onchange="renderInventarisTable()" class="px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl font-semibold">
+            <option value="ALL">Semua Kondisi</option>
+            <option value="Baik">Kondisi Baik</option>
+            <option value="Rusak Ringan">Rusak Ringan</option>
+            <option value="Rusak Berat">Rusak Berat</option>
+          </select>
+        </div>
+        <div class="relative w-full sm:w-64">
+          <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-2.5"></i>
+          <input type="text" id="searchAsetInput" oninput="renderInventarisTable()" placeholder="Cari nama barang / kode..." class="w-full pl-9 pr-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl">
+        </div>
+      </div>
+
+      <!-- Tabel Buku Induk Inventaris -->
+      <div class="bg-white rounded-3xl border border-slate-200 shadow-xs p-5 space-y-3">
+        <div class="flex items-center justify-between pb-2 border-b border-slate-100">
+          <h3 class="font-bold text-slate-900 text-xs uppercase tracking-wider flex items-center gap-2">
+            <i data-lucide="archive" class="w-4 h-4 text-teal-600"></i> Buku Induk Inventaris Barang & Peralatan
+          </h3>
+          <span class="text-xs text-slate-400" id="asetCountLabel">Menampilkan Aset</span>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs text-left">
+            <thead>
+              <tr class="bg-slate-50 border-b border-slate-200 text-slate-600 font-bold uppercase text-[10px]">
+                <th class="py-2.5 px-3">Kode Aset</th>
+                <th class="py-2.5 px-3">Nama Barang / Peralatan</th>
+                <th class="py-2.5 px-2">Kategori</th>
+                <th class="py-2.5 px-3">Ruangan / Lokasi</th>
+                <th class="py-2.5 px-2 text-center">Kondisi</th>
+                <th class="py-2.5 px-2 text-center">Jumlah</th>
+                <th class="py-2.5 px-3 text-right">Tahun Beli</th>
+                <th class="py-2.5 px-3">Sumber Dana</th>
+                <th class="py-2.5 px-3 text-right">Estimasi Nilai</th>
+                <th class="py-2.5 px-2 text-center">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="inventarisTableBody" class="divide-y divide-slate-100 font-medium">
+              <!-- Dynamically populated -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-sarpras-po" class="hidden space-y-6">
+      <div class="bg-white p-5 rounded-3xl border border-slate-200 shadow-xs flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+        <div>
+          <span class="text-[10px] bg-blue-100 text-blue-800 font-bold px-2.5 py-0.5 rounded-full uppercase">Pengadaan & Pembelian</span>
+          <h2 class="text-lg font-black text-slate-900 mt-1">PURCHASE ORDER (PO) & PENGADAAN SARPRAS</h2>
+          <p class="text-xs text-slate-500">Pencatatan pengajuan pengadaan barang/jasa, estimasi biaya, vendor toko, dan persetujuan Kepala Sekolah.</p>
+        </div>
+        <button onclick="openModalAddPo()" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold transition flex items-center gap-1.5 shadow-sm">
+          <i data-lucide="shopping-bag" class="w-4 h-4"></i> + Buat Pengajuan PO Baru
+        </button>
+      </div>
+
+      <!-- Tabel Purchase Order -->
+      <div class="bg-white rounded-3xl border border-slate-200 shadow-xs p-5 space-y-3">
+        <div class="flex items-center justify-between pb-2 border-b border-slate-100">
+          <h3 class="font-bold text-slate-900 text-xs uppercase tracking-wider flex items-center gap-2">
+            <i data-lucide="shopping-cart" class="w-4 h-4 text-indigo-600"></i> Daftar Log Purchase Order (PO)
+          </h3>
+          <span class="text-xs text-slate-400">Terintegrasi RAPBS 2026/2027</span>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs text-left">
+            <thead>
+              <tr class="bg-slate-50 border-b border-slate-200 text-slate-600 font-bold uppercase text-[10px]">
+                <th class="py-2.5 px-3">No. PO</th>
+                <th class="py-2.5 px-2">Tanggal</th>
+                <th class="py-2.5 px-3">Item Pengadaan & Spesifikasi</th>
+                <th class="py-2.5 px-2 text-center">Qty</th>
+                <th class="py-2.5 px-3 text-right">Estimasi Biaya</th>
+                <th class="py-2.5 px-3">Vendor / Toko Rujukan</th>
+                <th class="py-2.5 px-2 text-center">Status Approval</th>
+                <th class="py-2.5 px-2 text-center">Aksi / Cetak</th>
+              </tr>
+            </thead>
+            <tbody id="purchaseTableBody" class="divide-y divide-slate-100 font-medium">
+              <!-- Dynamically populated -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- VIEW 4: CETAK DOKUMEN RESMI SARPRAS -->
+    <!-- ========================================== -->
+    <section id="view-dokumen" class="hidden space-y-6">
+      <div class="bg-white p-5 rounded-3xl border border-slate-200 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <span class="bg-teal-100 text-teal-800 text-[10px] font-bold px-2.5 py-0.5 rounded-full uppercase">Pusat Cetak Dokumen Sarpras</span>
+          <h2 class="text-lg font-black text-slate-900 mt-1">SURAT PURCHASE ORDER (PO) & BERITA ACARA</h2>
+          <p class="text-xs text-slate-500">Cetak surat pesanan resmi untuk vendor serta berita acara pemeriksaan fisik barang.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="window.print()" class="px-4 py-2 bg-teal-600 hover:bg-teal-700 text-white rounded-xl text-xs font-bold transition flex items-center gap-1.5 shadow-sm">
+            <i data-lucide="printer" class="w-4 h-4"></i> Cetak / Simpan PDF
+          </button>
+        </div>
+      </div>
+
+      <!-- Controls: Pilih PO & Format Dokumen -->
+      <div class="bg-white p-4 rounded-3xl border border-slate-200 shadow-xs flex flex-col sm:flex-row items-center justify-between gap-4 no-print">
+        <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+          <label class="text-xs font-bold text-slate-700">Pilih Purchase Order:</label>
+          <select id="selectPoDoc" onchange="renderPoDocumentPreview()" class="px-3 py-1.5 text-xs font-bold border border-slate-300 rounded-xl bg-slate-50 text-slate-900 focus:bg-white focus:ring-2 focus:ring-teal-500 min-w-[320px]">
+            <!-- Injected via JS -->
+          </select>
+        </div>
+
+        <div class="inline-flex rounded-xl border border-slate-200 bg-slate-100 p-0.5">
+          <button onclick="setPoDocMode('po')" id="btnDocPO" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-white text-teal-700 shadow-2xs flex items-center gap-1.5 transition">
+            <i data-lucide="file-text" class="w-3.5 h-3.5"></i> Surat Pesanan (PO)
+          </button>
+          <button onclick="setPoDocMode('bast')" id="btnDocBAST" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 flex items-center gap-1.5 transition">
+            <i data-lucide="check-square" class="w-3.5 h-3.5"></i> Berita Acara Penerimaan
+          </button>
+        </div>
+      </div>
+
+      <!-- Preview Sheet Area -->
+      <div class="bg-slate-200/60 p-4 sm:p-8 rounded-3xl overflow-x-auto flex justify-center">
+        <div id="printableArea" class="bg-white w-full max-w-3xl p-8 sm:p-12 shadow-2xl rounded-2xl border border-slate-300 text-slate-900 text-xs font-sans leading-relaxed min-h-[842px]">
+          <div id="poDocPreviewContainer">
+            <!-- Dynamically injected preview -->
+          </div>
+        </div>
+      </div>
+    </section>
+    </main>
+  </div>
+
+  <div id="modalAddAset" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-slate-200 p-6 space-y-4">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+        <h3 class="font-bold text-slate-900 text-base" id="asetModalTitle">Tambah Aset Sarpras</h3>
+        <button onclick="closeModal('modalAddAset')" class="text-slate-400 hover:text-slate-600 p-1"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <form id="asetForm" onsubmit="saveAsetForm(event)" class="space-y-3 text-xs">
+        <input type="hidden" id="asetOriginalKode">
+        <div>
+          <label class="block font-medium text-slate-700 mb-1">Kode Barang *</label>
+          <input type="text" id="formAsetKode" required placeholder="AST-DKV-03" class="w-full px-3 py-2 border border-slate-300 rounded-xl font-mono font-bold">
+        </div>
+        <div>
+          <label class="block font-medium text-slate-700 mb-1">Nama Barang / Alat Praktik *</label>
+          <input type="text" id="formAsetNama" required placeholder="PC Komputer All-in-One Core i7" class="w-full px-3 py-2 border border-slate-300 rounded-xl font-bold">
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block font-medium text-slate-700 mb-1">Kategori</label>
+            <select id="formAsetKategori" class="w-full px-3 py-2 border border-slate-300 rounded-xl font-medium">
+              <option value="Elektronik & IT">Elektronik & IT</option>
+              <option value="Peralatan Praktik">Peralatan Praktik Kejuruan</option>
+              <option value="Mebel & Furniture">Mebel & Furniture</option>
+              <option value="Sarana Gedung">Sarana Gedung & Utilitas</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-medium text-slate-700 mb-1">Ruangan / Lokasi</label>
+            <input type="text" id="formAsetRuangan" required placeholder="Lab Komputer DKV" class="w-full px-3 py-2 border border-slate-300 rounded-xl font-medium">
+          </div>
+        </div>
+        <div class="grid grid-cols-3 gap-2">
+          <div>
+            <label class="block font-medium text-slate-700 mb-1">Kondisi</label>
+            <select id="formAsetKondisi" class="w-full px-2.5 py-2 border border-slate-300 rounded-xl font-bold">
+              <option value="Baik">Baik</option>
+              <option value="Rusak Ringan">Rusak Ringan</option>
+              <option value="Rusak Berat">Rusak Berat</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-medium text-slate-700 mb-1">Jumlah (Qty)</label>
+            <input type="number" id="formAsetQty" value="1" min="1" class="w-full px-2.5 py-2 border border-slate-300 rounded-xl font-mono font-bold">
+          </div>
+          <div>
+            <label class="block font-medium text-slate-700 mb-1">Tahun Pengadaan</label>
+            <input type="number" id="formAsetTahun" value="2026" class="w-full px-2.5 py-2 border border-slate-300 rounded-xl font-mono">
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block font-medium text-slate-700 mb-1">Sumber Dana</label>
+            <input type="text" id="formAsetSumber" value="BOS Reguler" class="w-full px-3 py-2 border border-slate-300 rounded-xl">
+          </div>
+          <div>
+            <label class="block font-medium text-slate-700 mb-1">Estimasi Nilai Total (Rp)</label>
+            <input type="number" id="formAsetNilai" value="5000000" step="100000" class="w-full px-3 py-2 border border-slate-300 rounded-xl font-mono font-bold">
+          </div>
+        </div>
+        <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
+          <button type="button" onclick="closeModal('modalAddAset')" class="px-4 py-2 border border-slate-300 text-slate-600 rounded-xl">Batal</button>
+          <button type="submit" class="px-5 py-2 bg-teal-600 hover:bg-teal-700 text-white font-bold rounded-xl">Simpan Aset</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 6: BUAT PURCHASE ORDER (PO) SARPRAS -->
+  <div id="modalAddPo" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-slate-200 p-6 space-y-4">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+        <h3 class="font-bold text-slate-900 text-base">Pengajuan Purchase Order (PO) Baru</h3>
+        <button onclick="closeModal('modalAddPo')" class="text-slate-400 hover:text-slate-600 p-1"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <form id="poForm" onsubmit="savePoForm(event)" class="space-y-3 text-xs">
+        <div>
+          <label class="block font-medium text-slate-700 mb-1">Item Pengadaan & Kebutuhan *</label>
+          <input type="text" id="poFormItem" required placeholder="Contoh: AC Split Daikin 2 PK Lab DKV" class="w-full px-3 py-2 border border-slate-300 rounded-xl font-bold">
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block font-medium text-slate-700 mb-1">Jumlah (Qty)</label>
+            <input type="number" id="poFormQty" value="1" min="1" class="w-full px-3 py-2 border border-slate-300 rounded-xl font-mono font-bold">
+          </div>
+          <div>
+            <label class="block font-medium text-slate-700 mb-1">Estimasi Total Biaya (Rp)</label>
+            <input type="number" id="poFormBiaya" value="6500000" step="50000" class="w-full px-3 py-2 border border-slate-300 rounded-xl font-mono font-bold">
+          </div>
+        </div>
+        <div>
+          <label class="block font-medium text-slate-700 mb-1">Vendor / Toko Rekomendasi</label>
+          <input type="text" id="poFormVendor" placeholder="CV. Sejuk Bali Teknik" class="w-full px-3 py-2 border border-slate-300 rounded-xl font-medium">
+        </div>
+        <div>
+          <label class="block font-medium text-slate-700 mb-1">Sumber Anggaran RAPBS</label>
+          <select id="poFormSumber" class="w-full px-3 py-2 border border-slate-300 rounded-xl">
+            <option value="Dana BOS">Dana BOS</option>
+            <option value="Dana Komite / Sekolah">Dana Komite / Sekolah</option>
+            <option value="Dana Yayasan">Dana Yayasan / Donatur</option>
+          </select>
+        </div>
+        <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
+          <button type="button" onclick="closeModal('modalAddPo')" class="px-4 py-2 border border-slate-300 text-slate-600 rounded-xl">Batal</button>
+          <button type="submit" class="px-5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl">Kirim Pengajuan PO</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 7: TAMBAH EKSTRAKURIKULER BARU -->
+
+  <!-- FOOTER -->
+  <footer class="lg:pl-64 bg-white border-t border-slate-200 py-6 text-center text-xs text-slate-500 mt-auto no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3">
+      <div class="flex items-center gap-2">
+        <div class="w-6 h-6 rounded-lg bg-teal-600 text-white flex items-center justify-center font-bold text-xs"><i data-lucide="archive" class="w-3.5 h-3.5"></i></div>
+        <span class="font-extrabold text-slate-800">SMK MUHAMMADIYAH DENPASAR</span>
+        <span class="text-slate-400">â€¢ SIM Sarana Prasarana & Purchase Order</span>
+      </div>
+      <div>
+        NPSN: 69587343 â€¢ Terakreditasi A â€¢ Jl. Batukaru No. 44 Pemecutan, Denpasar Barat
+      </div>
+    </div>
+  </footer>
+
+  <!-- ========================================== -->
+  <!-- JAVASCRIPT LOGIC SARPRAS & PENGADAAN -->
+  <!-- ========================================== -->
+  <script>
+    let inventarisAsetList = [
+      { kode: "AST-DKV-001", nama: "PC All-in-One Core i5 16GB RAM", kategori: "Elektronik & IT", ruangan: "Lab Komputer DKV", kondisi: "Baik", qty: 25, satuan: "Unit", tahun: 2025, sumber: "BOS Kinerja", nilai: 312500000 },
+      { kode: "AST-DKV-002", nama: "Drawing Tablet Pen Display 16 Inch", kategori: "Peralatan Praktik", ruangan: "Lab Komputer DKV", kondisi: "Baik", qty: 25, satuan: "Unit", tahun: 2025, sumber: "Komite", nilai: 112500000 },
+      { kode: "AST-KUL-001", nama: "Commercial Convection Oven 4 Tray", kategori: "Peralatan Praktik", ruangan: "Kitchen Bakery", kondisi: "Baik", qty: 2, satuan: "Unit", tahun: 2024, sumber: "BOS Reguler", nilai: 36000000 },
+      { kode: "AST-KUL-002", nama: "Mixer Spiral Kapasitas 10 Kg", kategori: "Peralatan Praktik", ruangan: "Kitchen Bakery", kondisi: "Baik", qty: 2, satuan: "Unit", tahun: 2024, sumber: "Yayasan", nilai: 23000000 },
+      { kode: "AST-HTL-001", nama: "Bed Set Hotel King Size Mockup Room", kategori: "Mebel & Furniture", ruangan: "Mockup Room Hotel", kondisi: "Baik", qty: 4, satuan: "Set", tahun: 2023, sumber: "BOS Reguler", nilai: 38000000 },
+      { kode: "AST-HTL-002", nama: "Front Office Reception Desk & Keycard System", kategori: "Mebel & Furniture", ruangan: "Mockup Room Hotel", kondisi: "Baik", qty: 1, satuan: "Set", tahun: 2024, sumber: "Komite", nilai: 14000000 },
+      { kode: "AST-UM-001", nama: "AC Split Daikin Inverter 2 PK", kategori: "Sarana Gedung", ruangan: "Ruang Guru & Kelas", kondisi: "Rusak Ringan", qty: 8, satuan: "Unit", tahun: 2023, sumber: "Komite", nilai: 49600000 },
+      { kode: "AST-UM-002", nama: "Projector Epson Full HD 3600 Lumens", kategori: "Elektronik & IT", ruangan: "Aula Utama", kondisi: "Baik", qty: 3, satuan: "Unit", tahun: 2024, sumber: "BOS Reguler", nilai: 22500000 },
+      { kode: "AST-UM-003", nama: "Sound System Wireless & Mixer Yamaha", kategori: "Elektronik & IT", ruangan: "Aula Utama", kondisi: "Baik", qty: 2, satuan: "Set", tahun: 2024, sumber: "BOS Kinerja", nilai: 30000000 },
+      { kode: "AST-UM-004", nama: "Genset Silent 15 kVA", kategori: "Sarana Gedung", ruangan: "Aula Utama", kondisi: "Rusak Berat", qty: 1, satuan: "Unit", tahun: 2022, sumber: "Yayasan", nilai: 45000000 }
+    ];
+
+    // ------------------------------------------
+    // G. PURCHASE ORDERS (PO) SARPRAS
+    // ------------------------------------------
+    let purchaseOrders = [
+      { noPo: "PO-2026-001", tgl: "20/10/2026", item: "Kertas HVS A4 & F4 75gr (20 Rim)", qty: 20, biaya: 1100000, vendor: "Toko ATK Denpasar", status: "Selesai", sumber: "Dana BOS" },
+      { noPo: "PO-2026-002", tgl: "22/10/2026", item: "Peremajaan Servis & Cuci AC 8 Unit", qty: 8, biaya: 1200000, vendor: "CV. Sejuk Bali Teknik", status: "Disetujui", sumber: "Dana Komite / Sekolah" },
+      { noPo: "PO-2026-003", tgl: "24/10/2026", item: "Bahan Praktik Kuliner Ujian Tengah Semester", qty: 1, biaya: 3500000, vendor: "Lotte Grosir Bali", status: "Pending", sumber: "Dana BOS" },
+      { noPo: "PO-2026-004", tgl: "26/10/2026", item: "Lisensi Software Adobe CC Lab DKV (10 Seat)", qty: 10, biaya: 8400000, vendor: "PT Digital Media Nusantara", status: "Disetujui", sumber: "Dana Komite / Sekolah" },
+      { noPo: "PO-2026-005", tgl: "28/10/2026", item: "Pengadaan 4 Unit Tenda Dome Kemah HW", qty: 4, biaya: 3800000, vendor: "Toko Outdoor Adventure Bali", status: "Selesai", sumber: "Dana BOS" }
+    ];
+
+    // ------------------------------------------
+    // H. STATE APLIKASI
+    // ------------------------------------------
+
+    let currentRole = 'sarpras';
+    let poDocMode = 'po';
+
+    function formatRupiah(num) {
+      return 'Rp ' + Number(num || 0).toLocaleString('id-ID');
+    }
+
+    function openModal(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.add('hidden');
+    }
+
+    function selectLoginRole(role) {
+      currentRole = role;
+      closeModal('loginOverlay');
+      updateUserRoleUI();
+    }
+
+    function openLoginOverlay() {
+      document.getElementById('loginOverlay').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function updateUserRoleUI() {
+      const labels = {
+        'sarpras': 'Koordinator Sarpras (Ronny Irvano, S.Kom.)',
+        'kepsek': 'Kepala Sekolah (D.M. Edy Suprayitno, S.Pd.,Gr.)',
+        'perlengkapan': 'Staff Perlengkapan & Logistik',
+        'admin': 'Administrator Utama'
+      };
+      const badgeText = {
+        'sarpras': 'SARPRAS',
+        'kepsek': 'KEPALA SEKOLAH',
+        'perlengkapan': 'LOGISTIK',
+        'admin': 'SUPER ADMIN'
+      };
+
+      document.getElementById('currentUserLabel').textContent = labels[currentRole] || 'Koordinator Sarpras';
+      document.getElementById('headerRoleBadge').textContent = badgeText[currentRole] || 'ADMIN';
+      switchTab('dashboard');
+    }
+
+    function toggleAppSidebar(f){const s=document.getElementById("appSidebar"),b=document.getElementById("sidebarBackdrop");if(!s)return;const o=f===true?false:s.classList.contains("-translate-x-full");s.classList.toggle("-translate-x-full",!o);if(b){b.classList.toggle("hidden",!o);b.style.display=o?"block":"none";}} function switchTab(tab) {
+      const tabs = ['dashboard', 'sarpras-aset', 'sarpras-po', 'dokumen'];
+      tabs.forEach(t => {
+        const v = document.getElementById('view-' + t);
+        const b = document.getElementById('tab-btn-' + t);
+        if (v) v.classList.add('hidden');
+        if (b) b.className = "w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100/80 hover:text-slate-900 transition text-left";
+      });
+
+      const targetV = document.getElementById('view-' + tab);
+      const targetB = document.getElementById('tab-btn-' + tab);
+      if (targetV) targetV.classList.remove('hidden');
+      if (targetB) targetB.className = "w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-bold bg-teal-50 text-teal-700 ring-1 ring-teal-200/70 shadow-2xs transition text-left"; if (window.innerWidth < 1024 && typeof toggleAppSidebar === "function") toggleAppSidebar(true);
+
+      if (tab === 'dashboard') renderDashboardView();
+      else if (tab === 'sarpras-aset') renderInventarisTable();
+      else if (tab === 'sarpras-po') renderPurchaseTable();
+      else if (tab === 'dokumen') renderPoDocumentPreview();
+
+      lucide.createIcons();
+    }
+
+    function renderDashboardView() {
+      let sumAset = 0;
+      let totalQty = 0;
+      let asetBaik = 0;
+      let asetRingan = 0;
+      let asetBerat = 0;
+
+      inventarisAsetList.forEach(a => {
+        sumAset += (a.nilai || 0);
+        totalQty += (a.qty || 1);
+        if (a.kondisi === 'Baik') asetBaik += a.qty;
+        else if (a.kondisi === 'Rusak Ringan') asetRingan += a.qty;
+        else asetBerat += a.qty;
+      });
+
+      let sumPo = 0;
+      purchaseOrders.forEach(p => {
+        sumPo += (p.biaya || 0);
+      });
+
+      document.getElementById('dashTotalAsetUnit').textContent = totalQty + " Unit";
+      document.getElementById('dashTotalAsetNilai').textContent = formatRupiah(sumAset);
+      document.getElementById('dashAsetBaikCount').textContent = asetBaik + " Unit";
+      document.getElementById('dashTotalPoNilai').textContent = formatRupiah(sumPo);
+
+      // Status PO List in Dashboard
+      const divPo = document.getElementById('dashPoListContainer');
+      if (divPo) {
+        divPo.innerHTML = '';
+        purchaseOrders.forEach(p => {
+          let badge = "bg-amber-100 text-amber-800";
+          if (p.status === 'Selesai') badge = "bg-emerald-100 text-emerald-800";
+          else if (p.status === 'Disetujui') badge = "bg-blue-100 text-blue-800";
+
+          const itemDiv = document.createElement('div');
+          itemDiv.className = "p-2.5 bg-slate-50 rounded-xl border border-slate-200 flex items-center justify-between";
+          itemDiv.innerHTML = `
+            <div>
+              <div class="font-bold text-slate-800 truncate max-w-[220px]">${p.item}</div>
+              <div class="text-[10px] text-slate-500">${p.noPo} &bull; ${p.tgl} &bull; ${formatRupiah(p.biaya)} (${p.vendor})</div>
+            </div>
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${badge}">${p.status}</span>
+          `;
+          divPo.appendChild(itemDiv);
+        });
+      }
+
+      // Aset Maintenance List in Dashboard
+      const divMaint = document.getElementById('dashAsetMaintenanceContainer');
+      if (divMaint) {
+        divMaint.innerHTML = '';
+        const badAsets = inventarisAsetList.filter(a => a.kondisi !== 'Baik');
+        if (badAsets.length === 0) {
+          divMaint.innerHTML = '<div class="p-3 text-center text-slate-400">Seluruh aset dalam kondisi baik & siap pakai.</div>';
+        } else {
+          badAsets.forEach(a => {
+            const isBerat = a.kondisi === 'Rusak Berat';
+            const badge = isBerat ? "bg-rose-100 text-rose-800" : "bg-amber-100 text-amber-800";
+            const itemDiv = document.createElement('div');
+            itemDiv.className = "p-2.5 rounded-xl border flex items-center justify-between " + (isBerat ? "bg-rose-50/50 border-rose-200" : "bg-amber-50/50 border-amber-200");
+            itemDiv.innerHTML = `
+              <div>
+                <div class="font-bold text-slate-900">${a.nama} <span class="font-mono text-xs text-slate-500">(${a.kode})</span></div>
+                <div class="text-[10px] text-slate-600">Lokasi: ${a.ruangan} &bull; Qty: ${a.qty} Unit</div>
+              </div>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${badge}">${a.kondisi}</span>
+            `;
+            divMaint.appendChild(itemDiv);
+          });
+        }
+      }
+    }
+
+    function renderInventarisTable() {
+      const tbody = document.getElementById('inventarisTableBody');
+      if (!tbody) return;
+
+      const ruanganFilter = document.getElementById('filterAsetRuangan')?.value || 'ALL';
+      const kondisiFilter = document.getElementById('filterAsetKondisi')?.value || 'ALL';
+      const search = (document.getElementById('searchAsetInput')?.value || '').toLowerCase().trim();
+
+      tbody.innerHTML = '';
+      let count = 0;
+
+      inventarisAsetList.forEach((a, idx) => {
+        const matchRuangan = ruanganFilter === 'ALL' || a.ruangan === ruanganFilter;
+        const matchKondisi = kondisiFilter === 'ALL' || a.kondisi === kondisiFilter;
+        const matchSearch = (a.nama || '').toLowerCase().includes(search) || 
+                            (a.kode || '').toLowerCase().includes(search) ||
+                            (a.ruangan || '').toLowerCase().includes(search);
+
+        if (!matchRuangan || !matchKondisi || !matchSearch) return;
+        count++;
+
+        let badge = "bg-emerald-100 text-emerald-800";
+        if (a.kondisi === 'Rusak Ringan') badge = "bg-amber-100 text-amber-800";
+        else if (a.kondisi === 'Rusak Berat') badge = "bg-rose-100 text-rose-800";
+
+        const tr = document.createElement('tr');
+        tr.className = "hover:bg-slate-50";
+        tr.innerHTML = `
+          <td class="py-2.5 px-3 font-mono font-bold text-teal-800">${a.kode}</td>
+          <td class="py-2.5 px-3 font-bold text-slate-900">${a.nama}</td>
+          <td class="py-2.5 px-2 text-slate-600">${a.kategori}</td>
+          <td class="py-2.5 px-3 text-slate-700 font-medium">${a.ruangan}</td>
+          <td class="py-2.5 px-2 text-center"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${badge}">${a.kondisi}</span></td>
+          <td class="py-2.5 px-2 text-center font-mono font-bold">${a.qty} ${a.satuan || 'Unit'}</td>
+          <td class="py-2.5 px-3 text-right font-mono">${a.tahun}</td>
+          <td class="py-2.5 px-3 text-slate-600">${a.sumber}</td>
+          <td class="py-2.5 px-3 text-right font-mono font-bold text-slate-900">${formatRupiah(a.nilai || 0)}</td>
+          <td class="py-2.5 px-2 text-center">
+            <div class="flex items-center justify-center gap-1">
+              <button onclick="openModalEditAset('${a.kode}')" class="p-1 text-slate-600 hover:bg-slate-100 rounded"><i data-lucide="edit-3" class="w-3.5 h-3.5"></i></button>
+              <button onclick="deleteAset('${a.kode}')" class="p-1 text-rose-600 hover:bg-rose-50 rounded"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+            </div>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      document.getElementById('asetCountLabel').textContent = `Menampilkan ${count} Item Aset`;
+      lucide.createIcons();
+    }
+
+    function openModalAddAset() {
+      document.getElementById('asetForm').reset();
+      document.getElementById('asetOriginalKode').value = '';
+      document.getElementById('formAsetKode').value = `AST-${Date.now().toString().slice(-4)}`;
+      document.getElementById('asetModalTitle').textContent = 'Tambah Barang Inventaris Sarpras';
+      openModal('modalAddAset');
+    }
+
+    function openModalEditAset(kode) {
+      const a = inventarisAsetList.find(x => x.kode === kode);
+      if (!a) return;
+      document.getElementById('asetOriginalKode').value = a.kode;
+      document.getElementById('formAsetKode').value = a.kode;
+      document.getElementById('formAsetNama').value = a.nama;
+      document.getElementById('formAsetKategori').value = a.kategori;
+      document.getElementById('formAsetRuangan').value = a.ruangan;
+      document.getElementById('formAsetKondisi').value = a.kondisi;
+      document.getElementById('formAsetQty').value = a.qty;
+      document.getElementById('formAsetTahun').value = a.tahun;
+      document.getElementById('formAsetSumber').value = a.sumber;
+      document.getElementById('formAsetNilai').value = a.nilai || 1000000;
+      document.getElementById('asetModalTitle').textContent = `Edit Aset [${a.kode}]`;
+      openModal('modalAddAset');
+    }
+
+    function saveAsetForm(e) {
+      e.preventDefault();
+      const origKode = document.getElementById('asetOriginalKode').value;
+      const kode = document.getElementById('formAsetKode').value.trim();
+      const nama = document.getElementById('formAsetNama').value.trim();
+      const kategori = document.getElementById('formAsetKategori').value;
+      const ruangan = document.getElementById('formAsetRuangan').value.trim();
+      const kondisi = document.getElementById('formAsetKondisi').value;
+      const qty = parseInt(document.getElementById('formAsetQty').value) || 1;
+      const tahun = parseInt(document.getElementById('formAsetTahun').value) || 2026;
+      const sumber = document.getElementById('formAsetSumber').value.trim() || "BOS";
+      const nilai = parseFloat(document.getElementById('formAsetNilai').value) || 0;
+
+      if (origKode) {
+        const a = inventarisAsetList.find(x => x.kode === origKode);
+        if (a) {
+          a.kode = kode; a.nama = nama; a.kategori = kategori; a.ruangan = ruangan;
+          a.kondisi = kondisi; a.qty = qty; a.tahun = tahun; a.sumber = sumber; a.nilai = nilai;
+        }
+      } else {
+        inventarisAsetList.unshift({
+          kode, nama, kategori, ruangan, kondisi, qty, satuan: "Unit", tahun, sumber, nilai
+        });
+      }
+
+      closeModal('modalAddAset');
+      renderInventarisTable();
+      renderDashboardView();
+      alert(`Aset "${nama}" berhasil disimpan di buku inventaris!`);
+    }
+
+    function deleteAset(kode) {
+      if (!confirm(`Hapus aset [${kode}] dari buku inventaris?`)) return;
+      inventarisAsetList = inventarisAsetList.filter(x => x.kode !== kode);
+      renderInventarisTable();
+      renderDashboardView();
+    }
+
+    // ------------------------------------------
+    // R. SARPRAS: PURCHASE ORDER (CRUD & APPROVAL)
+    // ------------------------------------------
+    function renderPurchaseTable() {
+      const tbody = document.getElementById('purchaseTableBody');
+      if (!tbody) return;
+      tbody.innerHTML = '';
+
+      purchaseOrders.forEach((p, idx) => {
+        let stBadge = "bg-amber-100 text-amber-800";
+        if (p.status === 'Selesai') stBadge = "bg-emerald-100 text-emerald-800";
+        else if (p.status === 'Disetujui') stBadge = "bg-blue-100 text-blue-800";
+
+        const tr = document.createElement('tr');
+        tr.className = "hover:bg-slate-50";
+        tr.innerHTML = `
+          <td class="py-2.5 px-3 font-mono font-bold text-indigo-700">${p.noPo}</td>
+          <td class="py-2.5 px-2 text-slate-500 font-mono">${p.tgl}</td>
+          <td class="py-2.5 px-3 font-bold text-slate-900">${p.item}</td>
+          <td class="py-2.5 px-2 text-center font-mono font-bold">${p.qty}</td>
+          <td class="py-2.5 px-3 text-right font-mono font-bold text-slate-900">${formatRupiah(p.biaya)}</td>
+          <td class="py-2.5 px-3 text-slate-600">${p.vendor}</td>
+          <td class="py-2.5 px-2 text-center">
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${stBadge}">${p.status}</span>
+          </td>
+          <td class="py-2.5 px-2 text-center">
+            <div class="flex items-center justify-center gap-1">
+              <button onclick="approvePo(${idx})" title="Ubah Status Approval" class="p-1 text-indigo-600 hover:bg-indigo-50 rounded"><i data-lucide="check-square" class="w-3.5 h-3.5"></i></button>
+              <button onclick="printPoSheet('${p.noPo}')" title="Cetak Surat PO" class="p-1 text-slate-600 hover:bg-slate-100 rounded"><i data-lucide="printer" class="w-3.5 h-3.5"></i></button>
+            </div>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+      lucide.createIcons();
+    }
+
+
+    function openModalAddPo() {
+      document.getElementById('poForm').reset();
+      openModal('modalAddPo');
+    }
+
+    function savePoForm(e) {
+      e.preventDefault();
+      const item = document.getElementById('poFormItem').value.trim();
+      const qty = parseInt(document.getElementById('poFormQty').value) || 1;
+      const biaya = parseFloat(document.getElementById('poFormBiaya').value) || 0;
+      const vendor = document.getElementById('poFormVendor').value.trim() || "Vendor Rekanan";
+      const sumber = document.getElementById('poFormSumber').value;
+
+      purchaseOrders.unshift({
+        noPo: `PO-2026-${Date.now().toString().slice(-3)}`,
+        tgl: new Date().toLocaleDateString('id-ID'),
+        item,
+        qty,
+        biaya,
+        vendor,
+        status: "Pending",
+        sumber
+      });
+
+      closeModal('modalAddPo');
+      renderPurchaseTable();
+      renderDashboardView();
+      alert(`Pengajuan PO untuk "${item}" berhasil diajukan!`);
+    }
+
+    function approvePo(idx) {
+      const p = purchaseOrders[idx];
+      const nextStatus = p.status === 'Pending' ? 'Disetujui' : (p.status === 'Disetujui' ? 'Selesai' : 'Pending');
+      p.status = nextStatus;
+      renderPurchaseTable();
+      renderDashboardView();
+      alert(`Status PO ${p.noPo} diubah menjadi: ${nextStatus}`);
+    }
+
+    // ------------------------------------------
+    // S. CETAK DOKUMEN & LEMBAR RESMI
+    // ------------------------------------------
+
+    // Document Preview Functions
+    function setPoDocMode(mode) {
+      poDocMode = mode;
+      const bPO = document.getElementById('btnDocPO');
+      const bBAST = document.getElementById('btnDocBAST');
+      if (mode === 'po') {
+        bPO.className = "px-3.5 py-1.5 rounded-lg text-xs font-bold bg-white text-teal-700 shadow-2xs flex items-center gap-1.5 transition";
+        bBAST.className = "px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 flex items-center gap-1.5 transition";
+      } else {
+        bPO.className = "px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 flex items-center gap-1.5 transition";
+        bBAST.className = "px-3.5 py-1.5 rounded-lg text-xs font-bold bg-white text-teal-700 shadow-2xs flex items-center gap-1.5 transition";
+      }
+      renderPoDocumentPreview();
+    }
+
+    function openPoForPrint(noPo) {
+      switchTab('dokumen');
+      setPoDocMode('po');
+      const sel = document.getElementById('selectPoDoc');
+      if (sel) sel.value = noPo;
+      renderPoDocumentPreview(noPo);
+    }
+
+    function renderPoDocumentPreview(selectedNoPo) {
+      const sel = document.getElementById('selectPoDoc');
+      const noPo = selectedNoPo || sel?.value || (purchaseOrders[0]?.noPo);
+      const p = purchaseOrders.find(x => x.noPo === noPo);
+      const container = document.getElementById('poDocPreviewContainer');
+      if (!p || !container) return;
+
+      let docHtml = "";
+      if (poDocMode === 'po') {
+        docHtml = ` 
+          <!-- KOP SURAT RESMI -->
+          <div class="border-b-2 border-slate-900 pb-4 mb-6 text-center relative">
+            <div class="text-xs tracking-widest font-bold uppercase text-slate-600">MAJELIS PENDIDIKAN DASAR DAN MENENGAH MUHAMMADIYAH</div>
+            <h1 class="text-xl font-black text-slate-900 tracking-tight">SMK MUHAMMADIYAH DENPASAR</h1>
+            <div class="text-[10px] text-slate-600 mt-0.5">NPSN: 69587343 â€¢ Terakreditasi A â€¢ Kelompok Teknologi, Seni & Pariwisata</div>
+            <div class="text-[10px] text-slate-500">Alamat: Jl. Batukaru No. 44 Pemecutan, Denpasar Barat, Bali â€¢ Telp/Fax: (0361) 422615</div>
+          </div>
+
+          <div class="text-center mb-6">
+            <h2 class="text-sm font-black uppercase tracking-wider underline">SURAT PESANAN / PURCHASE ORDER (PO)</h2>
+            <div class="text-[11px] font-mono text-slate-600 font-bold mt-1">Nomor: ${p.noPo}/SARPRAS-SMKM/2026</div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-4 mb-6 bg-slate-50 p-4 rounded-xl border border-slate-200">
+            <div>
+              <div class="text-[10px] uppercase font-bold text-slate-500">Vendor / Rekanan:</div>
+              <div class="font-bold text-slate-900 text-sm">${p.vendor}</div>
+              <div class="text-[11px] text-slate-600">Alamat: Denpasar, Bali</div>
+            </div>
+            <div class="text-right">
+              <div class="text-[10px] uppercase font-bold text-slate-500">Tanggal Pengajuan:</div>
+              <div class="font-bold text-slate-900">${p.tgl}</div>
+              <div class="text-[11px] text-slate-600">Sumber Dana: <b>${p.sumber}</b></div>
+            </div>
+          </div>
+
+          <p class="text-[11px] mb-3">Bersama surat ini, Panitia Pengadaan Sarana & Prasarana SMK Muhammadiyah Denpasar mengajukan pesanan barang dengan rincian sebagai berikut:</p>
+
+          <table class="w-full text-left border border-slate-300 text-xs mb-6">
+            <thead class="bg-slate-100 border-b border-slate-300 font-bold uppercase text-[10px]">
+              <tr>
+                <th class="p-2 border-r border-slate-300 text-center">No</th>
+                <th class="p-2 border-r border-slate-300">Deskripsi Barang / Spesifikasi</th>
+                <th class="p-2 border-r border-slate-300 text-center">Jumlah (Qty)</th>
+                <th class="p-2 text-right">Estimasi Biaya Satuan</th>
+                <th class="p-2 text-right">Total Anggaran</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-200">
+              <tr>
+                <td class="p-2 text-center border-r border-slate-300">1</td>
+                <td class="p-2 font-bold text-slate-900 border-r border-slate-300">${p.item}</td>
+                <td class="p-2 text-center border-r border-slate-300 font-mono font-bold">${p.qty} Unit</td>
+                <td class="p-2 text-right font-mono">${formatRupiah(p.biaya / p.qty)}</td>
+                <td class="p-2 text-right font-mono font-bold text-teal-800">${formatRupiah(p.biaya)}</td>
+              </tr>
+            </tbody>
+            <tfoot class="border-t-2 border-slate-300 bg-slate-50 font-bold">
+              <tr>
+                <td colspan="4" class="p-2 text-right uppercase text-[11px]">Total Nilai Purchase Order:</td>
+                <td class="p-2 text-right font-mono text-sm text-teal-900 font-black">${formatRupiah(p.biaya)}</td>
+              </tr>
+            </tfoot>
+          </table>
+
+          <div class="p-3 bg-slate-50 border border-slate-200 rounded-xl mb-8 text-[11px] text-slate-700">
+            <strong>Syarat & Ketentuan Pengadaan:</strong>
+            <ul class="list-disc ml-5 mt-1 space-y-0.5">
+              <li>Barang wajib dalam kondisi 100% baru, bergaransi resmi dan lolos uji fisik di SMK Muhammadiyah Denpasar.</li>
+              <li>Faktur penagihan dilampirkan bersama Berita Acara Serah Terima (BAST) setelah barang diterima utuh.</li>
+            </ul>
+          </div>
+
+          <!-- TANDA TANGAN RESMI -->
+          <div class="grid grid-cols-2 gap-8 text-center text-xs pt-4">
+            <div>
+              <p class="text-slate-600">Diajukan oleh,<br><b>Koordinator Sarpras SMKM</b></p>
+              <div class="h-16"></div>
+              <p class="font-extrabold underline text-slate-900">Ronny Irvano, S.Kom.</p>
+              <p class="text-[10px] text-slate-500">NBM: 1.624.125</p>
+            </div>
+            <div>
+              <p class="text-slate-600">Menyetujui & Mengesahkan,<br><b>Kepala Sekolah</b></p>
+              <div class="h-16"></div>
+              <p class="font-extrabold underline text-slate-900">D.M. Edy Suprayitno, S.Pd.,Gr.</p>
+              <p class="text-[10px] text-slate-500">NBM: 1.197.982</p>
+            </div>
+          </div>
+        `;
+      } else {
+        docHtml = ` 
+          <!-- BERITA ACARA SERAH TERIMA / PENERIMAAN FISIK -->
+          <div class="border-b-2 border-slate-900 pb-4 mb-6 text-center relative">
+            <div class="text-xs tracking-widest font-bold uppercase text-slate-600">MAJELIS PENDIDIKAN DASAR DAN MENENGAH MUHAMMADIYAH</div>
+            <h1 class="text-xl font-black text-slate-900 tracking-tight">SMK MUHAMMADIYAH DENPASAR</h1>
+            <div class="text-[10px] text-slate-600 mt-0.5">NPSN: 69587343 â€¢ Terakreditasi A â€¢ Kelompok Teknologi, Seni & Pariwisata</div>
+            <div class="text-[10px] text-slate-500">Alamat: Jl. Batukaru No. 44 Pemecutan, Denpasar Barat, Bali</div>
+          </div>
+
+          <div class="text-center mb-6">
+            <h2 class="text-sm font-black uppercase tracking-wider underline">BERITA ACARA PEMERIKSAAN & PENERIMAAN BARANG</h2>
+            <div class="text-[11px] font-mono text-slate-600 font-bold mt-1">Nomor: BAST/${p.noPo}/2026</div>
+          </div>
+
+          <p class="text-xs mb-3">Pada hari ini, telah dilakukan pemeriksaan fisik dan uji fungsi teknis terhadap barang hasil pengadaan Purchase Order <b>${p.noPo}</b> dengan hasil pemeriksaan:</p>
+
+          <table class="w-full text-left border border-slate-300 text-xs mb-6">
+            <thead class="bg-slate-100 border-b border-slate-300 font-bold uppercase text-[10px]">
+              <tr>
+                <th class="p-2 border-r border-slate-300">Item Barang</th>
+                <th class="p-2 border-r border-slate-300 text-center">Jumlah Dipesan</th>
+                <th class="p-2 border-r border-slate-300 text-center">Jumlah Diterima</th>
+                <th class="p-2 text-center">Hasil Uji Fisik</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="p-2 font-bold border-r border-slate-300">${p.item}</td>
+                <td class="p-2 text-center border-r border-slate-300 font-mono">${p.qty} Unit</td>
+                <td class="p-2 text-center border-r border-slate-300 font-mono font-bold text-emerald-700">${p.qty} Unit</td>
+                <td class="p-2 text-center font-bold text-emerald-800 bg-emerald-50">SESUAI & BERFUNGSI BAIK</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <p class="text-xs mb-8">Demikian Berita Acara ini dibuat dengan sebenarnya untuk dipergunakan sebagai kelengkapan pembukuan inventaris dan pencairan dana belanja Sarpras.</p>
+
+          <!-- TANDA TANGAN RESMI -->
+          <div class="grid grid-cols-2 gap-8 text-center text-xs pt-4">
+            <div>
+              <p class="text-slate-600">Pihak Penerima (Sarpras),<br><b>Koordinator Sarpras SMKM</b></p>
+              <div class="h-16"></div>
+              <p class="font-extrabold underline text-slate-900">Ronny Irvano, S.Kom.</p>
+              <p class="text-[10px] text-slate-500">NBM: 1.624.125</p>
+            </div>
+            <div>
+              <p class="text-slate-600">Mengetahui & Menyetujui,<br><b>Kepala Sekolah</b></p>
+              <div class="h-16"></div>
+              <p class="font-extrabold underline text-slate-900">D.M. Edy Suprayitno, S.Pd.,Gr.</p>
+              <p class="text-[10px] text-slate-500">NBM: 1.197.982</p>
+            </div>
+          </div>
+        `;
+      }
+
+      container.innerHTML = docHtml;
+      lucide.createIcons();
+    }
+
+    function populatePoDropdown() {
+      const sel = document.getElementById('selectPoDoc');
+      if (!sel) return;
+      sel.innerHTML = '';
+      purchaseOrders.forEach(p => {
+        const opt = document.createElement('option');
+        opt.value = p.noPo;
+        opt.textContent = p.noPo + ' - ' + p.item + ' (' + formatRupiah(p.biaya) + ')';
+        sel.appendChild(opt);
+      });
+    }
+
+    // ------------------------------------------
+    // INITIALIZE SARPRAS APPLICATION
+    // ------------------------------------------
+    window.addEventListener('DOMContentLoaded', () => {
+      populatePoDropdown();
+      renderDashboardView();
+      renderInventarisTable();
+      renderPurchaseTable();
+      renderPoDocumentPreview();
+      lucide.createIcons();
+    });
+  </script>
+</body>
+</html>

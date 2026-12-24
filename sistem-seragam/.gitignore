@@ -1,0 +1,13 @@
+# Backup files
+*.bak
+*.bak_*
+*.bak-*
+
+# Microsoft Office temporary lock files
+~$*.docx
+~$*.xlsx
+~$*.doc
+
+# OS / Editor junk
+.DS_Store
+Thumbs.db

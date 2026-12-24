@@ -1,0 +1,107 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300" width="100%" height="100%">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0284c7"/>
+      <stop offset="100%" stop-color="#0369a1"/>
+    </linearGradient>
+    <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fef08a"/>
+      <stop offset="40%" stop-color="#facc15"/>
+      <stop offset="80%" stop-color="#eab308"/>
+      <stop offset="100%" stop-color="#ca8a04"/>
+    </linearGradient>
+    <linearGradient id="flameGrad" x1="0%" y1="100%" x2="0%" y2="0%">
+      <stop offset="0%" stop-color="#dc2626"/>
+      <stop offset="50%" stop-color="#ea580c"/>
+      <stop offset="85%" stop-color="#facc15"/>
+      <stop offset="100%" stop-color="#ffffff"/>
+    </linearGradient>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="120%">
+      <feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#000" flood-opacity="0.3"/>
+    </filter>
+  </defs>
+
+  <!-- Perisai Segilima Resmi Tut Wuri Handayani (Segilima Sama Sisi Filosofi Pancasila) -->
+  <polygon points="150,14 282,110 231,266 69,266 18,110" 
+           fill="url(#bgGrad)" 
+           stroke="url(#goldGrad)" 
+           stroke-width="7" 
+           stroke-linejoin="round"
+           filter="url(#shadow)"/>
+  
+  <!-- Garis Tepi Dalam Segilima Emas Halus -->
+  <polygon points="150,26 269,112 224,254 76,254 31,112" 
+           fill="none" 
+           stroke="#ffffff" 
+           stroke-width="1.5" 
+           stroke-opacity="0.6"
+           stroke-linejoin="round"/>
+
+  <!-- Sayap Kiri Garuda (Kuning Emas) -->
+  <g fill="url(#goldGrad)" stroke="#854d0e" stroke-width="1" stroke-linejoin="round">
+    <!-- Sayap Atas Kiri -->
+    <path d="M150,118 C135,100 100,75 58,82 C55,96 70,110 92,118 C70,119 55,128 50,138 C68,142 85,138 102,135 C80,140 68,150 64,162 C82,164 100,158 116,151 C98,158 88,170 85,182 C105,182 122,172 135,162 C142,156 148,145 150,135 Z"/>
+    <!-- Sayap Atas Kanan -->
+    <path d="M150,118 C165,100 200,75 242,82 C245,96 230,110 208,118 C230,119 245,128 250,138 C232,142 215,138 198,135 C220,140 232,150 236,162 C218,164 200,158 184,151 C202,158 212,170 215,182 C195,182 178,172 165,162 C158,156 152,145 150,135 Z"/>
+  </g>
+
+  <!-- Ekor Garuda Tengah Bawah (5 Helai Bulu) -->
+  <g fill="url(#goldGrad)" stroke="#854d0e" stroke-width="1">
+    <path d="M138,160 L135,210 L145,212 L146,160 Z"/>
+    <path d="M146,160 L146,215 L154,215 L154,160 Z"/>
+    <path d="M154,160 L155,212 L165,210 L162,160 Z"/>
+    <path d="M130,165 L126,204 L134,206 L137,165 Z"/>
+    <path d="M170,165 L163,165 L166,206 L174,204 Z"/>
+  </g>
+
+  <!-- Buku Terbuka Putih (Sumber Pengetahuan) -->
+  <g filter="url(#shadow)">
+    <!-- Lembaran Luar Buku Putih -->
+    <path d="M150,188 C135,178 108,175 75,182 C75,198 108,193 150,206 C192,193 225,198 225,182 C192,175 165,178 150,188 Z" 
+          fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
+    <!-- Punggung & Halaman Dalam Buku -->
+    <path d="M150,188 C138,181 114,179 82,185 L84,195 C116,189 138,191 150,198 C162,191 184,189 216,195 L218,185 C186,179 162,181 150,188 Z" 
+          fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+    <!-- Garis Tengah Punggung Buku -->
+    <line x1="150" y1="188" x2="150" y2="206" stroke="#64748b" stroke-width="2"/>
+  </g>
+
+  <!-- Blencong / Lampu Minyak / Wadah Api (Emas) -->
+  <path d="M142,165 C135,160 135,150 144,142 C146,138 147,130 150,126 C153,130 154,138 156,142 C165,150 165,160 158,165 C155,168 145,168 142,165 Z" 
+        fill="url(#goldGrad)" stroke="#854d0e" stroke-width="1.5"/>
+  
+  <!-- Dudukan Blencong Menancap di Buku -->
+  <ellipse cx="150" cy="168" rx="8" ry="3.5" fill="#ca8a04" stroke="#854d0e" stroke-width="1"/>
+
+  <!-- Api Menyala Berkobar (Lidah Api Pendidikan) -->
+  <g filter="url(#shadow)">
+    <!-- Lidah Api Luar (Merah - Oranye) -->
+    <path d="M150,56 C143,76 132,88 135,108 C138,122 144,132 150,136 C156,132 162,122 165,108 C168,88 157,76 150,56 Z" 
+          fill="url(#flameGrad)" stroke="#b91c1c" stroke-width="1"/>
+    <!-- Lidah Api Samping Kiri -->
+    <path d="M144,95 C137,105 136,115 142,125 C140,116 142,108 144,95 Z" 
+          fill="#f97316"/>
+    <!-- Lidah Api Samping Kanan -->
+    <path d="M156,95 C163,105 164,115 158,125 C160,116 158,108 156,95 Z" 
+          fill="#f97316"/>
+    <!-- Inti Api Kuning Terang Panas -->
+    <path d="M150,82 C146,95 143,105 145,118 C148,126 150,128 150,128 C150,128 152,126 155,118 C157,105 154,95 150,82 Z" 
+          fill="#fef08a"/>
+  </g>
+
+  <!-- Pita Putih Lengkung Bawah Tut Wuri Handayani -->
+  <path d="M62,228 Q150,248 238,228 Q234,248 230,252 Q150,268 70,252 Q66,248 62,228 Z" 
+        fill="#ffffff" stroke="url(#goldGrad)" stroke-width="2.5" filter="url(#shadow)"/>
+  
+  <!-- Ujung Lipatan Pita Kiri & Kanan -->
+  <polygon points="62,228 50,238 66,248 64,235" fill="#facc15" stroke="#854d0e" stroke-width="1"/>
+  <polygon points="238,228 250,238 234,248 236,235" fill="#facc15" stroke="#854d0e" stroke-width="1"/>
+
+  <!-- Teks Lengkung Semboyan: TUT WURI HANDAYANI -->
+  <path id="textRibbonPath" d="M66,246 Q150,265 234,246" fill="none"/>
+  <text font-family="'Arial Black', 'Arial', sans-serif" font-size="13" font-weight="900" fill="#0f172a" letter-spacing="2.2">
+    <textPath href="#textRibbonPath" startOffset="50%" text-anchor="middle">
+      TUT WURI HANDAYANI
+    </textPath>
+  </text>
+</svg>

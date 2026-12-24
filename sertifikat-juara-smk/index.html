@@ -1,0 +1,1413 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sertifikat Juara SMK</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Cinzel:wght@600;700;800&family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Great+Vibes&family=Pinyon+Script&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      --ui-bg: #0f172a;
+      --ui-panel: #1e293b;
+      --ui-border: #334155;
+      --ui-text: #f8fafc;
+      --ui-muted: #94a3b8;
+      --ui-accent: #3b82f6;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Plus Jakarta Sans", "Segoe UI", Tahoma, sans-serif;
+      background: var(--ui-bg);
+      color: var(--ui-text);
+      min-height: 100vh;
+      display: flex;
+    }
+
+    /* Sidebar Editor (Hidden on Print) */
+    .sidebar {
+      width: 390px;
+      min-width: 350px;
+      background: var(--ui-panel);
+      border-right: 1px solid var(--ui-border);
+      padding: 20px;
+      overflow-y: auto;
+      height: 100vh;
+      position: sticky;
+      top: 0;
+    }
+
+    .sidebar h1 {
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+      color: #fff;
+    }
+
+    .sidebar .subtitle {
+      font-size: 0.8rem;
+      color: var(--ui-muted);
+      margin-bottom: 16px;
+      line-height: 1.4;
+    }
+
+    .section-card {
+      background: rgba(15, 23, 42, 0.55);
+      border: 1px solid var(--ui-border);
+      border-radius: 10px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+
+    .section-title {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #93c5fd;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .field {
+      margin-bottom: 10px;
+    }
+
+    .field:last-child {
+      margin-bottom: 0;
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.78rem;
+      color: #cbd5e1;
+      margin-bottom: 4px;
+      font-weight: 500;
+    }
+
+    .field input[type="text"],
+    .field select,
+    .field textarea {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--ui-border);
+      background: #0f172a;
+      color: #f8fafc;
+      font-size: 0.85rem;
+      font-family: inherit;
+    }
+
+    .field input[type="file"] {
+      width: 100%;
+      font-size: 0.78rem;
+      color: #cbd5e1;
+    }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .rank-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .rank-tab {
+      padding: 8px 6px;
+      border-radius: 7px;
+      border: 1px solid var(--ui-border);
+      background: #0f172a;
+      color: #cbd5e1;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.15s ease;
+    }
+
+    .rank-tab.active[data-rank="1"] {
+      background: linear-gradient(135deg, #b45309, #eab308);
+      color: #fff;
+      border-color: #fde047;
+    }
+
+    .rank-tab.active[data-rank="2"] {
+      background: linear-gradient(135deg, #475569, #94a3b8);
+      color: #fff;
+      border-color: #e2e8f0;
+    }
+
+    .rank-tab.active[data-rank="3"] {
+      background: linear-gradient(135deg, #7c2d12, #c2410c);
+      color: #fff;
+      border-color: #fdba74;
+    }
+
+    .btn-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .btn {
+      padding: 10px 14px;
+      border-radius: 8px;
+      border: none;
+      font-weight: 600;
+      font-size: 0.86rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: opacity 0.15s;
+    }
+
+    .btn:hover {
+      opacity: 0.92;
+    }
+
+    .btn-primary {
+      background: #2563eb;
+      color: #fff;
+    }
+
+    .btn-success {
+      background: #059669;
+      color: #fff;
+    }
+
+    .btn-secondary {
+      background: #334155;
+      color: #f8fafc;
+    }
+
+    .btn-sm {
+      padding: 5px 8px;
+      font-size: 0.75rem;
+      border-radius: 5px;
+    }
+
+    .class-bar {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .class-bar select {
+      flex: 1;
+    }
+
+    /* Preview Canvas */
+    .preview-area {
+      flex: 1;
+      padding: 28px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 28px;
+      background: radial-gradient(circle at top, #1e293b 0%, #0b1120 100%);
+    }
+
+    .preview-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      max-width: 1050px;
+      background: rgba(30, 41, 59, 0.8);
+      border: 1px solid var(--ui-border);
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 0.84rem;
+      color: #cbd5e1;
+    }
+
+    .toggle-group {
+      display: flex;
+      gap: 6px;
+    }
+
+    .toggle-btn {
+      padding: 6px 12px;
+      border-radius: 6px;
+      border: 1px solid var(--ui-border);
+      background: #0f172a;
+      color: #cbd5e1;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+
+    .toggle-btn.active {
+      background: #2563eb;
+      color: #fff;
+      border-color: #3b82f6;
+    }
+
+    /* Certificate Sheet (A4 Landscape: 297mm x 210mm) */
+    .certificate-wrapper {
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      border-radius: 4px;
+      overflow: hidden;
+      background: #fff;
+    }
+
+    .certificate {
+      width: 297mm;
+      height: 210mm;
+      position: relative;
+      background: #fffdf7;
+      color: #1e293b;
+      padding: 14mm 18mm;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+      /* Subtle guilloche-like background pattern */
+      background-image:
+        radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.85) 0%, rgba(250, 246, 236, 0.92) 100%),
+        repeating-linear-gradient(
+          45deg,
+          rgba(180, 140, 60, 0.03) 0px,
+          rgba(180, 140, 60, 0.03) 2px,
+          transparent 2px,
+          transparent 10px
+        );
+    }
+
+    /* Theme variables per Rank */
+    .certificate[data-rank="1"] {
+      --theme-primary: #172554;
+      --theme-accent: #b45309;
+      --theme-accent-light: #eab308;
+      --theme-bg-badge: linear-gradient(135deg, #92400e 0%, #d97706 45%, #facc15 100%);
+      --theme-border: #ca8a04;
+    }
+
+    .certificate[data-rank="2"] {
+      --theme-primary: #1e293b;
+      --theme-accent: #475569;
+      --theme-accent-light: #94a3b8;
+      --theme-bg-badge: linear-gradient(135deg, #334155 0%, #64748b 50%, #cbd5e1 100%);
+      --theme-border: #64748b;
+    }
+
+    .certificate[data-rank="3"] {
+      --theme-primary: #271710;
+      --theme-accent: #9a3412;
+      --theme-accent-light: #ea580c;
+      --theme-bg-badge: linear-gradient(135deg, #7c2d12 0%, #c2410c 50%, #fb923c 100%);
+      --theme-border: #b45309;
+    }
+
+    /* Ornate Borders */
+    .cert-border-outer {
+      position: absolute;
+      inset: 7mm;
+      border: 3px solid var(--theme-primary);
+      pointer-events: none;
+    }
+
+    .cert-border-inner {
+      position: absolute;
+      inset: 9.5mm;
+      border: 1.5px solid var(--theme-border);
+      pointer-events: none;
+    }
+
+    .cert-corner {
+      position: absolute;
+      width: 28mm;
+      height: 28mm;
+      pointer-events: none;
+      color: var(--theme-accent);
+    }
+
+    .cert-corner.tl { top: 8mm; left: 8mm; }
+    .cert-corner.tr { top: 8mm; right: 8mm; transform: scaleX(-1); }
+    .cert-corner.bl { bottom: 8mm; left: 8mm; transform: scaleY(-1); }
+    .cert-corner.br { bottom: 8mm; right: 8mm; transform: scale(-1, -1); }
+
+    /* Watermark Logo */
+    .cert-watermark {
+      position: absolute;
+      top: 52%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 95mm;
+      height: 95mm;
+      opacity: 0.055;
+      pointer-events: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .cert-watermark img,
+    .cert-watermark svg {
+      width: auto;
+      height: auto;
+      max-width: 95mm;
+      max-height: 95mm;
+      display: block;
+    }
+
+    /* Header */
+    .cert-header {
+      position: relative;
+      z-index: 2;
+      display: grid;
+      grid-template-columns: 74px 1fr 74px;
+      align-items: center;
+      gap: 14px;
+      border-bottom: 2px solid var(--theme-border);
+      padding-bottom: 8px;
+      margin: 0 12mm;
+    }
+
+    .cert-header.header-image-mode {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding-bottom: 6px;
+    }
+
+    .cert-header-full-img {
+      width: auto;
+      height: auto;
+      max-width: 100%;
+      max-height: 29mm;
+      display: block;
+      margin: 0 auto;
+    }
+
+    .cert-logo-box {
+      width: 68px;
+      height: 68px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto;
+    }
+
+    .cert-logo-box img,
+    .cert-logo-box svg {
+      width: auto;
+      height: auto;
+      max-width: 68px;
+      max-height: 68px;
+      display: block;
+    }
+
+    .cert-school-info {
+      text-align: center;
+    }
+
+    .cert-school-kementerian {
+      font-size: 9.5pt;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #475569;
+    }
+
+    .cert-school-name {
+      font-family: "Cinzel", Georgia, serif;
+      font-size: 16.5pt;
+      font-weight: 800;
+      color: var(--theme-primary);
+      letter-spacing: 0.04em;
+      margin: 1px 0;
+    }
+
+    .cert-school-address {
+      font-size: 8.5pt;
+      color: #475569;
+    }
+
+    /* Body */
+    .cert-body {
+      position: relative;
+      z-index: 2;
+      text-align: center;
+      padding: 4px 16mm;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .cert-title {
+      font-family: "Cinzel", Georgia, serif;
+      font-size: 27pt;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      color: var(--theme-primary);
+      text-transform: uppercase;
+      line-height: 1.1;
+    }
+
+    .cert-number {
+      font-size: 9.5pt;
+      color: #64748b;
+      margin-top: 3px;
+      margin-bottom: 10px;
+      letter-spacing: 0.04em;
+    }
+
+    .cert-given-to {
+      font-size: 10.5pt;
+      color: #334155;
+      font-style: italic;
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: 14pt;
+    }
+
+    .cert-student-name {
+      font-family: "Great Vibes", "Cormorant Garamond", Georgia, cursive;
+      font-size: 38pt;
+      font-weight: 400;
+      line-height: 1.18;
+      color: var(--theme-primary);
+      border-bottom: 2px solid var(--theme-border);
+      padding: 2px 26px 4px;
+      margin: 4px 0 8px;
+      min-width: 145mm;
+      letter-spacing: 0.01em;
+    }
+
+    .cert-student-name.font-serif-classic {
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: 31pt;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    .cert-student-name.font-alex-brush {
+      font-family: "Alex Brush", cursive;
+      font-size: 36pt;
+      font-weight: 400;
+    }
+
+    .cert-student-name.font-pinyon-script {
+      font-family: "Pinyon Script", cursive;
+      font-size: 38pt;
+      font-weight: 400;
+    }
+
+    .cert-class-line {
+      font-size: 11pt;
+      font-weight: 600;
+      color: #334155;
+      margin-bottom: 10px;
+    }
+
+    .cert-rank-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--theme-bg-badge);
+      color: #ffffff;
+      padding: 7px 26px;
+      border-radius: 999px;
+      font-family: "Cinzel", Georgia, serif;
+      font-size: 14.5pt;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+      margin-bottom: 10px;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+    }
+
+    .cert-description {
+      font-size: 10.5pt;
+      line-height: 1.55;
+      color: #334155;
+      max-width: 215mm;
+    }
+
+    /* Footer Signatures */
+    .cert-footer {
+      position: relative;
+      z-index: 2;
+      display: grid;
+      grid-template-columns: 1fr 0.7fr 1fr;
+      align-items: end;
+      padding: 0 14mm 2mm;
+      gap: 12px;
+    }
+
+    .sig-block {
+      text-align: center;
+      font-size: 10pt;
+      color: #1e293b;
+    }
+
+    .sig-role-top {
+      font-size: 9.5pt;
+      color: #475569;
+      min-height: 16px;
+    }
+
+    .sig-role {
+      font-weight: 700;
+      color: var(--theme-primary);
+      margin-top: 1px;
+    }
+
+    .sig-space {
+      height: 54px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 4px 0;
+    }
+
+    .sig-space img {
+      width: auto;
+      height: auto;
+      max-height: 52px;
+      max-width: 140px;
+      display: block;
+    }
+
+    .sig-name {
+      font-weight: 700;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      color: #0f172a;
+    }
+
+    .sig-nip {
+      font-size: 8.8pt;
+      color: #475569;
+      margin-top: 2px;
+    }
+
+    .cert-seal-center {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding-bottom: 6px;
+    }
+
+    .medal-svg {
+      width: 66px;
+      height: 66px;
+    }
+
+    /* Responsive scale for screen preview */
+    @media screen and (max-width: 1450px) {
+      .certificate-wrapper {
+        transform: scale(0.76);
+        transform-origin: top center;
+        margin-bottom: -48mm;
+      }
+    }
+
+    @media screen and (max-width: 1180px) {
+      body {
+        flex-direction: column;
+      }
+      .sidebar {
+        width: 100%;
+        height: auto;
+        position: static;
+      }
+      .certificate-wrapper {
+        transform: scale(0.65);
+        margin-bottom: -70mm;
+      }
+    }
+
+    /* Print Rules (A4 Landscape Exact) */
+    @page {
+      size: A4 landscape;
+      margin: 0;
+    }
+
+    @media print {
+      html,
+      body {
+        width: 297mm;
+        height: auto !important;
+        min-height: 0 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #fff !important;
+        display: block !important;
+        overflow: visible !important;
+      }
+      .sidebar,
+      .preview-toolbar {
+        display: none !important;
+      }
+      .preview-area {
+        width: 100% !important;
+        height: auto !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        background: #fff !important;
+        display: block !important;
+        overflow: visible !important;
+      }
+      .certificate-wrapper {
+        width: 297mm !important;
+        height: 209.5mm !important;
+        box-shadow: none !important;
+        transform: none !important;
+        margin: 0 !important;
+        border-radius: 0 !important;
+        overflow: hidden !important;
+        page-break-after: always;
+        break-after: page;
+      }
+      .certificate-wrapper:last-child {
+        page-break-after: auto;
+        break-after: auto;
+      }
+      .certificate {
+        width: 297mm !important;
+        height: 209.5mm !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Sidebar Control Panel -->
+  <aside class="sidebar">
+    <h1>Generator Sertifikat SMK</h1>
+    <p class="subtitle">
+      Desain sertifikat Juara 1, 2, dan 3 per kelas lengkap dengan logo SMK serta tanda tangan Wali Kelas &amp; Kepala Sekolah.
+    </p>
+
+    <!-- 1. Pilih Kelas & Peringkat -->
+    <div class="section-card">
+      <div class="section-title">1. Kelas &amp; Peringkat</div>
+      <div class="field">
+        <label>Pilih Kelas</label>
+        <div class="class-bar">
+          <select id="classSelect"></select>
+          <button type="button" class="btn btn-secondary btn-sm" id="addClassBtn" title="Tambah Kelas">+ Kelas</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="delClassBtn" title="Hapus Kelas">Hapus</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Edit Peringkat</label>
+        <div class="rank-tabs">
+          <button type="button" class="rank-tab active" data-rank="1">Juara 1</button>
+          <button type="button" class="rank-tab" data-rank="2">Juara 2</button>
+          <button type="button" class="rank-tab" data-rank="3">Juara 3</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Nama Siswa (Juara <span id="activeRankLabel">1</span>)</label>
+        <input type="text" id="studentNameInput" placeholder="Contoh: Ahmad Fauzi Pratama" />
+      </div>
+
+      <div class="field">
+        <label>Pilihan Font Nama (Klasik / Sambung)</label>
+        <select id="studentFontSelect">
+          <option value="great-vibes">Great Vibes — Sambung Klasik (Elegan)</option>
+          <option value="alex-brush">Alex Brush — Sambung Rapi &amp; Tegas</option>
+          <option value="pinyon-script">Pinyon Script — Sambung Kaligrafi Formal</option>
+          <option value="serif-classic">Cormorant Garamond — Klasik Serif</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>Nomor Sertifikat</label>
+        <input type="text" id="certNumberInput" placeholder="Contoh: 421.5/001/SMK/XII/2026" />
+      </div>
+    </div>
+
+    <!-- 2. Identitas SMK & Kegiatan -->
+    <div class="section-card">
+      <div class="section-title">2. Kop Header, Logo &amp; Kegiatan</div>
+      <div class="field">
+        <label>Mode Kop Header</label>
+        <select id="headerModeSelect">
+          <option value="split">Teks + 2 Logo (Kiri &amp; Kanan)</option>
+          <option value="image">Upload Gambar Kop Header Penuh</option>
+        </select>
+      </div>
+
+      <div id="splitHeaderFields">
+        <div class="field">
+          <label>Nama Dinas / Yayasan (Baris Atas)</label>
+          <input type="text" id="schoolMinistryInput" />
+        </div>
+        <div class="field">
+          <label>Nama SMK</label>
+          <input type="text" id="schoolNameInput" />
+        </div>
+        <div class="field">
+          <label>Alamat / NPSN / Kontak</label>
+          <input type="text" id="schoolAddressInput" />
+        </div>
+        <div class="field">
+          <label>Logo Kiri (misal: Dinas / SMK)</label>
+          <div class="class-bar">
+            <input type="file" id="logoLeftUpload" accept="image/*" />
+            <button type="button" class="btn btn-secondary btn-sm" id="clearLogoLeftBtn">Reset</button>
+          </div>
+        </div>
+        <div class="field">
+          <label>Logo Kanan (Opsional, misal: SMK / Tut Wuri)</label>
+          <div class="class-bar">
+            <input type="file" id="logoRightUpload" accept="image/*" />
+            <button type="button" class="btn btn-secondary btn-sm" id="clearLogoRightBtn">Hapus</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="imageHeaderFields" style="display: none;">
+        <div class="field">
+          <label>Upload File Gambar Kop Header (PNG/JPG/SVG)</label>
+          <div class="class-bar">
+            <input type="file" id="headerImageUpload" accept="image/*" />
+            <button type="button" class="btn btn-secondary btn-sm" id="clearHeaderImageBtn">Hapus</button>
+          </div>
+        </div>
+        <div class="field">
+          <label>Logo Watermark Tengah (Opsional)</label>
+          <div class="class-bar">
+            <input type="file" id="watermarkUpload" accept="image/*" />
+            <button type="button" class="btn btn-secondary btn-sm" id="clearWatermarkBtn">Reset</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="field" style="margin-top: 10px;">
+        <label>Keterangan Prestasi</label>
+        <textarea id="descriptionInput" rows="3"></textarea>
+      </div>
+    </div>
+
+    <!-- 3. Tanda Tangan -->
+    <div class="section-card">
+      <div class="section-title">3. Wali Kelas &amp; Kepala Sekolah</div>
+      <div class="row-2">
+        <div class="field">
+          <label>Kota</label>
+          <input type="text" id="cityInput" />
+        </div>
+        <div class="field">
+          <label>Tanggal</label>
+          <input type="text" id="dateInput" />
+        </div>
+      </div>
+
+      <div class="field" style="margin-top: 8px;">
+        <label>Nama Wali Kelas (<span id="waliClassLabel">X TKJ 1</span>)</label>
+        <input type="text" id="waliNameInput" />
+      </div>
+      <div class="field">
+        <label>NIP / NIY Wali Kelas</label>
+        <input type="text" id="waliNipInput" />
+      </div>
+      <div class="field">
+        <label>Upload TTD Wali Kelas (Opsional PNG)</label>
+        <input type="file" id="waliSigUpload" accept="image/*" />
+      </div>
+
+      <div class="field" style="margin-top: 10px;">
+        <label>Nama Kepala Sekolah</label>
+        <input type="text" id="kepsekNameInput" />
+      </div>
+      <div class="field">
+        <label>NIP / NIY Kepala Sekolah</label>
+        <input type="text" id="kepsekNipInput" />
+      </div>
+      <div class="field">
+        <label>Upload TTD Kepala Sekolah (Opsional PNG)</label>
+        <input type="file" id="kepsekSigUpload" accept="image/*" />
+      </div>
+    </div>
+
+    <div class="btn-group">
+      <button type="button" class="btn btn-success" id="downloadPdfBtn">
+        Download PDF Langsung (Otomatis)
+      </button>
+      <button type="button" class="btn btn-primary" onclick="window.print()">
+        Cetak / Save as PDF (Browser)
+      </button>
+      <button type="button" class="btn btn-secondary" id="resetDataBtn">
+        Reset ke Contoh Awal
+      </button>
+    </div>
+  </aside>
+
+  <!-- Main Preview Area -->
+  <main class="preview-area">
+    <div class="preview-toolbar">
+      <span>Pratinjau Cetak A4 Landscape (297mm &times; 210mm)</span>
+      <div class="toggle-group">
+        <button type="button" class="toggle-btn active" id="viewSingleBtn">Tampilkan Juara Terpilih</button>
+        <button type="button" class="toggle-btn" id="viewAllBtn">Tampilkan Juara 1, 2 &amp; 3 Kelas Ini</button>
+      </div>
+    </div>
+
+    <div id="certificatesContainer"></div>
+  </main>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script>
+    const STORAGE_KEY = "smk_cert_generator_v1";
+
+    const DEFAULT_STATE = {
+      schoolMinistry: "PEMERINTAH PROVINSI JAWA BARAT • DINAS PENDIDIKAN",
+      schoolName: "SMK NEGERI 1 NUSANTARA",
+      schoolAddress: "Jl. Pendidikan No. 123, Telp. (022) 1234567 • Website: www.smkn1nusantara.sch.id",
+      description:
+        "Atas prestasi gemilang yang diraih dalam kegiatan Evaluasi Belajar Semester Ganjil Tahun Pelajaran 2026/2027. Semoga prestasi ini menjadi motivasi untuk terus berkarya dan berprestasi.",
+      city: "Bandung",
+      date: "18 Desember 2026",
+      kepsekName: "Drs. H. Ahmad Hidayat, M.Pd.",
+      kepsekNip: "NIP. 19690512 199503 1 004",
+      headerMode: "split", // "split" | "image"
+      logoLeftDataUrl: "",
+      logoRightDataUrl: "",
+      headerImageDataUrl: "",
+      watermarkDataUrl: "",
+      kepsekSigDataUrl: "",
+      activeClassId: "c1",
+      activeRank: 1,
+      studentNameFont: "great-vibes",
+      viewMode: "single", // "single" | "all"
+      classes: [
+        {
+          id: "c1",
+          name: "X TKJ 1",
+          waliName: "Siti Rahmawati, S.Kom., Gr.",
+          waliNip: "NIP. 19890415 201903 2 011",
+          waliSigDataUrl: "",
+          winners: {
+            1: { name: "Muhammad Rizky Pratama", number: "421.5/001/SMKN1/XII/2026" },
+            2: { name: "Nadia Putri Maharani", number: "421.5/002/SMKN1/XII/2026" },
+            3: { name: "Fajar Nugroho", number: "421.5/003/SMKN1/XII/2026" }
+          }
+        },
+        {
+          id: "c2",
+          name: "XI RPL 1",
+          waliName: "Budi Santoso, S.Pd.",
+          waliNip: "NIP. 19850821 201502 1 002",
+          waliSigDataUrl: "",
+          winners: {
+            1: { name: "Aulia Zahra Khairunnisa", number: "421.5/004/SMKN1/XII/2026" },
+            2: { name: "Dimas Saputra", number: "421.5/005/SMKN1/XII/2026" },
+            3: { name: "Rina Oktaviani", number: "421.5/006/SMKN1/XII/2026" }
+          }
+        },
+        {
+          id: "c3",
+          name: "XII AKL 1",
+          waliName: "Dewi Lestari, S.E., M.M.",
+          waliNip: "NIP. 19821103 201001 2 009",
+          waliSigDataUrl: "",
+          winners: {
+            1: { name: "Salsabila Azzahra", number: "421.5/007/SMKN1/XII/2026" },
+            2: { name: "Rizki Ramadhan", number: "421.5/008/SMKN1/XII/2026" },
+            3: { name: "Taufik Hidayat", number: "421.5/009/SMKN1/XII/2026" }
+          }
+        }
+      ]
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(DEFAULT_STATE);
+        return { ...structuredClone(DEFAULT_STATE), ...JSON.parse(raw) };
+      } catch {
+        return structuredClone(DEFAULT_STATE);
+      }
+    }
+
+    let state = loadState();
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch {
+        // Ignore storage quota errors for large images
+      }
+    }
+
+    function getActiveClass() {
+      return state.classes.find((c) => c.id === state.activeClassId) || state.classes[0];
+    }
+
+    // Default Vector Logo SMK
+    function defaultSmkLogoSvg() {
+      return `
+        <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="shieldGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#1e3a8a"/>
+              <stop offset="100%" stop-color="#0f172a"/>
+            </linearGradient>
+            <linearGradient id="goldGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#facc15"/>
+              <stop offset="100%" stop-color="#b45309"/>
+            </linearGradient>
+          </defs>
+          <path d="M60 6 L108 24 V58 C108 86 86 105 60 114 C34 105 12 86 12 58 V24 Z" fill="url(#shieldGrad)" stroke="url(#goldGrad)" stroke-width="4"/>
+          <path d="M60 15 L98 29 V57 C98 80 80 96 60 104 C40 96 22 80 22 57 V29 Z" fill="none" stroke="#eab308" stroke-width="1.2" opacity="0.7"/>
+          <!-- Gear -->
+          <circle cx="60" cy="54" r="19" fill="none" stroke="#facc15" stroke-width="4" stroke-dasharray="6 4"/>
+          <circle cx="60" cy="54" r="11" fill="#facc15" opacity="0.2" stroke="#facc15" stroke-width="2"/>
+          <!-- Book -->
+          <path d="M36 74 Q48 68 60 74 Q72 68 84 74 V86 Q72 80 60 86 Q48 80 36 86 Z" fill="#ffffff"/>
+          <line x1="60" y1="74" x2="60" y2="86" stroke="#1e3a8a" stroke-width="2"/>
+          <text x="60" y="34" text-anchor="middle" fill="#facc15" font-family="Cinzel, serif" font-size="11" font-weight="800" letter-spacing="1">SMK</text>
+        </svg>
+      `;
+    }
+
+    function cornerOrnamentSvg() {
+      return `
+        <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M4 4 H48 M4 4 V48" stroke="currentColor" stroke-width="3"/>
+          <path d="M12 12 H36 M12 12 V36" stroke="currentColor" stroke-width="1.5"/>
+          <circle cx="12" cy="12" r="4" fill="currentColor"/>
+          <path d="M22 4 C22 14 14 22 4 22" stroke="currentColor" stroke-width="1.5"/>
+        </svg>
+      `;
+    }
+
+    function medalSvg(rank) {
+      const colors = {
+        1: { ribbon: "#1d4ed8", rim: "#ca8a04", face: "#facc15", text: "#78350f", label: "I" },
+        2: { ribbon: "#334155", rim: "#64748b", face: "#e2e8f0", text: "#1e293b", label: "II" },
+        3: { ribbon: "#7c2d12", rim: "#9a3412", face: "#fdba74", text: "#431407", label: "III" }
+      }[rank];
+
+      return `
+        <svg class="medal-svg" viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">
+          <polygon points="24,44 16,74 28,68 35,76 40,48" fill="${colors.ribbon}"/>
+          <polygon points="56,44 64,74 52,68 45,76 40,48" fill="${colors.ribbon}" opacity="0.88"/>
+          <circle cx="40" cy="30" r="22" fill="${colors.rim}"/>
+          <circle cx="40" cy="30" r="17" fill="${colors.face}" stroke="#ffffff" stroke-width="1.5"/>
+          <text x="40" y="36" text-anchor="middle" fill="${colors.text}" font-family="Cinzel, serif" font-size="16" font-weight="800">${colors.label}</text>
+        </svg>
+      `;
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function buildCertificateHtml(cls, rank) {
+      const winner = cls.winners[rank] || { name: "", number: "" };
+      const rankTitles = { 1: "JUARA I (PERTAMA)", 2: "JUARA II (KEDUA)", 3: "JUARA III (KETIGA)" };
+
+      const leftLogoMarkup = state.logoLeftDataUrl
+        ? `<img src="${state.logoLeftDataUrl}" alt="Logo Kiri" />`
+        : defaultSmkLogoSvg();
+
+      const rightLogoMarkup = state.logoRightDataUrl
+        ? `<img src="${state.logoRightDataUrl}" alt="Logo Kanan" />`
+        : "";
+
+      const watermarkSource =
+        state.watermarkDataUrl || state.logoRightDataUrl || state.logoLeftDataUrl;
+      const watermarkMarkup = watermarkSource
+        ? `<img src="${watermarkSource}" alt="Watermark SMK" />`
+        : defaultSmkLogoSvg();
+
+      const headerMarkup =
+        state.headerMode === "image" && state.headerImageDataUrl
+          ? `
+            <header class="cert-header header-image-mode">
+              <img class="cert-header-full-img" src="${state.headerImageDataUrl}" alt="Kop Header SMK" />
+            </header>
+          `
+          : `
+            <header class="cert-header">
+              <div class="cert-logo-box">${leftLogoMarkup}</div>
+              <div class="cert-school-info">
+                <div class="cert-school-kementerian">${escapeHtml(state.schoolMinistry)}</div>
+                <div class="cert-school-name">${escapeHtml(state.schoolName)}</div>
+                <div class="cert-school-address">${escapeHtml(state.schoolAddress)}</div>
+              </div>
+              <div class="cert-logo-box">${rightLogoMarkup}</div>
+            </header>
+          `;
+
+      const waliSigMarkup = cls.waliSigDataUrl
+        ? `<img src="${cls.waliSigDataUrl}" alt="TTD Wali Kelas" />`
+        : "";
+
+      const fontClassMap = {
+        "great-vibes": "",
+        "alex-brush": "font-alex-brush",
+        "pinyon-script": "font-pinyon-script",
+        "serif-classic": "font-serif-classic"
+      };
+      const nameFontClass = fontClassMap[state.studentNameFont] || "";
+
+      const kepsekSigMarkup = state.kepsekSigDataUrl
+        ? `<img src="${state.kepsekSigDataUrl}" alt="TTD Kepala Sekolah" />`
+        : "";
+
+      return `
+        <div class="certificate-wrapper">
+          <div class="certificate" data-rank="${rank}">
+            <div class="cert-border-outer"></div>
+            <div class="cert-border-inner"></div>
+            <div class="cert-corner tl">${cornerOrnamentSvg()}</div>
+            <div class="cert-corner tr">${cornerOrnamentSvg()}</div>
+            <div class="cert-corner bl">${cornerOrnamentSvg()}</div>
+            <div class="cert-corner br">${cornerOrnamentSvg()}</div>
+
+            <div class="cert-watermark">${watermarkMarkup}</div>
+
+            ${headerMarkup}
+
+            <section class="cert-body">
+              <div class="cert-title">SERTIFIKAT PENGHARGAAN</div>
+              <div class="cert-number">Nomor: ${escapeHtml(winner.number)}</div>
+              <div class="cert-given-to">Diberikan dengan bangga kepada:</div>
+              <div class="cert-student-name ${nameFontClass}">${escapeHtml(winner.name || "Nama Siswa")}</div>
+              <div class="cert-class-line">Kelas: ${escapeHtml(cls.name)}</div>
+              <div class="cert-rank-badge">PERINGKAT ${rankTitles[rank]}</div>
+              <p class="cert-description">${escapeHtml(state.description)}</p>
+            </section>
+
+            <footer class="cert-footer">
+              <div class="sig-block">
+                <div class="sig-role-top">Mengetahui,</div>
+                <div class="sig-role">Kepala Sekolah</div>
+                <div class="sig-space">${kepsekSigMarkup}</div>
+                <div class="sig-name">${escapeHtml(state.kepsekName)}</div>
+                <div class="sig-nip">${escapeHtml(state.kepsekNip)}</div>
+              </div>
+
+              <div class="cert-seal-center">
+                ${medalSvg(rank)}
+              </div>
+
+              <div class="sig-block">
+                <div class="sig-role-top">${escapeHtml(state.city)}, ${escapeHtml(state.date)}</div>
+                <div class="sig-role">Wali Kelas ${escapeHtml(cls.name)}</div>
+                <div class="sig-space">${waliSigMarkup}</div>
+                <div class="sig-name">${escapeHtml(cls.waliName)}</div>
+                <div class="sig-nip">${escapeHtml(cls.waliNip)}</div>
+              </div>
+            </footer>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderCertificates() {
+      const cls = getActiveClass();
+      const container = document.getElementById("certificatesContainer");
+      if (state.viewMode === "all") {
+        container.innerHTML = [1, 2, 3].map((r) => buildCertificateHtml(cls, r)).join("");
+      } else {
+        container.innerHTML = buildCertificateHtml(cls, state.activeRank);
+      }
+    }
+
+    function syncInputsFromState() {
+      const cls = getActiveClass();
+      const classSelect = document.getElementById("classSelect");
+      classSelect.innerHTML = state.classes
+        .map((c) => `<option value="${c.id}" ${c.id === cls.id ? "selected" : ""}>${escapeHtml(c.name)}</option>`)
+        .join("");
+
+      document.querySelectorAll(".rank-tab").forEach((btn) => {
+        btn.classList.toggle("active", Number(btn.dataset.rank) === state.activeRank);
+      });
+
+      document.getElementById("activeRankLabel").textContent = state.activeRank;
+      document.getElementById("waliClassLabel").textContent = cls.name;
+
+      const winner = cls.winners[state.activeRank] || { name: "", number: "" };
+      document.getElementById("studentNameInput").value = winner.name;
+      document.getElementById("studentFontSelect").value = state.studentNameFont || "great-vibes";
+      document.getElementById("certNumberInput").value = winner.number;
+
+      document.getElementById("headerModeSelect").value = state.headerMode || "split";
+      document.getElementById("splitHeaderFields").style.display =
+        state.headerMode === "image" ? "none" : "block";
+      document.getElementById("imageHeaderFields").style.display =
+        state.headerMode === "image" ? "block" : "none";
+
+      document.getElementById("schoolMinistryInput").value = state.schoolMinistry;
+      document.getElementById("schoolNameInput").value = state.schoolName;
+      document.getElementById("schoolAddressInput").value = state.schoolAddress;
+      document.getElementById("descriptionInput").value = state.description;
+      document.getElementById("cityInput").value = state.city;
+      document.getElementById("dateInput").value = state.date;
+
+      document.getElementById("waliNameInput").value = cls.waliName;
+      document.getElementById("waliNipInput").value = cls.waliNip;
+      document.getElementById("kepsekNameInput").value = state.kepsekName;
+      document.getElementById("kepsekNipInput").value = state.kepsekNip;
+
+      document.getElementById("viewSingleBtn").classList.toggle("active", state.viewMode === "single");
+      document.getElementById("viewAllBtn").classList.toggle("active", state.viewMode === "all");
+    }
+
+    function bindEvents() {
+      document.getElementById("classSelect").addEventListener("change", (e) => {
+        state.activeClassId = e.target.value;
+        saveState();
+        syncInputsFromState();
+        renderCertificates();
+      });
+
+      document.querySelectorAll(".rank-tab").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.activeRank = Number(btn.dataset.rank);
+          saveState();
+          syncInputsFromState();
+          renderCertificates();
+        });
+      });
+
+      document.getElementById("addClassBtn").addEventListener("click", () => {
+        const name = prompt("Masukkan nama kelas baru (contoh: X MM 2):");
+        if (!name || !name.trim()) return;
+        const newId = "c_" + Date.now();
+        state.classes.push({
+          id: newId,
+          name: name.trim(),
+          waliName: "Nama Wali Kelas, S.Pd.",
+          waliNip: "NIP. -",
+          waliSigDataUrl: "",
+          winners: {
+            1: { name: "Nama Juara 1", number: "421.5/001/SMK/XII/2026" },
+            2: { name: "Nama Juara 2", number: "421.5/002/SMK/XII/2026" },
+            3: { name: "Nama Juara 3", number: "421.5/003/SMK/XII/2026" }
+          }
+        });
+        state.activeClassId = newId;
+        saveState();
+        syncInputsFromState();
+        renderCertificates();
+      });
+
+      document.getElementById("delClassBtn").addEventListener("click", () => {
+        if (state.classes.length <= 1) {
+          alert("Minimal harus ada 1 kelas.");
+          return;
+        }
+        const cls = getActiveClass();
+        if (!confirm(`Hapus kelas "${cls.name}"?`)) return;
+        state.classes = state.classes.filter((c) => c.id !== cls.id);
+        state.activeClassId = state.classes[0].id;
+        saveState();
+        syncInputsFromState();
+        renderCertificates();
+      });
+
+      const bindField = (id, handler) => {
+        document.getElementById(id).addEventListener("input", (e) => {
+          handler(e.target.value);
+          saveState();
+          renderCertificates();
+        });
+      };
+
+      bindField("studentNameInput", (v) => {
+        getActiveClass().winners[state.activeRank].name = v;
+      });
+      bindField("certNumberInput", (v) => {
+        getActiveClass().winners[state.activeRank].number = v;
+      });
+      bindField("schoolMinistryInput", (v) => (state.schoolMinistry = v));
+      bindField("schoolNameInput", (v) => (state.schoolName = v));
+      bindField("schoolAddressInput", (v) => (state.schoolAddress = v));
+      bindField("descriptionInput", (v) => (state.description = v));
+      bindField("cityInput", (v) => (state.city = v));
+      bindField("dateInput", (v) => (state.date = v));
+      bindField("waliNameInput", (v) => (getActiveClass().waliName = v));
+      bindField("waliNipInput", (v) => (getActiveClass().waliNip = v));
+      bindField("kepsekNameInput", (v) => (state.kepsekName = v));
+      bindField("kepsekNipInput", (v) => (state.kepsekNip = v));
+
+      const bindUpload = (id, onLoad) => {
+        document.getElementById(id).addEventListener("change", (e) => {
+          const file = e.target.files?.[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            onLoad(reader.result);
+            saveState();
+            renderCertificates();
+          };
+          reader.readAsDataURL(file);
+        });
+      };
+
+      document.getElementById("studentFontSelect").addEventListener("change", (e) => {
+        state.studentNameFont = e.target.value;
+        saveState();
+        renderCertificates();
+      });
+
+      document.getElementById("headerModeSelect").addEventListener("change", (e) => {
+        state.headerMode = e.target.value;
+        saveState();
+        syncInputsFromState();
+        renderCertificates();
+      });
+
+      bindUpload("logoLeftUpload", (dataUrl) => (state.logoLeftDataUrl = dataUrl));
+      bindUpload("logoRightUpload", (dataUrl) => (state.logoRightDataUrl = dataUrl));
+      bindUpload("headerImageUpload", (dataUrl) => (state.headerImageDataUrl = dataUrl));
+      bindUpload("watermarkUpload", (dataUrl) => (state.watermarkDataUrl = dataUrl));
+      bindUpload("waliSigUpload", (dataUrl) => (getActiveClass().waliSigDataUrl = dataUrl));
+      bindUpload("kepsekSigUpload", (dataUrl) => (state.kepsekSigDataUrl = dataUrl));
+
+      document.getElementById("clearLogoLeftBtn").addEventListener("click", () => {
+        state.logoLeftDataUrl = "";
+        document.getElementById("logoLeftUpload").value = "";
+        saveState();
+        renderCertificates();
+      });
+      document.getElementById("clearLogoRightBtn").addEventListener("click", () => {
+        state.logoRightDataUrl = "";
+        document.getElementById("logoRightUpload").value = "";
+        saveState();
+        renderCertificates();
+      });
+      document.getElementById("clearHeaderImageBtn").addEventListener("click", () => {
+        state.headerImageDataUrl = "";
+        document.getElementById("headerImageUpload").value = "";
+        saveState();
+        renderCertificates();
+      });
+      document.getElementById("clearWatermarkBtn").addEventListener("click", () => {
+        state.watermarkDataUrl = "";
+        document.getElementById("watermarkUpload").value = "";
+        saveState();
+        renderCertificates();
+      });
+
+      document.getElementById("viewSingleBtn").addEventListener("click", () => {
+        state.viewMode = "single";
+        saveState();
+        syncInputsFromState();
+        renderCertificates();
+      });
+
+      document.getElementById("viewAllBtn").addEventListener("click", () => {
+        state.viewMode = "all";
+        saveState();
+        syncInputsFromState();
+        renderCertificates();
+      });
+
+      document.getElementById("downloadPdfBtn").addEventListener("click", async () => {
+        if (!window.html2canvas || !window.jspdf) {
+          alert(
+            "Fitur Download PDF Langsung membutuhkan koneksi internet. Gunakan tombol 'Cetak / Save as PDF (Browser)' lalu pilih 'Save as PDF' (bukan Microsoft Print to PDF)."
+          );
+          window.print();
+          return;
+        }
+
+        const btn = document.getElementById("downloadPdfBtn");
+        const originalText = btn.textContent;
+        btn.disabled = true;
+        btn.textContent = "Membuat PDF, mohon tunggu...";
+
+        try {
+          const { jsPDF } = window.jspdf;
+          const pdf = new jsPDF({
+            orientation: "landscape",
+            unit: "mm",
+            format: "a4"
+          });
+
+          const certs = document.querySelectorAll("#certificatesContainer .certificate");
+          const stage = document.createElement("div");
+          stage.style.position = "fixed";
+          stage.style.left = "-99999px";
+          stage.style.top = "0";
+          stage.style.background = "#ffffff";
+          document.body.appendChild(stage);
+
+          for (let i = 0; i < certs.length; i++) {
+            const clone = certs[i].cloneNode(true);
+            clone.style.transform = "none";
+            clone.style.margin = "0";
+            stage.innerHTML = "";
+            stage.appendChild(clone);
+
+            const canvas = await window.html2canvas(clone, {
+              scale: 2,
+              useCORS: true,
+              allowTaint: true,
+              backgroundColor: "#fffdf7"
+            });
+
+            const imgData = canvas.toDataURL("image/jpeg", 0.96);
+            if (i > 0) pdf.addPage("a4", "landscape");
+            pdf.addImage(imgData, "JPEG", 0, 0, 297, 210);
+          }
+
+          document.body.removeChild(stage);
+          const cls = getActiveClass();
+          const safeClassName = cls.name.replace(/[^a-zA-Z0-9_-]+/g, "_");
+          const fileName =
+            state.viewMode === "all"
+              ? `Sertifikat_Juara_1_2_3_${safeClassName}.pdf`
+              : `Sertifikat_Juara_${state.activeRank}_${safeClassName}.pdf`;
+          pdf.save(fileName);
+        } catch (err) {
+          alert("Gagal membuat PDF otomatis: " + err.message);
+        } finally {
+          btn.disabled = false;
+          btn.textContent = originalText;
+        }
+      });
+
+      document.getElementById("resetDataBtn").addEventListener("click", () => {
+        if (!confirm("Kembalikan semua data ke contoh awal?")) return;
+        localStorage.removeItem(STORAGE_KEY);
+        state = structuredClone(DEFAULT_STATE);
+        syncInputsFromState();
+        renderCertificates();
+      });
+    }
+
+    syncInputsFromState();
+    bindEvents();
+    renderCertificates();
+  </script>
+</body>
+</html>

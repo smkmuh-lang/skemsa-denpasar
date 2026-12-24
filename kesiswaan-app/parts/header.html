@@ -1,0 +1,68 @@
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-40 shadow-xs">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16">
+        <!-- Logo & Identitas Sekolah (Transparent Logo, Clean Title, NO Unwanted Badges) -->
+        <div class="flex items-center space-x-3">
+          <img src="logo-smk.png" alt="Logo SMK Muhammadiyah Denpasar" class="w-12 h-12 object-contain drop-shadow-sm shrink-0">
+          <div>
+            <div class="flex items-center gap-2">
+              <span id="headerSchoolName" class="text-sm sm:text-base font-extrabold tracking-tight text-slate-900">SMK MUHAMMADIYAH DENPASAR</span>
+              <span class="text-[10px] bg-rose-100 text-rose-800 font-bold px-2 py-0.5 rounded-full">SIM KESISWAAN</span>
+            </div>
+            <p id="headerSchoolMeta" class="text-[11px] text-slate-500 font-medium">Terakreditasi <span id="metaAkreditasi">A</span> &bull; NPSN: <span id="metaNpsn">69587343</span> &bull; TA: <span id="metaTA">2026/2027</span> (<span id="metaSemester">Ganjil</span>)</p>
+          </div>
+        </div>
+
+        <!-- Role User & Aksi Cepat -->
+        <div class="flex items-center space-x-2 sm:space-x-3">
+          <!-- Tombol Pengaturan Profil Sekolah & TA -->
+          <button onclick="openSchoolSettingsModal()" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold flex items-center gap-1.5 transition border border-slate-200 shadow-2xs" title="Edit Detail SMK, NPSN, Tahun Ajaran, Pejabat & Aturan SP">
+            <i data-lucide="settings" class="w-3.5 h-3.5 text-indigo-600"></i>
+            <span class="hidden md:inline">Profil Sekolah & TA</span>
+          </button>
+
+          <!-- Tombol Backup & Restore -->
+          <button onclick="openBackupRestoreModal()" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold flex items-center gap-1.5 transition border border-slate-200 shadow-2xs" title="Backup & Restore Data Kesiswaan">
+            <i data-lucide="database" class="w-3.5 h-3.5 text-emerald-600"></i>
+            <span class="hidden md:inline">Backup / Restore</span>
+          </button>
+
+          <!-- Tombol Catat Poin Cepat -->
+          <button onclick="openModalCatatPoin()" class="px-3 py-1.5 bg-gradient-to-r from-rose-600 to-indigo-600 hover:from-rose-700 hover:to-indigo-700 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-sm transition">
+            <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i>
+            <span class="hidden sm:inline">Catat Poin</span>
+          </button>
+
+          <!-- User Badge & Switch Role -->
+          <button onclick="openLoginOverlay()" class="flex items-center gap-2 px-3 py-1.5 rounded-xl border border-slate-200 hover:bg-slate-100 transition text-xs font-medium">
+            <div class="w-2.5 h-2.5 rounded-full bg-emerald-500"></div>
+            <span id="currentUserLabel" class="font-bold text-slate-800">Kaur Kesiswaan</span>
+            <span id="headerRoleBadge" class="text-[10px] bg-slate-200 text-slate-700 font-mono font-bold px-1.5 py-0.5 rounded">KESISWAAN</span>
+            <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-slate-400"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs (Murni Kesiswaan) -->
+      <nav id="mainNavTabs" class="flex space-x-1 sm:space-x-4 border-t border-slate-100 text-xs sm:text-sm font-semibold overflow-x-auto py-1 custom-scrollbar">
+        <button onclick="switchTab('dashboard')" id="tab-btn-dashboard" class="py-2.5 px-3 border-b-2 border-indigo-600 text-indigo-600 font-bold whitespace-nowrap flex items-center gap-1.5">
+          <i data-lucide="layout-dashboard" class="w-4 h-4"></i> Dashboard Kesiswaan
+        </button>
+        <button onclick="switchTab('database-siswa')" id="tab-btn-database-siswa" class="py-2.5 px-3 border-b-2 border-transparent text-slate-500 hover:text-slate-900 whitespace-nowrap flex items-center gap-1.5">
+          <i data-lucide="users" class="w-4 h-4 text-indigo-600"></i> Database Pokok Siswa
+        </button>
+        <button onclick="switchTab('kedisiplinan')" id="tab-btn-kedisiplinan" class="py-2.5 px-3 border-b-2 border-transparent text-slate-500 hover:text-slate-900 whitespace-nowrap flex items-center gap-1.5">
+          <i data-lucide="alert-circle" class="w-4 h-4 text-rose-600"></i> Merit System 1.000 Poin
+        </button>
+        <button onclick="switchTab('ekskul')" id="tab-btn-ekskul" class="py-2.5 px-3 border-b-2 border-transparent text-slate-500 hover:text-slate-900 whitespace-nowrap flex items-center gap-1.5">
+          <i data-lucide="activity" class="w-4 h-4 text-amber-600"></i> Ekstrakurikuler SMKM
+        </button>
+        <button onclick="switchTab('alumni')" id="tab-btn-alumni" class="py-2.5 px-3 border-b-2 border-transparent text-slate-500 hover:text-slate-900 whitespace-nowrap flex items-center gap-1.5">
+          <i data-lucide="graduation-cap" class="w-4 h-4 text-purple-600"></i> BKK & Tracer Alumni
+        </button>
+        <button onclick="switchTab('dokumen')" id="tab-btn-dokumen" class="py-2.5 px-3 border-b-2 border-transparent text-slate-500 hover:text-slate-900 whitespace-nowrap flex items-center gap-1.5">
+          <i data-lucide="file-text" class="w-4 h-4 text-slate-600"></i> Cetak Raport Disiplin & SP
+        </button>
+      </nav>
+    </div>
+  </header>

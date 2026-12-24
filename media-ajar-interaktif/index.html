@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Media Ajar Interaktif &amp; LKPD | SMK Muhammadiyah Denpasar</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="stylesheet" href="./css/styles.css">
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen antialiased">
+
+  <!-- Bar Keluar Mode Proyektor -->
+  <div id="projectorExitBar" class="hidden fixed bottom-4 right-4 z-50 items-center gap-2 bg-slate-900/95 text-white px-4 py-2 rounded-full shadow-xl border border-white/15">
+    <span class="text-xs font-semibold">Mode Proyektor Aktif</span>
+    <button onclick="App.toggleProjectorMode()" class="px-2.5 py-1 rounded-full bg-white text-slate-900 text-[11px] font-extrabold hover:bg-slate-200 transition">Keluar</button>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toastContainer" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Backdrop Mobile -->
+  <div id="sidebarBackdrop" onclick="App.toggleSidebar(true)" class="no-print fixed inset-0 bg-slate-900/40 backdrop-blur-[2px] z-30 hidden lg:hidden"></div>
+
+  <!-- SIDEBAR KIRI (Selaras dengan Buku Guru SKeMSA) -->
+  <aside id="appSidebar" class="no-print fixed inset-y-0 left-0 z-40 w-64 bg-white border-r border-slate-200/80 flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-out shadow-xs">
+    <div class="h-16 px-4 border-b border-slate-100 flex items-center justify-between gap-2 shrink-0">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-slate-900 flex items-center justify-center text-white shadow-xs shrink-0">
+          <i data-lucide="clapperboard" class="w-4 h-4 text-amber-300"></i>
+        </div>
+        <div class="min-w-0">
+          <h1 class="font-extrabold text-slate-900 text-xs tracking-tight truncate">MEDIA AJAR SKeMSA</h1>
+          <div class="flex items-center gap-1.5 mt-0.5">
+            <span class="text-[9px] bg-indigo-50 text-indigo-700 border border-indigo-200/80 px-1.5 py-0.2 rounded-full font-bold uppercase">Kelas X</span>
+            <span class="text-[10px] text-slate-400 font-mono-num">2026/2027</span>
+          </div>
+        </div>
+      </div>
+      <button type="button" onclick="App.toggleSidebar(true)" class="lg:hidden p-1.5 text-slate-400 hover:text-slate-700 rounded-lg">
+        <i data-lucide="x" class="w-4 h-4"></i>
+      </button>
+    </div>
+
+    <nav class="flex-1 overflow-y-auto px-3 py-4 space-y-5">
+      <div>
+        <div class="px-3 mb-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400">Pembelajaran</div>
+        <div class="space-y-1">
+          <button type="button" data-nav="dashboard" onclick="App.navigate('dashboard')" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-bold bg-indigo-50 text-indigo-700 transition text-left">
+            <i data-lucide="layout-grid" class="w-4 h-4 shrink-0"></i>
+            <span class="truncate">Beranda &amp; Daftar Bab</span>
+          </button>
+          <button type="button" data-nav="materi" onclick="App.navigate('materi')" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100/80 transition text-left">
+            <i data-lucide="play-square" class="w-4 h-4 text-indigo-600 shrink-0"></i>
+            <span class="truncate">Ruang Belajar &amp; LKPD</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="guru-only">
+        <div class="px-3 mb-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400">Panel Guru (Opsi B)</div>
+        <div class="space-y-1">
+          <button type="button" data-nav="kelola" onclick="App.navigate('kelola')" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100/80 transition text-left">
+            <i data-lucide="folder-plus" class="w-4 h-4 text-violet-600 shrink-0"></i>
+            <span class="truncate">Kelola Materi &amp; Bab</span>
+          </button>
+          <button type="button" data-nav="rekap" onclick="App.navigate('rekap')" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100/80 transition text-left">
+            <i data-lucide="clipboard-list" class="w-4 h-4 text-emerald-600 shrink-0"></i>
+            <span class="truncate">Rekap &amp; Nilai LKPD</span>
+          </button>
+          <button type="button" data-nav="pengaturan" onclick="App.navigate('pengaturan')" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100/80 transition text-left">
+            <i data-lucide="database" class="w-4 h-4 text-amber-600 shrink-0"></i>
+            <span class="truncate">Database Cloud &amp; Sync</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="guru-only">
+        <div class="px-3 mb-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400">Ekosistem SKeMSA</div>
+        <a href="../buku-guru-app/index.html" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100/80 transition">
+          <i data-lucide="external-link" class="w-4 h-4 text-slate-400 shrink-0"></i>
+          <span class="truncate">Buka Buku Guru SKeMSA</span>
+        </a>
+      </div>
+    </nav>
+
+    <!-- Footer Status Cloud -->
+    <div class="p-3 border-t border-slate-100">
+      <div id="cloudStatusBadge" class="flex items-center gap-2 px-3 py-2 rounded-xl bg-slate-50 border border-slate-200/80 text-[11px] font-semibold text-slate-600">
+        <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+        <span>Mode Lokal (Offline)</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN SHELL -->
+  <div id="mainShell" class="lg:pl-64 min-h-screen flex flex-col">
+    <!-- Top Bar -->
+    <header id="topUtilityBar" class="no-print sticky top-0 z-20 h-16 bg-white/90 backdrop-blur-md border-b border-slate-200/80 px-4 sm:px-6 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <button type="button" onclick="App.toggleSidebar()" class="lg:hidden p-2 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-100">
+          <i data-lucide="menu" class="w-4 h-4"></i>
+        </button>
+        <div class="min-w-0">
+          <div class="text-xs font-extrabold text-slate-900 truncate">SMK Muhammadiyah Denpasar</div>
+          <div class="text-[11px] text-slate-500 truncate">Media Ajar Interaktif &amp; LKPD Digital • Multi-Mapel</div>
+        </div>
+      </div>
+
+      <!-- Switcher Mode Guru / Siswa -->
+      <div class="flex items-center gap-2">
+        <div class="inline-flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200/80">
+          <button id="roleBtnGuru" onclick="App.switchRole('guru')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-900 text-white transition">Mode Guru</button>
+          <button id="roleBtnSiswa" onclick="App.switchRole('siswa')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold text-slate-600 hover:bg-slate-200/70 transition">Mode Siswa</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Konten Utama -->
+    <main id="appMainContent" class="flex-1 p-4 sm:p-6 lg:p-7 max-w-7xl w-full mx-auto">
+      <!-- Dirender dinamis oleh js/app.js -->
+    </main>
+  </div>
+
+  <!-- Scripts -->
+  <script src="./js/data-seed.js"></script>
+  <script src="./js/store.js"></script>
+  <script src="./js/ai-generator.js"></script>
+  <script src="./js/app.js"></script>
+</body>
+</html>

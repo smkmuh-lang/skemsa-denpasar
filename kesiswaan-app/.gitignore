@@ -1,0 +1,15 @@
+# Backup & test files
+*.bak
+*.bak_*
+*.bak-*
+backup_original.html
+test_nav.html
+
+# Microsoft Office temporary lock files
+~$*.docx
+~$*.xlsx
+~$*.doc
+
+# OS / Editor junk
+.DS_Store
+Thumbs.db

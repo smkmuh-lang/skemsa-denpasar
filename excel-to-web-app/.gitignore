@@ -1,0 +1,20 @@
+# Backup files
+*.bak
+*.bak_*
+*.bak-*
+
+# Microsoft Word temporary lock files
+~$*.docx
+~$*.doc
+
+# Temporary inspection/helper PowerShell scripts
+check_*.ps1
+dump_*.ps1
+find_*.ps1
+inspect_*.ps1
+read_*.ps1
+search_transcript.ps1
+
+# OS / Editor junk
+.DS_Store
+Thumbs.db

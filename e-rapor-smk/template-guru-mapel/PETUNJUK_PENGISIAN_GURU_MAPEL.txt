@@ -1,0 +1,50 @@
+================================================================================
+PETUNJUK PENGISIAN TEMPLATE NILAI GURU MATA PELAJARAN (1 SHEET OTOMATIS)
+SMK MUHAMMADIYAH DENPASAR - KURIKULUM MERDEKA
+TAHUN PELAJARAN 2025/2026 SEMESTER GENAP
+================================================================================
+
+Yth. Bapak/Ibu Guru Pengampu Mata Pelajaran,
+
+Template Excel nilai kini telah disempurnakan menjadi HANYA 1 SHEET OTOMATIS!
+Bapak/Ibu TIDAK PERLU lagi berpindah-pindah sheet.
+
+Seluruh penghitungan telah dilengkapi RUMUS OTOMATIS dalam 1 sheet yang sama:
+1. Kolom 'Angka (0-100)'          : Satu-satunya kolom yang diisi oleh Guru
+2. Kolom 'Konversi (4.00)'        : Terhitung otomatis (= Angka / 100 * 4)
+3. Kolom 'Predikat'               : Terhitung otomatis (A, A-, B+, B, B-, C+, C, C-, D+, D)
+4. Kolom 'Deskripsi Capaian'      : Terhitung otomatis via rumus VLOOKUP sesuai capaian materi
+
+--------------------------------------------------------------------------------
+A. CARA PENGISIAN OLEH GURU (SANGAT MUDAH & CEPAT):
+--------------------------------------------------------------------------------
+1. Buka file template Excel mata pelajaran yang diampu (.xlsx atau .xls).
+2. Lihat sheet utama (hanya ada 1 sheet).
+3. Bapak/Ibu CUKUP MENGISI NILAI ANGKA (skala 0 - 100) pada kolom 'Angka (0-100)' (kolom warna hijau).
+4. Setelah angka diisi, secara seketika:
+   - Kolom Konversi (4.00) terhitung otomatis.
+   - Kolom Predikat langsung muncul otomatis.
+   - Kolom Deskripsi Capaian Pembelajaran langsung terisi narasi resmi rapor!
+5. Menyesuaikan Redaksi Deskripsi:
+   Jika Bapak/Ibu ingin memodifikasi redaksi narasi deskripsi, cukup ubah teks pada
+   'Tabel Acuan Deskripsi Capaian Pembelajaran' di sebelah kanan (Kolom I / J).
+   Seluruh deskripsi siswa dengan predikat terkait akan otomatis berubah mengikuti!
+6. Simpan file Excel (tekan Ctrl + S).
+
+--------------------------------------------------------------------------------
+B. CARA MENGUNGGAH (IMPORT) KE APLIKASI E-RAPOR:
+--------------------------------------------------------------------------------
+1. Buka aplikasi E-Rapor (file 'index.html') di browser.
+2. Klik tombol 'Nilai Guru Mapel' di Action Bar atas atau di Sheet 3 Leger.
+3. Pilih mata pelajaran yang bersangkutan pada dropdown.
+4. Buka tab 'Impor Nilai dari File':
+   - Tarik atau pilih file Excel (.xlsx / .xls) yang telah diisi tadi.
+   - Atau salin (copy) tabel dari Excel dan tempel (paste) ke tab 'Copy-Paste Teks'.
+5. Sistem akan menampilkan pratinjau live nilai:
+   Nilai Angka, Konversi, Predikat, dan Deskripsi seluruh siswa langsung terpetakan!
+6. Klik tombol hijau 'Terapkan & Simpan Nilai ke Database'.
+   Selesai! Leger Nilai, Buku Induk, dan Cetak Rapor langsung terupdate otomatis.
+
+================================================================================
+SMK MUHAMMADIYAH DENPASAR - PUSAT PENGEMBANGAN KURIKULUM & E-RAPOR
+================================================================================

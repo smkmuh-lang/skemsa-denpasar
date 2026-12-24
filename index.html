@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SKeMSA Aplikasi Terpadu | SMK Muhammadiyah Denpasar</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    body { font-family: 'Plus Jakarta Sans', sans-serif; }
+    .font-mono-num { font-family: 'JetBrains Mono', monospace; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col antialiased">
+
+  <!-- TOP HEADER MINIMALIS -->
+  <header class="bg-white/95 backdrop-blur-md border-b border-slate-200/80 sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-2xl bg-slate-900 flex items-center justify-center text-white shadow-xs shrink-0 overflow-hidden p-1">
+          <img src="./kesiswaan-app/logo-smk.png" alt="Logo SMK" class="w-full h-full object-contain" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+          <i data-lucide="school" class="w-5 h-5 hidden"></i>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <h1 class="font-black text-slate-900 text-sm sm:text-base tracking-tight truncate">SKeMSA APLIKASI TERPADU</h1>
+            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200 uppercase">Portal Utama</span>
+          </div>
+          <p class="text-[11px] text-slate-500 truncate">SMK Muhammadiyah Denpasar &bull; Terakreditasi A &bull; Ekosistem Digital Sekolah</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2 shrink-0">
+        <button type="button" onclick="openCloudSyncModal()" id="btnPortalCloud" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-2xs transition" title="Hubungkan & Sinkronkan Semua Aplikasi SKeMSA ke Cloud Supabase">
+          <i data-lucide="cloud" class="w-3.5 h-3.5"></i>
+          <span class="hidden md:inline">Cloud Supabase</span>
+        </button>
+        <button type="button" onclick="exportAllSkemsaData()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-2xs transition" title="Unduh 1 file JSON berisi seluruh data localStorage semua aplikasi SKeMSA">
+          <i data-lucide="download" class="w-3.5 h-3.5"></i>
+          <span class="hidden md:inline">Backup Semua Data</span>
+          <span class="md:hidden">Backup</span>
+        </button>
+        <button type="button" onclick="document.getElementById('restoreAllDataInput').click()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 text-xs font-bold transition" title="Pulihkan data semua aplikasi dari file JSON Backup Gabungan">
+          <i data-lucide="upload" class="w-3.5 h-3.5 text-indigo-600"></i>
+          <span class="hidden md:inline">Restore Data</span>
+        </button>
+        <input type="file" id="restoreAllDataInput" accept=".json" class="hidden" onchange="importAllSkemsaData(this)">
+        <button type="button" onclick="openPortalDocsModal()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 text-xs font-bold transition" title="Panduan Dokumentasi, Backup Program & Catatan Versi">
+          <i data-lucide="book-text" class="w-3.5 h-3.5 text-amber-600"></i>
+          <span class="hidden lg:inline">Dokumentasi &amp; Backup</span>
+        </button>
+        <div class="flex items-center gap-1.5 bg-slate-100 px-3 py-1.5 rounded-xl border border-slate-200 text-xs">
+          <i data-lucide="calendar" class="w-3.5 h-3.5 text-indigo-600"></i>
+          <span class="text-slate-500 hidden sm:inline">TA:</span>
+          <strong id="portalTaLabel" class="font-mono-num text-slate-900">2026/2027</strong>
+          <button type="button" onclick="promptEditPortalTA()" class="ml-1 text-[10px] text-indigo-600 hover:underline font-bold" title="Ubah Tahun Ajaran untuk Semua Aplikasi">Ubah</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full flex-1 space-y-8">
+
+    <!-- HERO RINGKAS & LIVE SUMMARY -->
+    <section class="bg-gradient-to-br from-slate-900 via-slate-900 to-indigo-950 text-white rounded-3xl p-6 sm:p-8 shadow-sm space-y-6">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+        <div class="space-y-1.5">
+          <span class="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-white/10 text-indigo-200 border border-white/15">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span> Semua Modul Terhubung Lokal
+          </span>
+          <h2 class="text-2xl sm:text-3xl font-black tracking-tight">Pusat Kendali Digital SKeMSA</h2>
+          <p class="text-xs sm:text-sm text-slate-300 max-w-2xl">Pilih modul operasional sekolah di bawah ini. Seluruh aplikasi utama telah terhubung dengan Tahun Ajaran global dan penyimpanan lokal terpadu.</p>
+        </div>
+        <div class="relative w-full md:w-72">
+          <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+          <input type="text" id="portalSearch" oninput="filterPortalApps()" placeholder="Cari aplikasi (SPMB, SPP, TU...)" class="w-full pl-9 pr-3.5 py-2.5 rounded-xl bg-white/10 border border-white/15 text-xs text-white placeholder-slate-400 focus:bg-white/15 focus:outline-none focus:ring-2 focus:ring-indigo-400">
+        </div>
+      </div>
+
+      <!-- 3 LIVE METRIC CARDS RINGKAS -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
+        <div class="bg-white/10 backdrop-blur-xs border border-white/10 rounded-2xl p-4 flex items-center justify-between gap-3">
+          <div>
+            <div class="text-[10px] uppercase tracking-wider text-slate-300 font-bold">Jumlah Siswa Aktif</div>
+            <div id="liveSiswaAktifCount" class="text-2xl font-black font-mono-num text-white mt-0.5">0 Siswa</div>
+          </div>
+          <div class="w-10 h-10 rounded-xl bg-white/10 border border-white/15 flex items-center justify-center text-emerald-300 shrink-0">
+            <i data-lucide="users" class="w-5 h-5"></i>
+          </div>
+        </div>
+        <div class="bg-white/10 backdrop-blur-xs border border-white/10 rounded-2xl p-4 flex items-center justify-between gap-3">
+          <div>
+            <div class="text-[10px] uppercase tracking-wider text-slate-300 font-bold">Jumlah Guru Aktif</div>
+            <div id="liveGuruAktifCount" class="text-2xl font-black font-mono-num text-sky-300 mt-0.5">0 Guru</div>
+          </div>
+          <div class="w-10 h-10 rounded-xl bg-white/10 border border-white/15 flex items-center justify-center text-sky-300 shrink-0">
+            <i data-lucide="graduation-cap" class="w-5 h-5"></i>
+          </div>
+        </div>
+        <div class="bg-white/10 backdrop-blur-xs border border-white/10 rounded-2xl p-4 flex items-center justify-between gap-3">
+          <div>
+            <div class="text-[10px] uppercase tracking-wider text-slate-300 font-bold">Jumlah Mata Pelajaran</div>
+            <div id="liveMapelCount" class="text-2xl font-black font-mono-num text-amber-300 mt-0.5">0 Mapel</div>
+          </div>
+          <div class="w-10 h-10 rounded-xl bg-white/10 border border-white/15 flex items-center justify-center text-amber-300 shrink-0">
+            <i data-lucide="book-marked" class="w-5 h-5"></i>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FILTER KATEGORI -->
+    <div class="flex flex-wrap items-center gap-2">
+      <button type="button" onclick="setPortalCategory('all')" id="cat-all" class="portal-cat-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-900 text-white shadow-2xs transition">Semua Aplikasi</button>
+      <button type="button" onclick="setPortalCategory('keuangan')" id="cat-keuangan" class="portal-cat-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-100 transition">Penerimaan &amp; Keuangan</button>
+      <button type="button" onclick="setPortalCategory('kesiswaan')" id="cat-kesiswaan" class="portal-cat-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-100 transition">Kesiswaan &amp; Logistik</button>
+      <button type="button" onclick="setPortalCategory('manajemen')" id="cat-manajemen" class="portal-cat-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-100 transition">Tata Usaha &amp; Manajemen</button>
+      <button type="button" onclick="setPortalCategory('akademik')" id="cat-akademik" class="portal-cat-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-100 transition">Akademik &amp; Guru</button>
+    </div>
+
+    <!-- GRID MODUL APLIKASI -->
+    <div id="portalAppsContainer" class="space-y-8"></div>
+
+  </main>
+
+  <footer class="bg-white border-t border-slate-200 py-5 text-center text-xs text-slate-500 mt-auto">
+    <div class="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-2">
+      <span class="font-bold text-slate-700">SMK Muhammadiyah Denpasar &bull; SKeMSA Aplikasi Terpadu</span>
+      <span id="lastGlobalBackupLabel" class="text-[11px] font-mono text-slate-500">Backup Data Terakhir: Belum pernah</span>
+      <span>Jl. Batanta No. 80, Denpasar &bull; NPSN: 69987343 &bull; Terakreditasi A</span>
+    </div>
+  </footer>
+
+  <!-- MODAL DOKUMENTASI & BACKUP -->
+  <div id="modalPortalDocs" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl shadow-xl border border-slate-200 max-w-xl w-full p-6 space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-amber-50 text-amber-700 border border-amber-200 flex items-center justify-center">
+            <i data-lucide="book-text" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 class="font-black text-slate-900 text-sm">Pusat Dokumentasi, Changelog &amp; Backup</h3>
+            <p class="text-[11px] text-slate-500">Panduan pengelolaan sistem offline SKeMSA Aplikasi Terpadu</p>
+          </div>
+        </div>
+        <button type="button" onclick="closePortalDocsModal()" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+
+      <div class="space-y-3 text-xs text-slate-600">
+        <div class="p-3.5 rounded-2xl bg-emerald-50/70 border border-emerald-200 space-y-1.5">
+          <div class="font-extrabold text-emerald-900 flex items-center gap-1.5">
+            <i data-lucide="database-backup" class="w-4 h-4"></i> 1. Backup Data Operasional (Browser)
+          </div>
+          <p>Gunakan tombol <strong>Backup Semua Data</strong> di bar atas setiap sore/akhir pekan untuk mengunduh 1 file <code>.json</code> berisi seluruh data siswa, kas, kuitansi, seragam, kesiswaan, absensi, nilai, TU, rapat, &amp; sarpras.</p>
+          <div class="flex items-center gap-2 pt-1">
+            <button type="button" onclick="exportAllSkemsaData()" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold">Unduh Backup Data Sekarang</button>
+            <span id="modalBackupCountInfo" class="text-[11px] font-mono text-emerald-800"></span>
+          </div>
+        </div>
+
+        <div class="p-3.5 rounded-2xl bg-indigo-50/70 border border-indigo-200 space-y-1.5">
+          <div class="font-extrabold text-indigo-900 flex items-center gap-1.5">
+            <i data-lucide="folder-archive" class="w-4 h-4"></i> 2. Backup Kode Program (1-Klik ZIP)
+          </div>
+          <p>Klik ganda file <code>BACKUP_PROGRAM_SKEMSA.bat</code> di folder utama <code>scratch</code> untuk membungkus seluruh folder program menjadi arsip <code>.zip</code> bertanggal di folder <code>Backups/</code>. Salin file ZIP tersebut ke Flashdisk &amp; Google Drive sekolah.</p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+          <a href="./DOKUMENTASI_SKEMSA.md" target="_blank" class="flex items-center justify-between p-3 rounded-2xl border border-slate-200 hover:border-indigo-400 hover:bg-slate-50 transition">
+            <div>
+              <div class="font-bold text-slate-900">DOKUMENTASI_SKEMSA.md</div>
+              <div class="text-[10.5px] text-slate-500">Panduan tiap modul &amp; peta data</div>
+            </div>
+            <i data-lucide="external-link" class="w-4 h-4 text-indigo-600 shrink-0"></i>
+          </a>
+          <a href="./CHANGELOG.md" target="_blank" class="flex items-center justify-between p-3 rounded-2xl border border-slate-200 hover:border-indigo-400 hover:bg-slate-50 transition">
+            <div>
+              <div class="font-bold text-slate-900">CHANGELOG.md</div>
+              <div class="text-[10.5px] text-slate-500">Riwayat versi &amp; perbaikan</div>
+            </div>
+            <i data-lucide="external-link" class="w-4 h-4 text-indigo-600 shrink-0"></i>
+          </a>
+        </div>
+      </div>
+
+      <div class="flex justify-end pt-2 border-t border-slate-100">
+        <button type="button" onclick="closePortalDocsModal()" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold hover:bg-slate-800">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL CLOUD SUPABASE TERPADU -->
+  <div id="modalCloudSync" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl shadow-xl border border-slate-200 max-w-xl w-full p-6 space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-indigo-50 text-indigo-700 border border-indigo-200 flex items-center justify-center">
+            <i data-lucide="cloud" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 class="font-black text-slate-900 text-sm">Sinkronisasi Cloud Supabase (Semua Aplikasi)</h3>
+            <p class="text-[11px] text-slate-500">1 koneksi untuk Buku Guru, SPMB, SPP, Kesiswaan, BK, Perpustakaan &amp; Media Ajar</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeCloudSyncModal()" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+
+      <div class="space-y-3 text-xs">
+        <div>
+          <label class="block text-[11px] font-bold text-slate-600 mb-1">Supabase Project URL</label>
+          <input type="url" id="cloudSupabaseUrl" placeholder="https://xxxxxxxxxxxx.supabase.co" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-mono-num">
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold text-slate-600 mb-1">Supabase Anon Public Key</label>
+          <input type="password" id="cloudSupabaseKey" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6..." class="w-full px-3 py-2 rounded-xl border border-slate-300 font-mono-num">
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold text-slate-600 mb-1">Nama Guru / Operator Perangkat Ini</label>
+          <input type="text" id="cloudOperatorName" placeholder="Contoh: Ronny Irvano, S.Kom." class="w-full px-3 py-2 rounded-xl border border-slate-300">
+        </div>
+        <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <label class="text-[11px] font-bold text-slate-700">Target Sinkronisasi (Per-Modul / Semua)</label>
+            <span id="cloudPendingDiffBadge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800">Memeriksa...</span>
+          </div>
+          <select id="cloudTargetModule" onchange="updateCloudPendingBadge()" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold">
+            <option value="all">Semua Modul SKeMSA (Gabungan)</option>
+            <option value="buku_guru">Buku Guru (Absensi &amp; Nilai)</option>
+            <option value="media_ajar">Media Ajar &amp; LKPD Interaktif</option>
+            <option value="perpustakaan">Perpustakaan Digital</option>
+            <option value="bk">BK &amp; Konseling SMK</option>
+            <option value="kesiswaan">SIM Kesiswaan &amp; Merit System</option>
+            <option value="spmb">SPMB &amp; Kasir Bendahara</option>
+            <option value="spp">SPP Bulanan &amp; Piutang</option>
+            <option value="seragam">Logistik &amp; Sistem Seragam</option>
+            <option value="manajemen">SIM-TU, Sarpras, Rapat &amp; E-Rapor</option>
+          </select>
+        </div>
+        <div id="cloudSyncStatusBox" class="hidden p-2.5 rounded-xl text-xs font-semibold"></div>
+        <div id="cloudLastSyncInfo" class="text-[11px] text-slate-500 font-mono-num"></div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-100">
+        <button type="button" onclick="saveAndTestPortalCloud()" class="px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold">Simpan &amp; Tes</button>
+        <button type="button" onclick="handlePortalPullCloud()" class="px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">Tarik dari Cloud</button>
+        <button type="button" onclick="handlePortalPushCloud(true)" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold" title="Hanya mengirim data yang berubah agar tidak menimpa modul staf/guru lain">Kirim yang Terupdate</button>
+        <button type="button" onclick="handlePortalPushCloud(false)" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">Kirim Penuh</button>
+        <a href="./PANDUAN_ONLINE_SUPABASE_SKEMSA.md" target="_blank" class="ml-auto text-[11px] font-bold text-indigo-600 hover:underline">Panduan →</a>
+      </div>
+    </div>
+  </div>
+
+  <script src="./skemsa-cloud-sync.js?v=20261224b"></script>
+  <script>
+    const PORTAL_MODULES = [
+      {
+        group: 'keuangan',
+        groupTitle: 'Penerimaan Murid Baru & Keuangan',
+        items: [
+          { title: 'SPMB Utama & Keuangan', desc: 'Pendaftaran siswa baru, kasir 19 pos, buku kas pengeluaran SPMB, perlengkapan, agen & ASEC.', href: './excel-to-web-app/index.html', icon: 'school', color: 'bg-blue-50 text-blue-700 border-blue-200', badge: 'Utama' },
+          { title: 'SPP Bulanan & Piutang', desc: 'Matriks pembayaran SPP 12 bulan (Juli–Juni), pelunasan sisa piutang SPMB, & pengingat WA.', href: './spp-app/index.html', icon: 'calendar-clock', color: 'bg-emerald-50 text-emerald-700 border-emerald-200', badge: 'Keuangan' },
+          { title: 'Tutup Buku & BAST SPMB', desc: 'Berita acara serah terima akhir kas SPMB, daftar piutang, arsip final, & transfer ke SPP.', href: './excel-to-web-app/tutup-buku-spmb.html', icon: 'book-check', color: 'bg-amber-50 text-amber-700 border-amber-200', badge: 'Laporan' },
+          { title: 'RAB Kegiatan SPMB', desc: 'Perhitungan RAB kegiatan Goes to School, Fortasi, dan honor visit guru/siswa.', href: './excel-to-web-app/kegiatan-spmb.html', icon: 'calendar-check', color: 'bg-purple-50 text-purple-700 border-purple-200', badge: 'RAB' }
+        ]
+      },
+      {
+        group: 'kesiswaan',
+        groupTitle: 'Kesiswaan & Logistik Seragam',
+        items: [
+          { title: 'SIM Kesiswaan & Merit System', desc: 'Database pokok siswa, Merit System 1.000 poin standar PPKSP, catatan/upload BK, ekskul, & raport.', href: './kesiswaan-app/index.html', icon: 'shield-check', color: 'bg-rose-50 text-rose-700 border-rose-200', badge: 'Kesiswaan' },
+          { title: 'BK & Konseling SMK (POP BK)', desc: 'Deteksi dini (EWS) poin Kesiswaan, layanan 4 bidang BK, pemetaan karier BMW SMK, & cetak surat panggilan orang tua.', href: './bk-konseling-app/index.html', icon: 'heart-handshake', color: 'bg-pink-50 text-pink-700 border-pink-200', badge: 'Baru' },
+          { title: 'Logistik & Sistem Seragam', desc: 'Stok gudang seragam, nota masuk vendor, matriks ukuran A1–C5, retur, dan tanda terima siswa.', href: './sistem-seragam/index.html', icon: 'shirt', color: 'bg-indigo-50 text-indigo-700 border-indigo-200', badge: 'Logistik' }
+        ]
+      },
+      {
+        group: 'manajemen',
+        groupTitle: 'Tata Usaha, Rapat & Sarana Prasarana',
+        items: [
+          { title: 'SIM Tata Usaha (SIM-TU)', desc: 'Administrasi persuratan, agenda masuk/keluar, kepegawaian, dan layanan tata usaha sekolah.', href: './sim-tu-muhammadiyah/index.html', icon: 'folder-kanban', color: 'bg-teal-50 text-teal-700 border-teal-200', badge: 'Tata Usaha' },
+          { title: 'Resume & Notulen Rapat', desc: 'Pencatatan agenda, daftar hadir, keputusan rapat, tindak lanjut, dan cetak notulen resmi.', href: './resume-rapat-app/index.html', icon: 'clipboard-list', color: 'bg-sky-50 text-sky-700 border-sky-200', badge: 'Manajemen' },
+          { title: 'Sarana & Prasarana (Sarpras)', desc: 'Inventaris aset sekolah, kondisi ruang/peralatan praktik, pemeliharaan, dan peminjaman.', href: './sarpras-app/index.html', icon: 'wrench', color: 'bg-orange-50 text-orange-700 border-orange-200', badge: 'Aset' }
+        ]
+      },
+      {
+        group: 'akademik',
+        groupTitle: 'Akademik, Pengajaran & Sertifikasi',
+        items: [
+          { title: 'Buku Guru: Absensi & Nilai', desc: 'Absensi kelas 1 klik, nilai latihan/praktik/ujian konversi otomatis, cetak manual A4, & upload Excel.', href: './buku-guru-app/index.html', icon: 'book-open-check', color: 'bg-teal-50 text-teal-700 border-teal-200', badge: 'Utama' },
+          { title: 'Media Ajar & LKPD Interaktif', desc: 'Video interaktif + kuis checkpoint, mini-lab praktik, multi-LKPD AI, & sinkronisasi nilai langsung ke Buku Guru.', href: './media-ajar-interaktif/index.html', icon: 'clapperboard', color: 'bg-indigo-50 text-indigo-700 border-indigo-200', badge: 'Baru' },
+          { title: 'Perpustakaan Digital SKeMSA', desc: 'OPAC katalog buku fisik & E-Book PDF gratis SMK (SIBI), sirkulasi peminjaman, denda otomatis, & sinkron Siswa/Guru.', href: './perpustakaan-app/index.html', icon: 'library', color: 'bg-amber-50 text-amber-700 border-amber-200', badge: 'Baru' },
+          { title: 'E-Rapor SMK', desc: 'Pengelolaan nilai mata pelajaran vokasi, capaian kompetensi, dan pencetakan rapor SMK.', href: './e-rapor-smk/index.html', icon: 'book-open', color: 'bg-indigo-50 text-indigo-700 border-indigo-200', badge: 'Akademik' },
+          { title: 'Guru Ajar SKeMSA', desc: 'Perangkat pembelajaran, jadwal mengajar, modul ajar, dan administrasi guru.', href: './guru-ajar-smk-muhammadiyah/index.html', icon: 'graduation-cap', color: 'bg-emerald-50 text-emerald-700 border-emerald-200', badge: 'Guru' },
+          { title: 'Penilaian AI', desc: 'Asisten evaluasi dan penilaian tugas/rubrik pembelajaran berbasis AI.', href: './penilaian-ai-app/index.html', icon: 'sparkles', color: 'bg-violet-50 text-violet-700 border-violet-200', badge: 'AI' },
+          { title: 'Sertifikat Juara SMK', desc: 'Pembuatan dan pencetakan sertifikat penghargaan lomba dan prestasi siswa.', href: './sertifikat-juara-smk/index.html', icon: 'award', color: 'bg-amber-50 text-amber-700 border-amber-200', badge: 'Sertifikat' }
+        ]
+      }
+    ];
+
+    let activeCategory = 'all';
+
+    function setPortalCategory(cat) {
+      activeCategory = cat;
+      document.querySelectorAll('.portal-cat-btn').forEach(btn => {
+        const isAct = btn.id === 'cat-' + cat;
+        btn.className = isAct
+          ? 'portal-cat-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-900 text-white shadow-2xs transition'
+          : 'portal-cat-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-100 transition';
+      });
+      filterPortalApps();
+    }
+
+    function filterPortalApps() {
+      const q = (document.getElementById('portalSearch')?.value || '').trim().toLowerCase();
+      const container = document.getElementById('portalAppsContainer');
+      const html = PORTAL_MODULES
+        .filter(g => activeCategory === 'all' || g.group === activeCategory)
+        .map(g => {
+          const matched = g.items.filter(it => !q || it.title.toLowerCase().includes(q) || it.desc.toLowerCase().includes(q) || it.badge.toLowerCase().includes(q));
+          if (matched.length === 0) return '';
+          return `
+            <section class="space-y-3">
+              <div class="flex items-center justify-between border-b border-slate-200/80 pb-2">
+                <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-500">${g.groupTitle}</h3>
+                <span class="text-[11px] font-mono text-slate-400">${matched.length} Modul</span>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                ${matched.map(it => `
+                  <a href="${it.href}" class="group bg-white rounded-2xl border border-slate-200/90 hover:border-indigo-400 hover:shadow-md p-5 flex flex-col justify-between gap-4 transition-all">
+                    <div class="space-y-3">
+                      <div class="flex items-center justify-between gap-2">
+                        <div class="w-10 h-10 rounded-xl border ${it.color} flex items-center justify-center group-hover:scale-105 transition">
+                          <i data-lucide="${it.icon}" class="w-5 h-5"></i>
+                        </div>
+                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-600">${it.badge}</span>
+                      </div>
+                      <div>
+                        <h4 class="font-extrabold text-slate-900 text-sm group-hover:text-indigo-700 transition">${it.title}</h4>
+                        <p class="text-[11.5px] text-slate-500 mt-1 leading-relaxed">${it.desc}</p>
+                      </div>
+                    </div>
+                    <div class="flex items-center justify-between pt-3 border-t border-slate-100 text-xs font-bold text-indigo-600">
+                      <span>Buka Aplikasi</span>
+                      <i data-lucide="arrow-right" class="w-4 h-4 group-hover:translate-x-1 transition-transform"></i>
+                    </div>
+                  </a>
+                `).join('')}
+              </div>
+            </section>
+          `;
+        }).join('');
+
+      container.innerHTML = html || '<div class="py-12 text-center text-slate-400 text-sm">Tidak ada aplikasi yang cocok dengan pencarian.</div>';
+      if (typeof lucide !== 'undefined') lucide.createIcons();
+    }
+
+    function loadPortalLiveStats() {
+      const ta = (localStorage.getItem('smkm_global_tahun_ajaran') || '2026/2027').trim();
+      document.getElementById('portalTaLabel').textContent = ta;
+
+      // 1. Jumlah Siswa Aktif (prioritas SIM Kesiswaan -> Buku Guru -> SPMB)
+      let siswaAktif = 0;
+      try {
+        const kesV3 = JSON.parse(localStorage.getItem('kesiswaan_master_students_v3') || '[]');
+        const kesOld = JSON.parse(localStorage.getItem('kesiswaan_master_students') || '[]');
+        const kesList = (Array.isArray(kesV3) && kesV3.length > 0) ? kesV3 : (Array.isArray(kesOld) ? kesOld : []);
+        if (kesList.length > 0) {
+          siswaAktif = kesList.filter(s => String(s.status || '').toLowerCase() !== 'alumni').length;
+        } else {
+          const bg = JSON.parse(localStorage.getItem('smkm_buku_guru_state_v1') || '{}');
+          const bgStudents = Object.values(bg.studentsByKelas || {}).reduce((acc, arr) => acc + (Array.isArray(arr) ? arr.length : 0), 0);
+          if (bgStudents > 0) {
+            siswaAktif = bgStudents;
+          } else {
+            const spmb = JSON.parse(localStorage.getItem('smkm_spmb_students_data') || '[]');
+            siswaAktif = Array.isArray(spmb) ? spmb.filter(s => !String(s.statusSiswa || '').toLowerCase().includes('mundur')).length : 0;
+          }
+        }
+      } catch (e) {}
+      const elSiswa = document.getElementById('liveSiswaAktifCount');
+      if (elSiswa) elSiswa.textContent = `${siswaAktif} Siswa`;
+
+      // 2. Jumlah Guru Aktif (unik dari Buku Guru SKeMSA + Guru Ajar jika ada)
+      const guruSet = new Set();
+      try {
+        const bg = JSON.parse(localStorage.getItem('smkm_buku_guru_state_v1') || '{}');
+        (bg.assignments || []).forEach(a => {
+          const g = String(a.guru || '').trim();
+          if (g) guruSet.add(g.toLowerCase());
+        });
+      } catch (e) {}
+      if (guruSet.size === 0) {
+        try {
+          const ga = JSON.parse(localStorage.getItem('smk_muhammadiyah_guru_ajar_v1') || '{}');
+          (ga.teachers || []).forEach(t => {
+            const g = String(t.nama || '').trim();
+            if (g) guruSet.add(g.toLowerCase());
+          });
+        } catch (e) {}
+      }
+      const elGuru = document.getElementById('liveGuruAktifCount');
+      if (elGuru) elGuru.textContent = `${guruSet.size} Guru`;
+
+      // 3. Jumlah Mata Pelajaran (gabungan unik dari Buku Guru SKeMSA + Media Ajar Interaktif)
+      const mapelSet = new Set();
+      try {
+        const bg = JSON.parse(localStorage.getItem('smkm_buku_guru_state_v1') || '{}');
+        (bg.assignments || []).forEach(a => {
+          const m = String(a.mapel || '').trim();
+          if (m) mapelSet.add(m.toLowerCase());
+        });
+      } catch (e) {}
+      try {
+        const maMapel = JSON.parse(localStorage.getItem('smkm_media_ajar_mapel_v1') || '[]');
+        if (Array.isArray(maMapel)) {
+          maMapel.forEach(m => {
+            const nm = String(m.nama || '').trim();
+            if (nm) mapelSet.add(nm.toLowerCase());
+          });
+        }
+      } catch (e) {}
+      const elMapel = document.getElementById('liveMapelCount');
+      if (elMapel) elMapel.textContent = `${mapelSet.size} Mapel`;
+    }
+
+    function promptEditPortalTA() {
+      const cur = (localStorage.getItem('smkm_global_tahun_ajaran') || '2026/2027').trim();
+      const val = prompt('Ubah Tahun Ajaran Aktif untuk seluruh ekosistem SKeMSA:', cur);
+      if (val && val.trim()) {
+        localStorage.setItem('smkm_global_tahun_ajaran', val.trim());
+        loadPortalLiveStats();
+        alert(`Tahun Ajaran berhasil diubah ke ${val.trim()} dan otomatis tersinkron ke seluruh aplikasi!`);
+      }
+    }
+
+    function updateLastBackupUI() {
+      const lbl = document.getElementById('lastGlobalBackupLabel');
+      const last = localStorage.getItem('smkm_last_global_backup');
+      if (lbl) lbl.textContent = last ? `Backup Data Terakhir: ${last}` : 'Backup Data Terakhir: Belum pernah';
+      const info = document.getElementById('modalBackupCountInfo');
+      if (info) info.textContent = `${localStorage.length} kunci data tersimpan`;
+    }
+
+    function openPortalDocsModal() {
+      updateLastBackupUI();
+      document.getElementById('modalPortalDocs')?.classList.remove('hidden');
+      if (typeof lucide !== 'undefined') lucide.createIcons();
+    }
+
+    function closePortalDocsModal() {
+      document.getElementById('modalPortalDocs')?.classList.add('hidden');
+    }
+
+    function exportAllSkemsaData() {
+      try {
+        const allData = {};
+        for (let i = 0; i < localStorage.length; i++) {
+          const k = localStorage.key(i);
+          if (k) allData[k] = localStorage.getItem(k);
+        }
+        const now = new Date();
+        const pad = n => String(n).padStart(2, '0');
+        const dateTag = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}_${pad(now.getHours())}${pad(now.getMinutes())}`;
+        const readableTime = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
+        const payload = {
+          app: 'SKeMSA Aplikasi Terpadu — SMK Muhammadiyah Denpasar',
+          version: '1.0',
+          exportedAt: now.toISOString(),
+          exportedAtLocal: readableTime,
+          tahunAjaran: (localStorage.getItem('smkm_global_tahun_ajaran') || '2026/2027').trim(),
+          keyCount: Object.keys(allData).length,
+          data: allData
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `BACKUP_DATA_SKEMSA_${dateTag}.json`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+
+        localStorage.setItem('smkm_last_global_backup', readableTime);
+        updateLastBackupUI();
+        alert(`Backup gabungan berhasil diunduh!\n\nFile: BACKUP_DATA_SKEMSA_${dateTag}.json\nJumlah data: ${payload.keyCount} kunci penyimpanan.\n\nSimpan file ini di Flashdisk / Google Drive sekolah.`);
+      } catch (e) {
+        alert('Gagal membuat backup data: ' + e.message);
+      }
+    }
+
+    function importAllSkemsaData(input) {
+      const file = input?.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result || '{}'));
+          const dataObj = parsed && parsed.data && typeof parsed.data === 'object' ? parsed.data : parsed;
+          const keys = Object.keys(dataObj || {});
+          if (keys.length === 0) {
+            alert('File JSON tidak berisi data SKeMSA yang valid.');
+            return;
+          }
+          const infoTime = parsed.exportedAtLocal || parsed.exportedAt || '-';
+          const ok = confirm(`Pulihkan ${keys.length} kunci data SKeMSA?\nTanggal backup: ${infoTime}\n\nData lokal saat ini dengan kunci yang sama akan ditimpa.`);
+          if (!ok) return;
+          keys.forEach(k => {
+            const v = dataObj[k];
+            localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v));
+          });
+          loadPortalLiveStats();
+          updateLastBackupUI();
+          alert(`Berhasil memulihkan ${keys.length} kunci data SKeMSA! Seluruh aplikasi kini menggunakan data hasil pemulihan.`);
+        } catch (e) {
+          alert('Gagal membaca file backup JSON: ' + e.message);
+        } finally {
+          input.value = '';
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function updateCloudPendingBadge() {
+      const badge = document.getElementById('cloudPendingDiffBadge');
+      const modId = document.getElementById('cloudTargetModule')?.value || 'all';
+      if (!badge || !window.SkemsaCloud) return;
+      const changed = window.SkemsaCloud.getChangedLocalKeys(modId);
+      if (changed.length > 0) {
+        badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800';
+        badge.textContent = `${changed.length} data baru/berubah`;
+      } else {
+        badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-700';
+        badge.textContent = 'Sudah sinkron';
+      }
+    }
+
+    function openCloudSyncModal() {
+      const cfg = window.SkemsaCloud ? window.SkemsaCloud.getConfig() : { url: '', anonKey: '', operatorName: '', lastSync: '' };
+      document.getElementById('cloudSupabaseUrl').value = cfg.url;
+      document.getElementById('cloudSupabaseKey').value = cfg.anonKey;
+      document.getElementById('cloudOperatorName').value = cfg.operatorName;
+      document.getElementById('cloudLastSyncInfo').textContent = cfg.lastSync ? `Sinkronisasi terakhir: ${cfg.lastSync}` : 'Belum pernah sinkronisasi ke Cloud.';
+      const box = document.getElementById('cloudSyncStatusBox');
+      if (box) box.classList.add('hidden');
+      updateCloudPendingBadge();
+      document.getElementById('modalCloudSync')?.classList.remove('hidden');
+      if (typeof lucide !== 'undefined') lucide.createIcons();
+    }
+
+    function closeCloudSyncModal() {
+      document.getElementById('modalCloudSync')?.classList.add('hidden');
+    }
+
+    function showCloudBox(msg, ok = true) {
+      const box = document.getElementById('cloudSyncStatusBox');
+      if (!box) return;
+      box.classList.remove('hidden');
+      box.className = ok
+        ? 'p-2.5 rounded-xl text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200'
+        : 'p-2.5 rounded-xl text-xs font-semibold bg-rose-50 text-rose-800 border border-rose-200';
+      box.textContent = msg;
+    }
+
+    async function saveAndTestPortalCloud() {
+      const url = document.getElementById('cloudSupabaseUrl').value.trim();
+      const anonKey = document.getElementById('cloudSupabaseKey').value.trim();
+      const operatorName = document.getElementById('cloudOperatorName').value.trim();
+      window.SkemsaCloud.saveConfig({ url, anonKey, operatorName });
+      showCloudBox('Menguji koneksi ke Supabase...', true);
+      try {
+        await window.SkemsaCloud.testConnection(url, anonKey);
+        showCloudBox('✅ Terhubung ke Supabase! Tabel skemsa_cloud_store siap digunakan.', true);
+      } catch (e) {
+        showCloudBox('❌ Gagal terhubung: ' + e.message, false);
+      }
+    }
+
+    async function handlePortalPushCloud(onlyChanged = true) {
+      const modId = document.getElementById('cloudTargetModule')?.value || 'all';
+      showCloudBox(onlyChanged ? 'Mengirim data yang berubah/terupdate ke Cloud Supabase...' : 'Mengirim seluruh data modul terpilih ke Cloud Supabase...', true);
+      try {
+        const res = await window.SkemsaCloud.pushToCloud({ moduleId: modId, onlyChanged });
+        if (res.count === 0) {
+          showCloudBox(`ℹ️ ${res.message}`, true);
+        } else {
+          showCloudBox(`✅ Berhasil mengirim ${res.count} paket data (${res.moduleLabel}) ke Cloud Supabase!`, true);
+          document.getElementById('cloudLastSyncInfo').textContent = `Sinkronisasi terakhir: Kirim ${res.lastSync}`;
+        }
+        updateCloudPendingBadge();
+      } catch (e) {
+        showCloudBox('❌ Gagal mengirim: ' + e.message, false);
+      }
+    }
+
+    async function handlePortalPullCloud() {
+      const sel = document.getElementById('cloudTargetModule');
+      const modId = sel?.value || 'all';
+      const modName = sel?.options?.[sel.selectedIndex]?.text || 'Semua Modul';
+      if (!confirm(`Tarik data terbaru untuk "${modName}" dari Cloud Supabase ke perangkat ini?`)) return;
+      showCloudBox(`Menarik data terbaru (${modName}) dari Cloud Supabase...`, true);
+      try {
+        const res = await window.SkemsaCloud.pullFromCloud({ moduleId: modId });
+        loadPortalLiveStats();
+        updateLastBackupUI();
+        updateCloudPendingBadge();
+        showCloudBox(res.count > 0 ? `✅ Berhasil menarik ${res.count} paket data (${res.moduleLabel}) dari Cloud!` : res.message, res.count > 0);
+        if (res.lastSync) document.getElementById('cloudLastSyncInfo').textContent = `Sinkronisasi terakhir: Tarik ${res.lastSync}`;
+      } catch (e) {
+        showCloudBox('❌ Gagal menarik data: ' + e.message, false);
+      }
+    }
+
+    window.addEventListener('storage', () => { loadPortalLiveStats(); updateLastBackupUI(); });
+    window.addEventListener('DOMContentLoaded', () => {
+      loadPortalLiveStats();
+      updateLastBackupUI();
+      filterPortalApps();
+    });
+  </script>
+</body>
+</html>

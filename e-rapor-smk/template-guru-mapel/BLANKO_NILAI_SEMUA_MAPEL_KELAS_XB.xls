@@ -1,0 +1,355 @@
+﻿<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">
+<head><meta charset="utf-8">
+<!--[if gte mso 9]><xml><x:ExcelWorkbook><x:ExcelWorksheets><x:ExcelWorksheet>
+<x:Name>Semua Mapel</x:Name>
+<x:WorksheetOptions><x:DisplayGridlines/></x:WorksheetOptions></x:ExcelWorksheet></x:ExcelWorksheets></x:ExcelWorkbook></xml><![endif]-->
+<style>
+table { border-collapse: collapse; font-family: Calibri, Arial, sans-serif; }
+th { background-color: #1e3a8a; color: #ffffff; border: 1px solid #000000; padding: 6px; font-size: 9.5pt; text-align: center; }
+td { border: 1px solid #000000; padding: 5px; font-size: 9pt; }
+.text-center { text-align: center; }
+.text-bold { font-weight: bold; }
+.title { font-size: 13pt; font-weight: bold; text-align: center; color: #1e3a8a; }
+.subtitle { font-size: 10pt; text-align: center; color: #334155; }
+</style></head><body><table>
+<tr><td colspan="18" class="title">BLANKO MASTER NILAI SEMUA MATA PELAJARAN</td></tr>
+<tr><td colspan="18" class="subtitle">SMK MUHAMMADIYAH DENPASAR - KELAS X B (DKV) - SEMESTER 2 GENAP 2025/2026</td></tr>
+<tr><td colspan="18"></td></tr>
+<thead><tr>
+<th>NO</th><th>NIS</th><th>NISN</th><th>NAMA SISWA</th>
+<th>PAI<br><span style="font-size:7pt; font-weight:normal;">Pendidikan Agama Islam dan Budi Pekerti</span></th>
+<th>PPKn<br><span style="font-size:7pt; font-weight:normal;">Pendidikan Pancasila dan Kewarganegaraan</span></th>
+<th>B.INDO<br><span style="font-size:7pt; font-weight:normal;">Bahasa Indonesia</span></th>
+<th>PJOK<br><span style="font-size:7pt; font-weight:normal;">Pendidikan Jasmani, Olahraga, dan Kesehatan</span></th>
+<th>SEJ<br><span style="font-size:7pt; font-weight:normal;">Sejarah</span></th>
+<th>SENI<br><span style="font-size:7pt; font-weight:normal;">Seni Budaya</span></th>
+<th>B.ARAB<br><span style="font-size:7pt; font-weight:normal;">Bahasa Arab</span></th>
+<th>B.BALI<br><span style="font-size:7pt; font-weight:normal;">Bahasa Bali</span></th>
+<th>KMH<br><span style="font-size:7pt; font-weight:normal;">Kemuhammadiyahan</span></th>
+<th>MTK<br><span style="font-size:7pt; font-weight:normal;">Matematika</span></th>
+<th>B.ING<br><span style="font-size:7pt; font-weight:normal;">Bahasa Inggris</span></th>
+<th>INF<br><span style="font-size:7pt; font-weight:normal;">Informatika</span></th>
+<th>IPAS<br><span style="font-size:7pt; font-weight:normal;">Projek IPAS</span></th>
+<th>KEJ<br><span style="font-size:7pt; font-weight:normal;">Dasar-Dasar Kejuruan</span></th>
+</tr></thead><tbody>
+<tr>
+<td class="text-center">1</td>
+<td class="text-center text-bold">474</td>
+<td class="text-center">3102173150</td>
+<td>Adam Putra Setiawan</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+</tr>
+<tr>
+<td class="text-center">2</td>
+<td class="text-center text-bold">475</td>
+<td class="text-center">3093280145</td>
+<td>Ahmad Fauzi</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+</tr>
+<tr>
+<td class="text-center">3</td>
+<td class="text-center text-bold">476</td>
+<td class="text-center">3098741256</td>
+<td>Alifia Putri</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+</tr>
+<tr>
+<td class="text-center">4</td>
+<td class="text-center text-bold">477</td>
+<td class="text-center">3096547891</td>
+<td>Bagas Pratama</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+</tr>
+<tr>
+<td class="text-center">5</td>
+<td class="text-center text-bold">478</td>
+<td class="text-center">3101254789</td>
+<td>Citra Dewi</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+</tr>
+<tr>
+<td class="text-center">6</td>
+<td class="text-center text-bold">479</td>
+<td class="text-center">3099874561</td>
+<td>Desta Ramadhan</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+</tr>
+<tr>
+<td class="text-center">7</td>
+<td class="text-center text-bold">480</td>
+<td class="text-center">3103214569</td>
+<td>Dimas Arya</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+</tr>
+<tr>
+<td class="text-center">8</td>
+<td class="text-center text-bold">481</td>
+<td class="text-center">3097894561</td>
+<td>Eka Wahyuni</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+</tr>
+<tr>
+<td class="text-center">9</td>
+<td class="text-center text-bold">482</td>
+<td class="text-center">3104561239</td>
+<td>Fajar Sidik</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+</tr>
+<tr>
+<td class="text-center">10</td>
+<td class="text-center text-bold">483</td>
+<td class="text-center">3098521473</td>
+<td>Gilang Ramadhan</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+</tr>
+<tr>
+<td class="text-center">11</td>
+<td class="text-center text-bold">484</td>
+<td class="text-center">3109632581</td>
+<td>Hafiz Ansori</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+</tr>
+<tr>
+<td class="text-center">12</td>
+<td class="text-center text-bold">485</td>
+<td class="text-center">3097418529</td>
+<td>Indah Permata</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+</tr>
+<tr>
+<td class="text-center">13</td>
+<td class="text-center text-bold">486</td>
+<td class="text-center">3101593574</td>
+<td>Joko Prasetyo</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+</tr>
+<tr>
+<td class="text-center">14</td>
+<td class="text-center text-bold">487</td>
+<td class="text-center">3093571592</td>
+<td>Kurnia Sari</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+</tr>
+<tr>
+<td class="text-center">15</td>
+<td class="text-center text-bold">488</td>
+<td class="text-center">3104862951</td>
+<td>Lucky Hakim</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+</tr>
+<tr>
+<td class="text-center">16</td>
+<td class="text-center text-bold">489</td>
+<td class="text-center">3096248517</td>
+<td>Muhaimin Syarif</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+<td class="text-center">80</td>
+</tr>
+</tbody></table></body></html>

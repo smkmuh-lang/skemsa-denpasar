@@ -1,0 +1,436 @@
+  <!-- ========================================== -->
+  <!-- MODAL: PENGATURAN PROFIL SEKOLAH & TAHUN AJARAN -->
+  <!-- ========================================== -->
+  <div id="modalSchoolSettings" class="modal-backdrop fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden items-center justify-center p-4" style="display: none;" aria-hidden="true">
+    <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-slate-200 p-6 space-y-4">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center font-bold">
+            <i data-lucide="settings" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 class="font-black text-slate-900 text-base">Pengaturan Profil Sekolah & Tahun Ajaran</h3>
+            <p class="text-[11px] text-slate-500">Edit identitas SMK, NPSN, tahun ajaran, pejabat penandatangan, dan batas SP.</p>
+          </div>
+        </div>
+        <button onclick="closeModal('modalSchoolSettings')" class="text-slate-400 hover:text-slate-600 p-1.5 rounded-lg hover:bg-slate-100"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+
+      <form id="schoolSettingsForm" onsubmit="saveSchoolSettings(event)" class="space-y-4 text-xs">
+        <div class="p-3.5 bg-slate-50 rounded-2xl border border-slate-200 space-y-3">
+          <div class="font-bold text-slate-800 uppercase tracking-wider text-[11px] flex items-center gap-1.5 text-indigo-700">
+            <i data-lucide="school" class="w-4 h-4"></i> Identitas & Legalitas Sekolah
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block font-medium text-slate-700 mb-1">Nama Resmi Sekolah *</label>
+              <input type="text" id="cfgNamaSekolah" required class="w-full px-3 py-2 border border-slate-300 rounded-xl font-bold text-slate-900">
+            </div>
+            <div>
+              <label class="block font-medium text-slate-700 mb-1">NPSN (Nomor Pokok Sekolah Nasional) *</label>
+              <input type="text" id="cfgNpsn" required class="w-full px-3 py-2 border border-slate-300 rounded-xl font-mono font-bold">
+            </div>
+            <div>
+              <label class="block font-medium text-slate-700 mb-1">Status Akreditasi</label>
+              <input type="text" id="cfgAkreditasi" value="A (UNGGUL)" class="w-full px-3 py-2 border border-slate-300 rounded-xl font-semibold">
+            </div>
+            <div>
+              <label class="block font-medium text-slate-700 mb-1">No. Telepon Sekolah</label>
+              <input type="text" id="cfgTelp" class="w-full px-3 py-2 border border-slate-300 rounded-xl">
+            </div>
+          </div>
+          <div>
+            <label class="block font-medium text-slate-700 mb-1">Alamat Lengkap Sekolah (Tampil di Kop & Footer)</label>
+            <input type="text" id="cfgAlamat" class="w-full px-3 py-2 border border-slate-300 rounded-xl">
+          </div>
+        </div>
+
+        <div class="p-3.5 bg-slate-50 rounded-2xl border border-slate-200 space-y-3">
+          <div class="font-bold text-slate-800 uppercase tracking-wider text-[11px] flex items-center gap-1.5 text-emerald-700">
+            <i data-lucide="calendar" class="w-4 h-4"></i> Periode Akademik & Tahun Ajaran
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block font-medium text-slate-700 mb-1">Tahun Ajaran Aktif *</label>
+              <input type="text" id="cfgTahunAjaran" required placeholder="Contoh: 2026/2027" class="w-full px-3 py-2 border border-slate-300 rounded-xl font-bold">
+            </div>
+            <div>
+              <label class="block font-medium text-slate-700 mb-1">Semester Aktif *</label>
+              <select id="cfgSemester" class="w-full px-3 py-2 border border-slate-300 rounded-xl font-bold">
+                <option value="Ganjil">Semester Ganjil</option>
+                <option value="Genap">Semester Genap</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="p-3.5 bg-slate-50 rounded-2xl border border-slate-200 space-y-3">
+          <div class="font-bold text-slate-800 uppercase tracking-wider text-[11px] flex items-center gap-1.5 text-purple-700">
+            <i data-lucide="user-check" class="w-4 h-4"></i> Pejabat Penandatangan Dokumen
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block font-medium text-slate-700 mb-1">Nama Kepala Sekolah *</label>
+              <input type="text" id="cfgKepalaSekolah" required class="w-full px-3 py-2 border border-slate-300 rounded-xl font-bold">
+            </div>
+            <div>
+              <label class="block font-medium text-slate-700 mb-1">NBM / NIP Kepala Sekolah</label>
+              <input type="text" id="cfgNbmKepsek" class="w-full px-3 py-2 border border-slate-300 rounded-xl font-mono">
+            </div>
+            <div>
+              <label class="block font-medium text-slate-700 mb-1">Nama Kaur Kesiswaan *</label>
+              <input type="text" id="cfgKaurKesiswaan" required class="w-full px-3 py-2 border border-slate-300 rounded-xl font-bold">
+            </div>
+            <div>
+              <label class="block font-medium text-slate-700 mb-1">NBM / NIP Kaur Kesiswaan</label>
+              <input type="text" id="cfgNbmKaur" class="w-full px-3 py-2 border border-slate-300 rounded-xl font-mono">
+            </div>
+          </div>
+        </div>
+
+        <div class="p-3.5 bg-rose-50/50 rounded-2xl border border-rose-200 space-y-3">
+          <div class="font-bold text-rose-800 uppercase tracking-wider text-[11px] flex items-center gap-1.5">
+            <i data-lucide="alert-triangle" class="w-4 h-4 text-rose-600"></i> Ambang Batas Poin Surat Peringatan (SP)
+          </div>
+          <div class="grid grid-cols-3 gap-3">
+            <div>
+              <label class="block font-medium text-slate-700 mb-1">Batas SP 1 (&le; Poin)</label>
+              <input type="number" id="cfgSp1" value="700" class="w-full px-3 py-2 border border-slate-300 rounded-xl font-mono font-bold text-amber-700">
+            </div>
+            <div>
+              <label class="block font-medium text-slate-700 mb-1">Batas SP 2 (&le; Poin)</label>
+              <input type="number" id="cfgSp2" value="500" class="w-full px-3 py-2 border border-slate-300 rounded-xl font-mono font-bold text-orange-700">
+            </div>
+            <div>
+              <label class="block font-medium text-slate-700 mb-1">Batas SP 3 (&le; Poin)</label>
+              <input type="number" id="cfgSp3" value="300" class="w-full px-3 py-2 border border-slate-300 rounded-xl font-mono font-bold text-rose-700">
+            </div>
+          </div>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
+          <button type="button" onclick="closeModal('modalSchoolSettings')" class="px-4 py-2 border border-slate-300 text-slate-700 rounded-xl hover:bg-slate-50 font-bold transition">Batal</button>
+          <button type="submit" class="px-5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl shadow-sm transition flex items-center gap-1.5">
+            <i data-lucide="check" class="w-4 h-4"></i> Simpan Profil Sekolah
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- MODAL: DETAIL LENGKAP SISWA -->
+  <!-- ========================================== -->
+  <div id="modalStudentDetail" class="modal-backdrop fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden items-center justify-center p-4" style="display: none;" aria-hidden="true">
+    <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[92vh] overflow-y-auto shadow-2xl border border-slate-200 p-6 space-y-4">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+        <div class="flex items-center gap-3">
+          <div class="relative group">
+            <img id="dtlFotoImg" src="logo-smk-300.png" alt="Foto Siswa" class="w-14 h-16 object-cover rounded-xl border-2 border-indigo-200 shadow-xs bg-slate-100">
+            <label for="inputUploadStudentPhoto" class="absolute inset-0 bg-black/50 text-white rounded-xl flex items-center justify-center opacity-0 group-hover:opacity-100 cursor-pointer transition text-[10px] font-bold text-center p-1">
+              Ganti Foto
+            </label>
+            <input type="file" id="inputUploadStudentPhoto" accept="image/*" class="hidden" onchange="handleStudentPhotoUpload(event)">
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <h3 class="font-black text-slate-900 text-base" id="dtlNama">Nama Siswa</h3>
+              <span id="dtlStatusBadge" class="text-[10px] bg-emerald-100 text-emerald-800 font-bold px-2 py-0.5 rounded-full">Aktif</span>
+            </div>
+            <p class="text-xs text-slate-500 font-medium">NIS: <span id="dtlNis" class="font-mono font-bold text-slate-700">1000</span> &bull; NISN: <span id="dtlNisn" class="font-mono text-slate-700">-</span> &bull; Kelas: <span id="dtlKelas" class="font-bold text-indigo-700">XIIA</span> (<span id="dtlProdi" class="font-bold text-indigo-700">DKV</span>)</p>
+          </div>
+        </div>
+        <button onclick="closeModal('modalStudentDetail')" class="text-slate-400 hover:text-slate-600 p-1.5 rounded-lg hover:bg-slate-100"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+
+      <!-- Quick Action Buttons -->
+      <div class="flex flex-wrap items-center gap-2 pb-2 border-b border-slate-100">
+        <button id="btnDtlPulihkanAlumni" onclick="pulihkanSiswaDariAlumni(currentDetailNis)" class="px-3 py-1.5 bg-purple-600 hover:bg-purple-700 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-sm transition hidden" title="Kembalikan siswa ini menjadi siswa aktif Kelas XII">
+          <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Pulihkan ke Kelas XII
+        </button>
+        <button onclick="openPrintCardFromDetail()" class="px-3 py-1.5 bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-sm transition">
+          <i data-lucide="id-card" class="w-3.5 h-3.5"></i> Cetak Kartu Pelajar
+        </button>
+        <button onclick="openRaportFromDetail()" class="px-3 py-1.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 rounded-xl text-xs font-bold flex items-center gap-1.5 transition">
+          <i data-lucide="file-text" class="w-3.5 h-3.5"></i> Raport Disiplin
+        </button>
+        <button onclick="openCatatPoinFromDetail()" class="px-3 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-700 rounded-xl text-xs font-bold flex items-center gap-1.5 transition">
+          <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i> Catat Poin
+        </button>
+        <button onclick="openEditStudentFromDetail()" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold flex items-center gap-1.5 transition">
+          <i data-lucide="edit-2" class="w-3.5 h-3.5"></i> Edit Biodata
+        </button>
+      </div>
+
+      <!-- Poin Card Stat -->
+      <div class="grid grid-cols-4 gap-2 text-center p-3 rounded-2xl bg-slate-50 border border-slate-200 text-xs">
+        <div>
+          <span class="text-[10px] text-slate-500 uppercase font-bold block">Saldo Awal</span>
+          <span class="font-mono font-bold text-slate-700" id="dtlSaldoAwal">1.000</span>
+        </div>
+        <div>
+          <span class="text-[10px] text-emerald-700 uppercase font-bold block">Prestasi (+)</span>
+          <span class="font-mono font-bold text-emerald-700" id="dtlPlus">+0</span>
+        </div>
+        <div>
+          <span class="text-[10px] text-rose-700 uppercase font-bold block">Pelanggaran (-)</span>
+          <span class="font-mono font-bold text-rose-700" id="dtlMinus">0</span>
+        </div>
+        <div>
+          <span class="text-[10px] text-indigo-700 uppercase font-bold block">Saldo Akhir</span>
+          <span class="font-mono font-black text-indigo-900 text-sm" id="dtlSaldoAkhir">1.000</span>
+        </div>
+      </div>
+
+      <!-- Data Biodata Tabular Sesuai Kolom CSV -->
+      <div class="space-y-3 text-xs">
+        <div>
+          <h4 class="font-bold text-slate-800 uppercase tracking-wider text-[11px] mb-2 text-slate-500">1. Data Pribadi Siswa</h4>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 bg-white p-3 rounded-xl border border-slate-200">
+            <div><span class="text-slate-400">NIK Siswa:</span> <span class="font-mono font-medium text-slate-800" id="dtlNik">-</span></div>
+            <div><span class="text-slate-400">Jenis Kelamin:</span> <span class="font-medium text-slate-800" id="dtlGender">-</span></div>
+            <div><span class="text-slate-400">Tempat, Tgl Lahir:</span> <span class="font-medium text-slate-800" id="dtlTtl">-</span></div>
+            <div><span class="text-slate-400">No. WhatsApp/HP:</span> <span class="font-mono font-medium text-slate-800" id="dtlTelp">-</span></div>
+            <div class="sm:col-span-2"><span class="text-slate-400">Email:</span> <span class="font-medium text-slate-800" id="dtlEmail">-</span></div>
+            <div class="sm:col-span-2"><span class="text-slate-400">Alamat Tinggal:</span> <span class="font-medium text-slate-800" id="dtlAlamat">-</span></div>
+            <div class="sm:col-span-2"><span class="text-slate-400">Asal Sekolah SMP/MTs:</span> <span class="font-medium text-slate-800" id="dtlSmp">-</span></div>
+          </div>
+        </div>
+
+        <div>
+          <h4 class="font-bold text-slate-800 uppercase tracking-wider text-[11px] mb-2 text-slate-500">2. Data Orang Tua / Wali</h4>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 bg-white p-3 rounded-xl border border-slate-200">
+            <div><span class="text-slate-400">Nama Ayah:</span> <span class="font-medium text-slate-800" id="dtlAyah">-</span></div>
+            <div><span class="text-slate-400">No. HP Ayah:</span> <span class="font-mono font-medium text-slate-800" id="dtlTelpAyah">-</span></div>
+            <div><span class="text-slate-400">Nama Ibu:</span> <span class="font-medium text-slate-800" id="dtlIbu">-</span></div>
+            <div><span class="text-slate-400">No. HP Ibu:</span> <span class="font-mono font-medium text-slate-800" id="dtlTelpIbu">-</span></div>
+          </div>
+        </div>
+
+        <!-- 3. Riwayat Pelanggaran & Prestasi Siswa (Bisa Dihapus) -->
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <h4 class="font-bold text-slate-800 uppercase tracking-wider text-[11px] text-slate-500">3. Riwayat Pelanggaran & Prestasi Siswa</h4>
+            <button type="button" onclick="resetSemuaPelanggaranSiswa(currentDetailNis)" class="px-2.5 py-1 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 rounded-lg text-[11px] font-bold transition flex items-center gap-1 shadow-2xs" title="Hapus semua catatan pelanggaran siswa ini dan reset poin pelanggaran ke 0">
+              <i data-lucide="trash-2" class="w-3 h-3"></i> Hapus Semua Pelanggaran
+            </button>
+          </div>
+          <div class="bg-white rounded-xl border border-slate-200 overflow-hidden shadow-2xs">
+            <div class="overflow-x-auto max-h-48 custom-scrollbar">
+              <table class="w-full text-left text-xs border-collapse">
+                <thead class="bg-slate-50 text-slate-600 font-bold uppercase text-[10px] sticky top-0 border-b border-slate-200">
+                  <tr>
+                    <th class="py-2 px-3">Tanggal</th>
+                    <th class="py-2 px-2 text-center">Kode</th>
+                    <th class="py-2 px-3">Uraian Kejadian</th>
+                    <th class="py-2 px-2 text-right">Poin</th>
+                    <th class="py-2 px-2 text-center">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="dtlPelanggaranTableBody" class="divide-y divide-slate-100">
+                  <!-- Generated dynamically in openStudentDetailModal -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex justify-end pt-2 border-t border-slate-100">
+        <button type="button" onclick="closeModal('modalStudentDetail')" class="px-4 py-2 border border-slate-300 text-slate-700 hover:bg-slate-50 rounded-xl font-bold transition">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- MODAL: CETAK KARTU TANDA PELAJAR DENGAN FOTO -->
+  <!-- ========================================== -->
+  <div id="modalPrintStudentCard" class="modal-backdrop fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4" style="display: none;" aria-hidden="true">
+    <div class="bg-white rounded-3xl max-w-xl w-full max-h-[95vh] overflow-y-auto shadow-2xl border border-slate-200 p-6 space-y-4">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100 no-print">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-amber-100 text-amber-800 flex items-center justify-center font-bold">
+            <i data-lucide="id-card" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 class="font-black text-slate-900 text-base">Cetak Kartu Tanda Pelajar</h3>
+            <p class="text-[11px] text-slate-500">Pratinjau kartu pelajar resmi dengan logo transparan dan foto siswa.</p>
+          </div>
+        </div>
+        <button onclick="closeModal('modalPrintStudentCard')" class="text-slate-400 hover:text-slate-600 p-1.5 rounded-lg hover:bg-slate-100"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+
+      <!-- Container Area Kartu Pelajar (Format Standar CR80 ID Card) -->
+      <div class="flex justify-center p-2 bg-slate-100/70 rounded-2xl">
+        <div id="printableCardArea" class="w-[420px] bg-white rounded-2xl shadow-xl border border-slate-300 overflow-hidden relative text-slate-900 text-xs font-sans">
+          <!-- Card Header dengan Background Warna Resmi Muhammadiyah (Biru & Emas) -->
+          <div class="bg-gradient-to-r from-blue-900 via-indigo-900 to-blue-950 text-white p-3 flex items-center gap-2.5 border-b-2 border-amber-400">
+            <img src="logo-smk.png" alt="Logo SMK" class="w-11 h-11 object-contain drop-shadow shrink-0">
+            <div class="leading-tight">
+              <div class="text-[9px] tracking-widest uppercase font-semibold text-amber-300">MAJELIS PENDIDIKAN DASAR & MENENGAH PWM BALI</div>
+              <div class="text-xs font-black tracking-tight uppercase" id="cardSchoolName">SMK MUHAMMADIYAH DENPASAR</div>
+              <div class="text-[8px] text-slate-200">NPSN: <span id="cardNpsn">69587343</span> &bull; Terakreditasi <span id="cardAkreditasi">A</span></div>
+              <div class="text-[9px] font-black text-amber-400 uppercase tracking-widest mt-0.5">KARTU TANDA PELAJAR</div>
+            </div>
+          </div>
+
+          <!-- Card Body -->
+          <div class="p-3.5 space-y-2.5 bg-gradient-to-b from-white to-slate-50">
+            <div class="flex gap-3">
+              <!-- Foto Siswa 3x4 -->
+              <div class="w-24 shrink-0 flex flex-col items-center">
+                <div class="w-24 h-32 rounded-lg border-2 border-indigo-200 overflow-hidden bg-slate-100 shadow-xs relative">
+                  <img id="cardStudentPhoto" src="logo-smk-300.png" alt="Foto Siswa" class="w-full h-full object-cover">
+                </div>
+                <span class="text-[8px] font-bold text-indigo-700 bg-indigo-50 border border-indigo-200 rounded px-1.5 py-0.5 mt-1">PASFOTO 3X4</span>
+              </div>
+
+              <!-- Biodata Siswa -->
+              <div class="flex-1 space-y-1 text-[10px] leading-tight">
+                <div>
+                  <span class="text-[9px] text-slate-400 uppercase block font-semibold">Nama Siswa:</span>
+                  <span class="font-extrabold text-slate-900 text-xs" id="cardStudentNama">Nama Lengkap Siswa</span>
+                </div>
+                <div class="grid grid-cols-2 gap-1 pt-0.5">
+                  <div>
+                    <span class="text-[9px] text-slate-400 uppercase block font-semibold">NIS:</span>
+                    <span class="font-mono font-bold text-slate-800" id="cardStudentNis">1000</span>
+                  </div>
+                  <div>
+                    <span class="text-[9px] text-slate-400 uppercase block font-semibold">NISN:</span>
+                    <span class="font-mono font-bold text-slate-800" id="cardStudentNisn">-</span>
+                  </div>
+                </div>
+                <div class="pt-0.5">
+                  <span class="text-[9px] text-slate-400 uppercase block font-semibold">Program Keahlian:</span>
+                  <span class="font-bold text-indigo-800" id="cardStudentProdi">Desain Komunikasi Visual (DKV)</span>
+                </div>
+                <div class="pt-0.5">
+                  <span class="text-[9px] text-slate-400 uppercase block font-semibold">Tempat, Tgl Lahir:</span>
+                  <span class="text-slate-800" id="cardStudentTtl">Denpasar, 01 Januari 2008</span>
+                </div>
+                <div class="pt-0.5">
+                  <span class="text-[9px] text-slate-400 uppercase block font-semibold">Alamat:</span>
+                  <span class="text-slate-700 line-clamp-2" id="cardStudentAlamat">Denpasar, Bali</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Card Footer: Barcode & TTD Kepala Sekolah -->
+            <div class="pt-2 border-t border-slate-200 flex items-end justify-between text-[8px] text-slate-600">
+              <div>
+                <div class="font-mono text-[9px] tracking-widest text-slate-400 font-bold">|||| | ||||| || |||||| | |||</div>
+                <div class="text-[7.5px] text-slate-400">Berlaku selama menjadi siswa aktif</div>
+              </div>
+              <div class="text-right leading-tight">
+                <div>Denpasar, <span id="cardTglTerbit">01 Juli 2026</span></div>
+                <div class="font-bold">Kepala Sekolah,</div>
+                <div class="h-6 flex items-center justify-end">
+                  <span class="text-[7px] italic text-slate-400">[ TTD & Stempel ]</span>
+                </div>
+                <div class="font-bold text-slate-900 underline" id="cardKepsek">( DM. Edy Suprayitno, S.Pd.,Gr )</div>
+                <div class="text-[7px] text-slate-500 font-mono">NBM: <span id="cardNbmKepsek">1.197.982</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Action Buttons Modal -->
+      <div class="flex items-center justify-between pt-2 border-t border-slate-100 no-print">
+        <label for="inputUploadCardPhoto" class="cursor-pointer text-xs font-bold text-indigo-600 hover:text-indigo-800 flex items-center gap-1">
+          <i data-lucide="image" class="w-4 h-4"></i> Ganti Foto Kartu
+          <input type="file" id="inputUploadCardPhoto" accept="image/*" class="hidden" onchange="handleStudentPhotoUpload(event)">
+        </label>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="closeModal('modalPrintStudentCard')" class="px-4 py-2 border border-slate-300 text-slate-700 rounded-xl hover:bg-slate-50 font-bold transition">Tutup</button>
+          <button type="button" onclick="window.print()" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-bold flex items-center gap-1.5 shadow-sm transition">
+            <i data-lucide="printer" class="w-4 h-4"></i> Cetak Kartu Pelajar
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- MODAL: BACKUP & RESTORE DATA KESISWAAN -->
+  <!-- ========================================== -->
+  <div id="modalBackupRestore" class="modal-backdrop fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden items-center justify-center p-4" style="display: none;" aria-hidden="true">
+    <div class="bg-white rounded-3xl max-w-xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-slate-200 p-6 space-y-4">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold">
+            <i data-lucide="database" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 class="font-black text-slate-900 text-base">Backup & Restore Data Kesiswaan</h3>
+            <p class="text-[11px] text-slate-500">Amankan seluruh data siswa, riwayat poin, katalog aturan, dan profil sekolah.</p>
+          </div>
+        </div>
+        <button onclick="closeModal('modalBackupRestore')" class="text-slate-400 hover:text-slate-600 p-1.5 rounded-lg hover:bg-slate-100"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+
+      <div class="space-y-4 text-xs">
+        <!-- 1. BACKUP DATA -->
+        <div class="p-4 rounded-2xl bg-indigo-50/60 border border-indigo-200 space-y-2">
+          <div class="font-bold text-indigo-900 flex items-center gap-2 text-sm">
+            <i data-lucide="download" class="w-4 h-4 text-indigo-600"></i> 1. Backup Data Lengkap (Unduh File JSON)
+          </div>
+          <p class="text-slate-600 text-[11px]">
+            Unduh seluruh database (98+ siswa, 50+ riwayat transaksi poin, aturan katalog merit, ekstrakurikuler, dan pengaturan profil sekolah) ke dalam satu file berkas backup.
+          </p>
+          <button onclick="backupAllDataToJson()" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-bold flex items-center gap-1.5 shadow-sm transition">
+            <i data-lucide="download-cloud" class="w-4 h-4"></i> Download File Backup (.json)
+          </button>
+        </div>
+
+        <!-- 2. RESTORE DATA -->
+        <div class="p-4 rounded-2xl bg-emerald-50/60 border border-emerald-200 space-y-2">
+          <div class="font-bold text-emerald-900 flex items-center gap-2 text-sm">
+            <i data-lucide="upload" class="w-4 h-4 text-emerald-600"></i> 2. Pulihkan / Restore dari File Backup JSON
+          </div>
+          <p class="text-slate-600 text-[11px]">
+            Pilih berkas JSON cadangan yang pernah diunduh untuk memulihkan seluruh data secara utuh ke sistem kesiswaan ini.
+          </p>
+          <label class="inline-flex items-center gap-2 px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-bold cursor-pointer transition shadow-sm">
+            <i data-lucide="file-up" class="w-4 h-4"></i> Pilih File Backup JSON...
+            <input type="file" accept=".json" class="hidden" onchange="restoreAllDataFromJson(event)">
+          </label>
+        </div>
+
+        <!-- 3. IMPOR DATA DARI FILE CSV -->
+        <div class="p-4 rounded-2xl bg-amber-50/60 border border-amber-200 space-y-2">
+          <div class="font-bold text-amber-900 flex items-center gap-2 text-sm">
+            <i data-lucide="file-spreadsheet" class="w-4 h-4 text-amber-600"></i> 3. Impor Data Siswa Baru dari Berkas CSV
+          </div>
+          <p class="text-slate-600 text-[11px]">
+            Unggah file CSV Google Form / SPMB (misal file response pendaftaran siswa baru). Sistem akan memetakan nama lengkap, jurusan, kontak orang tua, dan biodata secara otomatis.
+          </p>
+          <div class="flex items-center gap-2">
+            <label class="inline-flex items-center gap-2 px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white rounded-xl font-bold cursor-pointer transition shadow-sm">
+              <i data-lucide="upload-cloud" class="w-4 h-4"></i> Pilih File CSV (.csv)...
+              <input type="file" accept=".csv" class="hidden" onchange="handleCsvFileImport(event)">
+            </label>
+            <button onclick="exportStudentsToCsv()" class="px-3.5 py-2 bg-white text-slate-700 border border-slate-300 hover:bg-slate-50 rounded-xl font-bold transition flex items-center gap-1.5">
+              <i data-lucide="download" class="w-3.5 h-3.5"></i> Ekspor CSV
+            </button>
+          </div>
+        </div>
+
+        <!-- 4. RESET DEFAULT -->
+        <div class="p-3.5 rounded-2xl bg-rose-50/60 border border-rose-200 flex items-center justify-between">
+          <div>
+            <div class="font-bold text-rose-900 text-xs">Reset ke Data Asli Master (98 Siswa)</div>
+            <div class="text-[10px] text-rose-600">Hapus modifikasi lokal dan kembalikan ke kondisi data asli excel.</div>
+          </div>
+          <button onclick="resetToDefaultMasterData()" class="px-3 py-1.5 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-bold transition">
+            Reset Data
+          </button>
+        </div>
+      </div>
+
+      <div class="flex justify-end pt-2 border-t border-slate-100">
+        <button type="button" onclick="closeModal('modalBackupRestore')" class="px-4 py-2 border border-slate-300 text-slate-700 rounded-xl hover:bg-slate-50 font-bold transition">Tutup</button>
+      </div>
+    </div>
+  </div>

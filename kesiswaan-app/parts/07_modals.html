@@ -1,0 +1,872 @@
+  <!-- ========================================== -->
+  <!-- 4. MODALS LENGKAP KESISWAAN -->
+  <!-- ========================================== -->
+
+  <!-- MODAL 1: PENGATURAN PROFIL SEKOLAH & TAHUN AJARAN -->
+  <div id="modalSchoolSettings" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-slate-200 p-6 space-y-4 custom-scrollbar">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+        <div class="flex items-center gap-2">
+          <div class="w-8 h-8 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center font-bold">
+            <i data-lucide="settings" class="w-4 h-4"></i>
+          </div>
+          <div>
+            <h3 class="font-extrabold text-slate-900 text-base">Pengaturan Profil Sekolah & Tahun Ajaran</h3>
+            <p class="text-xs text-slate-500">Perubahan data di sini otomatis diterapkan ke Kop Surat, Raport, SP, dan Kartu Pelajar.</p>
+          </div>
+        </div>
+        <button onclick="closeModal('modalSchoolSettings')" class="text-slate-400 hover:text-slate-600 p-1"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+
+      <form id="formSchoolSettings" onsubmit="saveSchoolSettings(event)" class="space-y-4 text-xs">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Nama Resmi Sekolah</label>
+            <input type="text" id="cfgNamaSekolah" required class="w-full px-3 py-2 border border-slate-300 rounded-xl font-bold text-slate-900">
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">NPSN Sekolah</label>
+            <input type="text" id="cfgNpsn" required class="w-full px-3 py-2 border border-slate-300 rounded-xl font-mono">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Status Akreditasi</label>
+            <input type="text" id="cfgAkreditasi" required class="w-full px-3 py-2 border border-slate-300 rounded-xl">
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Tahun Ajaran Aktif</label>
+            <input type="text" id="cfgTahunAjaran" required class="w-full px-3 py-2 border border-slate-300 rounded-xl font-bold">
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Semester Aktif</label>
+            <select id="cfgSemester" class="w-full px-3 py-2 border border-slate-300 rounded-xl font-bold">
+              <option value="Ganjil">Semester Ganjil</option>
+              <option value="Genap">Semester Genap</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Alamat Lengkap Sekolah</label>
+          <input type="text" id="cfgAlamat" required class="w-full px-3 py-2 border border-slate-300 rounded-xl">
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Kota / Kabupaten</label>
+            <input type="text" id="cfgKota" required class="w-full px-3 py-2 border border-slate-300 rounded-xl">
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">No. Telepon / Fax</label>
+            <input type="text" id="cfgTelp" required class="w-full px-3 py-2 border border-slate-300 rounded-xl font-mono">
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Email Resmi Sekolah</label>
+            <input type="email" id="cfgEmail" class="w-full px-3 py-2 border border-slate-300 rounded-xl">
+          </div>
+        </div>
+
+        <div class="p-3 bg-slate-50 rounded-2xl border border-slate-200 space-y-3">
+          <span class="font-extrabold text-slate-800 text-[11px] block uppercase tracking-wider">Pejabat Penandatangan Dokumen</span>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">Nama Kepala Sekolah</label>
+              <input type="text" id="cfgKepalaSekolah" required class="w-full px-3 py-2 border border-slate-300 rounded-xl font-bold">
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">NBM / NIP Kepala Sekolah</label>
+              <input type="text" id="cfgNbmKepsek" class="w-full px-3 py-2 border border-slate-300 rounded-xl font-mono">
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">Nama Kaur Kesiswaan</label>
+              <input type="text" id="cfgKaurKesiswaan" required class="w-full px-3 py-2 border border-slate-300 rounded-xl font-bold">
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">NBM / NIP Kaur Kesiswaan</label>
+              <input type="text" id="cfgNbmKaur" class="w-full px-3 py-2 border border-slate-300 rounded-xl font-mono">
+            </div>
+          </div>
+        </div>
+
+        <div class="p-3 bg-rose-50/50 rounded-2xl border border-rose-200/60 space-y-3">
+          <span class="font-extrabold text-rose-900 text-[11px] block uppercase tracking-wider">Ambang Batas Peringatan Sistem Merit</span>
+          <div class="grid grid-cols-3 gap-3">
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">Poin SP 1 (&le;)</label>
+              <input type="number" id="cfgSp1" class="w-full px-3 py-2 border border-slate-300 rounded-xl font-mono font-bold text-rose-700">
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">Poin SP 2 (&le;)</label>
+              <input type="number" id="cfgSp2" class="w-full px-3 py-2 border border-slate-300 rounded-xl font-mono font-bold text-rose-700">
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">Poin SP 3 (&le;)</label>
+              <input type="number" id="cfgSp3" class="w-full px-3 py-2 border border-slate-300 rounded-xl font-mono font-bold text-rose-700">
+            </div>
+          </div>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
+          <button type="button" onclick="closeModal('modalSchoolSettings')" class="px-4 py-2 border border-slate-300 text-slate-600 rounded-xl hover:bg-slate-50 font-medium">Batal</button>
+          <button type="submit" class="px-5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl transition">Simpan Pengaturan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 2: DETAIL BIODATA LENGKAP SISWA (KLIK DARI NAMA SISWA) -->
+  <div id="modalStudentDetail" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-white rounded-3xl max-w-4xl w-full max-h-[92vh] overflow-y-auto shadow-2xl border border-slate-200 p-5 sm:p-7 space-y-5 custom-scrollbar">
+      <!-- Header Modal Biodata -->
+      <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between pb-4 border-b border-slate-200 gap-4">
+        <div class="flex items-center gap-4">
+          <div class="relative group">
+            <img id="detailStudentFoto" src="" alt="Pasfoto" class="w-16 h-20 sm:w-20 sm:h-24 rounded-2xl object-cover border-2 border-slate-300 shadow-sm bg-slate-100" onerror="this.onerror=null; this.src='data:image/svg+xml;utf8,<svg xmlns=\'http://www.w3.org/2000/svg\' width=\'80\' height=\'100\' viewBox=\'0 0 24 24\' fill=\'none\' stroke=\'%2394a3b8\' stroke-width=\'1.5\'><path d=\'M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2\'></path><circle cx=\'12\' cy=\'7\' r=\'4\'></circle></svg>'">
+            <button onclick="promptChangeStudentPhoto()" class="absolute inset-0 bg-slate-900/60 rounded-2xl text-white opacity-0 group-hover:opacity-100 flex items-center justify-center text-[10px] font-bold transition" title="Ganti URL Pasfoto">Ganti</button>
+          </div>
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <h3 id="detailStudentNama" class="font-extrabold text-slate-900 text-base sm:text-lg">Nama Siswa</h3>
+              <span id="detailStudentBadgeStatus" class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">Aktif</span>
+            </div>
+            <div class="text-xs text-slate-500 mt-0.5 flex items-center gap-2 flex-wrap">
+              <span>NIS: <strong id="detailStudentNis" class="font-mono text-slate-800">-</strong></span>
+              <span>•</span>
+              <span>NISN: <strong id="detailStudentNisn" class="font-mono text-slate-800">-</strong></span>
+              <span>•</span>
+              <span id="detailStudentKelasProdi" class="font-bold text-indigo-700">-</span>
+            </div>
+            <div class="mt-2 flex items-center gap-2">
+              <span class="text-[11px] font-medium text-slate-500">Saldo Disiplin:</span>
+              <span id="detailStudentSaldoPoin" class="px-2 py-0.5 rounded-lg text-xs font-mono font-black bg-indigo-50 text-indigo-700">1.000 Poin</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tombol Aksi Cepat Dokumen -->
+        <div class="flex items-center gap-1.5 flex-wrap w-full sm:w-auto">
+          <button id="btnDetailCetakKartu" class="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold flex items-center gap-1 shadow-sm transition">
+            <i data-lucide="id-card" class="w-3.5 h-3.5"></i> Kartu Pelajar
+          </button>
+          <button id="btnDetailCetakRaport" class="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold flex items-center gap-1 shadow-sm transition">
+            <i data-lucide="file-text" class="w-3.5 h-3.5"></i> Raport Disiplin
+          </button>
+          <button id="btnDetailEditStudent" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold flex items-center gap-1 transition">
+            <i data-lucide="edit-2" class="w-3.5 h-3.5"></i> Edit Lengkap
+          </button>
+          <button onclick="closeModal('modalStudentDetail')" class="p-1.5 text-slate-400 hover:text-slate-600 rounded-xl"><i data-lucide="x" class="w-5 h-5"></i></button>
+        </div>
+      </div>
+
+      <!-- Tab Navigation Detail Siswa -->
+      <div class="flex space-x-1 border-b border-slate-200 overflow-x-auto text-xs font-bold pb-1 custom-scrollbar">
+        <button onclick="switchStudentDetailTab('biodata')" id="tab-det-biodata" class="px-3.5 py-1.5 rounded-xl bg-indigo-600 text-white whitespace-nowrap">Biodata Pribadi</button>
+        <button onclick="switchStudentDetailTab('alamat')" id="tab-det-alamat" class="px-3.5 py-1.5 rounded-xl text-slate-600 hover:bg-slate-100 whitespace-nowrap">Alamat & Domisili</button>
+        <button onclick="switchStudentDetailTab('ortu')" id="tab-det-ortu" class="px-3.5 py-1.5 rounded-xl text-slate-600 hover:bg-slate-100 whitespace-nowrap">Orang Tua / Wali</button>
+        <button onclick="switchStudentDetailTab('sekolah')" id="tab-det-sekolah" class="px-3.5 py-1.5 rounded-xl text-slate-600 hover:bg-slate-100 whitespace-nowrap">Asal Sekolah</button>
+        <button onclick="switchStudentDetailTab('berkas')" id="tab-det-berkas" class="px-3.5 py-1.5 rounded-xl text-slate-600 hover:bg-slate-100 whitespace-nowrap">Berkas & Pembayaran</button>
+        <button onclick="switchStudentDetailTab('disiplin')" id="tab-det-disiplin" class="px-3.5 py-1.5 rounded-xl text-slate-600 hover:bg-slate-100 whitespace-nowrap">Rekam Merit Disiplin</button>
+      </div>
+
+      <!-- TAB 1: BIODATA PRIBADI -->
+      <div id="sub-det-biodata" class="space-y-4 text-xs">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="p-3 bg-slate-50 rounded-2xl border border-slate-200">
+            <span class="text-slate-400 block text-[10px] uppercase font-bold">NIK Siswa</span>
+            <strong id="detNik" class="text-slate-800 font-mono text-xs">-</strong>
+          </div>
+          <div class="p-3 bg-slate-50 rounded-2xl border border-slate-200">
+            <span class="text-slate-400 block text-[10px] uppercase font-bold">Jenis Kelamin</span>
+            <strong id="detJk" class="text-slate-800 text-xs">-</strong>
+          </div>
+          <div class="p-3 bg-slate-50 rounded-2xl border border-slate-200">
+            <span class="text-slate-400 block text-[10px] uppercase font-bold">Tempat, Tgl Lahir</span>
+            <strong id="detTtl" class="text-slate-800 text-xs">-</strong>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+          <div class="p-3 bg-slate-50 rounded-2xl border border-slate-200">
+            <span class="text-slate-400 block text-[10px] uppercase font-bold">Golongan Darah</span>
+            <strong id="detGolDarah" class="text-slate-800 text-xs">-</strong>
+          </div>
+          <div class="p-3 bg-slate-50 rounded-2xl border border-slate-200">
+            <span class="text-slate-400 block text-[10px] uppercase font-bold">Tinggi / Berat Badan</span>
+            <strong id="detTbBb" class="text-slate-800 text-xs">-</strong>
+          </div>
+          <div class="p-3 bg-slate-50 rounded-2xl border border-slate-200">
+            <span class="text-slate-400 block text-[10px] uppercase font-bold">Anak Ke / Dari</span>
+            <strong id="detAnakKe" class="text-slate-800 text-xs">-</strong>
+          </div>
+          <div class="p-3 bg-slate-50 rounded-2xl border border-slate-200">
+            <span class="text-slate-400 block text-[10px] uppercase font-bold">No. HP Siswa</span>
+            <strong id="detHp" class="text-slate-800 font-mono text-xs">-</strong>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="p-3 bg-slate-50 rounded-2xl border border-slate-200">
+            <span class="text-slate-400 block text-[10px] uppercase font-bold">Alamat Email</span>
+            <strong id="detEmail" class="text-slate-800 font-mono text-xs">-</strong>
+          </div>
+          <div class="p-3 bg-slate-50 rounded-2xl border border-slate-200">
+            <span class="text-slate-400 block text-[10px] uppercase font-bold">Riwayat Penyakit Berat</span>
+            <strong id="detPenyakit" class="text-slate-800 text-xs">Tidak Ada</strong>
+          </div>
+          <div class="p-3 bg-slate-50 rounded-2xl border border-slate-200">
+            <span class="text-slate-400 block text-[10px] uppercase font-bold">Kelainan Jasmani</span>
+            <strong id="detKelainan" class="text-slate-800 text-xs">Tidak Ada</strong>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: ALAMAT & DOMISILI -->
+      <div id="sub-det-alamat" class="hidden space-y-4 text-xs">
+        <div class="p-4 bg-slate-50 rounded-2xl border border-slate-200 space-y-2">
+          <span class="text-slate-400 block text-[10px] uppercase font-bold">Alamat Tinggal Sekarang</span>
+          <p id="detAlamat" class="font-bold text-slate-800 text-sm leading-relaxed">-</p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="p-3 bg-slate-50 rounded-2xl border border-slate-200">
+            <span class="text-slate-400 block text-[10px] uppercase font-bold">Desa / Kelurahan</span>
+            <strong id="detKelurahan" class="text-slate-800 text-xs">-</strong>
+          </div>
+          <div class="p-3 bg-slate-50 rounded-2xl border border-slate-200">
+            <span class="text-slate-400 block text-[10px] uppercase font-bold">Kecamatan</span>
+            <strong id="detKecamatan" class="text-slate-800 text-xs">-</strong>
+          </div>
+          <div class="p-3 bg-slate-50 rounded-2xl border border-slate-200">
+            <span class="text-slate-400 block text-[10px] uppercase font-bold">Kabupaten / Kota</span>
+            <strong id="detKabupaten" class="text-slate-800 text-xs">-</strong>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="p-3 bg-slate-50 rounded-2xl border border-slate-200">
+            <span class="text-slate-400 block text-[10px] uppercase font-bold">Jarak ke Sekolah</span>
+            <strong id="detJarak" class="text-slate-800 text-xs">-</strong>
+          </div>
+          <div class="p-3 bg-slate-50 rounded-2xl border border-slate-200">
+            <span class="text-slate-400 block text-[10px] uppercase font-bold">Alat Transportasi</span>
+            <strong id="detTransportasi" class="text-slate-800 text-xs">-</strong>
+          </div>
+          <div class="p-3 bg-slate-50 rounded-2xl border border-slate-200">
+            <span class="text-slate-400 block text-[10px] uppercase font-bold">Bertempat Tinggal</span>
+            <strong id="detTempatTinggal" class="text-slate-800 text-xs">-</strong>
+          </div>
+        </div>
+
+        <div id="detLinkAlamatContainer" class="p-3 bg-indigo-50/60 rounded-2xl border border-indigo-200 flex items-center justify-between">
+          <div>
+            <span class="text-indigo-900 font-bold block text-xs">Link Peta Lokasi / Google Maps</span>
+            <span id="detLinkAlamatText" class="text-[11px] text-indigo-700 truncate max-w-md block">-</span>
+          </div>
+          <a id="detLinkAlamatBtn" href="#" target="_blank" class="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold transition flex items-center gap-1">
+            <i data-lucide="map-pin" class="w-3.5 h-3.5"></i> Buka Maps
+          </a>
+        </div>
+      </div>
+
+      <!-- TAB 3: DATA ORANG TUA / WALI -->
+      <div id="sub-det-ortu" class="hidden space-y-4 text-xs">
+        <!-- Ayah -->
+        <div class="p-4 bg-slate-50 rounded-2xl border border-slate-200 space-y-3">
+          <div class="flex items-center justify-between border-b border-slate-200 pb-2">
+            <strong class="text-slate-900 font-bold uppercase text-[11px] flex items-center gap-1.5">
+              <i data-lucide="user" class="w-3.5 h-3.5 text-indigo-600"></i> Data Ayah Kandung
+            </strong>
+            <span id="detNikAyah" class="text-[10px] font-mono text-slate-500">NIK: -</span>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div><span class="text-slate-400 block text-[10px]">Nama Lengkap</span><strong id="detNamaAyah" class="text-slate-800">-</strong></div>
+            <div><span class="text-slate-400 block text-[10px]">Pekerjaan</span><strong id="detKerjaAyah" class="text-slate-800">-</strong></div>
+            <div><span class="text-slate-400 block text-[10px]">Pendidikan Terakhir</span><strong id="detDidikAyah" class="text-slate-800">-</strong></div>
+            <div><span class="text-slate-400 block text-[10px]">Penghasilan / Bulan</span><strong id="detGajiAyah" class="text-slate-800">-</strong></div>
+          </div>
+          <div class="flex items-center justify-between pt-1">
+            <div><span class="text-slate-400 text-[10px]">No. Handphone:</span> <strong id="detHpAyah" class="font-mono text-slate-800">-</strong></div>
+            <a id="detKtpAyahBtn" href="#" target="_blank" class="text-[11px] text-indigo-600 hover:underline font-bold flex items-center gap-1">
+              <i data-lucide="external-link" class="w-3 h-3"></i> Berkas KTP Ayah
+            </a>
+          </div>
+        </div>
+
+        <!-- Ibu -->
+        <div class="p-4 bg-slate-50 rounded-2xl border border-slate-200 space-y-3">
+          <div class="flex items-center justify-between border-b border-slate-200 pb-2">
+            <strong class="text-slate-900 font-bold uppercase text-[11px] flex items-center gap-1.5">
+              <i data-lucide="user" class="w-3.5 h-3.5 text-rose-600"></i> Data Ibu Kandung
+            </strong>
+            <span id="detNikIbu" class="text-[10px] font-mono text-slate-500">NIK: -</span>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div><span class="text-slate-400 block text-[10px]">Nama Lengkap</span><strong id="detNamaIbu" class="text-slate-800">-</strong></div>
+            <div><span class="text-slate-400 block text-[10px]">Pekerjaan</span><strong id="detKerjaIbu" class="text-slate-800">-</strong></div>
+            <div><span class="text-slate-400 block text-[10px]">Pendidikan Terakhir</span><strong id="detDidikIbu" class="text-slate-800">-</strong></div>
+            <div><span class="text-slate-400 block text-[10px]">No. Handphone Ibu</span><strong id="detHpIbu" class="font-mono text-slate-800">-</strong></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 4: ASAL SEKOLAH -->
+      <div id="sub-det-sekolah" class="hidden space-y-4 text-xs">
+        <div class="p-4 bg-slate-50 rounded-2xl border border-slate-200 space-y-2">
+          <strong class="text-slate-900 font-bold uppercase text-[11px]">Sekolah Asal Tingkat SD / MI</strong>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
+            <div><span class="text-slate-400 block text-[10px]">Nama SD / MI</span><strong id="detSdNama" class="text-slate-800">-</strong></div>
+            <div><span class="text-slate-400 block text-[10px]">Alamat SD / MI</span><span id="detSdAlamat" class="text-slate-700">-</span></div>
+            <div><span class="text-slate-400 block text-[10px]">Nomor Ijazah SD</span><strong id="detSdIjazah" class="font-mono text-slate-800">-</strong></div>
+          </div>
+        </div>
+
+        <div class="p-4 bg-slate-50 rounded-2xl border border-slate-200 space-y-2">
+          <strong class="text-slate-900 font-bold uppercase text-[11px]">Sekolah Asal Tingkat SMP / MTs</strong>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
+            <div><span class="text-slate-400 block text-[10px]">Nama SMP / MTs</span><strong id="detSmpNama" class="text-slate-800">-</strong></div>
+            <div><span class="text-slate-400 block text-[10px]">Alamat SMP / MTs</span><span id="detSmpAlamat" class="text-slate-700">-</span></div>
+            <div><span class="text-slate-400 block text-[10px]">Nomor Ijazah SMP</span><strong id="detSmpIjazah" class="font-mono text-slate-800">-</strong></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 5: BERKAS & PEMBAYARAN -->
+      <div id="sub-det-berkas" class="hidden space-y-4 text-xs">
+        <div class="p-4 bg-emerald-50/60 rounded-2xl border border-emerald-200 space-y-2">
+          <div class="flex items-center justify-between">
+            <strong class="text-emerald-950 font-bold uppercase text-[11px]">Status Keuangan & Pendaftaran SPMB</strong>
+            <span class="text-[10px] bg-emerald-100 text-emerald-800 font-bold px-2 py-0.5 rounded-full">Lengkap</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+            <div>
+              <span class="text-emerald-800 block text-[10px]">Biaya Pembayaran / Pos Pembayaran:</span>
+              <p id="detBiayaPembayaran" class="font-medium text-slate-800 text-xs mt-0.5 leading-relaxed">-</p>
+            </div>
+            <div class="flex items-center justify-end">
+              <a id="detBuktiBayarBtn" href="#" target="_blank" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold transition flex items-center gap-1">
+                <i data-lucide="receipt" class="w-3.5 h-3.5"></i> Lihat Bukti Bayar
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <a id="detLinkKkBtn" href="#" target="_blank" class="p-3 bg-slate-50 hover:bg-indigo-50 border border-slate-200 hover:border-indigo-300 rounded-2xl block transition text-center group">
+            <i data-lucide="file-text" class="w-6 h-6 mx-auto mb-1 text-slate-400 group-hover:text-indigo-600"></i>
+            <span class="font-bold text-slate-800 group-hover:text-indigo-700 block text-xs">Kartu Keluarga</span>
+            <span class="text-[10px] text-slate-400">Buka Berkas &rarr;</span>
+          </a>
+          <a id="detLinkAktaBtn" href="#" target="_blank" class="p-3 bg-slate-50 hover:bg-indigo-50 border border-slate-200 hover:border-indigo-300 rounded-2xl block transition text-center group">
+            <i data-lucide="file-badge" class="w-6 h-6 mx-auto mb-1 text-slate-400 group-hover:text-indigo-600"></i>
+            <span class="font-bold text-slate-800 group-hover:text-indigo-700 block text-xs">Akte Kelahiran</span>
+            <span class="text-[10px] text-slate-400">Buka Berkas &rarr;</span>
+          </a>
+          <a id="detLinkSdBtn" href="#" target="_blank" class="p-3 bg-slate-50 hover:bg-indigo-50 border border-slate-200 hover:border-indigo-300 rounded-2xl block transition text-center group">
+            <i data-lucide="award" class="w-6 h-6 mx-auto mb-1 text-slate-400 group-hover:text-indigo-600"></i>
+            <span class="font-bold text-slate-800 group-hover:text-indigo-700 block text-xs">Ijazah SD / MI</span>
+            <span class="text-[10px] text-slate-400">Buka Berkas &rarr;</span>
+          </a>
+          <a id="detLinkSmpBtn" href="#" target="_blank" class="p-3 bg-slate-50 hover:bg-indigo-50 border border-slate-200 hover:border-indigo-300 rounded-2xl block transition text-center group">
+            <i data-lucide="graduation-cap" class="w-6 h-6 mx-auto mb-1 text-slate-400 group-hover:text-indigo-600"></i>
+            <span class="font-bold text-slate-800 group-hover:text-indigo-700 block text-xs">Ijazah SMP / MTs</span>
+            <span class="text-[10px] text-slate-400">Buka Berkas &rarr;</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- TAB 6: REKAM MERIT DISIPLIN -->
+      <div id="sub-det-disiplin" class="hidden space-y-4 text-xs">
+        <div class="grid grid-cols-4 gap-3 text-center">
+          <div class="p-3 bg-slate-50 rounded-2xl border border-slate-200">
+            <span class="text-slate-400 block text-[10px] uppercase font-bold">Saldo Modal</span>
+            <strong id="detModalPoin" class="text-sm font-mono text-slate-800">1.000</strong>
+          </div>
+          <div class="p-3 bg-emerald-50 rounded-2xl border border-emerald-200">
+            <span class="text-emerald-700 block text-[10px] uppercase font-bold">Total Plus (+)</span>
+            <strong id="detPlusPoin" class="text-sm font-mono text-emerald-700">+0</strong>
+          </div>
+          <div class="p-3 bg-rose-50 rounded-2xl border border-rose-200">
+            <span class="text-rose-700 block text-[10px] uppercase font-bold">Total Minus (-)</span>
+            <strong id="detMinusPoin" class="text-sm font-mono text-rose-700">0</strong>
+          </div>
+          <div class="p-3 bg-indigo-50 rounded-2xl border border-indigo-200">
+            <span class="text-indigo-700 block text-[10px] uppercase font-bold">Saldo Akhir</span>
+            <strong id="detSaldoPoinLarge" class="text-sm font-mono font-black text-indigo-700">1.000</strong>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden">
+          <div class="p-3 bg-slate-50 border-b border-slate-200 font-bold text-slate-700 text-xs">
+            Riwayat Transaksi Pelanggaran & Prestasi Siswa Ini
+          </div>
+          <div class="overflow-x-auto max-h-56">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-slate-50 border-b border-slate-200 font-bold text-slate-500 text-[10px] uppercase">
+                <tr>
+                  <th class="p-2">Tanggal</th>
+                  <th class="p-2">Kode</th>
+                  <th class="p-2">Bentuk Kegiatan / Pelanggaran</th>
+                  <th class="p-2 text-center">Qty</th>
+                  <th class="p-2 text-right">Poin</th>
+                  <th class="p-2">Pelapor</th>
+                </tr>
+              </thead>
+              <tbody id="detPoinHistoryBody" class="divide-y divide-slate-100 font-medium">
+                <!-- Dynamically injected -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 3: TAMBAH / EDIT DATA SISWA LENGKAP -->
+  <div id="modalEditStudent" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-white rounded-3xl max-w-3xl w-full max-h-[92vh] overflow-y-auto shadow-2xl border border-slate-200 p-5 sm:p-7 space-y-4 custom-scrollbar">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+        <h3 class="font-extrabold text-slate-900 text-base" id="editStudentModalTitle">Edit Data Siswa Kesiswaan</h3>
+        <button onclick="closeModal('modalEditStudent')" class="text-slate-400 hover:text-slate-600 p-1"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+
+      <form id="editStudentForm" onsubmit="saveStudentForm(event)" class="space-y-4 text-xs">
+        <input type="hidden" id="studentFormOriginalNis">
+
+        <!-- Tab Form Edit -->
+        <div class="p-3 bg-slate-50 rounded-2xl border border-slate-200 space-y-3">
+          <span class="font-bold text-slate-800 text-[11px] uppercase tracking-wide block">1. Identitas Pokok Siswa</span>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="block font-medium text-slate-700 mb-1">NIS (Nomor Induk Siswa) *</label>
+              <input type="number" id="studentFormNis" required class="w-full px-3 py-2 border border-slate-300 rounded-xl font-mono">
+            </div>
+            <div>
+              <label class="block font-medium text-slate-700 mb-1">NISN Nasional</label>
+              <input type="text" id="studentFormNisn" class="w-full px-3 py-2 border border-slate-300 rounded-xl font-mono">
+            </div>
+            <div>
+              <label class="block font-medium text-slate-700 mb-1">NIK Siswa (KTP/KK)</label>
+              <input type="text" id="studentFormNik" class="w-full px-3 py-2 border border-slate-300 rounded-xl font-mono">
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="sm:col-span-2">
+              <label class="block font-medium text-slate-700 mb-1">Nama Lengkap Siswa *</label>
+              <input type="text" id="studentFormNama" required class="w-full px-3 py-2 border border-slate-300 rounded-xl font-bold text-slate-900">
+            </div>
+            <div>
+              <label class="block font-medium text-slate-700 mb-1">Jenis Kelamin</label>
+              <select id="studentFormJk" class="w-full px-3 py-2 border border-slate-300 rounded-xl font-bold">
+                <option value="LAKI-LAKI">LAKI-LAKI</option>
+                <option value="PEREMPUAN">PEREMPUAN</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+            <div>
+              <label class="block font-medium text-slate-700 mb-1">Kelas *</label>
+              <select id="studentFormKelas" required class="w-full px-3 py-2 border border-slate-300 rounded-xl font-bold">
+                <option value="XA">XA</option>
+                <option value="XB">XB</option>
+                <option value="XIA">XIA</option>
+                <option value="XIB">XIB</option>
+                <option value="XIIA">XIIA</option>
+                <option value="XIIB">XIIB</option>
+                <option value="Alumni">Alumni</option>
+              </select>
+            </div>
+            <div>
+              <label class="block font-medium text-slate-700 mb-1">Program Keahlian</label>
+              <select id="studentFormProdi" class="w-full px-3 py-2 border border-slate-300 rounded-xl font-bold">
+                <option value="DKV">DKV (Desain Komunikasi Visual)</option>
+                <option value="KUL">KUL (Kuliner / Tata Boga)</option>
+                <option value="PH">PH (Perhotelan)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block font-medium text-slate-700 mb-1">Tempat Lahir</label>
+              <input type="text" id="studentFormTempatLahir" class="w-full px-3 py-2 border border-slate-300 rounded-xl">
+            </div>
+            <div>
+              <label class="block font-medium text-slate-700 mb-1">Tanggal Lahir</label>
+              <input type="text" id="studentFormTanggalLahir" placeholder="DD/MM/YYYY" class="w-full px-3 py-2 border border-slate-300 rounded-xl">
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. Kontak & Alamat -->
+        <div class="p-3 bg-slate-50 rounded-2xl border border-slate-200 space-y-3">
+          <span class="font-bold text-slate-800 text-[11px] uppercase tracking-wide block">2. Kontak & Alamat Domisili</span>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block font-medium text-slate-700 mb-1">No. Handphone Siswa</label>
+              <input type="text" id="studentFormTelp" placeholder="08xxxxxxxxxx" class="w-full px-3 py-2 border border-slate-300 rounded-xl font-mono">
+            </div>
+            <div>
+              <label class="block font-medium text-slate-700 mb-1">Alamat Email</label>
+              <input type="email" id="studentFormEmail" placeholder="siswa@gmail.com" class="w-full px-3 py-2 border border-slate-300 rounded-xl font-mono">
+            </div>
+          </div>
+
+          <div>
+            <label class="block font-medium text-slate-700 mb-1">Alamat Tinggal Sekarang</label>
+            <input type="text" id="studentFormAlamat" class="w-full px-3 py-2 border border-slate-300 rounded-xl">
+          </div>
+
+          <div class="grid grid-cols-3 gap-3">
+            <div>
+              <label class="block font-medium text-slate-700 mb-1">Desa / Kelurahan</label>
+              <input type="text" id="studentFormKelurahan" class="w-full px-3 py-2 border border-slate-300 rounded-xl">
+            </div>
+            <div>
+              <label class="block font-medium text-slate-700 mb-1">Kecamatan</label>
+              <input type="text" id="studentFormKecamatan" class="w-full px-3 py-2 border border-slate-300 rounded-xl">
+            </div>
+            <div>
+              <label class="block font-medium text-slate-700 mb-1">Kabupaten / Kota</label>
+              <input type="text" id="studentFormKabupaten" class="w-full px-3 py-2 border border-slate-300 rounded-xl">
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. Orang Tua & Pasfoto -->
+        <div class="p-3 bg-slate-50 rounded-2xl border border-slate-200 space-y-3">
+          <span class="font-bold text-slate-800 text-[11px] uppercase tracking-wide block">3. Orang Tua & Pasfoto Siswa</span>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block font-medium text-slate-700 mb-1">Nama Ayah Kandung</label>
+              <input type="text" id="studentFormAyah" class="w-full px-3 py-2 border border-slate-300 rounded-xl">
+            </div>
+            <div>
+              <label class="block font-medium text-slate-700 mb-1">No. HP Ayah</label>
+              <input type="text" id="studentFormHpAyah" class="w-full px-3 py-2 border border-slate-300 rounded-xl font-mono">
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block font-medium text-slate-700 mb-1">Nama Ibu Kandung</label>
+              <input type="text" id="studentFormIbu" class="w-full px-3 py-2 border border-slate-300 rounded-xl">
+            </div>
+            <div>
+              <label class="block font-medium text-slate-700 mb-1">No. HP Ibu</label>
+              <input type="text" id="studentFormHpIbu" class="w-full px-3 py-2 border border-slate-300 rounded-xl font-mono">
+            </div>
+          </div>
+          <div>
+            <label class="block font-medium text-slate-700 mb-1">URL / Link Pasfoto 3x4 Siswa (Google Drive / Web / Base64)</label>
+            <input type="text" id="studentFormFoto" placeholder="https://drive.google.com/open?id=... atau data:image/..." class="w-full px-3 py-2 border border-slate-300 rounded-xl font-mono text-[11px]">
+          </div>
+        </div>
+
+        <!-- 4. Saldo & Status -->
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block font-medium text-slate-700 mb-1">Saldo Modal Poin Awal</label>
+            <input type="number" id="studentFormSaldoAwal" value="1000" class="w-full px-3 py-2 border border-slate-300 rounded-xl font-mono font-bold">
+          </div>
+          <div>
+            <label class="block font-medium text-slate-700 mb-1">Status Keaktifan</label>
+            <select id="studentFormStatus" class="w-full px-3 py-2 border border-slate-300 rounded-xl font-bold">
+              <option value="aktif">Aktif</option>
+              <option value="alumni">Alumni</option>
+              <option value="pindah">Pindah / Keluar</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="flex justify-between items-center gap-2 pt-3 border-t border-slate-100">
+          <button type="button" id="btnHapusSiswaKesiswaan" onclick="deleteCurrentStudentFromForm()" class="px-3.5 py-2 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 rounded-xl text-xs font-bold transition flex items-center gap-1">
+            <i data-lucide="trash-2" class="w-4 h-4"></i> Hapus Siswa
+          </button>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="closeModal('modalEditStudent')" class="px-4 py-2 border border-slate-300 text-slate-600 rounded-xl hover:bg-slate-50 font-medium">Batal</button>
+            <button type="submit" class="px-5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl transition">Simpan Siswa</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 4: IMPOR DATA SISWA DARI CSV LENGKAP -->
+  <div id="modalImportCsv" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-white rounded-3xl max-w-3xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-slate-200 p-6 space-y-4 custom-scrollbar">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+        <div class="flex items-center gap-2">
+          <div class="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold">
+            <i data-lucide="file-up" class="w-4 h-4"></i>
+          </div>
+          <div>
+            <h3 class="font-extrabold text-slate-900 text-base">Impor Data Siswa dari File CSV</h3>
+            <p class="text-xs text-slate-500">Mendukung file CSV Google Form / SPMB dengan seluruh kolom biodata, orang tua, dan foto.</p>
+          </div>
+        </div>
+        <button onclick="closeModal('modalImportCsv')" class="text-slate-400 hover:text-slate-600 p-1"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+
+      <div class="space-y-3 text-xs">
+        <!-- Area Upload / Drag-and-drop File -->
+        <div class="border-2 border-dashed border-emerald-300 bg-emerald-50/40 rounded-2xl p-6 text-center hover:bg-emerald-50 transition cursor-pointer" onclick="document.getElementById('csvFileInput').click()">
+          <input type="file" id="csvFileInput" accept=".csv,.txt" class="hidden" onchange="handleCsvFileSelected(event)">
+          <i data-lucide="upload-cloud" class="w-10 h-10 text-emerald-600 mx-auto mb-2"></i>
+          <span class="font-bold text-slate-800 block text-sm">Klik di sini untuk memilih file CSV</span>
+          <span class="text-slate-500 text-xs block mt-1">Mendukung format CSV Google Sheets / Form SPMB SMK Muhammadiyah</span>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <label class="font-semibold text-slate-700">Atau Tempel (Paste) Konten Teks CSV di sini:</label>
+            <button type="button" onclick="loadSampleCsvToTextarea()" class="text-emerald-700 font-bold hover:underline">Gunakan Contoh Sample CSV</button>
+          </div>
+          <textarea id="csvPasteTextarea" rows="4" placeholder="Timestamp,NAMA LENGKAP SISWA,JENIS KELAMIN,NIK SISWA,NISN (NOMOR INDUK SISWA NASIONAL)..." class="w-full p-3 border border-slate-300 rounded-xl font-mono text-[11px]"></textarea>
+          <div class="flex justify-end mt-1">
+            <button type="button" onclick="parseCsvFromTextarea()" class="px-3.5 py-1.5 bg-slate-800 hover:bg-slate-900 text-white font-bold rounded-xl text-xs">Pratinjau Data CSV &rarr;</button>
+          </div>
+        </div>
+
+        <!-- Preview Hasil Parse -->
+        <div id="csvPreviewSection" class="hidden space-y-2 pt-2 border-t border-slate-200">
+          <div class="flex items-center justify-between">
+            <span id="csvPreviewCountText" class="font-bold text-slate-900">0 Data Siswa Siap Diimpor</span>
+            <div class="flex items-center gap-2">
+              <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                <input type="checkbox" id="csvUpdateExistingCheck" checked class="rounded text-emerald-600">
+                <span class="text-slate-600">Perbarui jika NISN/Nama sudah ada</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="border border-slate-200 rounded-2xl overflow-hidden max-h-48 overflow-y-auto">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-slate-50 border-b border-slate-200 font-bold text-slate-600 text-[10px] uppercase sticky top-0">
+                <tr>
+                  <th class="p-2">No</th>
+                  <th class="p-2">Nama Lengkap</th>
+                  <th class="p-2">NISN</th>
+                  <th class="p-2">JK</th>
+                  <th class="p-2">Jurusan</th>
+                  <th class="p-2">No. HP</th>
+                </tr>
+              </thead>
+              <tbody id="csvPreviewTableBody" class="divide-y divide-slate-100">
+                <!-- Injected via JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
+          <button type="button" onclick="closeModal('modalImportCsv')" class="px-4 py-2 border border-slate-300 text-slate-600 rounded-xl hover:bg-slate-50 font-medium">Batal</button>
+          <button type="button" id="btnExecuteImportCsv" onclick="confirmExecuteImportCsv()" disabled class="px-5 py-2 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white font-bold rounded-xl transition">
+            Eksekusi Impor ke Database
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 5: BACKUP & RESTORE DATA -->
+  <div id="modalBackupRestore" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full shadow-2xl border border-slate-200 p-6 space-y-4">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+        <div class="flex items-center gap-2">
+          <div class="w-8 h-8 rounded-xl bg-purple-100 text-purple-700 flex items-center justify-center font-bold">
+            <i data-lucide="hard-drive" class="w-4 h-4"></i>
+          </div>
+          <div>
+            <h3 class="font-extrabold text-slate-900 text-base">Backup & Restore Data Kesiswaan</h3>
+            <p class="text-xs text-slate-500">Amankan dan pulihkan seluruh data siswa, log poin, & profil.</p>
+          </div>
+        </div>
+        <button onclick="closeModal('modalBackupRestore')" class="text-slate-400 hover:text-slate-600 p-1"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+
+      <div class="space-y-3 text-xs">
+        <!-- Card Backup -->
+        <div class="p-4 bg-slate-50 rounded-2xl border border-slate-200 flex items-center justify-between gap-3">
+          <div>
+            <strong class="text-slate-900 block text-xs">1. Unduh File Backup (JSON)</strong>
+            <p class="text-slate-500 text-[11px] mt-0.5">Menyimpan seluruh master siswa, aturan poin, transaksi log, ekskul, dan pengaturan sekolah.</p>
+          </div>
+          <button onclick="downloadBackupJson()" class="px-3.5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl transition flex items-center gap-1.5 whitespace-nowrap">
+            <i data-lucide="download" class="w-3.5 h-3.5"></i> Unduh Backup
+          </button>
+        </div>
+
+        <!-- Card Restore -->
+        <div class="p-4 bg-slate-50 rounded-2xl border border-slate-200 space-y-2">
+          <div>
+            <strong class="text-slate-900 block text-xs">2. Pulihkan / Restore Data dari File</strong>
+            <p class="text-slate-500 text-[11px] mt-0.5">Pilih file backup (.json) yang sudah pernah diunduh sebelumnya.</p>
+          </div>
+          <input type="file" id="restoreFileInput" accept=".json" class="w-full text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-purple-100 file:text-purple-700 hover:file:bg-purple-200 cursor-pointer">
+          <div class="flex justify-end pt-1">
+            <button onclick="executeRestoreFile()" class="px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white font-bold rounded-xl transition flex items-center gap-1.5">
+              <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Pulihkan Data Sekarang
+            </button>
+          </div>
+        </div>
+
+        <!-- Card Reset -->
+        <div class="p-3 bg-rose-50/60 rounded-2xl border border-rose-200 flex items-center justify-between">
+          <div>
+            <strong class="text-rose-900 block text-[11px]">Reset ke Pengaturan Awal Pabrik</strong>
+            <span class="text-rose-700 text-[10px]">Mengembalikan database ke 98 siswa dan aturan awal.</span>
+          </div>
+          <button onclick="resetToDefaultData()" class="px-3 py-1.5 bg-rose-600 hover:bg-rose-700 text-white font-bold rounded-xl text-[11px] transition">
+            Reset Pabrik
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 6: CATAT TRANSAKSI POIN (PELANGGARAN / PRESTASI) -->
+  <div id="modalCatatPoin" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-slate-200 p-6 space-y-4">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+        <div>
+          <h3 class="font-bold text-slate-900 text-base">Pencatatan Poin Merit Disiplin Karakter</h3>
+          <p class="text-xs text-slate-500">Input rekam jejak pelanggaran (-) atau reward prestasi (+)</p>
+        </div>
+        <button onclick="closeModal('modalCatatPoin')" class="text-slate-400 hover:text-slate-600 p-1"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+
+      <form id="formCatatPoin" onsubmit="saveCatatPoin(event)" class="space-y-3 text-xs">
+        <div>
+          <label class="block font-medium text-slate-700 mb-1">Tanggal Kejadian / Prestasi *</label>
+          <input type="date" id="catatPoinTanggal" required class="w-full px-3 py-2 border border-slate-300 rounded-xl font-mono">
+        </div>
+
+        <div>
+          <label class="block font-medium text-slate-700 mb-1">Pilih Siswa *</label>
+          <select id="catatPoinSiswaSelect" required class="w-full px-3 py-2 border border-slate-300 rounded-xl font-bold">
+            <!-- Injected via JS -->
+          </select>
+        </div>
+
+        <div>
+          <label class="block font-medium text-slate-700 mb-1">Pilih Aturan Dari Katalog Poin *</label>
+          <select id="catatPoinKatalogSelect" onchange="handleKatalogSelectChange()" required class="w-full px-3 py-2 border border-slate-300 rounded-xl">
+            <!-- Injected via JS -->
+          </select>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block font-medium text-slate-700 mb-1">Bobot Nilai Dasar</label>
+            <input type="number" id="catatPoinNilai" readonly class="w-full px-3 py-2 border border-slate-200 bg-slate-100 rounded-xl font-mono font-bold">
+          </div>
+          <div>
+            <label class="block font-medium text-slate-700 mb-1">Kekerapan (Qty)</label>
+            <input type="number" id="catatPoinQty" value="1" min="1" max="20" oninput="calculateCatatTotal()" class="w-full px-3 py-2 border border-slate-300 rounded-xl font-mono font-bold">
+          </div>
+        </div>
+
+        <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 flex justify-between items-center">
+          <span class="font-bold text-slate-700">Total Perubahan Poin:</span>
+          <span id="catatPoinTotalDisplay" class="font-mono font-black text-base text-rose-600">-50 Poin</span>
+        </div>
+
+        <div>
+          <label class="block font-medium text-slate-700 mb-1">Guru / Petugas Pelapor *</label>
+          <input type="text" id="catatPoinPelapor" value="Guru Piket" required class="w-full px-3 py-2 border border-slate-300 rounded-xl">
+        </div>
+
+        <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
+          <button type="button" onclick="closeModal('modalCatatPoin')" class="px-4 py-2 border border-slate-300 text-slate-600 rounded-xl hover:bg-slate-50 font-medium">Batal</button>
+          <button type="submit" class="px-5 py-2 bg-rose-600 hover:bg-rose-700 text-white font-bold rounded-xl transition">Simpan Log Kejadian</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 7: TAMBAH / EDIT KATALOG ATURAN POIN (PELANGGARAN / PRESTASI) -->
+  <div id="modalAddKatalog" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full shadow-2xl border border-slate-200 p-6 space-y-4">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+        <h3 class="font-bold text-slate-900 text-base" id="katalogModalTitle">Tambah / Edit Aturan Poin</h3>
+        <button onclick="closeModal('modalAddKatalog')" class="text-slate-400 hover:text-slate-600 p-1"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+
+      <form id="katalogRuleForm" onsubmit="saveKatalogRule(event)" class="space-y-3 text-xs">
+        <input type="hidden" id="katalogOriginalKode">
+        <input type="hidden" id="katalogTipe">
+
+        <div>
+          <label class="block font-medium text-slate-700 mb-1">Kode Aturan * (Contoh: T14 atau P10)</label>
+          <input type="text" id="katalogKode" required class="w-full px-3 py-2 border border-slate-300 rounded-xl font-mono uppercase">
+        </div>
+
+        <div>
+          <label class="block font-medium text-slate-700 mb-1">Bentuk Pelanggaran / Prestasi *</label>
+          <input type="text" id="katalogNama" required class="w-full px-3 py-2 border border-slate-300 rounded-xl">
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block font-medium text-slate-700 mb-1">Kategori / Tingkat</label>
+            <input type="text" id="katalogKategori" placeholder="Ringan/Sedang/Berat" class="w-full px-3 py-2 border border-slate-300 rounded-xl">
+          </div>
+          <div>
+            <label class="block font-medium text-slate-700 mb-1">Nilai Bobot Poin *</label>
+            <input type="number" id="katalogPoin" required class="w-full px-3 py-2 border border-slate-300 rounded-xl font-mono font-bold">
+          </div>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
+          <button type="button" onclick="closeModal('modalAddKatalog')" class="px-4 py-2 border border-slate-300 text-slate-600 rounded-xl hover:bg-slate-50 font-medium">Batal</button>
+          <button type="submit" class="px-5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl transition">Simpan Aturan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 8: TAMBAH EKSTRAKURIKULER -->
+  <div id="modalAddEkskul" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full shadow-2xl border border-slate-200 p-6 space-y-4">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+        <h3 class="font-bold text-slate-900 text-base">Tambah Ekstrakurikuler Baru</h3>
+        <button onclick="closeModal('modalAddEkskul')" class="text-slate-400 hover:text-slate-600 p-1"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+
+      <form id="ekskulForm" onsubmit="saveEkskulForm(event)" class="space-y-3 text-xs">
+        <div>
+          <label class="block font-medium text-slate-700 mb-1">Nama Ekstrakurikuler *</label>
+          <input type="text" id="ekskulFormNama" required placeholder="Contoh: Panahan SMKM" class="w-full px-3 py-2 border border-slate-300 rounded-xl">
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block font-medium text-slate-700 mb-1">Hari Pelaksanaan</label>
+            <input type="text" id="ekskulFormHari" placeholder="Sabtu" class="w-full px-3 py-2 border border-slate-300 rounded-xl">
+          </div>
+          <div>
+            <label class="block font-medium text-slate-700 mb-1">Sifat Keikutsertaan</label>
+            <select id="ekskulFormSifat" class="w-full px-3 py-2 border border-slate-300 rounded-xl font-bold">
+              <option value="Pilihan">Pilihan</option>
+              <option value="WAJIB">WAJIB</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block font-medium text-slate-700 mb-1">Jumlah Anggota Awal</label>
+            <input type="number" id="ekskulFormAnggota" value="10" class="w-full px-3 py-2 border border-slate-300 rounded-xl font-mono">
+          </div>
+          <div>
+            <label class="block font-medium text-slate-700 mb-1">Nama Guru Pembina</label>
+            <input type="text" id="ekskulFormPembina" placeholder="Nama Guru / Pelatih" class="w-full px-3 py-2 border border-slate-300 rounded-xl">
+          </div>
+        </div>
+        <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
+          <button type="button" onclick="closeModal('modalAddEkskul')" class="px-4 py-2 border border-slate-300 text-slate-600 rounded-xl hover:bg-slate-50 font-medium">Batal</button>
+          <button type="submit" class="px-5 py-2 bg-amber-600 hover:bg-amber-700 text-white font-bold rounded-xl transition">Simpan Ekskul</button>
+        </div>
+      </form>
+    </div>
+  </div>

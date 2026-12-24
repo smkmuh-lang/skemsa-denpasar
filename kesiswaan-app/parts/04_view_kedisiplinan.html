@@ -1,0 +1,120 @@
+    <!-- ========================================== -->
+    <!-- VIEW 3: MERIT SYSTEM & KEDISIPLINAN -->
+    <!-- ========================================== -->
+    <section id="view-kedisiplinan" class="hidden space-y-6">
+      <div class="bg-white p-5 rounded-3xl border border-slate-200 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <span class="bg-rose-100 text-rose-800 text-[10px] font-bold px-2.5 py-0.5 rounded-full uppercase">Merit System Kedisiplinan</span>
+          <h2 class="text-lg font-black text-slate-900 mt-1">LOG KEJADIAN, KATALOG PELANGGARAN & PRESTASI</h2>
+          <p class="text-xs text-slate-500">Pencatatan real-time kejadian siswa, serta pengaturan bobot nilai poin pelanggaran & prestasi yang dapat diedit sesuai peraturan sekolah.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="openModalCatatPoin()" class="px-4 py-2.5 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-bold flex items-center gap-2 shadow-sm transition">
+            <i data-lucide="plus-circle" class="w-4 h-4"></i> + Catat Pelanggaran / Prestasi
+          </button>
+        </div>
+      </div>
+
+      <!-- Sub-Tabs: Log Riwayat vs Katalog Pelanggaran vs Katalog Prestasi -->
+      <div class="flex space-x-2 border-b border-slate-200 pb-2">
+        <button onclick="switchKedisiplinanTab('log')" id="btn-ked-log" class="px-4 py-2 bg-rose-600 text-white rounded-xl text-xs font-bold transition">
+          Log Riwayat Kejadian
+        </button>
+        <button onclick="switchKedisiplinanTab('pelanggaran')" id="btn-ked-pelanggaran" class="px-4 py-2 bg-white text-slate-700 border border-slate-200 rounded-xl text-xs font-bold transition">
+          Katalog Pelanggaran (Dapat Diedit)
+        </button>
+        <button onclick="switchKedisiplinanTab('prestasi')" id="btn-ked-prestasi" class="px-4 py-2 bg-white text-slate-700 border border-slate-200 rounded-xl text-xs font-bold transition">
+          Katalog Prestasi (Dapat Diedit)
+        </button>
+      </div>
+
+      <!-- SUB-VIEW 1: LOG RIWAYAT KEJADIAN -->
+      <div id="sub-ked-log" class="space-y-4">
+        <div class="bg-white rounded-3xl border border-slate-200 shadow-xs overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="bg-slate-50 border-b border-slate-200 text-slate-600 font-bold uppercase text-[10px]">
+                  <th class="py-2.5 px-3">ID Trx</th>
+                  <th class="py-2.5 px-3">Tanggal</th>
+                  <th class="py-2.5 px-4">Nama Siswa</th>
+                  <th class="py-2.5 px-2 text-center">NIS</th>
+                  <th class="py-2.5 px-2 text-center">Kelas</th>
+                  <th class="py-2.5 px-2 text-center">Kode</th>
+                  <th class="py-2.5 px-4">Bentuk Kegiatan / Pelanggaran</th>
+                  <th class="py-2.5 px-2 text-center">Qty</th>
+                  <th class="py-2.5 px-3 text-right">Total Poin</th>
+                  <th class="py-2.5 px-3">Pelapor</th>
+                  <th class="py-2.5 px-2 text-center">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="poinLogTableBody" class="divide-y divide-slate-100 font-medium">
+                <!-- Injected via JS from poinLogHistory -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUB-VIEW 2: KATALOG PELANGGARAN -->
+      <div id="sub-ked-pelanggaran" class="hidden space-y-4">
+        <div class="flex justify-between items-center bg-white p-4 rounded-2xl border border-slate-200">
+          <div>
+            <h4 class="font-bold text-slate-900 text-xs uppercase">Daftar Aturan Bobot Poin Pelanggaran</h4>
+            <p class="text-[11px] text-slate-500">Nilai bobot minus poin dan nama pelanggaran dapat diedit atau ditambah sesuai SK Tata Tertib.</p>
+          </div>
+          <button onclick="openModalKatalog('Pelanggaran')" class="px-3 py-1.5 bg-rose-600 hover:bg-rose-700 text-white font-bold rounded-xl text-xs flex items-center gap-1">
+            <i data-lucide="plus" class="w-3.5 h-3.5"></i> Tambah Pelanggaran
+          </button>
+        </div>
+        <div class="bg-white rounded-3xl border border-slate-200 shadow-xs overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="bg-slate-50 border-b border-slate-200 text-slate-600 font-bold uppercase text-[10px]">
+                  <th class="py-2.5 px-3 text-center">Kode</th>
+                  <th class="py-2.5 px-4">Bentuk Pelanggaran / Ketidakdisiplinan</th>
+                  <th class="py-2.5 px-3 text-center">Tingkat / Kategori</th>
+                  <th class="py-2.5 px-3 text-right text-rose-700">Bobot Minus Poin</th>
+                  <th class="py-2.5 px-3 text-center">Aksi (Edit Nilai)</th>
+                </tr>
+              </thead>
+              <tbody id="katalogPelanggaranTableBody" class="divide-y divide-slate-100 font-medium">
+                <!-- Dynamically populated -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUB-VIEW 3: KATALOG PRESTASI -->
+      <div id="sub-ked-prestasi" class="hidden space-y-4">
+        <div class="flex justify-between items-center bg-white p-4 rounded-2xl border border-slate-200">
+          <div>
+            <h4 class="font-bold text-slate-900 text-xs uppercase">Daftar Aturan Bobot Poin Prestasi & Reward</h4>
+            <p class="text-[11px] text-slate-500">Nilai bobot reward prestasi positif (+) dapat disesuaikan dengan program sekolah.</p>
+          </div>
+          <button onclick="openModalKatalog('Prestasi')" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-xs flex items-center gap-1">
+            <i data-lucide="plus" class="w-3.5 h-3.5"></i> Tambah Prestasi
+          </button>
+        </div>
+        <div class="bg-white rounded-3xl border border-slate-200 shadow-xs overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="bg-slate-50 border-b border-slate-200 text-slate-600 font-bold uppercase text-[10px]">
+                  <th class="py-2.5 px-3 text-center">Kode</th>
+                  <th class="py-2.5 px-4">Bentuk Prestasi / Kegiatan Positif</th>
+                  <th class="py-2.5 px-3 text-center">Bidang</th>
+                  <th class="py-2.5 px-3 text-right text-emerald-700">Bobot Plus Poin</th>
+                  <th class="py-2.5 px-3 text-center">Aksi (Edit Nilai)</th>
+                </tr>
+              </thead>
+              <tbody id="katalogPrestasiTableBody" class="divide-y divide-slate-100 font-medium">
+                <!-- Dynamically populated -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>

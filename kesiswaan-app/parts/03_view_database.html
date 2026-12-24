@@ -1,0 +1,91 @@
+    <!-- ========================================== -->
+    <!-- VIEW 2: DATABASE POKOK SISWA (LENGKAP) -->
+    <!-- ========================================== -->
+    <section id="view-database-siswa" class="hidden space-y-5">
+      <div class="bg-white p-5 rounded-3xl border border-slate-200 shadow-xs flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+        <div>
+          <span class="bg-indigo-100 text-indigo-800 text-[10px] font-bold px-2.5 py-0.5 rounded-full uppercase">Database Pokok Siswa</span>
+          <h2 class="text-lg font-black text-slate-900 mt-1">PEMANTAUAN DATA SISWA & SALDO POIN DISIPLIN</h2>
+          <p class="text-xs text-slate-500">Klik nama siswa untuk membuka biodata lengkap (sesuai CSV/Form SPMB), cetak kartu pelajar, import & export CSV, dan riwayat disiplin.</p>
+        </div>
+        <div class="flex items-center gap-2 flex-wrap">
+          <!-- Impor CSV Format Lengkap -->
+          <button onclick="openModalImportCsv()" class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-sm transition" title="Impor Data Siswa dari file CSV (format Google Form / SPMB)">
+            <i data-lucide="file-up" class="w-4 h-4"></i> Impor CSV
+          </button>
+          <!-- Ekspor CSV Lengkap -->
+          <button onclick="exportCsvStudents()" class="px-3.5 py-2 bg-teal-600 hover:bg-teal-700 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-sm transition" title="Ekspor seluruh data siswa ke CSV sesuai format SPMB/Form">
+            <i data-lucide="file-down" class="w-4 h-4"></i> Ekspor CSV
+          </button>
+          <!-- Cetak Kartu Pelajar -->
+          <button onclick="openCardForStudent(null)" class="px-3.5 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-sm transition" title="Buka modul cetak kartu tanda pelajar dengan foto siswa">
+            <i data-lucide="id-card" class="w-4 h-4"></i> Cetak Kartu Pelajar
+          </button>
+          <!-- Luluskan Kelas XII -->
+          <button onclick="luluskanKelasXII()" class="px-3.5 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-sm transition">
+            <i data-lucide="graduation-cap" class="w-4 h-4"></i> Luluskan XII
+          </button>
+          <!-- Tambah Siswa Manual -->
+          <button onclick="openEditStudentModal(null)" class="px-3.5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-sm transition">
+            <i data-lucide="user-plus" class="w-4 h-4"></i> + Tambah Siswa
+          </button>
+        </div>
+      </div>
+
+      <!-- FILTER & PENCARIAN -->
+      <div class="bg-white p-4 rounded-3xl border border-slate-200 shadow-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+        <!-- Filter Kategori Kelas -->
+        <div class="flex flex-wrap items-center gap-1.5">
+          <span class="text-xs font-bold text-slate-500 mr-1">Kelas:</span>
+          <button onclick="filterDatabaseCategory('ALL')" id="filter-btn-ALL" class="px-3 py-1.5 bg-indigo-600 text-white rounded-xl text-xs font-bold transition">Semua</button>
+          <button onclick="filterDatabaseCategory('X')" id="filter-btn-X" class="px-3 py-1.5 bg-white text-slate-700 border border-slate-200 rounded-xl text-xs font-bold transition">Kelas X</button>
+          <button onclick="filterDatabaseCategory('XI')" id="filter-btn-XI" class="px-3 py-1.5 bg-white text-slate-700 border border-slate-200 rounded-xl text-xs font-bold transition">Kelas XI</button>
+          <button onclick="filterDatabaseCategory('XII')" id="filter-btn-XII" class="px-3 py-1.5 bg-white text-slate-700 border border-slate-200 rounded-xl text-xs font-bold transition">Kelas XII</button>
+          <button onclick="filterDatabaseCategory('ALUMNI')" id="filter-btn-ALUMNI" class="px-3 py-1.5 bg-white text-slate-700 border border-slate-200 rounded-xl text-xs font-bold transition">Alumni</button>
+        </div>
+
+        <!-- Filter Status Poin & Jurusan & Search -->
+        <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+          <select id="filterJurusan" onchange="renderDatabaseStudents()" class="px-2.5 py-1.5 text-xs font-medium border border-slate-300 rounded-xl bg-white">
+            <option value="ALL">Semua Jurusan</option>
+            <option value="DKV">DKV (Desain Komunikasi Visual)</option>
+            <option value="KUL">KUL (Kuliner / Tata Boga)</option>
+            <option value="PH">PH (Perhotelan)</option>
+          </select>
+
+          <select id="filterStatusPoin" onchange="renderDatabaseStudents()" class="px-2.5 py-1.5 text-xs font-medium border border-slate-300 rounded-xl bg-white">
+            <option value="ALL">Semua Status Poin</option>
+            <option value="PRESTASI">⭐ Bintang Merit (> 1000 Poin)</option>
+            <option value="AMAN">✅ Aman / Bersih (1000 Poin)</option>
+            <option value="PENGAWASAN">⚠️ Pengawasan / Pelanggaran (< 1000 Poin)</option>
+          </select>
+
+          <input type="text" id="searchDbInput" oninput="renderDatabaseStudents()" placeholder="Cari nama / NIS / NISN..." class="px-3 py-1.5 text-xs border border-slate-300 rounded-xl w-48 sm:w-56 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-indigo-500">
+        </div>
+      </div>
+
+      <!-- TABEL DATA SISWA & PEMANTAUAN SALDO POIN -->
+      <div class="bg-white rounded-3xl border border-slate-200 shadow-xs overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="bg-slate-50 border-b border-slate-200 text-slate-600 font-bold uppercase text-[10px]">
+                <th class="py-3 px-3 text-center">NIS</th>
+                <th class="py-3 px-4">Nama Lengkap Siswa (Klik utk Detail)</th>
+                <th class="py-3 px-3 text-center">Kelas</th>
+                <th class="py-3 px-3 text-center">Jurusan</th>
+                <th class="py-3 px-3 text-right">Saldo Awal</th>
+                <th class="py-3 px-3 text-right text-emerald-700">Total Prestasi (+)</th>
+                <th class="py-3 px-3 text-right text-rose-700">Total Pelanggaran (-)</th>
+                <th class="py-3 px-3 text-right font-black">Saldo Akhir Poin</th>
+                <th class="py-3 px-3 text-center">Status Semester</th>
+                <th class="py-3 px-3 text-center">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="dbStudentTableBody" class="divide-y divide-slate-100 font-medium">
+              <!-- Dynamically populated from masterStudents -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>

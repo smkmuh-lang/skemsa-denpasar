@@ -1,0 +1,123 @@
+﻿    <!-- ========================================== -->
+    <!-- VIEW 4: EKSTRAKURIKULER & ISMUBA -->
+    <!-- ========================================== -->
+    <section id="view-ekskul" class="hidden space-y-6">
+      <div class="bg-white p-5 rounded-3xl border border-slate-200 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <span class="bg-amber-100 text-amber-800 text-[10px] font-bold px-2.5 py-0.5 rounded-full uppercase">Pengembangan Diri</span>
+          <h2 class="text-lg font-black text-slate-900 mt-1">EKSTRAKURIKULER & KEGIATAN ISMUBA</h2>
+          <p class="text-xs text-slate-500">Jadwal 10 ekstrakurikuler wajib & pilihan, daftar anggota, dan presensi kegiatan sekolah.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="openModalAddEkskul()" class="px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white rounded-xl text-xs font-bold transition flex items-center gap-1.5 shadow-sm">
+            <i data-lucide="plus" class="w-4 h-4"></i> + Tambah Ekskul Baru
+          </button>
+        </div>
+      </div>
+
+      <!-- Sub Tabs Ekskul -->
+      <div class="flex space-x-2 border-b border-slate-200 pb-2">
+        <button onclick="switchEkskulSubTab('jadwal')" id="btn-sub-ekskul-jadwal" class="px-4 py-2 bg-amber-600 text-white rounded-xl text-xs font-bold transition">
+          Jadwal & Rekapitulasi (<span id="ekskulCountBadge">10</span> Ekskul)
+        </button>
+        <button onclick="switchEkskulSubTab('anggota')" id="btn-sub-ekskul-anggota" class="px-4 py-2 bg-white text-slate-700 border border-slate-200 rounded-xl text-xs font-bold transition">
+          Daftar Siswa Ekskul Pilihan
+        </button>
+        <!-- ismuba removed --> id="btn-sub-ekskul-ismuba" class="px-4 py-2 bg-white text-slate-700 border border-slate-200 rounded-xl text-xs font-bold transition">
+          
+        </button>
+      </div>
+
+      <!-- SUB 1: JADWAL & REKAPITULASI -->
+      <div id="sub-view-ekskul-jadwal" class="bg-white rounded-3xl border border-slate-200 shadow-xs overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="bg-slate-50 border-b border-slate-200 text-slate-600 font-bold uppercase text-[10px]">
+                <th class="py-3 px-3 text-center">No</th>
+                <th class="py-3 px-4">Nama Ekstrakurikuler</th>
+                <th class="py-3 px-3">Hari Pelaksanaan</th>
+                <th class="py-3 px-3 text-center">Sifat</th>
+                <th class="py-3 px-3 text-center">Total Siswa Aktif</th>
+                <th class="py-3 px-4">Guru Pembina</th>
+                <th class="py-3 px-3 text-center">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="ekskulMasterTableBody" class="divide-y divide-slate-100 font-medium">
+              <!-- Injected via JS from masterEkskulList -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- SUB 2: DAFTAR ANGGOTA PILIHAN -->
+      <div id="sub-view-ekskul-anggota" class="hidden space-y-4">
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 flex justify-between items-center">
+          <div>
+            <h4 class="font-bold text-slate-900 text-xs uppercase">Anggota Ekstrakurikuler Pilihan</h4>
+            <p class="text-[11px] text-slate-500">Catatan: Hizbul Wathan, Tapak Suci & TPQ otomatis diikuti seluruh siswa aktif.</p>
+          </div>
+          <button onclick="alert('Pilih siswa melalui database siswa untuk mendaftarkan ekskul pilihan')" class="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl text-xs flex items-center gap-1">
+            <i data-lucide="user-plus" class="w-3.5 h-3.5"></i> Daftarkan Siswa
+          </button>
+        </div>
+        <div class="bg-white rounded-3xl border border-slate-200 shadow-xs overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="bg-slate-50 border-b border-slate-200 text-slate-600 font-bold uppercase text-[10px]">
+                  <th class="py-3 px-3 text-center">No</th>
+                  <th class="py-3 px-3 text-center">NIS</th>
+                  <th class="py-3 px-4">Nama Siswa</th>
+                  <th class="py-3 px-3 text-center">Kelas</th>
+                  <th class="py-3 px-4">Ekstrakurikuler Pilihan</th>
+                  <th class="py-3 px-3">Hari Pelaksanaan</th>
+                </tr>
+              </thead>
+              <tbody id="ekskulPilihanTableBody" class="divide-y divide-slate-100 font-medium">
+                <!-- Injected via JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      </section>
+
+    <!-- ========================================== -->
+    <!-- VIEW 5: BKK & TRACER STUDY ALUMNI -->
+    <!-- ========================================== -->
+    <section id="view-alumni" class="hidden space-y-6">
+      <div class="bg-white p-5 rounded-3xl border border-slate-200 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <span class="bg-purple-100 text-purple-800 text-[10px] font-bold px-2.5 py-0.5 rounded-full uppercase">Bursa Kerja Khusus (BKK)</span>
+          <h2 class="text-lg font-black text-slate-900 mt-1">TRACER STUDY & PENELUSURAN ALUMNI SMKM</h2>
+          <p class="text-xs text-slate-500">Pencatatan keterserapan lulusan: Bekerja di industri (B), Melanjutkan studi ke perguruan tinggi (M), atau Wirausaha (W).</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="openModalAddTracer()" class="px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-xl text-xs font-bold transition flex items-center gap-1.5 shadow-sm">
+            <i data-lucide="plus" class="w-4 h-4"></i> + Tambah Data Tracer Alumni
+          </button>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-3xl border border-slate-200 shadow-xs overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="bg-slate-50 border-b border-slate-200 text-slate-600 font-bold uppercase text-[10px]">
+                <th class="py-3 px-3 text-center">ID Lulusan</th>
+                <th class="py-3 px-3 text-center">Tahun Lulus</th>
+                <th class="py-3 px-4">Nama Alumni</th>
+                <th class="py-3 px-3 text-center">NIS</th>
+                <th class="py-3 px-4 text-center">Status (BMW)</th>
+                <th class="py-3 px-4">Nama Instansi / Perusahaan / Kampus</th>
+              </tr>
+            </thead>
+            <tbody id="tracerAlumniTableBody" class="divide-y divide-slate-100 font-medium">
+              <!-- Injected via JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>

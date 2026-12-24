@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tutup Buku & BAST Akhir SPMB | SMK Muhammadiyah Denpasar</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <style>
+    body { font-family: 'Plus Jakarta Sans', sans-serif; }
+    .font-mono-num { font-family: 'JetBrains Mono', monospace; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    @media print {
+      @page { size: A4 portrait; margin: 10mm; }
+      body { background: white !important; color: #0f172a !important; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+      .no-print, #appSidebar, #sidebarBackdrop, .app-topbar { display: none !important; }
+      .app-shell-main { padding-left: 0 !important; }
+      main { max-width: 100% !important; padding: 0 !important; }
+      .print-section { display: block !important; box-shadow: none !important; border: 1px solid #cbd5e1 !important; break-inside: avoid-page; }
+      .print-page-break { page-break-before: always; }
+      input, textarea { border: none !important; background: transparent !important; padding: 0 !important; }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col antialiased">
+
+  <!-- Backdrop Mobile -->
+  <div id="sidebarBackdrop" onclick="toggleAppSidebar(true)" class="no-print fixed inset-0 bg-slate-900/40 backdrop-blur-[2px] z-30 hidden lg:hidden" style="display: none;"></div>
+
+  <!-- SIDEBAR KIRI MINIMALIS -->
+  <aside id="appSidebar" class="no-print fixed inset-y-0 left-0 z-40 w-64 bg-white border-r border-slate-200/80 flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-out shadow-xs">
+    <div class="h-16 px-4 border-b border-slate-100 flex items-center justify-between gap-2 shrink-0">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-slate-900 flex items-center justify-center text-white shadow-xs shrink-0">
+          <i data-lucide="book-check" class="w-4 h-4"></i>
+        </div>
+        <div class="min-w-0">
+          <h1 class="font-extrabold text-slate-900 text-xs tracking-tight truncate">TUTUP BUKU SPMB</h1>
+          <div class="flex items-center gap-1.5 mt-0.5">
+            <span class="text-[9px] bg-emerald-50 text-emerald-700 border border-emerald-200/80 px-1.5 py-0.2 rounded-full font-bold uppercase tracking-wider">BAST Final</span>
+            <span id="sidebarTA" class="text-[10px] text-slate-400 font-mono">2026/2027</span>
+          </div>
+        </div>
+      </div>
+      <button type="button" onclick="toggleAppSidebar(true)" class="lg:hidden p-1.5 text-slate-400 hover:text-slate-700 rounded-lg">
+        <i data-lucide="x" class="w-4 h-4"></i>
+      </button>
+    </div>
+
+    <nav id="mainNavTabs" class="flex-1 overflow-y-auto px-3 py-4 space-y-5">
+      <div>
+        <div class="px-3 mb-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400">Bundel Laporan Akhir</div>
+        <div class="space-y-1">
+          <button type="button" onclick="showSection('all')" id="nav-all" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-bold bg-indigo-50 text-indigo-700 ring-1 ring-indigo-200/70 shadow-2xs transition text-left">
+            <i data-lucide="layers" class="w-4 h-4 shrink-0"></i> <span class="truncate">Semua Bab (Siap Cetak)</span>
+          </button>
+          <button type="button" onclick="showSection('bast')" id="nav-bast" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100/80 hover:text-slate-900 transition text-left">
+            <i data-lucide="file-signature" class="w-4 h-4 text-emerald-600 shrink-0"></i> <span class="truncate">1. BAST Tutup Buku</span>
+          </button>
+          <button type="button" onclick="showSection('siswa')" id="nav-siswa" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100/80 hover:text-slate-900 transition text-left">
+            <i data-lucide="users" class="w-4 h-4 text-blue-600 shrink-0"></i> <span class="truncate">2. Siswa &amp; Piutang SPP</span>
+          </button>
+          <button type="button" onclick="showSection('neraca')" id="nav-neraca" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100/80 hover:text-slate-900 transition text-left">
+            <i data-lucide="scale" class="w-4 h-4 text-indigo-600 shrink-0"></i> <span class="truncate">3. Neraca 19 Pos &amp; Biaya</span>
+          </button>
+          <button type="button" onclick="showSection('seragam')" id="nav-seragam" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100/80 hover:text-slate-900 transition text-left">
+            <i data-lucide="shirt" class="w-4 h-4 text-amber-600 shrink-0"></i> <span class="truncate">4. Seragam, Buku &amp; Stok</span>
+          </button>
+          <button type="button" onclick="showSection('arsip')" id="nav-arsip" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100/80 hover:text-slate-900 transition text-left">
+            <i data-lucide="archive" class="w-4 h-4 text-rose-600 shrink-0"></i> <span class="truncate">5. Arsip &amp; Transfer SPP</span>
+          </button>
+        </div>
+      </div>
+
+      <div>
+        <div class="px-3 mb-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400">Modul Terpadu</div>
+        <div class="space-y-1">
+          <a href="../index.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-bold text-slate-700 bg-slate-100/80 hover:bg-slate-200/80 transition mb-1" title="Kembali ke Portal Utama SKeMSA Aplikasi Terpadu">
+            <i data-lucide="layout-grid" class="w-4 h-4 text-slate-700 shrink-0"></i>
+            <span class="truncate flex-1">&larr; Portal SKeMSA</span>
+          </a>
+          <a href="./index.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-blue-50/70 hover:text-blue-700 transition">
+            <i data-lucide="school" class="w-4 h-4 text-blue-600 shrink-0"></i> <span class="truncate flex-1">SPMB Utama</span>
+          </a>
+          <a href="../spp-app/index.html" target="_blank" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-emerald-50/70 hover:text-emerald-700 transition">
+            <i data-lucide="calendar-clock" class="w-4 h-4 text-emerald-600 shrink-0"></i> <span class="truncate flex-1">SPP Bulanan</span>
+            <i data-lucide="external-link" class="w-3 h-3 text-slate-400 shrink-0"></i>
+          </a>
+          <a href="../sistem-seragam/index.html" target="_blank" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-indigo-50/70 hover:text-indigo-700 transition">
+            <i data-lucide="shirt" class="w-4 h-4 text-indigo-600 shrink-0"></i> <span class="truncate flex-1">Sistem Seragam</span>
+            <i data-lucide="external-link" class="w-3 h-3 text-slate-400 shrink-0"></i>
+          </a>
+          <a href="../kesiswaan-app/index.html" target="_blank" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-rose-50/70 hover:text-rose-700 transition">
+            <i data-lucide="shield-check" class="w-4 h-4 text-rose-600 shrink-0"></i> <span class="truncate flex-1">SIM Kesiswaan</span>
+            <i data-lucide="external-link" class="w-3 h-3 text-slate-400 shrink-0"></i>
+          </a>
+        </div>
+      </div>
+    </nav>
+
+    <div class="p-3 border-t border-slate-100 bg-slate-50/70 shrink-0">
+      <button type="button" onclick="transferToSppModule()" class="w-full px-3 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold shadow-xs transition flex items-center justify-center gap-1.5">
+        <i data-lucide="send" class="w-3.5 h-3.5"></i> <span>Transfer ke SPP Bulanan</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- MAIN SHELL -->
+  <div class="app-shell-main lg:pl-64 min-h-screen flex flex-col flex-1 w-full">
+    <header class="no-print app-topbar bg-white/90 backdrop-blur-md border-b border-slate-200/80 sticky top-0 z-20">
+      <div class="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 h-14 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <button type="button" onclick="toggleAppSidebar()" class="lg:hidden p-2 -ml-1 text-slate-600 hover:bg-slate-100 rounded-xl">
+            <i data-lucide="menu" class="w-5 h-5"></i>
+          </button>
+          <div class="min-w-0">
+            <p class="text-xs font-bold text-slate-800 truncate">Tutup Buku &amp; Berita Acara Serah Terima Akhir SPMB</p>
+            <p class="text-[10.5px] text-slate-400 truncate hidden sm:block">SMK Muhammadiyah Denpasar &bull; Serah Terima ke Kepala Sekolah &amp; Bendahara Sekolah</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button type="button" onclick="loadAndRenderAll()" class="px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-semibold border border-slate-200 flex items-center gap-1">
+            <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> <span class="hidden sm:inline">Muat Ulang</span>
+          </button>
+          <button type="button" onclick="exportTutupBukuExcel()" class="px-2.5 py-1.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 rounded-xl text-xs font-bold border border-indigo-200 flex items-center gap-1">
+            <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i> <span class="hidden sm:inline">Excel</span>
+          </button>
+          <button type="button" onclick="printBundel()" class="px-3 py-1.5 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-2xs">
+            <i data-lucide="printer" class="w-3.5 h-3.5"></i> <span>Cetak Bundel A4</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 py-6 w-full flex-1 space-y-6">
+
+      <!-- BAB 1: BAST TUTUP BUKU & SERAH TERIMA KAS AKHIR -->
+      <section id="sec-bast" class="print-section bg-white rounded-3xl border border-slate-200 shadow-xs p-6 space-y-5">
+        <div class="border-b-2 border-slate-900 pb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <p class="text-[10px] font-bold uppercase tracking-widest text-indigo-700">SMK MUHAMMADIYAH DENPASAR &bull; TERAKREDITASI A</p>
+            <h2 class="text-lg font-black text-slate-900 mt-0.5">BERITA ACARA TUTUP BUKU &amp; SERAH TERIMA AKHIR SPMB</h2>
+            <p class="text-xs text-slate-500">Penyerahan Laporan Pertanggungjawaban Keuangan, Piutang Siswa, &amp; Aset Perlengkapan kepada Kepala Sekolah dan Bendahara Sekolah</p>
+          </div>
+          <div class="text-left sm:text-right text-xs">
+            <div class="font-mono font-bold text-slate-800">No: <input id="bastNomor" type="text" value="001/BAST-TB/SPMB/2026" class="font-mono font-bold text-slate-900 border-b border-slate-300 w-44 text-right focus:outline-none"></div>
+            <div class="text-slate-500 mt-1">Tanggal: <input id="bastTanggal" type="text" class="font-semibold text-slate-800 border-b border-slate-300 w-36 text-right focus:outline-none"></div>
+          </div>
+        </div>
+
+        <!-- KPI Ringkasan Kas Final -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          <div class="p-4 rounded-2xl bg-emerald-50/70 border border-emerald-200">
+            <span class="text-[10px] font-bold uppercase text-emerald-700 block">Total Kas Masuk Bruto</span>
+            <div id="tbTotalMasuk" class="text-lg font-black text-emerald-800 font-mono-num mt-1">Rp 0</div>
+            <div id="tbSubMasuk" class="text-[10px] text-emerald-700 mt-0.5">Siswa + Petty Cash</div>
+          </div>
+          <div class="p-4 rounded-2xl bg-rose-50/70 border border-rose-200">
+            <span class="text-[10px] font-bold uppercase text-rose-700 block">Total Kas Keluar Riil</span>
+            <div id="tbTotalKeluar" class="text-lg font-black text-rose-800 font-mono-num mt-1">Rp 0</div>
+            <div id="tbSubKeluar" class="text-[10px] text-rose-700 mt-0.5">Ops + Vendor Terbayar</div>
+          </div>
+          <div class="p-4 rounded-2xl bg-indigo-50/70 border border-indigo-200">
+            <span class="text-[10px] font-bold uppercase text-indigo-700 block">Sudah Disetor (BAST Harian)</span>
+            <div id="tbTotalSetorHarian" class="text-lg font-black text-indigo-800 font-mono-num mt-1">Rp 0</div>
+            <div id="tbCountSetorHarian" class="text-[10px] text-indigo-700 mt-0.5">0 kali setor kas</div>
+          </div>
+          <div class="p-4 rounded-2xl bg-slate-900 text-white border border-slate-800">
+            <span class="text-[10px] font-bold uppercase text-slate-300 block">Saldo Kas Akhir Diserahkan</span>
+            <div id="tbSaldoAkhir" class="text-lg font-black text-amber-300 font-mono-num mt-1">Rp 0</div>
+            <div class="text-[10px] text-slate-300 mt-0.5">Tunai + Bank Muamalat</div>
+          </div>
+        </div>
+
+        <!-- Rincian Fisik Tunai vs Bank Muamalat -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+          <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50/60 space-y-2">
+            <h3 class="font-extrabold text-slate-800 uppercase text-[11px] flex items-center gap-1.5">
+              <i data-lucide="banknote" class="w-4 h-4 text-emerald-600"></i> Rincian Posisi Kas Akhir (Fisik &amp; Bank)
+            </h3>
+            <div class="flex justify-between py-1 border-b border-slate-200/80">
+              <span class="text-slate-600">Penerimaan Tunai (Cash di Bendahara SPMB)</span>
+              <strong id="tbKasTunai" class="font-mono-num text-slate-900">Rp 0</strong>
+            </div>
+            <div class="flex justify-between py-1 border-b border-slate-200/80">
+              <span class="text-slate-600">Transfer Bank Muamalat (7510035364)</span>
+              <strong id="tbKasBank" class="font-mono-num text-indigo-700">Rp 0</strong>
+            </div>
+            <div class="flex justify-between py-1">
+              <span class="text-slate-600">Total Sisa Piutang Siswa (Dilimpahkan ke SPP)</span>
+              <strong id="tbTotalPiutang" class="font-mono-num text-amber-700">Rp 0</strong>
+            </div>
+          </div>
+
+          <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50/60 space-y-2">
+            <h3 class="font-extrabold text-slate-800 uppercase text-[11px] flex items-center gap-1.5">
+              <i data-lucide="clipboard-check" class="w-4 h-4 text-indigo-600"></i> Catatan Penyerahan / Berita Acara
+            </h3>
+            <textarea id="bastCatatan" rows="3" class="w-full p-2 text-xs bg-white border border-slate-200 rounded-xl text-slate-700 focus:ring-2 focus:ring-indigo-500">Dengan berakhirnya masa Penerimaan Murid Baru (SPMB), seluruh saldo kas akhir, laporan 19 pos, daftar piutang siswa aktif, serta rekap seragam dan buku diserahkan kepada Bendahara Sekolah dan Kepala Sekolah untuk pengelolaan tahun ajaran berjalan.</textarea>
+          </div>
+        </div>
+
+        <!-- Blok Tanda Tangan Resmi 4 Pejabat -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 pt-4 text-center text-xs">
+          <div class="p-3 rounded-2xl border border-slate-200/80">
+            <p class="text-[11px] text-slate-500">Yang Menyerahkan,</p>
+            <p class="font-bold text-slate-800">Bendahara SPMB</p>
+            <div class="h-14"></div>
+            <input id="ttdBendaharaSpmb" type="text" value="Siti Kurnia Ningsih, S.Kom" class="w-full text-center font-bold text-slate-900 border-b border-slate-300 text-xs focus:outline-none">
+          </div>
+          <div class="p-3 rounded-2xl border border-slate-200/80">
+            <p class="text-[11px] text-slate-500">Diperiksa Oleh,</p>
+            <p class="font-bold text-slate-800">Ketua Panitia SPMB</p>
+            <div class="h-14"></div>
+            <input id="ttdKetuaSpmb" type="text" value="Ketua Panitia SPMB" class="w-full text-center font-bold text-slate-900 border-b border-slate-300 text-xs focus:outline-none">
+          </div>
+          <div class="p-3 rounded-2xl border border-slate-200/80">
+            <p class="text-[11px] text-slate-500">Yang Menerima,</p>
+            <p class="font-bold text-slate-800">Bendahara Sekolah</p>
+            <div class="h-14"></div>
+            <input id="ttdBendaharaSekolah" type="text" value="Bendahara Sekolah" class="w-full text-center font-bold text-slate-900 border-b border-slate-300 text-xs focus:outline-none">
+          </div>
+          <div class="p-3 rounded-2xl border border-slate-200/80">
+            <p class="text-[11px] text-slate-500">Mengetahui &amp; Menyetujui,</p>
+            <p class="font-bold text-slate-800">Kepala Sekolah</p>
+            <div class="h-14"></div>
+            <input id="ttdKepsek" type="text" value="D.M. Edy Suprayitno, S.Pd.,Gr." class="w-full text-center font-bold text-slate-900 border-b border-slate-300 text-xs focus:outline-none">
+          </div>
+        </div>
+      </section>
+
+      <!-- BAB 2: REKAP SISWA FINAL & DAFTAR PIUTANG (CARRY-OVER KE SPP) -->
+      <section id="sec-siswa" class="print-section print-page-break bg-white rounded-3xl border border-slate-200 shadow-xs p-6 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
+          <div>
+            <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200">Lampiran 1</span>
+            <h3 class="text-base font-black text-slate-900 mt-1">REKAPITULASI SISWA FINAL &amp; DAFTAR PIUTANG (CARRY-OVER KE SPP)</h3>
+            <p class="text-xs text-slate-500">Siswa aktif masuk Kelas X beserta sisa tunggakan SPMB atau kelebihan bayar yang dilanjutkan ke Bendahara Sekolah / Modul SPP.</p>
+          </div>
+          <div id="tbSiswaSummaryPills" class="flex flex-wrap gap-1.5 text-[11px] font-bold"></div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-50 text-slate-600 border-y border-slate-200 text-[10.5px] uppercase">
+                <th class="py-2.5 px-2.5 text-center w-10">No</th>
+                <th class="py-2.5 px-2.5">Nama Siswa</th>
+                <th class="py-2.5 px-2.5 text-center">Prodi</th>
+                <th class="py-2.5 px-2.5 text-center">Status</th>
+                <th class="py-2.5 px-2.5 text-right">Tagihan Netto</th>
+                <th class="py-2.5 px-2.5 text-right">Sudah Bayar</th>
+                <th class="py-2.5 px-2.5 text-right">Sisa Piutang / Lebih</th>
+                <th class="py-2.5 px-2.5 text-right">Tarif SPP/Bln</th>
+              </tr>
+            </thead>
+            <tbody id="tbSiswaBody" class="divide-y divide-slate-100"></tbody>
+            <tfoot id="tbSiswaFoot" class="bg-slate-100 font-bold border-t-2 border-slate-300"></tfoot>
+          </table>
+        </div>
+      </section>
+
+      <!-- BAB 3: NERACA 19 POS & RINCIAN PENGELUARAN -->
+      <section id="sec-neraca" class="print-section print-page-break bg-white rounded-3xl border border-slate-200 shadow-xs p-6 space-y-4">
+        <div class="border-b border-slate-100 pb-3">
+          <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">Lampiran 2</span>
+          <h3 class="text-base font-black text-slate-900 mt-1">NERACA REALISASI 19 POS KAS MASUK &amp; PENGELUARAN SPMB</h3>
+        </div>
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div>
+            <h4 class="text-xs font-extrabold uppercase text-slate-700 mb-2">A. Realisasi Kas Masuk per 19 Pos</h4>
+            <div class="overflow-x-auto border border-slate-200 rounded-2xl">
+              <table class="w-full text-xs text-left border-collapse">
+                <thead>
+                  <tr class="bg-slate-50 text-slate-600 border-b border-slate-200 text-[10px] uppercase">
+                    <th class="py-2 px-2.5 w-8 text-center">No</th>
+                    <th class="py-2 px-2.5">Nama Pos</th>
+                    <th class="py-2 px-2.5 text-right">Realisasi Sah</th>
+                  </tr>
+                </thead>
+                <tbody id="tbPos19Body" class="divide-y divide-slate-100"></tbody>
+                <tfoot id="tbPos19Foot" class="bg-slate-100 font-bold border-t border-slate-300"></tfoot>
+              </table>
+            </div>
+          </div>
+          <div>
+            <h4 class="text-xs font-extrabold uppercase text-slate-700 mb-2">B. Rincian Pengeluaran SPMB &amp; Vendor</h4>
+            <div class="overflow-x-auto border border-slate-200 rounded-2xl">
+              <table class="w-full text-xs text-left border-collapse">
+                <thead>
+                  <tr class="bg-slate-50 text-slate-600 border-b border-slate-200 text-[10px] uppercase">
+                    <th class="py-2 px-2.5">Tanggal</th>
+                    <th class="py-2 px-2.5">Kategori &amp; Keterangan</th>
+                    <th class="py-2 px-2.5 text-right">Nominal</th>
+                  </tr>
+                </thead>
+                <tbody id="tbKeluarBody" class="divide-y divide-slate-100"></tbody>
+                <tfoot id="tbKeluarFoot" class="bg-slate-100 font-bold border-t border-slate-300"></tfoot>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- BAB 4: LAPORAN AKHIR SERAGAM, BUKU & STOK SISA GUDANG -->
+      <section id="sec-seragam" class="print-section print-page-break bg-white rounded-3xl border border-slate-200 shadow-xs p-6 space-y-4">
+        <div class="border-b border-slate-100 pb-3">
+          <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200">Lampiran 3</span>
+          <h3 class="text-base font-black text-slate-900 mt-1">LAPORAN AKHIR PENGADAAN SERAGAM, BUKU &amp; STOK SISA GUDANG</h3>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+          <div class="p-4 rounded-2xl bg-indigo-50/60 border border-indigo-200 space-y-1.5">
+            <div class="font-extrabold text-indigo-900 uppercase text-[11px]">Sektor Seragam</div>
+            <div class="flex justify-between"><span>Pesanan Siswa:</span><strong id="tbSeragamCount" class="font-mono-num">0</strong></div>
+            <div class="flex justify-between"><span>Omzet Paket:</span><strong id="tbSeragamOmzet" class="font-mono-num">Rp 0</strong></div>
+            <div class="flex justify-between"><span>Total HPP:</span><strong id="tbSeragamHpp" class="font-mono-num text-rose-700">Rp 0</strong></div>
+            <div class="flex justify-between border-t border-indigo-200 pt-1"><span>Est. Laba Kotor:</span><strong id="tbSeragamLaba" class="font-mono-num text-emerald-700">Rp 0</strong></div>
+          </div>
+          <div class="p-4 rounded-2xl bg-amber-50/60 border border-amber-200 space-y-1.5">
+            <div class="font-extrabold text-amber-900 uppercase text-[11px]">PO / Hutang Vendor</div>
+            <div class="flex justify-between"><span>Total Tagihan RO/PO:</span><strong id="tbRoTagihan" class="font-mono-num">Rp 0</strong></div>
+            <div class="flex justify-between"><span>Sudah Dibayar:</span><strong id="tbRoBayar" class="font-mono-num text-emerald-700">Rp 0</strong></div>
+            <div class="flex justify-between border-t border-amber-200 pt-1"><span>Sisa Hutang Vendor:</span><strong id="tbRoSisa" class="font-mono-num text-rose-700">Rp 0</strong></div>
+          </div>
+          <div class="p-4 rounded-2xl bg-emerald-50/60 border border-emerald-200 space-y-1.5">
+            <div class="font-extrabold text-emerald-900 uppercase text-[11px]">Stok Akhir Gudang Seragam</div>
+            <div class="flex justify-between"><span>Total Item Masuk:</span><strong id="tbGudangMasuk" class="font-mono-num">0 Pcs</strong></div>
+            <div class="flex justify-between"><span>Total Terdistribusi:</span><strong id="tbGudangKeluar" class="font-mono-num">0 Pcs</strong></div>
+            <div class="flex justify-between border-t border-emerald-200 pt-1"><span>Sisa Stok Fisik:</span><strong id="tbGudangSisa" class="font-mono-num text-indigo-700">0 Pcs</strong></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- BAB 5: KUNCI ARSIP FINAL & TRANSFER KE MODUL SPP BULANAN -->
+      <section id="sec-arsip" class="no-print bg-white rounded-3xl border border-slate-200 shadow-xs p-6 space-y-4">
+        <div class="border-b border-slate-100 pb-3">
+          <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200">Aksi Penutup</span>
+          <h3 class="text-base font-black text-slate-900 mt-1">ARSIP FINAL TAHUN AJARAN &amp; TRANSFER DATA KE SPP BULANAN</h3>
+          <p class="text-xs text-slate-500">Simpan arsip permanen sebelum membersihkan data SPMB tahun ajaran baru, lalu kirim siswa aktif beserta sisa piutang ke Aplikasi SPP Bulanan.</p>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <button type="button" onclick="downloadArsipFinalJson()" class="p-4 rounded-2xl border border-slate-200 hover:border-indigo-400 hover:bg-indigo-50/40 transition text-left space-y-1.5">
+            <div class="w-9 h-9 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center"><i data-lucide="download" class="w-4 h-4"></i></div>
+            <div class="font-extrabold text-xs text-slate-900">1. Unduh Arsip Final (.JSON)</div>
+            <p class="text-[11px] text-slate-500">Cadangan permanen seluruh data SPMB, kuitansi, BAST, dan seragam tahun ajaran ini.</p>
+          </button>
+          <button type="button" onclick="exportTutupBukuExcel()" class="p-4 rounded-2xl border border-slate-200 hover:border-emerald-400 hover:bg-emerald-50/40 transition text-left space-y-1.5">
+            <div class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center"><i data-lucide="file-spreadsheet" class="w-4 h-4"></i></div>
+            <div class="font-extrabold text-xs text-slate-900">2. Ekspor Laporan Excel (.XLSX)</div>
+            <p class="text-[11px] text-slate-500">File Excel multi-sheet (Ringkasan, Siswa &amp; Piutang, 19 Pos, Pengeluaran) untuk arsip sekolah.</p>
+          </button>
+          <button type="button" onclick="transferToSppModule()" class="p-4 rounded-2xl border-2 border-emerald-500 bg-emerald-50/50 hover:bg-emerald-100/60 transition text-left space-y-1.5">
+            <div class="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center"><i data-lucide="send" class="w-4 h-4"></i></div>
+            <div class="font-extrabold text-xs text-emerald-950">3. Transfer ke Aplikasi SPP Bulanan &rarr;</div>
+            <p class="text-[11px] text-emerald-800">Kirim otomatis siswa aktif, tarif SPP sesuai diskon, sisa piutang SPMB, &amp; deposit lebih bayar ke Modul SPP.</p>
+          </button>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <script src="spmb-data.js"></script>
+  <script>
+    function fmtRp(n) {
+      return 'Rp ' + Math.round(Number(n) || 0).toLocaleString('id-ID');
+    }
+
+    function toggleAppSidebar(forceClose) {
+      const sb = document.getElementById('appSidebar');
+      const bd = document.getElementById('sidebarBackdrop');
+      if (!sb) return;
+      const shouldOpen = forceClose === true ? false : sb.classList.contains('-translate-x-full');
+      if (shouldOpen) {
+        sb.classList.remove('-translate-x-full');
+        if (bd) { bd.classList.remove('hidden'); bd.style.display = 'block'; }
+      } else {
+        sb.classList.add('-translate-x-full');
+        if (bd) { bd.classList.add('hidden'); bd.style.display = 'none'; }
+      }
+    }
+
+    function showSection(key) {
+      const sections = ['bast', 'siswa', 'neraca', 'seragam', 'arsip'];
+      const inactiveCls = "w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100/80 hover:text-slate-900 transition text-left";
+      const activeCls = "w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-bold bg-indigo-50 text-indigo-700 ring-1 ring-indigo-200/70 shadow-2xs transition text-left";
+      ['all', ...sections].forEach(k => {
+        const btn = document.getElementById('nav-' + k);
+        if (btn) btn.className = (k === key) ? activeCls : inactiveCls;
+      });
+      sections.forEach(s => {
+        const el = document.getElementById('sec-' + s);
+        if (el) el.style.display = (key === 'all' || key === s) ? 'block' : 'none';
+      });
+      if (window.innerWidth < 1024) toggleAppSidebar(true);
+    }
+
+    function printBundel() {
+      showSection('all');
+      setTimeout(() => window.print(), 150);
+    }
+
+    let snapshotReport = null;
+
+    function safeJsonParse(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch (e) { return fallback; }
+    }
+
+    function loadAndRenderAll() {
+      const globalTa = (localStorage.getItem('smkm_global_tahun_ajaran') || '2026/2027').trim();
+      const spmbYr = (globalTa.match(/\d{4}/) || ['2026'])[0];
+      const sbTa = document.getElementById('sidebarTA');
+      if (sbTa) sbTa.textContent = globalTa;
+      const bastNo = document.getElementById('bastNomor');
+      if (bastNo && bastNo.value === '001/BAST-TB/SPMB/2026') {
+        bastNo.value = `001/BAST-TB/SPMB/${spmbYr}`;
+      }
+      const now = new Date();
+      const tglEl = document.getElementById('bastTanggal');
+      if (tglEl && !tglEl.value) {
+        tglEl.value = now.toLocaleDateString('id-ID', { day: '2-digit', month: 'long', year: 'numeric' });
+      }
+
+      const students = safeJsonParse('smkm_spmb_students_data', []);
+      const kuitansi = safeJsonParse('smkm_kuitansi_list', []);
+      const pos19 = safeJsonParse('smkm_pos19_master', typeof defaultPosKeysMapping !== 'undefined' ? defaultPosKeysMapping : []);
+      const pengeluaran = safeJsonParse('smkm_spmb_pengeluaran', []);
+      const pemasukanLain = safeJsonParse('smkm_spmb_pemasukan_lain', []);
+      const bastList = safeJsonParse('smkm_bast_kas_list', []);
+      const seragamOrders = safeJsonParse('smkm_seragam_orders', []);
+      const requestOrders = safeJsonParse('smkm_request_orders', []);
+      const gudangState = safeJsonParse('smkm_seragam_state_v1', null);
+
+      // 1. Hitung Kas Masuk (Kuitansi + Pemasukan Lain)
+      let totalMasukSiswa = 0;
+      let totalTunai = 0;
+      let totalBank = 0;
+      const posTotals = {};
+      pos19.forEach(p => { posTotals[p.key] = 0; });
+
+      kuitansi.forEach(k => {
+        const bayar = Number(k.bayar || k.total || 0);
+        totalMasukSiswa += bayar;
+        const met = String(k.metode || '').toLowerCase();
+        if (met.includes('transfer') || met.includes('bank') || met.includes('muamalat') || met.includes('qris')) {
+          totalBank += bayar;
+        } else {
+          totalTunai += bayar;
+        }
+        if (k.items && typeof k.items === 'object') {
+          Object.keys(k.items).forEach(pName => {
+            const v = Number(k.items[pName]) || 0;
+            const match = pos19.find(p => (p.name || '').toLowerCase() === pName.toLowerCase() || (p.key || '').toLowerCase() === pName.toLowerCase());
+            if (match) posTotals[match.key] = (posTotals[match.key] || 0) + v;
+          });
+        }
+      });
+
+      let totalMasukLain = 0;
+      pemasukanLain.forEach(p => { totalMasukLain += (Number(p.nominal) || 0); });
+      const totalMasukBruto = totalMasukSiswa + totalMasukLain;
+
+      let totalKeluarRiil = 0;
+      pengeluaran.forEach(p => { totalKeluarRiil += (Number(p.nominal) || 0); });
+
+      let totalSetorHarian = 0;
+      bastList.forEach(b => { totalSetorHarian += (Number(b.nominal) || 0); });
+
+      const saldoAkhir = totalMasukBruto - totalKeluarRiil;
+
+      // 2. Hitung Rekap Siswa & Piutang
+      const siswaRows = [];
+      let sumTagihan = 0, sumBayar = 0, sumPiutang = 0, sumLebih = 0;
+      let cntAktif = 0, cntMundur = 0, cntLunas = 0, cntPiutang = 0;
+      const byProdi = { DKV: 0, KUL: 0, HTL: 0 };
+
+      students.forEach(s => {
+        const isMundur = String(s.statusSiswa || '').toLowerCase().includes('mundur') || String(s.statusSiswa || '').toLowerCase().includes('batal');
+        const calc = (typeof calculateStudentTagihan === 'function') ? calculateStudentTagihan(s) : { total: 0, sppNet: 300000, discSpp: 0 };
+        const tagihan = isMundur ? 0 : (Number(calc.total) || 0);
+        const bayar = (Number(s.pemb1) || 0) + (Number(s.pemb2) || 0) + (Number(s.pemb3) || 0);
+        const sisa = Math.max(0, tagihan - bayar);
+        const lebih = isMundur ? 0 : Math.max(0, bayar - tagihan);
+
+        // Cek apakah SPP bulan Juli sudah dibayar pada kuitansi SPMB
+        let sppJuliPaid = 0;
+        kuitansi.filter(k => (k.nama || '').trim().toLowerCase() === (s.nama || '').trim().toLowerCase()).forEach(k => {
+          if (k.items) {
+            Object.keys(k.items).forEach(kName => {
+              if (/spp/i.test(kName)) sppJuliPaid += (Number(k.items[kName]) || 0);
+            });
+          }
+        });
+
+        if (isMundur) cntMundur++;
+        else {
+          cntAktif++;
+          const pr = (typeof normalizeProdi === 'function') ? normalizeProdi(s.prodi) : (s.prodi || 'DKV');
+          byProdi[pr] = (byProdi[pr] || 0) + 1;
+          sumTagihan += tagihan;
+          sumBayar += bayar;
+          sumPiutang += sisa;
+          sumLebih += lebih;
+          if (sisa <= 0 && tagihan > 0) cntLunas++;
+          if (sisa > 0) cntPiutang++;
+        }
+
+        siswaRows.push({
+          id: s.id,
+          nama: s.nama,
+          nisn: s.nisn || '',
+          prodi: (typeof normalizeProdi === 'function') ? normalizeProdi(s.prodi) : (s.prodi || 'DKV'),
+          telp: s.telp || '',
+          gender: s.gender || 'L',
+          isMundur,
+          statusSiswa: isMundur ? 'Mundur' : 'Aktif',
+          tagihan,
+          bayar,
+          sisa,
+          lebih,
+          sppTarif: Number(calc.sppNet !== undefined ? calc.sppNet : 300000),
+          discSpp: Number(calc.discSpp || 0),
+          sppJuliLunas: sppJuliPaid >= (Number(calc.sppNet !== undefined ? calc.sppNet : 300000)) && (Number(calc.sppNet || 0) > 0 || calc.discSpp >= 100)
+        });
+      });
+
+      // Render KPI Bab 1
+      document.getElementById('tbTotalMasuk').textContent = fmtRp(totalMasukBruto);
+      document.getElementById('tbSubMasuk').textContent = `Siswa: ${fmtRp(totalMasukSiswa)} | Lain: ${fmtRp(totalMasukLain)}`;
+      document.getElementById('tbTotalKeluar').textContent = fmtRp(totalKeluarRiil);
+      document.getElementById('tbSubKeluar').textContent = `${pengeluaran.length} transaksi pengeluaran`;
+      document.getElementById('tbTotalSetorHarian').textContent = fmtRp(totalSetorHarian);
+      document.getElementById('tbCountSetorHarian').textContent = `${bastList.length} kali BAST setor harian`;
+      document.getElementById('tbSaldoAkhir').textContent = fmtRp(saldoAkhir);
+      document.getElementById('tbKasTunai').textContent = fmtRp(Math.max(0, totalTunai + totalMasukLain - totalKeluarRiil));
+      document.getElementById('tbKasBank').textContent = fmtRp(totalBank);
+      document.getElementById('tbTotalPiutang').textContent = fmtRp(sumPiutang);
+
+      // Render Bab 2: Siswa & Piutang
+      document.getElementById('tbSiswaSummaryPills').innerHTML = `
+        <span class="px-2.5 py-1 rounded-xl bg-slate-100 text-slate-800">Aktif: ${cntAktif} (DKV:${byProdi.DKV}, KUL:${byProdi.KUL}, HTL:${byProdi.HTL})</span>
+        <span class="px-2.5 py-1 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200">Lunas: ${cntLunas}</span>
+        <span class="px-2.5 py-1 rounded-xl bg-amber-50 text-amber-800 border border-amber-200">Piutang: ${cntPiutang}</span>
+        ${cntMundur > 0 ? `<span class="px-2.5 py-1 rounded-xl bg-rose-50 text-rose-700 border border-rose-200">Mundur: ${cntMundur}</span>` : ''}
+      `;
+
+      const tbSiswa = document.getElementById('tbSiswaBody');
+      if (siswaRows.length === 0) {
+        tbSiswa.innerHTML = '<tr><td colspan="8" class="py-6 text-center text-slate-400">Belum ada data siswa SPMB.</td></tr>';
+      } else {
+        tbSiswa.innerHTML = siswaRows.map((r, i) => `
+          <tr class="${r.isMundur ? 'bg-rose-50/40 text-slate-400 line-through' : 'hover:bg-slate-50'}">
+            <td class="py-2 px-2.5 text-center font-mono text-slate-400">${i + 1}</td>
+            <td class="py-2 px-2.5 font-bold text-slate-800">${r.nama}${r.nisn ? `<span class="block text-[10px] font-mono font-normal text-slate-400">NISN: ${r.nisn}</span>` : ''}</td>
+            <td class="py-2 px-2.5 text-center font-bold">${r.prodi}</td>
+            <td class="py-2 px-2.5 text-center">
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${r.isMundur ? 'bg-rose-100 text-rose-700' : (r.sisa <= 0 ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-800')}">
+                ${r.isMundur ? 'Mundur' : (r.sisa <= 0 ? 'Lunas' : 'Piutang')}
+              </span>
+            </td>
+            <td class="py-2 px-2.5 text-right font-mono-num">${fmtRp(r.tagihan)}</td>
+            <td class="py-2 px-2.5 text-right font-mono-num text-emerald-700 font-semibold">${fmtRp(r.bayar)}</td>
+            <td class="py-2 px-2.5 text-right font-mono-num font-bold ${r.sisa > 0 ? 'text-rose-700' : (r.lebih > 0 ? 'text-blue-700' : 'text-slate-400')}">
+              ${r.sisa > 0 ? fmtRp(r.sisa) : (r.lebih > 0 ? '+' + fmtRp(r.lebih) + ' (Lebih)' : 'Rp 0')}
+            </td>
+            <td class="py-2 px-2.5 text-right font-mono-num text-indigo-700 font-semibold">${fmtRp(r.sppTarif)}</td>
+          </tr>
+        `).join('');
+      }
+      document.getElementById('tbSiswaFoot').innerHTML = `
+        <tr>
+          <td colspan="4" class="py-2.5 px-2.5 text-right uppercase text-[11px]">Total Siswa Aktif (${cntAktif})</td>
+          <td class="py-2.5 px-2.5 text-right font-mono-num">${fmtRp(sumTagihan)}</td>
+          <td class="py-2.5 px-2.5 text-right font-mono-num text-emerald-700">${fmtRp(sumBayar)}</td>
+          <td class="py-2.5 px-2.5 text-right font-mono-num text-rose-700">${fmtRp(sumPiutang)}</td>
+          <td class="py-2.5 px-2.5 text-right font-mono-num text-slate-500">-</td>
+        </tr>
+      `;
+
+      // Render Bab 3: 19 Pos & Pengeluaran
+      let sumPos19 = 0;
+      document.getElementById('tbPos19Body').innerHTML = pos19.map((p, i) => {
+        const val = posTotals[p.key] || 0;
+        sumPos19 += val;
+        return `<tr><td class="py-1.5 px-2.5 text-center font-mono text-slate-400">${i + 1}</td><td class="py-1.5 px-2.5 font-medium text-slate-800">${p.name}</td><td class="py-1.5 px-2.5 text-right font-mono-num font-bold text-slate-900">${fmtRp(val)}</td></tr>`;
+      }).join('');
+      document.getElementById('tbPos19Foot').innerHTML = `<tr><td colspan="2" class="py-2 px-2.5 text-right">Total 19 Pos</td><td class="py-2 px-2.5 text-right font-mono-num text-emerald-700">${fmtRp(sumPos19)}</td></tr>`;
+
+      const tbKeluar = document.getElementById('tbKeluarBody');
+      if (pengeluaran.length === 0) {
+        tbKeluar.innerHTML = '<tr><td colspan="3" class="py-6 text-center text-slate-400">Belum ada catatan pengeluaran SPMB.</td></tr>';
+      } else {
+        tbKeluar.innerHTML = pengeluaran.map(e => `
+          <tr>
+            <td class="py-1.5 px-2.5 font-mono text-[11px] text-slate-500 whitespace-nowrap">${e.tgl || '-'}</td>
+            <td class="py-1.5 px-2.5"><span class="font-bold text-slate-800">${e.kat || 'Operasional'}</span><span class="block text-[10.5px] text-slate-500">${e.desc || ''}</span></td>
+            <td class="py-1.5 px-2.5 text-right font-mono-num font-bold text-rose-700 whitespace-nowrap">${fmtRp(e.nominal)}</td>
+          </tr>
+        `).join('');
+      }
+      document.getElementById('tbKeluarFoot').innerHTML = `<tr><td colspan="2" class="py-2 px-2.5 text-right">Total Pengeluaran</td><td class="py-2 px-2.5 text-right font-mono-num text-rose-700">${fmtRp(totalKeluarRiil)}</td></tr>`;
+
+      // Render Bab 4: Seragam & Gudang
+      let sOmzet = 0, sHpp = 0;
+      seragamOrders.forEach(o => { sOmzet += (Number(o.jual) || 0); sHpp += (Number(o.totalHpp) || 0); });
+      document.getElementById('tbSeragamCount').textContent = `${seragamOrders.length} Siswa`;
+      document.getElementById('tbSeragamOmzet').textContent = fmtRp(sOmzet);
+      document.getElementById('tbSeragamHpp').textContent = fmtRp(sHpp);
+      document.getElementById('tbSeragamLaba').textContent = fmtRp(sOmzet - sHpp);
+
+      let roTag = 0, roBay = 0;
+      requestOrders.forEach(r => {
+        const t = (Number(r.qty) || 0) * (Number(r.biayaSatuan) || 0);
+        roTag += t;
+        roBay += (Number(r.dibayar) || 0);
+      });
+      document.getElementById('tbRoTagihan').textContent = fmtRp(roTag);
+      document.getElementById('tbRoBayar').textContent = fmtRp(roBay);
+      document.getElementById('tbRoSisa').textContent = fmtRp(Math.max(0, roTag - roBay));
+
+      let gMasuk = 0, gKeluar = 0;
+      if (gudangState) {
+        (gudangState.stockIn || []).forEach(x => { gMasuk += (Number(x.qty) || 0); });
+        (gudangState.students || []).forEach(st => {
+          Object.values(st.seragam || {}).forEach(v => { if (v && v !== '-') gKeluar += 1; });
+        });
+      }
+      document.getElementById('tbGudangMasuk').textContent = `${gMasuk} Pcs`;
+      document.getElementById('tbGudangKeluar').textContent = `${gKeluar} Pcs`;
+      document.getElementById('tbGudangSisa').textContent = `${Math.max(0, gMasuk - gKeluar)} Pcs`;
+
+      snapshotReport = {
+        generatedAt: new Date().toISOString(),
+        tahunAjaran: globalTa,
+        nomorBast: document.getElementById('bastNomor').value,
+        tanggalBast: document.getElementById('bastTanggal').value,
+        summary: { totalMasukBruto, totalMasukSiswa, totalMasukLain, totalKeluarRiil, totalSetorHarian, saldoAkhir, sumTagihan, sumBayar, sumPiutang, sumLebih, cntAktif, cntMundur },
+        siswaRows,
+        posTotals,
+        pengeluaran,
+        seragamOrders,
+        requestOrders
+      };
+
+      if (typeof lucide !== 'undefined') lucide.createIcons();
+    }
+
+    function downloadArsipFinalJson() {
+      if (!snapshotReport) loadAndRenderAll();
+      const tgl = new Date().toISOString().split('T')[0];
+      const blob = new Blob([JSON.stringify(snapshotReport, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `ARSIP_TUTUP_BUKU_SPMB_${tgl}.json`;
+      a.click();
+    }
+
+    function exportTutupBukuExcel() {
+      if (!snapshotReport) loadAndRenderAll();
+      if (typeof XLSX === 'undefined') { alert('Library Excel (XLSX) membutuhkan koneksi internet.'); return; }
+      const wb = XLSX.utils.book_new();
+      const s = snapshotReport.summary;
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([
+        ['LAPORAN TUTUP BUKU & BAST AKHIR SPMB - SMK MUHAMMADIYAH DENPASAR'],
+        ['Nomor BAST', snapshotReport.nomorBast],
+        ['Tanggal', snapshotReport.tanggalBast],
+        [],
+        ['Keterangan', 'Nominal (Rp)'],
+        ['Total Kas Masuk Bruto', s.totalMasukBruto],
+        ['Total Kas Keluar Riil', s.totalKeluarRiil],
+        ['Total Sudah Disetor (BAST Harian)', s.totalSetorHarian],
+        ['Saldo Kas Akhir Diserahkan', s.saldoAkhir],
+        ['Total Piutang Siswa (Carry-Over SPP)', s.sumPiutang]
+      ]), 'Ringkasan BAST');
+
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([
+        ['No', 'Nama Siswa', 'NISN', 'Prodi', 'Status', 'Tagihan Netto', 'Sudah Bayar', 'Sisa Piutang', 'Lebih Bayar', 'Tarif SPP/Bln'],
+        ...snapshotReport.siswaRows.map((r, i) => [i + 1, r.nama, r.nisn, r.prodi, r.statusSiswa, r.tagihan, r.bayar, r.sisa, r.lebih, r.sppTarif])
+      ]), 'Siswa & Piutang');
+
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([
+        ['Tanggal', 'Kategori', 'Keterangan', 'Nominal'],
+        ...snapshotReport.pengeluaran.map(e => [e.tgl || '-', e.kat || '-', e.desc || '-', Number(e.nominal) || 0])
+      ]), 'Pengeluaran');
+
+      const tgl = new Date().toISOString().split('T')[0];
+      XLSX.writeFile(wb, `TUTUP_BUKU_SPMB_${tgl}.xlsx`);
+    }
+
+    function transferToSppModule() {
+      if (!snapshotReport) loadAndRenderAll();
+      const aktif = snapshotReport.siswaRows.filter(r => !r.isMundur);
+      if (aktif.length === 0) {
+        if (!confirm('Belum ada siswa aktif di database SPMB. Tetap buka Aplikasi SPP Bulanan?')) return;
+      } else {
+        const handover = {
+          transferredAt: new Date().toISOString(),
+          tahunAjaran: (localStorage.getItem('smkm_global_tahun_ajaran') || '2026/2027').trim(),
+          students: aktif
+        };
+        try {
+          localStorage.setItem('smkm_spp_handover_v1', JSON.stringify(handover));
+        } catch (e) {}
+        alert(`Berhasil menyiapkan ${aktif.length} siswa aktif (total piutang carry-over: ${fmtRp(snapshotReport.summary.sumPiutang)}) untuk Aplikasi SPP Bulanan!`);
+      }
+      window.open('../spp-app/index.html', '_blank');
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      loadAndRenderAll();
+    });
+  </script>
+</body>
+</html>

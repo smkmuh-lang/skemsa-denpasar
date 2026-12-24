@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200">
+  <defs>
+    <!-- Filter Drop Shadow -->
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="120%">
+      <feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#000000" flood-opacity="0.2"/>
+    </filter>
+  </defs>
+
+  <!-- Lingkaran Luar Hijau Khas Muhammadiyah -->
+  <circle cx="100" cy="100" r="94" fill="#0d5c3a" stroke="#d4af37" stroke-width="4" filter="url(#shadow)"/>
+  <circle cx="100" cy="100" r="88" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-dasharray="3,2"/>
+  <circle cx="100" cy="100" r="84" fill="#09442a"/>
+
+  <!-- 12 Sinar Utama Matahari Muhammadiyah (Emas/Kuning) -->
+  <g id="sun-rays" fill="#ffd700" stroke="#b8860b" stroke-width="0.75">
+    <!-- Sinar 1 (Atas) -->
+    <polygon points="100,16 93,60 107,60"/>
+    <!-- Sinar 2 -->
+    <polygon points="142,27 122,67 134,74"/>
+    <!-- Sinar 3 -->
+    <polygon points="173,58 133,78 140,90"/>
+    <!-- Sinar 4 (Kanan) -->
+    <polygon points="184,100 140,93 140,107"/>
+    <!-- Sinar 5 -->
+    <polygon points="173,142 133,122 140,110"/>
+    <!-- Sinar 6 -->
+    <polygon points="142,173 122,133 134,126"/>
+    <!-- Sinar 7 (Bawah) -->
+    <polygon points="100,184 93,140 107,140"/>
+    <!-- Sinar 8 -->
+    <polygon points="58,173 78,133 66,126"/>
+    <!-- Sinar 9 -->
+    <polygon points="27,142 67,122 60,110"/>
+    <!-- Sinar 10 (Kiri) -->
+    <polygon points="16,100 60,93 60,107"/>
+    <!-- Sinar 11 -->
+    <polygon points="27,58 67,78 60,90"/>
+    <!-- Sinar 12 -->
+    <polygon points="58,27 78,67 66,74"/>
+  </g>
+
+  <!-- 12 Sinar Kecil Antara Sinar Utama -->
+  <g id="small-rays" fill="#ffffff" opacity="0.9">
+    <polygon points="100,32 96,62 104,62"/>
+    <polygon points="134,41 120,68 127,72"/>
+    <polygon points="159,66 128,80 132,87"/>
+    <polygon points="168,100 138,96 138,104"/>
+    <polygon points="159,134 128,120 132,113"/>
+    <polygon points="134,159 120,132 127,128"/>
+    <polygon points="100,168 96,138 104,138"/>
+    <polygon points="66,159 80,132 73,128"/>
+    <polygon points="41,134 72,120 68,113"/>
+    <polygon points="32,100 62,96 62,104"/>
+    <polygon points="41,66 72,80 68,87"/>
+    <polygon points="66,41 80,68 73,72"/>
+  </g>
+
+  <!-- Lingkaran Tengah Matahari Emas -->
+  <circle cx="100" cy="100" r="42" fill="#ffd700" stroke="#ffffff" stroke-width="2"/>
+  <circle cx="100" cy="100" r="37" fill="#0d5c3a" stroke="#d4af37" stroke-width="1.5"/>
+
+  <!-- Kaligrafi & Teks Tengah -->
+  <!-- Tulisan Arab Muhammadiyah (Pusat) -->
+  <text x="100" y="98" font-family="'Traditional Arabic', 'Scheherazade', 'Amiri', 'Times New Roman', serif" font-size="20" font-weight="bold" fill="#ffffff" text-anchor="middle" letter-spacing="1">محمدية</text>
+  
+  <!-- Teks Melingkar / Pita Majelis Dikdasmen PDM -->
+  <path id="curve-top" d="M 68,76 A 34,34 0 0,1 132,76" fill="none"/>
+  <text font-size="6.5" font-family="Arial, sans-serif" font-weight="bold" fill="#ffd700" text-anchor="middle">
+    <textPath href="#curve-top" startOffset="50%">MAJELIS DIKDASMEN</textPath>
+  </text>
+
+  <path id="curve-bottom" d="M 68,124 A 34,34 0 0,0 132,124" fill="none"/>
+  <text font-size="6.5" font-family="Arial, sans-serif" font-weight="bold" fill="#ffd700" text-anchor="middle">
+    <textPath href="#curve-bottom" startOffset="50%">PDM KOTA DENPASAR</textPath>
+  </text>
+
+  <!-- Dua Bintang Kecil -->
+  <polygon points="68,100 66,97 69,98 71,96 70,99 72,101 69,101 68,103 67,101 64,101 66,99 65,96" fill="#ffd700"/>
+  <polygon points="132,100 130,97 133,98 135,96 134,99 136,101 133,101 132,103 131,101 128,101 130,99 129,96" fill="#ffd700"/>
+</svg>

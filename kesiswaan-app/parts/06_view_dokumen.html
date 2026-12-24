@@ -1,0 +1,123 @@
+    <!-- ========================================== -->
+    <!-- VIEW 6: CETAK RAPORT DISIPLIN, SP & KARTU PELAJAR -->
+    <!-- ========================================== -->
+    <section id="view-dokumen" class="hidden space-y-6">
+      <div class="bg-white p-5 rounded-3xl border border-slate-200 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <span class="bg-indigo-100 text-indigo-800 text-[10px] font-bold px-2.5 py-0.5 rounded-full uppercase">Pusat Cetak Dokumen Resmi</span>
+          <h2 class="text-lg font-black text-slate-900 mt-1">RAPORT DISIPLIN, SURAT PERINGATAN (SP) & KARTU PELAJAR</h2>
+          <p class="text-xs text-slate-500">Cetak lembar raport kedisiplinan, kustomisasi surat peringatan/panggilan orang tua, dan cetak kartu tanda pelajar resmi berfoto.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="window.print()" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold transition flex items-center gap-1.5 shadow-sm">
+            <i data-lucide="printer" class="w-4 h-4"></i> Cetak / Simpan PDF
+          </button>
+        </div>
+      </div>
+
+      <!-- Controls: Pilih Siswa & Jenis Dokumen -->
+      <div class="bg-white p-4 rounded-3xl border border-slate-200 shadow-xs flex flex-col md:flex-row items-center justify-between gap-4 no-print">
+        <div class="flex flex-wrap items-center gap-2 w-full md:w-auto">
+          <label class="text-xs font-bold text-slate-700">Pilih Siswa:</label>
+          <select id="selectStudentDoc" onchange="renderDocumentPreview()" class="px-3 py-1.5 text-xs font-bold border border-slate-300 rounded-xl bg-slate-50 text-slate-900 focus:bg-white focus:ring-2 focus:ring-indigo-500 min-w-[280px] sm:min-w-[340px]">
+            <!-- Injected via JS -->
+          </select>
+        </div>
+
+        <div class="inline-flex rounded-xl border border-slate-200 bg-slate-100 p-0.5 flex-wrap">
+          <button onclick="setDocPreviewMode('raport')" id="btnDocRaport" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-indigo-700 shadow-2xs flex items-center gap-1.5 transition">
+            <i data-lucide="file-check" class="w-3.5 h-3.5"></i> Raport Karakter
+          </button>
+          <button onclick="setDocPreviewMode('sp')" id="btnDocSP" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 flex items-center gap-1.5 transition">
+            <i data-lucide="alert-triangle" class="w-3.5 h-3.5"></i> Surat Peringatan (SP)
+          </button>
+          <button onclick="setDocPreviewMode('kartu')" id="btnDocKartu" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 flex items-center gap-1.5 transition">
+            <i data-lucide="id-card" class="w-3.5 h-3.5"></i> Kartu Pelajar (Foto)
+          </button>
+        </div>
+      </div>
+
+      <!-- PANEL KUSTOMISASI / EDIT SP (Hanya muncul jika mode SP aktif) -->
+      <div id="spEditPanel" class="bg-amber-50/70 border border-amber-200 rounded-3xl p-5 no-print hidden space-y-4">
+        <div class="flex items-center justify-between border-b border-amber-200/60 pb-3">
+          <div class="flex items-center gap-2">
+            <div class="w-7 h-7 rounded-lg bg-amber-500 text-white flex items-center justify-center font-bold">
+              <i data-lucide="edit-3" class="w-4 h-4"></i>
+            </div>
+            <div>
+              <h4 class="font-bold text-slate-900 text-xs uppercase tracking-wide">Form Kustomisasi & Edit Teks Surat Peringatan (SP)</h4>
+              <p class="text-[11px] text-slate-600">Anda dapat mengubah nomor surat, tanggal pemanggilan, ruangan, dan catatan khusus sebelum mencetak.</p>
+            </div>
+          </div>
+          <button type="button" onclick="resetSpConfigToDefault()" class="text-[11px] text-amber-800 hover:underline font-bold">Reset ke Default</button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 text-xs">
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Judul Dokumen</label>
+            <input type="text" id="spEditJudul" oninput="updateSpConfigFromInput()" class="w-full px-3 py-1.5 border border-slate-300 rounded-xl bg-white font-bold" placeholder="SURAT PERINGATAN 1 (SP 1)">
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Nomor Surat</label>
+            <input type="text" id="spEditNomor" oninput="updateSpConfigFromInput()" class="w-full px-3 py-1.5 border border-slate-300 rounded-xl bg-white font-mono" placeholder="Nomor: SP.01/SMKM/KESISWAAN/X/2026">
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Tanggal Surat Terbit</label>
+            <input type="text" id="spEditTglSurat" oninput="updateSpConfigFromInput()" class="w-full px-3 py-1.5 border border-slate-300 rounded-xl bg-white" placeholder="23 Oktober 2026">
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Lampiran & Perihal</label>
+            <input type="text" id="spEditPerihal" oninput="updateSpConfigFromInput()" class="w-full px-3 py-1.5 border border-slate-300 rounded-xl bg-white" placeholder="Peringatan Disiplin & Pemanggilan Ortu">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Hari & Tanggal Menghadap</label>
+            <input type="text" id="spEditHariTgl" oninput="updateSpConfigFromInput()" class="w-full px-3 py-1.5 border border-slate-300 rounded-xl bg-white font-medium" placeholder="Senin, 02 November 2026">
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Waktu / Pukul</label>
+            <input type="text" id="spEditWaktu" oninput="updateSpConfigFromInput()" class="w-full px-3 py-1.5 border border-slate-300 rounded-xl bg-white font-medium" placeholder="Pukul 09.00 WITA - Selesai">
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Tempat Menghadap</label>
+            <input type="text" id="spEditTempat" oninput="updateSpConfigFromInput()" class="w-full px-3 py-1.5 border border-slate-300 rounded-xl bg-white font-medium" placeholder="Ruang Bimbingan Konseling (BK)">
+          </div>
+        </div>
+
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Catatan Khusus Pelanggaran / Alasan Pemanggilan</label>
+          <textarea id="spEditCatatan" rows="2" oninput="updateSpConfigFromInput()" class="w-full px-3 py-1.5 border border-slate-300 rounded-xl bg-white text-xs" placeholder="Tuliskan catatan khusus terkait perilaku siswa yang perlu dikoordinasikan dengan orang tua..."></textarea>
+        </div>
+      </div>
+
+      <!-- PANEL KONTROL KARTU PELAJAR (Hanya muncul jika mode Kartu aktif) -->
+      <div id="kartuControlPanel" class="bg-blue-50/70 border border-blue-200 rounded-3xl p-4 no-print hidden flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
+        <div class="flex items-center gap-2">
+          <i data-lucide="id-card" class="w-5 h-5 text-blue-600"></i>
+          <div>
+            <span class="font-bold text-slate-900 block">Pengaturan Kartu Tanda Pelajar</span>
+            <span class="text-slate-500 text-[11px]">Format standar ID Card (85.6mm x 54mm) lengkap dengan pasfoto, barcode, QR & legalitas kepsek.</span>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 flex-wrap">
+          <button onclick="toggleCardSide('both')" id="btnCardBoth" class="px-3 py-1.5 bg-blue-600 text-white font-bold rounded-xl text-xs">Depan & Belakang</button>
+          <button onclick="toggleCardSide('front')" id="btnCardFront" class="px-3 py-1.5 bg-white text-slate-700 border border-slate-200 font-bold rounded-xl text-xs">Depan Saja</button>
+          <button onclick="toggleCardSide('back')" id="btnCardBack" class="px-3 py-1.5 bg-white text-slate-700 border border-slate-200 font-bold rounded-xl text-xs">Belakang Saja</button>
+          <button onclick="printCollectiveCards()" class="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl text-xs flex items-center gap-1">
+            <i data-lucide="printer" class="w-3.5 h-3.5"></i> Cetak Seluruh Kelas
+          </button>
+        </div>
+      </div>
+
+      <!-- Preview Sheet Area -->
+      <div class="bg-slate-200/60 p-4 sm:p-8 rounded-3xl overflow-x-auto flex justify-center">
+        <div id="printableArea" class="bg-white w-full max-w-3xl p-6 sm:p-10 shadow-2xl rounded-2xl border border-slate-300 text-slate-900 text-xs font-sans leading-relaxed min-h-[842px]">
+          <div id="docPreviewContainer">
+            <!-- Dynamically injected preview (Raport, SP, or Kartu Pelajar) -->
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
