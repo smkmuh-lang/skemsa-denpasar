@@ -34,6 +34,10 @@
       </div>
 
       <div class="flex flex-wrap items-center gap-2 shrink-0">
+        <button type="button" onclick="openPortalAnnouncementModal(true)" id="btnPortalBell" class="relative inline-flex items-center justify-center p-2 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 transition" title="Papan Pengumuman Digital Sekolah (dari SIM-TU)">
+          <i data-lucide="bell" class="w-4 h-4 text-amber-600"></i>
+          <span id="portalBellCount" class="hidden absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-600 text-white text-[10px] font-extrabold flex items-center justify-center shadow-xs">0</span>
+        </button>
         <button type="button" onclick="openUserManagerModal()" id="btnPortalUsers" class="hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-bold transition" title="Kelola Akun, Password & Hak Akses Menu per Guru">
           <i data-lucide="user-cog" class="w-3.5 h-3.5"></i>
           <span class="hidden lg:inline">Akun Guru</span>
@@ -301,6 +305,34 @@
         <div class="flex flex-wrap gap-2">
           <a href="./media-ajar-interaktif/index.html" class="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 font-bold hover:bg-indigo-100">Media Ajar &amp; LKPD →</a>
           <a href="./perpustakaan-app/index.html" class="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-800 font-bold hover:bg-amber-100">Perpustakaan Digital →</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL POP-UP PAPAN PENGUMUMAN DIGITAL (TERINTEGRASI SIM-TU) -->
+  <div id="modalPortalPengumuman" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl shadow-2xl border border-slate-200 max-w-2xl w-full max-h-[85vh] flex flex-col overflow-hidden">
+      <div class="px-6 py-4 bg-gradient-to-r from-slate-900 to-indigo-950 text-white flex items-center justify-between shrink-0">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-xl bg-amber-400/20 border border-amber-300/40 text-amber-300 flex items-center justify-center">
+            <i data-lucide="megaphone" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 class="font-black text-sm tracking-tight">Papan Pengumuman Digital SKeMSA</h3>
+            <p class="text-[11px] text-indigo-200">Informasi resmi terbaru dari Tata Usaha &amp; Kepala Sekolah</p>
+          </div>
+        </div>
+        <button type="button" onclick="closePortalAnnouncementModal()" class="p-1.5 rounded-lg hover:bg-white/15 text-slate-300 hover:text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div id="portalPengumumanList" class="p-5 overflow-y-auto space-y-3 text-xs bg-slate-50/70 flex-1"></div>
+      <div class="px-6 py-3.5 bg-white border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 shrink-0">
+        <span class="text-[11px] text-slate-400">Sumber: Papan Informasi SIM-TU (Sinkron Supabase)</span>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="closePortalAnnouncementModal()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">Tutup</button>
+          <button type="button" onclick="markPortalAnnouncementsRead()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold">
+            ✓ Saya Sudah Membaca
+          </button>
         </div>
       </div>
     </div>
@@ -686,6 +718,113 @@
       }
     }
 
+    // --- PAPAN PENGUMUMAN DIGITAL POP-UP (TERINTEGRASI SIM-TU & SUPABASE) ---
+    let hasCheckedAutoPopup = false;
+
+    function getPortalAnnouncements() {
+      try {
+        const raw = JSON.parse(localStorage.getItem('simtu_info_muhammadiyah_v2') || '[]');
+        return Array.isArray(raw) ? raw : [];
+      } catch (_) {
+        return [];
+      }
+    }
+
+    function getReadAnnouncementIds(username) {
+      try {
+        const key = 'smkm_portal_read_info_' + String(username || 'guest').toLowerCase();
+        const raw = JSON.parse(localStorage.getItem(key) || '[]');
+        return Array.isArray(raw) ? raw : [];
+      } catch (_) {
+        return [];
+      }
+    }
+
+    function getUnreadAnnouncements(username) {
+      const all = getPortalAnnouncements();
+      const readIds = new Set(getReadAnnouncementIds(username));
+      return all.filter(item => item && item.id && !readIds.has(item.id));
+    }
+
+    function updateAnnouncementBellUI(user) {
+      const badge = document.getElementById('portalBellCount');
+      if (!badge || !user) return;
+      const unread = getUnreadAnnouncements(user.username);
+      if (unread.length > 0) {
+        badge.textContent = unread.length > 9 ? '9+' : String(unread.length);
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+    }
+
+    function openPortalAnnouncementModal(manual = false) {
+      const user = window.SkemsaAuth ? window.SkemsaAuth.getSession() : null;
+      const all = getPortalAnnouncements();
+      const readIds = new Set(user ? getReadAnnouncementIds(user.username) : []);
+      const box = document.getElementById('portalPengumumanList');
+      if (!box) return;
+
+      if (all.length === 0) {
+        if (!manual) return;
+        box.innerHTML = '<div class="py-10 text-center text-slate-400">Belum ada pengumuman dari SIM-TU saat ini.</div>';
+      } else {
+        box.innerHTML = all.map(item => {
+          const isNew = item.id && !readIds.has(item.id);
+          return `
+            <div class="p-4 rounded-2xl bg-white border ${isNew ? 'border-amber-300 ring-1 ring-amber-200/70' : 'border-slate-200'} shadow-2xs space-y-1.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-1.5">
+                  ${isNew ? '<span class="px-2 py-0.5 rounded-full text-[9px] font-extrabold uppercase bg-rose-600 text-white">BARU</span>' : ''}
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">${item.kategori || 'Info Sekolah'}</span>
+                </div>
+                <span class="text-[10px] font-mono-num text-slate-400">${item.tanggal || '-'}</span>
+              </div>
+              <h4 class="font-extrabold text-slate-900 text-sm">${item.judul || 'Pengumuman'}</h4>
+              <p class="text-xs text-slate-600 leading-relaxed whitespace-pre-wrap">${item.isi || ''}</p>
+              <div class="pt-1 text-[10.5px] font-semibold text-slate-400">Sumber: ${item.sumber || 'Tata Usaha SMK Muhammadiyah Denpasar'}</div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      document.getElementById('modalPortalPengumuman')?.classList.remove('hidden');
+      if (typeof lucide !== 'undefined') lucide.createIcons();
+    }
+
+    function closePortalAnnouncementModal() {
+      document.getElementById('modalPortalPengumuman')?.classList.add('hidden');
+    }
+
+    function markPortalAnnouncementsRead() {
+      const user = window.SkemsaAuth ? window.SkemsaAuth.getSession() : null;
+      if (user) {
+        const ids = getPortalAnnouncements().map(x => x.id).filter(Boolean);
+        const key = 'smkm_portal_read_info_' + String(user.username).toLowerCase();
+        localStorage.setItem(key, JSON.stringify(ids));
+        updateAnnouncementBellUI(user);
+      }
+      closePortalAnnouncementModal();
+    }
+
+    async function checkAndPopupAnnouncements(user) {
+      if (!user) return;
+      // Tarik pengumuman terbaru diam-diam dari Supabase jika terkonfigurasi
+      if (window.SkemsaCloud && window.SkemsaCloud.isConfigured()) {
+        try {
+          await window.SkemsaCloud.pullSingleKey('simtu_info_muhammadiyah_v2');
+        } catch (_) {}
+      }
+      updateAnnouncementBellUI(user);
+      if (!hasCheckedAutoPopup) {
+        hasCheckedAutoPopup = true;
+        const unread = getUnreadAnnouncements(user.username);
+        if (unread.length > 0) {
+          openPortalAnnouncementModal(false);
+        }
+      }
+    }
+
     // --- AUTH & KELOLA AKUN GURU ---
     function applyPortalAuthUI() {
       const user = window.SkemsaAuth ? window.SkemsaAuth.getSession() : null;
@@ -693,12 +832,14 @@
       const btnUsers = document.getElementById('btnPortalUsers');
       const userLbl = document.getElementById('portalActiveUserLabel');
       if (!user) {
+        hasCheckedAutoPopup = false;
         gate?.classList.remove('hidden');
         btnUsers?.classList.add('hidden');
       } else {
         gate?.classList.add('hidden');
         if (btnUsers) btnUsers.classList.toggle('hidden', !user.isAdmin);
         if (userLbl) userLbl.textContent = user.username;
+        checkAndPopupAnnouncements(user);
       }
 
       // Sembunyikan tab kategori yang tidak punya aplikasi yang diizinkan untuk akun ini
