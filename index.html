@@ -700,6 +700,20 @@
         if (btnUsers) btnUsers.classList.toggle('hidden', !user.isAdmin);
         if (userLbl) userLbl.textContent = user.username;
       }
+
+      // Sembunyikan tab kategori yang tidak punya aplikasi yang diizinkan untuk akun ini
+      ['keuangan', 'kesiswaan', 'manajemen', 'akademik'].forEach(grp => {
+        const btn = document.getElementById('cat-' + grp);
+        if (!btn) return;
+        const mod = PORTAL_MODULES.find(m => m.group === grp);
+        const hasAny = mod && mod.items.some(it => !user || (window.SkemsaAuth && window.SkemsaAuth.canAccessApp(user, it.id)));
+        btn.classList.toggle('hidden', !hasAny);
+      });
+      if (activeCategory !== 'all') {
+        const activeBtn = document.getElementById('cat-' + activeCategory);
+        if (activeBtn && activeBtn.classList.contains('hidden')) activeCategory = 'all';
+      }
+
       filterPortalApps();
     }
 

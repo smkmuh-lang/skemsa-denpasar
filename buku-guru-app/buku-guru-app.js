@@ -121,6 +121,18 @@ function updateBgCloudUserUI() {
     }
   }
 
+  // Sembunyikan tautan modul terpadu di sidebar Buku Guru jika akun tidak diberi hak akses
+  const allowed = user && !user.isAdmin ? (Array.isArray(user.allowedApps) ? user.allowedApps : []) : null;
+  const linkMap = [
+    ['bgLinkMediaAjar', 'media_ajar'],
+    ['bgLinkKesiswaan', 'kesiswaan'],
+    ['bgLinkErapor', 'erapor']
+  ];
+  linkMap.forEach(([elId, appId]) => {
+    const el = document.getElementById(elId);
+    if (el) el.classList.toggle('hidden', allowed !== null && !allowed.includes(appId));
+  });
+
   if (adminWrap && adminSel && user && user.isAdmin) {
     adminWrap.classList.remove('hidden');
     const keys = [BG_STORAGE_KEY];
