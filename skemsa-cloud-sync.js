@@ -15,6 +15,7 @@ const EXCLUDED_KEYS = new Set([
   SKEMSA_CLOUD_HASH_KEY,
   "penilaian_ai_gemini_key",
   "smkm_bendahara_session",
+  "smkm_portal_active_session_v1",
   "smkm_last_global_backup"
 ]);
 

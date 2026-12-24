@@ -34,6 +34,10 @@
       </div>
 
       <div class="flex flex-wrap items-center gap-2 shrink-0">
+        <button type="button" onclick="openUserManagerModal()" id="btnPortalUsers" class="hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-bold transition" title="Kelola Akun, Password & Hak Akses Menu per Guru">
+          <i data-lucide="user-cog" class="w-3.5 h-3.5"></i>
+          <span class="hidden lg:inline">Akun Guru</span>
+        </button>
         <button type="button" onclick="openCloudSyncModal()" id="btnPortalCloud" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-2xs transition" title="Hubungkan & Sinkronkan Semua Aplikasi SKeMSA ke Cloud Supabase">
           <i data-lucide="cloud" class="w-3.5 h-3.5"></i>
           <span class="hidden md:inline">Cloud Supabase</span>
@@ -58,6 +62,10 @@
           <strong id="portalTaLabel" class="font-mono-num text-slate-900">2026/2027</strong>
           <button type="button" onclick="promptEditPortalTA()" class="ml-1 text-[10px] text-indigo-600 hover:underline font-bold" title="Ubah Tahun Ajaran untuk Semua Aplikasi">Ubah</button>
         </div>
+        <button type="button" onclick="handlePortalLogout()" id="btnPortalLogout" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold transition" title="Keluar / Ganti Akun Guru">
+          <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+          <span id="portalActiveUserLabel" class="hidden xl:inline max-w-[90px] truncate">Keluar</span>
+        </button>
       </div>
     </div>
   </header>
@@ -76,7 +84,8 @@
         </div>
         <div class="relative w-full md:w-72">
           <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-          <input type="text" id="portalSearch" oninput="filterPortalApps()" placeholder="Cari aplikasi (SPMB, SPP, TU...)" class="w-full pl-9 pr-3.5 py-2.5 rounded-xl bg-white/10 border border-white/15 text-xs text-white placeholder-slate-400 focus:bg-white/15 focus:outline-none focus:ring-2 focus:ring-indigo-400">
+          <input type="search" id="portalSearch" name="portal_app_filter_no_autofill" readonly onfocus="this.removeAttribute('readonly')" autocomplete="off" autocapitalize="off" spellcheck="false" oninput="portalSearchText = this.value; filterPortalApps();" placeholder="Cari aplikasi (SPMB, SPP, TU...)" class="w-full pl-9 pr-8 py-2.5 rounded-xl bg-white/10 border border-white/15 text-xs text-white placeholder-slate-400 focus:bg-white/15 focus:outline-none focus:ring-2 focus:ring-indigo-400">
+          <button type="button" onclick="portalSearchText=''; const el=document.getElementById('portalSearch'); if(el){el.value='';} filterPortalApps();" title="Bersihkan pencarian" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white text-xs font-bold px-1">&times;</button>
         </div>
       </div>
 
@@ -169,7 +178,14 @@
           <p>Klik ganda file <code>BACKUP_PROGRAM_SKEMSA.bat</code> di folder utama <code>scratch</code> untuk membungkus seluruh folder program menjadi arsip <code>.zip</code> bertanggal di folder <code>Backups/</code>. Salin file ZIP tersebut ke Flashdisk &amp; Google Drive sekolah.</p>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1">
+          <a href="./MANUAL_OPERASIONAL_ONLINE_SKEMSA.md" target="_blank" class="flex items-center justify-between p-3 rounded-2xl border border-indigo-200 bg-indigo-50/50 hover:border-indigo-400 transition">
+            <div>
+              <div class="font-bold text-indigo-900">MANUAL ONLINE &amp; TROUBLESHOOT</div>
+              <div class="text-[10.5px] text-indigo-700">SOP update, GitHub, Supabase, Netlify</div>
+            </div>
+            <i data-lucide="external-link" class="w-4 h-4 text-indigo-600 shrink-0"></i>
+          </a>
           <a href="./DOKUMENTASI_SKEMSA.md" target="_blank" class="flex items-center justify-between p-3 rounded-2xl border border-slate-200 hover:border-indigo-400 hover:bg-slate-50 transition">
             <div>
               <div class="font-bold text-slate-900">DOKUMENTASI_SKEMSA.md</div>
@@ -212,15 +228,15 @@
       <div class="space-y-3 text-xs">
         <div>
           <label class="block text-[11px] font-bold text-slate-600 mb-1">Supabase Project URL</label>
-          <input type="url" id="cloudSupabaseUrl" placeholder="https://xxxxxxxxxxxx.supabase.co" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-mono-num">
+          <input type="url" id="cloudSupabaseUrl" autocomplete="off" placeholder="https://xxxxxxxxxxxx.supabase.co" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-mono-num">
         </div>
         <div>
-          <label class="block text-[11px] font-bold text-slate-600 mb-1">Supabase Anon Public Key</label>
-          <input type="password" id="cloudSupabaseKey" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6..." class="w-full px-3 py-2 rounded-xl border border-slate-300 font-mono-num">
+          <label class="block text-[11px] font-bold text-slate-600 mb-1">Supabase Publishable / Anon Public Key</label>
+          <input type="text" id="cloudSupabaseKey" autocomplete="off" spellcheck="false" placeholder="sb_publishable_... atau eyJhbGci..." class="w-full px-3 py-2 rounded-xl border border-slate-300 font-mono-num">
         </div>
         <div>
           <label class="block text-[11px] font-bold text-slate-600 mb-1">Nama Guru / Operator Perangkat Ini</label>
-          <input type="text" id="cloudOperatorName" placeholder="Contoh: Ronny Irvano, S.Kom." class="w-full px-3 py-2 rounded-xl border border-slate-300">
+          <input type="text" id="cloudOperatorName" autocomplete="off" placeholder="Contoh: Ronny Irvano, S.Kom." class="w-full px-3 py-2 rounded-xl border border-slate-300">
         </div>
         <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
           <div class="flex items-center justify-between gap-2">
@@ -254,53 +270,105 @@
     </div>
   </div>
 
-  <script src="./skemsa-cloud-sync.js?v=20261224b"></script>
+  <!-- LAYAR LOGIN PORTAL GURU & STAF SKeMSA -->
+  <div id="portalLoginGate" class="hidden fixed inset-0 z-50 bg-slate-900/95 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl shadow-2xl border border-slate-200 max-w-md w-full p-6 sm:p-7 space-y-5">
+      <div class="text-center space-y-2">
+        <div class="w-14 h-14 mx-auto rounded-2xl bg-slate-900 flex items-center justify-center text-white p-2 shadow-sm">
+          <img src="./kesiswaan-app/logo-smk.png" alt="Logo SMK" class="w-full h-full object-contain" onerror="this.style.display='none';">
+        </div>
+        <h2 class="text-lg font-black text-slate-900">Login Portal SKeMSA</h2>
+        <p class="text-xs text-slate-500">SMK Muhammadiyah Denpasar • Masuk sesuai akun Guru / Staf Anda</p>
+      </div>
+
+      <form onsubmit="handlePortalLoginSubmit(event)" class="space-y-3.5">
+        <div>
+          <label class="block text-[11px] font-bold text-slate-600 mb-1">Username</label>
+          <input type="text" id="loginUsername" required autocomplete="off" placeholder="Contoh: admin / guru / bendahara / bk" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-semibold focus:ring-2 focus:ring-indigo-500 outline-none">
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold text-slate-600 mb-1">Password / PIN</label>
+          <input type="password" id="loginPassword" required autocomplete="current-password" placeholder="Masukkan password Anda..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-semibold focus:ring-2 focus:ring-indigo-500 outline-none">
+        </div>
+        <div id="loginErrorMsg" class="hidden p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-xs font-semibold text-rose-700"></div>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold shadow-xs transition">
+          Masuk ke Portal SKeMSA
+        </button>
+      </form>
+
+      <div class="pt-3 border-t border-slate-100 text-[11px] text-slate-500 space-y-1.5">
+        <div class="font-bold text-slate-700">Akses Khusus Siswa (Tanpa Login Portal):</div>
+        <div class="flex flex-wrap gap-2">
+          <a href="./media-ajar-interaktif/index.html" class="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 font-bold hover:bg-indigo-100">Media Ajar &amp; LKPD →</a>
+          <a href="./perpustakaan-app/index.html" class="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-800 font-bold hover:bg-amber-100">Perpustakaan Digital →</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL KELOLA AKUN GURU & HAK AKSES MENU (KHUSUS ADMIN) -->
+  <div id="modalUserManager" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl shadow-xl border border-slate-200 max-w-3xl w-full max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between shrink-0">
+        <div>
+          <h3 class="font-black text-slate-900 text-sm">Kelola Akun Guru, Password &amp; Hak Akses Menu</h3>
+          <p class="text-[11px] text-slate-500">Pilih aplikasi mana saja yang boleh diakses masing-masing guru. Setelah mengubah, klik <strong>Cloud Supabase → Kirim yang Terupdate</strong>.</p>
+        </div>
+        <button type="button" onclick="closeUserManagerModal()" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div id="userManagerBody" class="p-6 overflow-y-auto space-y-5 text-xs"></div>
+    </div>
+  </div>
+
+  <script src="./skemsa-cloud-sync.js?v=20261224c"></script>
+  <script src="./skemsa-portal-auth.js?v=20261224c"></script>
   <script>
     const PORTAL_MODULES = [
       {
         group: 'keuangan',
         groupTitle: 'Penerimaan Murid Baru & Keuangan',
         items: [
-          { title: 'SPMB Utama & Keuangan', desc: 'Pendaftaran siswa baru, kasir 19 pos, buku kas pengeluaran SPMB, perlengkapan, agen & ASEC.', href: './excel-to-web-app/index.html', icon: 'school', color: 'bg-blue-50 text-blue-700 border-blue-200', badge: 'Utama' },
-          { title: 'SPP Bulanan & Piutang', desc: 'Matriks pembayaran SPP 12 bulan (Juli–Juni), pelunasan sisa piutang SPMB, & pengingat WA.', href: './spp-app/index.html', icon: 'calendar-clock', color: 'bg-emerald-50 text-emerald-700 border-emerald-200', badge: 'Keuangan' },
-          { title: 'Tutup Buku & BAST SPMB', desc: 'Berita acara serah terima akhir kas SPMB, daftar piutang, arsip final, & transfer ke SPP.', href: './excel-to-web-app/tutup-buku-spmb.html', icon: 'book-check', color: 'bg-amber-50 text-amber-700 border-amber-200', badge: 'Laporan' },
-          { title: 'RAB Kegiatan SPMB', desc: 'Perhitungan RAB kegiatan Goes to School, Fortasi, dan honor visit guru/siswa.', href: './excel-to-web-app/kegiatan-spmb.html', icon: 'calendar-check', color: 'bg-purple-50 text-purple-700 border-purple-200', badge: 'RAB' }
+          { id: 'spmb', title: 'SPMB Utama & Keuangan', desc: 'Pendaftaran siswa baru, kasir 19 pos, buku kas pengeluaran SPMB, perlengkapan, agen & ASEC.', href: './excel-to-web-app/index.html', icon: 'school', color: 'bg-blue-50 text-blue-700 border-blue-200', badge: 'Utama' },
+          { id: 'spp', title: 'SPP Bulanan & Piutang', desc: 'Matriks pembayaran SPP 12 bulan (Juli–Juni), pelunasan sisa piutang SPMB, & pengingat WA.', href: './spp-app/index.html', icon: 'calendar-clock', color: 'bg-emerald-50 text-emerald-700 border-emerald-200', badge: 'Keuangan' },
+          { id: 'tutup_buku', title: 'Tutup Buku & BAST SPMB', desc: 'Berita acara serah terima akhir kas SPMB, daftar piutang, arsip final, & transfer ke SPP.', href: './excel-to-web-app/tutup-buku-spmb.html', icon: 'book-check', color: 'bg-amber-50 text-amber-700 border-amber-200', badge: 'Laporan' },
+          { id: 'rab_spmb', title: 'RAB Kegiatan SPMB', desc: 'Perhitungan RAB kegiatan Goes to School, Fortasi, dan honor visit guru/siswa.', href: './excel-to-web-app/kegiatan-spmb.html', icon: 'calendar-check', color: 'bg-purple-50 text-purple-700 border-purple-200', badge: 'RAB' }
         ]
       },
       {
         group: 'kesiswaan',
         groupTitle: 'Kesiswaan & Logistik Seragam',
         items: [
-          { title: 'SIM Kesiswaan & Merit System', desc: 'Database pokok siswa, Merit System 1.000 poin standar PPKSP, catatan/upload BK, ekskul, & raport.', href: './kesiswaan-app/index.html', icon: 'shield-check', color: 'bg-rose-50 text-rose-700 border-rose-200', badge: 'Kesiswaan' },
-          { title: 'BK & Konseling SMK (POP BK)', desc: 'Deteksi dini (EWS) poin Kesiswaan, layanan 4 bidang BK, pemetaan karier BMW SMK, & cetak surat panggilan orang tua.', href: './bk-konseling-app/index.html', icon: 'heart-handshake', color: 'bg-pink-50 text-pink-700 border-pink-200', badge: 'Baru' },
-          { title: 'Logistik & Sistem Seragam', desc: 'Stok gudang seragam, nota masuk vendor, matriks ukuran A1–C5, retur, dan tanda terima siswa.', href: './sistem-seragam/index.html', icon: 'shirt', color: 'bg-indigo-50 text-indigo-700 border-indigo-200', badge: 'Logistik' }
+          { id: 'kesiswaan', title: 'SIM Kesiswaan & Merit System', desc: 'Database pokok siswa, Merit System 1.000 poin standar PPKSP, catatan/upload BK, ekskul, & raport.', href: './kesiswaan-app/index.html', icon: 'shield-check', color: 'bg-rose-50 text-rose-700 border-rose-200', badge: 'Kesiswaan' },
+          { id: 'bk', title: 'BK & Konseling SMK (POP BK)', desc: 'Deteksi dini (EWS) poin Kesiswaan, layanan 4 bidang BK, pemetaan karier BMW SMK, & cetak surat panggilan orang tua.', href: './bk-konseling-app/index.html', icon: 'heart-handshake', color: 'bg-pink-50 text-pink-700 border-pink-200', badge: 'Baru' },
+          { id: 'seragam', title: 'Logistik & Sistem Seragam', desc: 'Stok gudang seragam, nota masuk vendor, matriks ukuran A1–C5, retur, dan tanda terima siswa.', href: './sistem-seragam/index.html', icon: 'shirt', color: 'bg-indigo-50 text-indigo-700 border-indigo-200', badge: 'Logistik' }
         ]
       },
       {
         group: 'manajemen',
         groupTitle: 'Tata Usaha, Rapat & Sarana Prasarana',
         items: [
-          { title: 'SIM Tata Usaha (SIM-TU)', desc: 'Administrasi persuratan, agenda masuk/keluar, kepegawaian, dan layanan tata usaha sekolah.', href: './sim-tu-muhammadiyah/index.html', icon: 'folder-kanban', color: 'bg-teal-50 text-teal-700 border-teal-200', badge: 'Tata Usaha' },
-          { title: 'Resume & Notulen Rapat', desc: 'Pencatatan agenda, daftar hadir, keputusan rapat, tindak lanjut, dan cetak notulen resmi.', href: './resume-rapat-app/index.html', icon: 'clipboard-list', color: 'bg-sky-50 text-sky-700 border-sky-200', badge: 'Manajemen' },
-          { title: 'Sarana & Prasarana (Sarpras)', desc: 'Inventaris aset sekolah, kondisi ruang/peralatan praktik, pemeliharaan, dan peminjaman.', href: './sarpras-app/index.html', icon: 'wrench', color: 'bg-orange-50 text-orange-700 border-orange-200', badge: 'Aset' }
+          { id: 'simtu', title: 'SIM Tata Usaha (SIM-TU)', desc: 'Administrasi persuratan, agenda masuk/keluar, kepegawaian, dan layanan tata usaha sekolah.', href: './sim-tu-muhammadiyah/index.html', icon: 'folder-kanban', color: 'bg-teal-50 text-teal-700 border-teal-200', badge: 'Tata Usaha' },
+          { id: 'rapat', title: 'Resume & Notulen Rapat', desc: 'Pencatatan agenda, daftar hadir, keputusan rapat, tindak lanjut, dan cetak notulen resmi.', href: './resume-rapat-app/index.html', icon: 'clipboard-list', color: 'bg-sky-50 text-sky-700 border-sky-200', badge: 'Manajemen' },
+          { id: 'sarpras', title: 'Sarana & Prasarana (Sarpras)', desc: 'Inventaris aset sekolah, kondisi ruang/peralatan praktik, pemeliharaan, dan peminjaman.', href: './sarpras-app/index.html', icon: 'wrench', color: 'bg-orange-50 text-orange-700 border-orange-200', badge: 'Aset' }
         ]
       },
       {
         group: 'akademik',
         groupTitle: 'Akademik, Pengajaran & Sertifikasi',
         items: [
-          { title: 'Buku Guru: Absensi & Nilai', desc: 'Absensi kelas 1 klik, nilai latihan/praktik/ujian konversi otomatis, cetak manual A4, & upload Excel.', href: './buku-guru-app/index.html', icon: 'book-open-check', color: 'bg-teal-50 text-teal-700 border-teal-200', badge: 'Utama' },
-          { title: 'Media Ajar & LKPD Interaktif', desc: 'Video interaktif + kuis checkpoint, mini-lab praktik, multi-LKPD AI, & sinkronisasi nilai langsung ke Buku Guru.', href: './media-ajar-interaktif/index.html', icon: 'clapperboard', color: 'bg-indigo-50 text-indigo-700 border-indigo-200', badge: 'Baru' },
-          { title: 'Perpustakaan Digital SKeMSA', desc: 'OPAC katalog buku fisik & E-Book PDF gratis SMK (SIBI), sirkulasi peminjaman, denda otomatis, & sinkron Siswa/Guru.', href: './perpustakaan-app/index.html', icon: 'library', color: 'bg-amber-50 text-amber-700 border-amber-200', badge: 'Baru' },
-          { title: 'E-Rapor SMK', desc: 'Pengelolaan nilai mata pelajaran vokasi, capaian kompetensi, dan pencetakan rapor SMK.', href: './e-rapor-smk/index.html', icon: 'book-open', color: 'bg-indigo-50 text-indigo-700 border-indigo-200', badge: 'Akademik' },
-          { title: 'Guru Ajar SKeMSA', desc: 'Perangkat pembelajaran, jadwal mengajar, modul ajar, dan administrasi guru.', href: './guru-ajar-smk-muhammadiyah/index.html', icon: 'graduation-cap', color: 'bg-emerald-50 text-emerald-700 border-emerald-200', badge: 'Guru' },
-          { title: 'Penilaian AI', desc: 'Asisten evaluasi dan penilaian tugas/rubrik pembelajaran berbasis AI.', href: './penilaian-ai-app/index.html', icon: 'sparkles', color: 'bg-violet-50 text-violet-700 border-violet-200', badge: 'AI' },
-          { title: 'Sertifikat Juara SMK', desc: 'Pembuatan dan pencetakan sertifikat penghargaan lomba dan prestasi siswa.', href: './sertifikat-juara-smk/index.html', icon: 'award', color: 'bg-amber-50 text-amber-700 border-amber-200', badge: 'Sertifikat' }
+          { id: 'buku_guru', title: 'Buku Guru: Absensi & Nilai', desc: 'Absensi kelas 1 klik, nilai latihan/praktik/ujian konversi otomatis, cetak manual A4, & upload Excel.', href: './buku-guru-app/index.html', icon: 'book-open-check', color: 'bg-teal-50 text-teal-700 border-teal-200', badge: 'Utama' },
+          { id: 'media_ajar', title: 'Media Ajar & LKPD Interaktif', desc: 'Video interaktif + kuis checkpoint, mini-lab praktik, multi-LKPD AI, & sinkronisasi nilai langsung ke Buku Guru.', href: './media-ajar-interaktif/index.html', icon: 'clapperboard', color: 'bg-indigo-50 text-indigo-700 border-indigo-200', badge: 'Baru' },
+          { id: 'perpustakaan', title: 'Perpustakaan Digital SKeMSA', desc: 'OPAC katalog buku fisik & E-Book PDF gratis SMK (SIBI), sirkulasi peminjaman, denda otomatis, & sinkron Siswa/Guru.', href: './perpustakaan-app/index.html', icon: 'library', color: 'bg-amber-50 text-amber-700 border-amber-200', badge: 'Baru' },
+          { id: 'erapor', title: 'E-Rapor SMK', desc: 'Pengelolaan nilai mata pelajaran vokasi, capaian kompetensi, dan pencetakan rapor SMK.', href: './e-rapor-smk/index.html', icon: 'book-open', color: 'bg-indigo-50 text-indigo-700 border-indigo-200', badge: 'Akademik' },
+          { id: 'guru_ajar', title: 'Guru Ajar SKeMSA', desc: 'Perangkat pembelajaran, jadwal mengajar, modul ajar, dan administrasi guru.', href: './guru-ajar-smk-muhammadiyah/index.html', icon: 'graduation-cap', color: 'bg-emerald-50 text-emerald-700 border-emerald-200', badge: 'Guru' },
+          { id: 'penilaian_ai', title: 'Penilaian AI', desc: 'Asisten evaluasi dan penilaian tugas/rubrik pembelajaran berbasis AI.', href: './penilaian-ai-app/index.html', icon: 'sparkles', color: 'bg-violet-50 text-violet-700 border-violet-200', badge: 'AI' },
+          { id: 'sertifikat', title: 'Sertifikat Juara SMK', desc: 'Pembuatan dan pencetakan sertifikat penghargaan lomba dan prestasi siswa.', href: './sertifikat-juara-smk/index.html', icon: 'award', color: 'bg-amber-50 text-amber-700 border-amber-200', badge: 'Sertifikat' }
         ]
       }
     ];
 
     let activeCategory = 'all';
+    let portalSearchText = '';
 
     function setPortalCategory(cat) {
       activeCategory = cat;
@@ -314,12 +382,16 @@
     }
 
     function filterPortalApps() {
-      const q = (document.getElementById('portalSearch')?.value || '').trim().toLowerCase();
+      const q = String(portalSearchText || '').trim().toLowerCase();
+      const currentUser = window.SkemsaAuth ? window.SkemsaAuth.getSession() : null;
       const container = document.getElementById('portalAppsContainer');
       const html = PORTAL_MODULES
         .filter(g => activeCategory === 'all' || g.group === activeCategory)
         .map(g => {
-          const matched = g.items.filter(it => !q || it.title.toLowerCase().includes(q) || it.desc.toLowerCase().includes(q) || it.badge.toLowerCase().includes(q));
+          const matched = g.items.filter(it => {
+            if (currentUser && window.SkemsaAuth && !window.SkemsaAuth.canAccessApp(currentUser, it.id)) return false;
+            return !q || it.title.toLowerCase().includes(q) || it.desc.toLowerCase().includes(q) || it.badge.toLowerCase().includes(q);
+          });
           if (matched.length === 0) return '';
           return `
             <section class="space-y-3">
@@ -353,7 +425,7 @@
           `;
         }).join('');
 
-      container.innerHTML = html || '<div class="py-12 text-center text-slate-400 text-sm">Tidak ada aplikasi yang cocok dengan pencarian.</div>';
+      container.innerHTML = html || '<div class="py-12 text-center space-y-2"><div class="text-slate-400 text-sm">Tidak ada aplikasi yang cocok dengan pencarian.</div><button type="button" onclick="portalSearchText=\'\'; const s=document.getElementById(\'portalSearch\'); if(s) s.value=\'\'; setPortalCategory(\'all\');" class="px-4 py-1.5 rounded-xl bg-indigo-600 text-white text-xs font-bold">Tampilkan Semua Aplikasi</button></div>';
       if (typeof lucide !== 'undefined') lucide.createIcons();
     }
 
@@ -614,11 +686,169 @@
       }
     }
 
-    window.addEventListener('storage', () => { loadPortalLiveStats(); updateLastBackupUI(); });
+    // --- AUTH & KELOLA AKUN GURU ---
+    function applyPortalAuthUI() {
+      const user = window.SkemsaAuth ? window.SkemsaAuth.getSession() : null;
+      const gate = document.getElementById('portalLoginGate');
+      const btnUsers = document.getElementById('btnPortalUsers');
+      const userLbl = document.getElementById('portalActiveUserLabel');
+      if (!user) {
+        gate?.classList.remove('hidden');
+        btnUsers?.classList.add('hidden');
+      } else {
+        gate?.classList.add('hidden');
+        if (btnUsers) btnUsers.classList.toggle('hidden', !user.isAdmin);
+        if (userLbl) userLbl.textContent = user.username;
+      }
+      filterPortalApps();
+    }
+
+    function handlePortalLoginSubmit(e) {
+      e.preventDefault();
+      const u = document.getElementById('loginUsername')?.value || '';
+      const p = document.getElementById('loginPassword')?.value || '';
+      const err = document.getElementById('loginErrorMsg');
+      const user = window.SkemsaAuth.login(u, p);
+      if (!user) {
+        if (err) {
+          err.textContent = 'Username atau Password salah. Hubungi Admin SKeMSA jika lupa.';
+          err.classList.remove('hidden');
+        }
+        return;
+      }
+      if (err) err.classList.add('hidden');
+      e.target.reset();
+      applyPortalAuthUI();
+    }
+
+    function handlePortalLogout() {
+      if (!confirm('Keluar dari akun saat ini?')) return;
+      window.SkemsaAuth.logout();
+      applyPortalAuthUI();
+    }
+
+    function openUserManagerModal() {
+      renderUserManagerBody();
+      document.getElementById('modalUserManager')?.classList.remove('hidden');
+      if (typeof lucide !== 'undefined') lucide.createIcons();
+    }
+
+    function closeUserManagerModal() {
+      document.getElementById('modalUserManager')?.classList.add('hidden');
+    }
+
+    function renderUserManagerBody(editUserId = null) {
+      const box = document.getElementById('userManagerBody');
+      if (!box) return;
+      const users = window.SkemsaAuth.getUsers();
+      const editU = editUserId ? users.find(u => u.id === editUserId) : null;
+      const allItems = PORTAL_MODULES.flatMap(g => g.items);
+
+      box.innerHTML = `
+        <form onsubmit="handleSavePortalUser(event)" class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+          <div class="font-extrabold text-slate-900">${editU ? 'Edit Akun: ' + editU.nama : 'Tambah Akun Guru / Staf Baru'}</div>
+          <input type="hidden" name="id" value="${editU ? editU.id : ''}">
+          <div class="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
+            <div>
+              <label class="block text-[10px] font-bold text-slate-600 mb-1">Username *</label>
+              <input name="username" required value="${editU ? editU.username : ''}" ${editU && editU.username === 'admin' ? 'readonly' : ''} placeholder="misal: pak_ronny" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 bg-white text-xs font-mono-num">
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold text-slate-600 mb-1">Password / PIN *</label>
+              <input name="password" required value="${editU ? editU.password : ''}" placeholder="misal: guru2026" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 bg-white text-xs font-mono-num">
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold text-slate-600 mb-1">Nama Lengkap *</label>
+              <input name="nama" required value="${editU ? editU.nama : ''}" placeholder="Nama Guru / Staf" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 bg-white text-xs">
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold text-slate-600 mb-1">Jabatan / Peran</label>
+              <input name="jabatan" value="${editU ? editU.jabatan : 'Guru Mapel'}" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 bg-white text-xs">
+            </div>
+          </div>
+
+          <div class="space-y-1.5">
+            <div class="text-[10px] font-bold uppercase text-slate-500">Centang Menu Aplikasi yang Boleh Diakses:</div>
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-1.5">
+              ${allItems.map(it => {
+                const checked = editU ? (editU.isAdmin || (editU.allowedApps || []).includes(it.id)) : ['buku_guru', 'media_ajar', 'perpustakaan'].includes(it.id);
+                return `
+                  <label class="flex items-center gap-2 p-2 rounded-xl bg-white border border-slate-200 cursor-pointer hover:border-indigo-400">
+                    <input type="checkbox" name="allowedApps" value="${it.id}" ${checked ? 'checked' : ''} class="accent-indigo-600">
+                    <span class="truncate font-semibold text-slate-700">${it.title}</span>
+                  </label>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between pt-2">
+            <label class="inline-flex items-center gap-2 font-bold text-slate-700 cursor-pointer">
+              <input type="checkbox" name="isAdmin" ${editU?.isAdmin ? 'checked' : ''} class="accent-rose-600">
+              <span>Jadikan Admin Penuh (Bisa kelola akun &amp; lihat semua menu)</span>
+            </label>
+            <div class="flex gap-2">
+              ${editU ? `<button type="button" onclick="renderUserManagerBody(null)" class="px-3 py-1.5 rounded-xl bg-slate-200 text-slate-700 font-bold">Batal</button>` : ''}
+              <button type="submit" class="px-4 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold">Simpan Akun</button>
+            </div>
+          </div>
+        </form>
+
+        <div class="space-y-2">
+          <div class="font-extrabold text-slate-900">Daftar Akun Aktif (${users.length})</div>
+          <div class="divide-y divide-slate-100 border border-slate-200 rounded-2xl overflow-hidden">
+            ${users.map(u => `
+              <div class="p-3 bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div>
+                  <div class="font-bold text-slate-900">${u.nama} <span class="font-mono-num text-indigo-600">(@${u.username})</span> ${u.isAdmin ? '<span class="px-1.5 py-0.5 rounded bg-rose-100 text-rose-700 text-[9px] font-extrabold">ADMIN</span>' : ''}</div>
+                  <div class="text-[11px] text-slate-500">${u.jabatan} • Password: <code class="bg-slate-100 px-1 rounded">${u.password}</code> • Akses: <strong>${u.isAdmin ? 'Semua Menu' : (u.allowedApps || []).length + ' Aplikasi'}</strong></div>
+                </div>
+                <div class="flex gap-1.5 shrink-0">
+                  <button type="button" onclick="renderUserManagerBody('${u.id}')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold">Edit</button>
+                  ${u.username !== 'admin' ? `<button type="button" onclick="handleDeletePortalUser('${u.id}')" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold">Hapus</button>` : ''}
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function handleSavePortalUser(e) {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const allowedApps = fd.getAll('allowedApps');
+      window.SkemsaAuth.upsertUser({
+        id: String(fd.get('id') || '').trim() || undefined,
+        username: String(fd.get('username') || '').trim(),
+        password: String(fd.get('password') || '').trim(),
+        nama: String(fd.get('nama') || '').trim(),
+        jabatan: String(fd.get('jabatan') || 'Guru Mapel').trim(),
+        isAdmin: fd.get('isAdmin') === 'on',
+        allowedApps
+      });
+      renderUserManagerBody(null);
+      applyPortalAuthUI();
+      alert('Akun guru berhasil disimpan! Jangan lupa klik Cloud Supabase → Kirim yang Terupdate agar akun ini aktif di semua laptop/HP.');
+    }
+
+    function handleDeletePortalUser(id) {
+      if (!confirm('Hapus akun guru ini?')) return;
+      try {
+        window.SkemsaAuth.deleteUser(id);
+        renderUserManagerBody(null);
+      } catch (err) {
+        alert(err.message);
+      }
+    }
+
+    window.addEventListener('storage', () => { loadPortalLiveStats(); updateLastBackupUI(); applyPortalAuthUI(); });
     window.addEventListener('DOMContentLoaded', () => {
+      const searchEl = document.getElementById('portalSearch');
+      if (searchEl) searchEl.value = '';
       loadPortalLiveStats();
       updateLastBackupUI();
-      filterPortalApps();
+      applyPortalAuthUI();
     });
   </script>
 </body>
