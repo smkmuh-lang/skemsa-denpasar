@@ -256,6 +256,35 @@
                     <i class="fa-solid fa-folder-tree w-5 text-center text-amber-400"></i> Klasifikasi Arsip & Laporan
                 </span>
             </button>
+
+            <div class="pt-3 pb-1">
+                <p class="px-3 text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Standar TU &amp; Kearsipan</p>
+            </div>
+
+            <button onclick="switchTab('template-surat')" id="nav-template-surat" class="nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition-all">
+                <span class="flex items-center gap-3">
+                    <i class="fa-solid fa-file-signature w-5 text-center text-emerald-400"></i> Template Surat Resmi
+                </span>
+                <span class="px-1.5 py-0.5 text-[10px] font-bold rounded bg-emerald-500/20 text-emerald-300">8</span>
+            </button>
+
+            <button onclick="switchTab('serah-terima')" id="nav-serah-terima" class="nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition-all">
+                <span class="flex items-center gap-3">
+                    <i class="fa-solid fa-file-circle-check w-5 text-center text-sky-400"></i> Serah Terima Raport/Dok
+                </span>
+            </button>
+
+            <button onclick="switchTab('arsip-guru-sk')" id="nav-arsip-guru-sk" class="nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition-all">
+                <span class="flex items-center gap-3">
+                    <i class="fa-solid fa-id-card-clip w-5 text-center text-amber-400"></i> Arsip Guru &amp; SK
+                </span>
+            </button>
+
+            <button onclick="switchTab('arsip-sekolah')" id="nav-arsip-sekolah" class="nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition-all">
+                <span class="flex items-center gap-3">
+                    <i class="fa-solid fa-box-archive w-5 text-center text-rose-400"></i> Arsip Vital &amp; Legalitas
+                </span>
+            </button>
             <div class="pt-3 mt-3 border-t border-slate-800"><a href="../index.html" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold text-slate-200 bg-slate-800/80 hover:bg-slate-700 transition"><i class="fa-solid fa-table-cells-large w-4 text-center text-emerald-400"></i><span>&larr; Portal SKeMSA</span></a></div>
         </nav>
 
@@ -843,6 +872,11 @@
                 </div>
             </section>
 
+            <!-- 4 MODUL BARU STANDAR TU & KEARSIPAN -->
+            <section id="tab-template-surat" class="tab-content hidden"></section>
+            <section id="tab-serah-terima" class="tab-content hidden"></section>
+            <section id="tab-arsip-guru-sk" class="tab-content hidden"></section>
+            <section id="tab-arsip-sekolah" class="tab-content hidden"></section>
         </main>
     </div>
 
@@ -1805,7 +1839,11 @@
                 'surat-keluar': 'Buku Agenda Surat Keluar & Generator Nomor Baku',
                 'papan-informasi': 'Papan Pengumuman & Informasi Digital Sekolah',
                 'layanan-tu': 'Layanan Administrasi, Siswa & Legalisir Ijazah',
-                'referensi-kode': 'Kode Klasifikasi Arsip & Laporan Rekapitulasi'
+                'referensi-kode': 'Kode Klasifikasi Arsip & Laporan Rekapitulasi',
+                'template-surat': 'Pustaka Template Surat Resmi TU SMK',
+                'serah-terima': 'Berita Acara & Bukti Penyerahan Dokumen / Raport',
+                'arsip-guru-sk': 'Arsip Kepegawaian Guru & Surat Keputusan (SK)',
+                'arsip-sekolah': 'Arsip Vital Sekolah, Legalitas & Dokumen Lainnya'
             };
             document.getElementById('pageTitle').textContent = titles[tabId] || 'Sistem Tata Usaha';
 
@@ -2586,5 +2624,6 @@
 
         window.onload = initApp;
     </script>
+    <script src="./sim-tu-extra.js?v=20261224"></script>
 </body>
 </html>
