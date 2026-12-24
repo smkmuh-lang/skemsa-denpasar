@@ -67,7 +67,18 @@ window.SkemsaAuth = {
   getUsers() {
     try {
       const saved = JSON.parse(localStorage.getItem(PORTAL_USERS_KEY) || "null");
-      if (Array.isArray(saved) && saved.length > 0) return saved;
+      if (Array.isArray(saved) && saved.length > 0) {
+        let repaired = false;
+        const clean = saved.map((u, i) => {
+          if (!u.id) {
+            repaired = true;
+            return { ...u, id: `usr-fix-${i}-${Date.now().toString(36)}` };
+          }
+          return u;
+        });
+        if (repaired) this.saveUsers(clean);
+        return clean;
+      }
     } catch (_) {}
     localStorage.setItem(PORTAL_USERS_KEY, JSON.stringify(DEFAULT_PORTAL_USERS));
     return JSON.parse(JSON.stringify(DEFAULT_PORTAL_USERS));
@@ -108,13 +119,19 @@ window.SkemsaAuth = {
 
   upsertUser(userObj) {
     const users = this.getUsers();
-    const idx = users.findIndex((u) => u.id === userObj.id || u.username.toLowerCase() === userObj.username.toLowerCase());
+    const cleanId = String(userObj.id || "").trim();
+    const cleanUsername = String(userObj.username || "").trim().toLowerCase();
+    const idx = users.findIndex((u) =>
+      (cleanId && u.id === cleanId) ||
+      (cleanUsername && String(u.username || "").trim().toLowerCase() === cleanUsername)
+    );
     if (idx >= 0) {
-      users[idx] = { ...users[idx], ...userObj };
+      users[idx] = { ...users[idx], ...userObj, id: users[idx].id };
     } else {
+      const { id: _ignored, ...rest } = userObj;
       users.push({
-        id: "usr-" + Date.now(),
-        ...userObj
+        ...rest,
+        id: "usr-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6)
       });
     }
     this.saveUsers(users);
