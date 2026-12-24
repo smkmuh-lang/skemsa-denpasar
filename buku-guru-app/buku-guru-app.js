@@ -3,6 +3,29 @@
 // =========================================================================
 
 const BG_STORAGE_KEY = 'smkm_buku_guru_state_v1';
+let bgAdminSelectedKey = null; // Khusus Admin untuk melihat data guru lain
+
+function getPortalActiveUser() {
+  try {
+    const sess = JSON.parse(sessionStorage.getItem('smkm_portal_active_session_v1') || localStorage.getItem('smkm_portal_active_session_v1') || 'null');
+    if (!sess || !sess.username) return null;
+    const users = JSON.parse(localStorage.getItem('smkm_portal_users_v1') || '[]');
+    const found = Array.isArray(users) ? users.find(u => String(u.username || '').toLowerCase() === String(sess.username).toLowerCase()) : null;
+    return found || { username: sess.username, nama: sess.username, isAdmin: sess.username.toLowerCase() === 'admin' };
+  } catch (_) {
+    return null;
+  }
+}
+
+function getActiveBgStorageKey() {
+  const user = getPortalActiveUser();
+  if (user && user.isAdmin && bgAdminSelectedKey) return bgAdminSelectedKey;
+  if (user && !user.isAdmin && user.username) {
+    const clean = String(user.username).toLowerCase().replace(/[^a-z0-9_]+/g, '_');
+    return `smkm_buku_guru_user_${clean}`;
+  }
+  return BG_STORAGE_KEY;
+}
 
 let bgState = {
   activeAssignmentId: null,
@@ -25,8 +48,31 @@ let bgState = {
 };
 
 function loadBgState() {
+  const activeKey = getActiveBgStorageKey();
+  const user = getPortalActiveUser();
+  // Reset ke default bersih sebelum memuat key aktif
+  bgState = {
+    activeAssignmentId: 'ASG-1',
+    assignments: [
+      {
+        id: 'ASG-1',
+        guru: user ? user.nama : 'Guru Mapel Produktif',
+        mapel: 'Dasar-Dasar Kejuruan',
+        kelas: 'XA',
+        prodi: 'ALL',
+        customStudentNis: null,
+        jadwal: 'Senin, 07.30 - 09.45',
+        weights: { latihan: 15, praktik: 50, ulangan: 15, uts: 0, uas: 20, kktp: 75 }
+      }
+    ],
+    studentsByKelas: {},
+    absensi: {},
+    nilai: {},
+    perangkat: {}
+  };
+
   try {
-    const raw = localStorage.getItem(BG_STORAGE_KEY);
+    const raw = localStorage.getItem(activeKey);
     if (raw) {
       const parsed = JSON.parse(raw);
       if (parsed && Array.isArray(parsed.assignments) && parsed.assignments.length > 0) {
@@ -51,10 +97,95 @@ function loadBgState() {
   if (flatCheck.length === 0 || !flatCheck[0].kelas) {
     syncStudentsFromKesiswaan(true);
   }
+  updateBgCloudUserUI();
 }
 
 function saveBgState() {
-  try { localStorage.setItem(BG_STORAGE_KEY, JSON.stringify(bgState)); } catch (e) {}
+  try { localStorage.setItem(getActiveBgStorageKey(), JSON.stringify(bgState)); } catch (e) {}
+}
+
+function updateBgCloudUserUI() {
+  const badge = document.getElementById('bgActiveUserBadge');
+  const adminWrap = document.getElementById('bgAdminTeacherSelectWrap');
+  const adminSel = document.getElementById('bgAdminTeacherSelect');
+  const user = getPortalActiveUser();
+  const activeKey = getActiveBgStorageKey();
+
+  if (badge) {
+    if (user) {
+      badge.textContent = user.isAdmin
+        ? `Admin (${activeKey === BG_STORAGE_KEY ? 'Data Utama' : activeKey.replace('smkm_buku_guru_user_', '@')})`
+        : `Anti-Timpa: @${user.username}`;
+    } else {
+      badge.textContent = 'Mode Lokal (Default)';
+    }
+  }
+
+  if (adminWrap && adminSel && user && user.isAdmin) {
+    adminWrap.classList.remove('hidden');
+    const keys = [BG_STORAGE_KEY];
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && k.startsWith('smkm_buku_guru_user_') && !keys.includes(k)) keys.push(k);
+    }
+    adminSel.innerHTML = keys.map(k => {
+      const label = k === BG_STORAGE_KEY ? 'Data Utama (Admin)' : 'Guru: @' + k.replace('smkm_buku_guru_user_', '');
+      return `<option value="${k}" ${k === activeKey ? 'selected' : ''}>${label}</option>`;
+    }).join('');
+  } else if (adminWrap) {
+    adminWrap.classList.add('hidden');
+  }
+}
+
+function onAdminSwitchTeacherBucket(key) {
+  bgAdminSelectedKey = key === BG_STORAGE_KEY ? null : key;
+  loadBgState();
+  if (typeof renderAll === 'function') renderAll();
+  else location.reload();
+}
+
+async function pushMyBukuGuruToCloud() {
+  if (!window.SkemsaCloud || !window.SkemsaCloud.isConfigured()) {
+    alert('Supabase belum dihubungkan. Buka Portal Utama SKeMSA -> klik Cloud Supabase terlebih dahulu.');
+    return;
+  }
+  const key = getActiveBgStorageKey();
+  saveBgState();
+  const val = localStorage.getItem(key) || JSON.stringify(bgState);
+  try {
+    await window.SkemsaCloud.pushSingleKey(key, val);
+    alert(`✅ Data Buku Guru (${key === BG_STORAGE_KEY ? 'Utama' : key.replace('smkm_buku_guru_user_', '@')}) berhasil dikirim ke Supabase tanpa menimpa data guru lain!`);
+  } catch (e) {
+    alert('❌ Gagal kirim ke Supabase: ' + e.message);
+  }
+}
+
+async function pullMyBukuGuruFromCloud() {
+  if (!window.SkemsaCloud || !window.SkemsaCloud.isConfigured()) {
+    alert('Supabase belum dihubungkan. Buka Portal Utama SKeMSA -> klik Cloud Supabase terlebih dahulu.');
+    return;
+  }
+  const user = getPortalActiveUser();
+  try {
+    if (user && user.isAdmin) {
+      const res = await window.SkemsaCloud.pullFromCloud({ moduleId: 'buku_guru' });
+      loadBgState();
+      if (typeof renderAll === 'function') renderAll();
+      alert(`✅ Admin: Berhasil menarik ${res.count} paket data Buku Guru dari Supabase! Gunakan dropdown di sidebar untuk melihat data tiap guru.`);
+    } else {
+      const key = getActiveBgStorageKey();
+      const val = await window.SkemsaCloud.pullSingleKey(key);
+      if (!val) {
+        alert('Belum ada data tersimpan di Supabase untuk akun Anda. Silakan input lalu klik Simpan Cloud.');
+        return;
+      }
+      loadBgState();
+      if (typeof renderAll === 'function') renderAll();
+      alert('✅ Data Buku Guru Anda berhasil ditarik dari Supabase!');
+    }
+  } catch (e) {
+    alert('❌ Gagal tarik dari Supabase: ' + e.message);
+  }
 }
 
 function getGlobalTA() {

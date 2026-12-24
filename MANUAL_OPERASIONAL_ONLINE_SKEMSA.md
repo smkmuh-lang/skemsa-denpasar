@@ -76,7 +76,8 @@ Karena website sudah online, Portal Utama dilengkapi **Layar Login** dan **Penga
 2. **Pagi / Sebelum Mulai Input:**
    - Klik **Cloud Supabase** → klik **Tarik dari Cloud** untuk mengambil data terbaru dari staf/guru lain.
 3. **Selesai Input / Sore Hari:**
-   - Klik **Cloud Supabase** → pilih **Target Modul yang baru dikerjakan** (misal *Buku Guru*, *BK & Konseling*, atau *SPMB*) → klik tombol hijau **Kirim yang Terupdate**.
+   - **Khusus Buku Guru (Mode Anti-Timpa Per-Akun):** Cukup klik tombol **Simpan (Cloud)** langsung di kiri bawah sidebar Buku Guru! Setiap akun guru memiliki ruang penyimpanan terpisah (`smkm_buku_guru_user_<username>`), sehingga **20 guru input nilai bersamaan tidak akan pernah saling menimpa**. Admin dapat melihat data seluruh guru lewat dropdown di sidebar kiri bawah Buku Guru setelah klik **Tarik**.
+   - **Untuk modul lain (SPMB, SPP, BK, Kesiswaan, Perpus):** Kembali ke Portal Utama → klik **Cloud Supabase** → pilih **Target Modul yang baru dikerjakan** → klik tombol hijau **Kirim yang Terupdate**.
 
 ---
 

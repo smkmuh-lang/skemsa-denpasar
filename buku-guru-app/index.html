@@ -102,7 +102,22 @@
       </div>
     </nav>
 
-    <div class="p-3 border-t border-slate-100 bg-slate-50/70 shrink-0">
+    <div class="p-3 border-t border-slate-100 bg-slate-50/70 shrink-0 space-y-2">
+      <div class="px-2.5 py-1.5 rounded-xl bg-indigo-50/90 border border-indigo-200/80 text-[10.5px] font-bold text-indigo-800 flex items-center gap-1.5">
+        <i data-lucide="shield-check" class="w-3.5 h-3.5 shrink-0 text-indigo-600"></i>
+        <span id="bgActiveUserBadge" class="truncate">Mode Anti-Timpa</span>
+      </div>
+      <div id="bgAdminTeacherSelectWrap" class="hidden">
+        <select id="bgAdminTeacherSelect" onchange="onAdminSwitchTeacherBucket(this.value)" class="w-full px-2.5 py-1.5 rounded-xl border border-slate-300 bg-white text-[11px] font-bold text-slate-700" title="Admin: Lihat data Buku Guru milik guru lain"></select>
+      </div>
+      <div class="grid grid-cols-2 gap-1.5">
+        <button type="button" onclick="pullMyBukuGuruFromCloud()" class="px-2 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-[11px] font-bold transition flex items-center justify-center gap-1" title="Tarik data Buku Guru Anda dari Supabase">
+          <i data-lucide="cloud-download" class="w-3.5 h-3.5"></i> <span>Tarik</span>
+        </button>
+        <button type="button" onclick="pushMyBukuGuruToCloud()" class="px-2 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-[11px] font-bold transition flex items-center justify-center gap-1" title="Simpan data Buku Guru Anda ke Supabase (Anti-Timpa)">
+          <i data-lucide="cloud-upload" class="w-3.5 h-3.5"></i> <span>Simpan</span>
+        </button>
+      </div>
       <button type="button" onclick="syncStudentsFromKesiswaan()" class="w-full px-3 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-bold shadow-xs transition flex items-center justify-center gap-1.5" title="Tarik daftar siswa aktif per kelas dari SIM Kesiswaan">
         <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> <span>Tarik Siswa Kesiswaan</span>
       </button>
@@ -601,6 +616,7 @@
   <div id="printSheetArea" class="hidden p-4 bg-white text-slate-900"></div>
 
   <script src="../kesiswaan-app/kesiswaan-data.js"></script>
-  <script src="buku-guru-app.js"></script>
+  <script src="../skemsa-cloud-sync.js?v=20261224d"></script>
+  <script src="buku-guru-app.js?v=20261224d"></script>
 </body>
 </html>

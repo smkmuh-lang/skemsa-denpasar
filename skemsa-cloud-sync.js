@@ -249,6 +249,42 @@ window.SkemsaCloud = {
     };
   },
 
+  // Sinkronisasi 1 kunci spesifik (dipakai Buku Guru Per-Akun agar 100% anti-timpa)
+  async pushSingleKey(storageKey, storageValue) {
+    const cfg = this.getConfig();
+    if (!storageKey) throw new Error("Kunci penyimpanan tidak valid.");
+    await this._fetch("/rest/v1/skemsa_cloud_store", {
+      method: "POST",
+      body: JSON.stringify([{
+        storage_key: storageKey,
+        storage_value: String(storageValue ?? ""),
+        updated_by: cfg.operatorName,
+        updated_at: new Date().toISOString()
+      }])
+    });
+    const hashes = loadSavedHashes();
+    hashes[storageKey] = quickHash(String(storageValue ?? ""));
+    saveHashes(hashes);
+    return true;
+  },
+
+  async pullSingleKey(storageKey) {
+    if (!storageKey) throw new Error("Kunci penyimpanan tidak valid.");
+    const rows = await this._fetch(`/rest/v1/skemsa_cloud_store?storage_key=eq.${encodeURIComponent(storageKey)}&select=storage_key,storage_value,updated_at`, {
+      method: "GET"
+    });
+    if (!Array.isArray(rows) || rows.length === 0) return null;
+    const val = rows[0].storage_value;
+    if (typeof val === "string") {
+      localStorage.setItem(storageKey, val);
+      const hashes = loadSavedHashes();
+      hashes[storageKey] = quickHash(val);
+      saveHashes(hashes);
+      return val;
+    }
+    return null;
+  },
+
   // Alias kompatibilitas
   async pushAllToCloud() { return this.pushToCloud({ moduleId: "all", onlyChanged: false }); },
   async pullAllFromCloud() { return this.pullFromCloud({ moduleId: "all" }); }
