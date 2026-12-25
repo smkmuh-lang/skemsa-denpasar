@@ -18,7 +18,7 @@ const DEFAULT_CONFIG = {
   supabaseUrl: "",
   supabaseAnonKey: "",
   geminiApiKey: "",
-  geminiModel: "gemini-2.5-flash",
+  geminiModel: "gemini-3.8-flash",
   guruPin: "1234",
   namaGuru: "Guru Pengampu Mapel",
   tahunAjaran: "2026/2027"

@@ -15,7 +15,7 @@ window.LkpdGenerator = {
     const sharedModel = (localStorage.getItem("penilaian_ai_gemini_model") || "").trim();
     return {
       apiKey: (storeCfg.geminiApiKey || sharedKey || "").trim(),
-      model: (storeCfg.geminiModel || sharedModel || "gemini-2.5-flash").trim()
+      model: (storeCfg.geminiModel || sharedModel || "gemini-3.8-flash").trim()
     };
   },
 
@@ -37,7 +37,7 @@ window.LkpdGenerator = {
   async callGeminiJSON({ prompt, apiKeyOverride = null, modelOverride = null }) {
     const cfg = this.getGeminiConfig();
     const apiKey = (apiKeyOverride || cfg.apiKey || "").trim();
-    const model = (modelOverride || cfg.model || "gemini-2.5-flash").trim();
+    const model = (modelOverride || cfg.model || "gemini-3.8-flash").trim();
     if (!apiKey) throw new Error("Gemini API Key belum diatur.");
 
     const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;

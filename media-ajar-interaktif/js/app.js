@@ -1713,11 +1713,15 @@ const App = {
               <input id="cfgGeminiApiKey" type="password" value="${this.esc(geminiCfg.apiKey)}" placeholder="AIzaSy..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-mono-num">
             </div>
             <div>
-              <label class="block text-[11px] font-bold text-slate-600 mb-1">Model Gemini</label>
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">Model Gemini (3.5 ke atas)</label>
               <select id="cfgGeminiModel" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-mono-num">
                 <option value="${this.esc(geminiCfg.model)}" selected>${this.esc(geminiCfg.model)}</option>
-                <option value="gemini-2.5-flash">gemini-2.5-flash</option>
-                <option value="gemini-2.0-flash">gemini-2.0-flash</option>
+                <option value="gemini-3.8-flash">gemini-3.8-flash (Rekomendasi — Cepat &amp; Akurat)</option>
+                <option value="gemini-3.5-flash">gemini-3.5-flash</option>
+                <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (Super Cepat &amp; Hemat)</option>
+                <option value="gemini-4-argon">gemini-4-argon (Penalaran Tinggi HOTS)</option>
+                <option value="gemini-4-carbon">gemini-4-carbon (Flagship Kompleks)</option>
+                <option value="gemini-2.5-flash">gemini-2.5-flash (Fallback)</option>
               </select>
             </div>
           </div>
@@ -1784,7 +1788,7 @@ const App = {
 
   saveGeminiConfig() {
     const key = (document.getElementById("cfgGeminiApiKey")?.value || "").trim();
-    const model = (document.getElementById("cfgGeminiModel")?.value || "gemini-2.5-flash").trim();
+    const model = (document.getElementById("cfgGeminiModel")?.value || "gemini-3.8-flash").trim();
     window.MediaStore.state.config.geminiApiKey = key;
     window.MediaStore.state.config.geminiModel = model;
     window.MediaStore.saveLocal();
@@ -1814,7 +1818,7 @@ const App = {
 
   async testGeminiConn() {
     const key = (document.getElementById("cfgGeminiApiKey")?.value || "").trim();
-    const model = (document.getElementById("cfgGeminiModel")?.value || "gemini-2.5-flash").trim();
+    const model = (document.getElementById("cfgGeminiModel")?.value || "gemini-3.8-flash").trim();
     const box = document.getElementById("geminiTestStatus");
     if (!box) return;
     box.className = "text-xs p-2.5 rounded-xl bg-slate-100 text-slate-700";
