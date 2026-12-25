@@ -38,9 +38,10 @@
           <p class="text-[11px] text-slate-500 truncate">Reservasi • Front Office EDC QR • Speaking Lab • Back Office Night Audit</p>
         </div>
       </div>
-      <div class="flex items-center gap-2">
+      <div class="flex flex-wrap items-center gap-2">
         <a href="HANDOUT_MODUL_PERHOTELAN.html" target="_blank" class="px-3 py-1.5 rounded-xl bg-amber-50 border border-amber-200 hover:bg-amber-100 text-amber-800 text-xs font-bold">📘 Handout &amp; Modul</a>
-        <button onclick="resetDemoPms()" class="px-3 py-1.5 rounded-xl border border-slate-200 hover:bg-slate-100 text-slate-600 text-xs font-bold">Reset Latihan</button>
+        <button onclick="resetCleanPms()" title="Kosongkan semua transaksi & set seluruh kamar menjadi VC" class="px-3 py-1.5 rounded-xl bg-rose-50 border border-rose-200 hover:bg-rose-100 text-rose-700 text-xs font-bold">🧹 Reset Bersih</button>
+        <button onclick="resetDemoPms()" title="Isi data contoh simulasi untuk latihan kelas" class="px-3 py-1.5 rounded-xl bg-teal-50 border border-teal-200 hover:bg-teal-100 text-teal-800 text-xs font-bold">🧪 Data Dummy</button>
         <a href="../siswa/index.html" class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold">&larr; Lab Siswa</a>
       </div>
     </div>
@@ -236,6 +237,7 @@
       }
     }
     function resetStateDefaults() {
+      const keepScripts = Array.isArray(pmsState.customScripts) ? pmsState.customScripts : [];
       pmsState = {
         rooms: JSON.parse(JSON.stringify(DEFAULT_ROOMS)),
         reservations: JSON.parse(JSON.stringify(DEFAULT_RESERVATIONS)),
@@ -245,16 +247,40 @@
           { id: 'PAY-2', tanggal: todayISO(), kodeBooking: 'SKM-2026-002', tamu: 'Sarah Wijaya (Traveloka OTA)', metode: 'Deposit OTA', amount: 1000000 }
         ],
         expenses: JSON.parse(JSON.stringify(DEFAULT_EXPENSES)),
-        customScripts: []
+        customScripts: keepScripts,
+        extra: null
       };
       savePms();
     }
     function savePms() { localStorage.setItem(PMS_KEY, JSON.stringify(pmsState)); }
+    function resetCleanPms() {
+      if (!confirm('RESET BERSIH (KOSONG)?\n\nSemua reservasi, transaksi kas, biaya, F&B/Laundry, Lost & Found, Work Order, dan BEO akan dikosongkan, serta semua 18 kamar diubah menjadi VC (Siap Jual).\n(Teks Speaking Lab custom Anda tetap aman!)')) return;
+      const keepScripts = Array.isArray(pmsState.customScripts) ? pmsState.customScripts : [];
+      pmsState = {
+        rooms: JSON.parse(JSON.stringify(DEFAULT_ROOMS)).map(r => ({ ...r, status: 'VC' })),
+        reservations: [],
+        cards: JSON.parse(JSON.stringify(DEFAULT_CARDS)),
+        payments: [],
+        expenses: [],
+        customScripts: keepScripts,
+        extra: {
+          fnbOrders: [],
+          laundryOrders: [],
+          hkInspections: [],
+          lostFound: [],
+          workOrders: [],
+          beoEvents: []
+        }
+      };
+      savePms();
+      renderPms();
+      toast('Hotel PMS berhasil di-Reset Bersih! Semua 18 kamar siap jual (VC).', 'success');
+    }
     function resetDemoPms() {
-      if (!confirm('Reset seluruh data simulasi Hotel PMS (kamar, kartu dummy, keuangan) ke awal?')) return;
+      if (!confirm('Isi ulang DATA DUMMY LATIHAN?\n\nAplikasi akan diisi contoh tamu reservasi, tamu in-house, kamar VD/OOO, transaksi keuangan, Lost & Found, Work Order, dan BEO untuk bahan praktik siswa.')) return;
       resetStateDefaults();
       renderPms();
-      toast('Simulasi Hotel PMS di-reset ke awal.');
+      toast('Data Dummy Latihan berhasil dimuat! Siap untuk praktik kelas.', 'success');
     }
 
     function switchPmsTab(tab) {

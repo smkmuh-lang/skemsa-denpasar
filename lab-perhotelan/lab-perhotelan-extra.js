@@ -171,7 +171,7 @@
 
   // State lokal modul tambahan (disimpan di dalam pmsState.extra agar ikut tersimpan di localStorage)
   function ensureExtraState() {
-    if (!window.pmsState) return;
+    if (typeof pmsState === 'undefined') return { fnbOrders: [], laundryOrders: [], hkInspections: [], lostFound: [], workOrders: [], beoEvents: [] };
     if (!pmsState.extra) {
       pmsState.extra = {
         fnbOrders: [],
