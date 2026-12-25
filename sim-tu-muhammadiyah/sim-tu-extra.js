@@ -239,6 +239,7 @@ window.SimTuExtra = {
       kepsek: kop.kepsek || cfg.kepsekName || "DM. Edy Suprayitno, S.Pd., Gr.",
       nbmKepsek: cleanNbm,
       logoData: kop.logoData || cfg.customLogoData || "",
+      logoSize: kop.logoSize || "auto",
       ttdKepsekData: kop.ttdKepsekData || ""
     };
   },
@@ -353,9 +354,22 @@ window.SimTuExtra = {
 
   kopSuratHtml() {
     const sch = this.getSchoolInfo();
+    // Hitung jumlah baris teks kop aktif agar ukuran logo otomatis sejajar tinggi teks
+    const activeLines = [sch.majelis, sch.pimpinan, sch.nama, sch.subjudul, sch.alamat].filter(Boolean).length;
+    let logoH = 84;
+    if (sch.logoSize && sch.logoSize !== "auto") {
+      logoH = parseInt(sch.logoSize, 10) || 92;
+    } else {
+      if (activeLines <= 2) logoH = 68;
+      else if (activeLines === 3) logoH = 82;
+      else if (activeLines === 4) logoH = 96;
+      else logoH = 108;
+    }
+    const colW = logoH + 16;
+
     const logoMarkup = sch.logoData
-      ? `<img src="${sch.logoData}" alt="Logo Sekolah" style="width:68px;height:68px;object-fit:contain;">`
-      : `<svg viewBox="0 0 100 100" style="width:66px;height:66px;">
+      ? `<img src="${sch.logoData}" alt="Logo Sekolah" style="height:${logoH}px; width:auto; max-width:${logoH + 14}px; object-fit:contain; display:block; margin:0 auto;">`
+      : `<svg viewBox="0 0 100 100" style="width:${logoH}px; height:${logoH}px; display:block; margin:0 auto;">
           <circle cx="50" cy="50" r="46" fill="#047857" stroke="#fbbf24" stroke-width="2"/>
           <g stroke="#fbbf24" stroke-width="2.5" stroke-linecap="round">
             <line x1="50" y1="6" x2="50" y2="18"/><line x1="72" y1="12" x2="66" y2="22.4"/>
@@ -373,13 +387,13 @@ window.SimTuExtra = {
     return `
       <table style="width:100%; border-collapse:collapse; border-bottom: 3.5px double #0f172a; margin-bottom: 18px;">
         <tr>
-          <td style="width:82px; vertical-align:middle; padding-bottom:10px; text-align:center;">${logoMarkup}</td>
-          <td style="vertical-align:middle; text-align:center; padding-bottom:10px; padding-right:16px;">
-            <div style="font-size: 10.5pt; font-weight: 700; text-transform: uppercase; letter-spacing: 0.4px;">${this.esc(sch.majelis)}</div>
-            <div style="font-size: 10pt; font-weight: 700; text-transform: uppercase;">${this.esc(sch.pimpinan)}</div>
-            <div style="font-size: 16pt; font-weight: 900; text-transform: uppercase; margin: 2px 0;">${this.esc(sch.nama)}</div>
+          <td style="width:${colW}px; vertical-align:middle; padding-bottom:10px; text-align:center;">${logoMarkup}</td>
+          <td style="vertical-align:middle; text-align:center; padding-bottom:10px; padding-left:8px; padding-right:10px; line-height:1.3;">
+            ${sch.majelis ? `<div style="font-size: 10.5pt; font-weight: 700; text-transform: uppercase; letter-spacing: 0.4px;">${this.esc(sch.majelis)}</div>` : ""}
+            ${sch.pimpinan ? `<div style="font-size: 10pt; font-weight: 700; text-transform: uppercase;">${this.esc(sch.pimpinan)}</div>` : ""}
+            <div style="font-size: 16.5pt; font-weight: 900; text-transform: uppercase; margin: 2px 0;">${this.esc(sch.nama)}</div>
             ${sch.subjudul ? `<div style="font-size: 9.5pt; font-weight: 600; color: #1e293b;">${this.esc(sch.subjudul)}</div>` : ""}
-            <div style="font-size: 9pt; color: #334155; margin-top: 2px;">${this.esc(sch.alamat)}</div>
+            ${sch.alamat ? `<div style="font-size: 9pt; color: #334155; margin-top: 2px;">${this.esc(sch.alamat)}</div>` : ""}
           </td>
         </tr>
       </table>
@@ -414,7 +428,8 @@ window.SimTuExtra = {
       alamat: String(fd.get("alamat") || "").trim(),
       kota: String(fd.get("kota") || "Denpasar").trim(),
       kepsek: String(fd.get("kepsek") || "").trim(),
-      nbmKepsek: String(fd.get("nbmKepsek") || "").trim()
+      nbmKepsek: String(fd.get("nbmKepsek") || "").trim(),
+      logoSize: String(fd.get("logoSize") || "auto")
     };
     this.save();
 
@@ -578,6 +593,12 @@ window.SimTuExtra = {
               <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
                 <div class="font-bold text-[11px] text-slate-700">Logo Kop Surat</div>
                 <input type="file" accept="image/*" onchange="SimTuExtra.uploadKopImage(this,'logoData')" class="w-full text-[10px]">
+                <select name="logoSize" class="w-full px-2 py-1 rounded-lg border border-slate-300 bg-white text-[10px] font-semibold">
+                  <option value="auto" ${sch.logoSize === "auto" ? "selected" : ""}>Ukuran: Auto Sejajar Teks</option>
+                  <option value="82" ${sch.logoSize === "82" ? "selected" : ""}>Sedang (82px / 3 Baris)</option>
+                  <option value="96" ${sch.logoSize === "96" ? "selected" : ""}>Besar (96px / 4 Baris)</option>
+                  <option value="112" ${sch.logoSize === "112" ? "selected" : ""}>Ekstra (112px / 5 Baris)</option>
+                </select>
                 ${sch.logoData ? `<button type="button" onclick="SimTuExtra.clearKopImage('logoData')" class="text-[10px] text-rose-600 font-bold hover:underline">Hapus Logo Custom</button>` : `<div class="text-[10px] text-slate-400">Default: Logo Muhammadiyah</div>`}
               </div>
               <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
