@@ -615,6 +615,33 @@
     </div>
   </div>
 
+  <!-- MODAL PRATINJAU & CETAK LABEL STIKER QR ASET -->
+  <div id="modalPreviewLabelQr" class="no-print fixed inset-0 bg-slate-950/75 backdrop-blur-xs z-50 hidden flex items-start sm:items-center justify-center p-2 sm:p-4">
+    <div class="bg-slate-100 rounded-2xl max-w-4xl w-full max-h-[94vh] flex flex-col shadow-2xl border border-slate-300 overflow-hidden">
+      <div class="px-4 sm:px-6 py-3 bg-slate-900 text-white flex flex-wrap items-center justify-between gap-2 flex-shrink-0">
+        <div>
+          <div class="text-sm font-bold flex items-center gap-2">🏷️ Pratinjau Label Stiker QR Aset (Bisa Langsung Dites Scan HP!)</div>
+          <div class="text-[11px] text-slate-300">Arahkan kamera HP ke QR di layar untuk mengetes sebelum dicetak ke kertas stiker A4.</div>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <select id="qrLabelModeSelect" onchange="rerenderLabelQrPreview()" class="px-2.5 py-1.5 rounded-lg bg-slate-800 border border-slate-600 text-xs font-bold text-amber-300">
+            <option value="text">Isi QR: Info Teks Aset (Offline &amp; Instan)</option>
+            <option value="url">Isi QR: Link Web Online (Netlify)</option>
+          </select>
+          <button type="button" onclick="executePrintAssetLabels()" class="px-4 py-1.5 bg-teal-600 hover:bg-teal-500 text-white text-xs font-extrabold rounded-lg transition shadow">
+            🖨️ Cetak / Simpan PDF (A4)
+          </button>
+          <button type="button" onclick="closeModal('modalPreviewLabelQr')" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold rounded-lg">
+            ✕ Tutup
+          </button>
+        </div>
+      </div>
+      <div class="flex-1 overflow-y-auto p-4 sm:p-6 bg-slate-200/80">
+        <div id="labelQrPreviewGrid" class="max-w-[760px] mx-auto bg-white p-5 sm:p-6 rounded-xl shadow-lg grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+      </div>
+    </div>
+  </div>
+
   <!-- MODAL 6: BUAT PURCHASE ORDER (PO) SARPRAS -->
   <div id="modalAddPo" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-md w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-slate-200 p-6 space-y-4">
@@ -1007,6 +1034,46 @@
       openModal('modalFotoAset');
     }
 
+    let pendingLabelItems = [];
+
+    function generateQrPngDataUrl(text) {
+      if (typeof QRCode === 'undefined') return '';
+      const host = document.createElement('div');
+      host.style.position = 'fixed';
+      host.style.left = '-9999px';
+      host.style.top = '-9999px';
+      document.body.appendChild(host);
+      try {
+        new QRCode(host, {
+          text: String(text || ''),
+          width: 200,
+          height: 200,
+          colorDark: '#000000',
+          colorLight: '#ffffff',
+          correctLevel: QRCode.CorrectLevel.L
+        });
+        const canvas = host.querySelector('canvas');
+        if (canvas) return canvas.toDataURL('image/png');
+        const img = host.querySelector('img');
+        if (img && img.src) return img.src;
+      } catch (_) {} finally {
+        host.remove();
+      }
+      return '';
+    }
+
+    function buildAssetQrPayload(a, mode) {
+      if (mode === 'url') {
+        const base = (location.protocol === 'http:' || location.protocol === 'https:')
+          ? (location.origin + location.pathname)
+          : 'https://skemsa-denpasar.netlify.app/sarpras-app/index.html';
+        return `${base}?aset=${encodeURIComponent(a.kode || '')}`;
+      }
+      const namaRingkas = String(a.nama || '').slice(0, 36);
+      const ruangRingkas = String(a.ruangan || '-').slice(0, 24);
+      return `KODE: ${a.kode}\nBARANG: ${namaRingkas}\nRUANG: ${ruangRingkas}\nTHN: ${a.tahun || '-'} (${a.kondisi || 'Baik'})\nSMK Muh Denpasar`;
+    }
+
     function printSingleAssetLabel(kode) {
       const a = inventarisAsetList.find(x => x.kode === kode);
       if (!a) return;
@@ -1019,6 +1086,40 @@
     }
 
     function printAssetLabels(items) {
+      pendingLabelItems = items;
+      rerenderLabelQrPreview();
+      openModal('modalPreviewLabelQr');
+    }
+
+    function rerenderLabelQrPreview() {
+      const grid = document.getElementById('labelQrPreviewGrid');
+      if (!grid) return;
+      const mode = document.getElementById('qrLabelModeSelect')?.value || 'text';
+      grid.innerHTML = pendingLabelItems.map(a => {
+        const payload = buildAssetQrPayload(a, mode);
+        const qrPng = generateQrPngDataUrl(payload);
+        return `
+          <div class="border-2 border-dashed border-slate-900 rounded-lg overflow-hidden bg-white">
+            <div class="bg-teal-700 text-white text-[10px] font-extrabold text-center py-1 px-2 tracking-wide">INVENTARIS SMK MUHAMMADIYAH DENPASAR</div>
+            <div class="p-3 flex items-center gap-3">
+              <div class="bg-white p-1.5 border border-slate-200 rounded shrink-0">
+                ${qrPng ? `<img src="${qrPng}" alt="QR ${a.kode}" style="width:92px;height:92px;image-rendering:pixelated;display:block;">` : '<div class="w-[92px] h-[92px] flex items-center justify-center text-[10px] text-rose-600">QR Gagal</div>'}
+              </div>
+              <div class="min-w-0 flex-1 space-y-0.5">
+                <div class="font-mono font-black text-teal-800 text-xs break-all">${String(a.kode || '').replace(/</g, '&lt;')}</div>
+                <div class="font-extrabold text-slate-900 text-xs leading-snug">${String(a.nama || '').replace(/</g, '&lt;')}</div>
+                <div class="text-[11px] text-slate-600">Lokasi: <strong>${String(a.ruangan || '-').replace(/</g, '&lt;')}</strong></div>
+                <div class="text-[10px] text-slate-500">Thn: ${a.tahun || '-'} • ${String(a.sumber || '-').replace(/</g, '&lt;')} • Qty: ${a.qty || 1}</div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function executePrintAssetLabels() {
+      if (!pendingLabelItems.length) return;
+      const mode = document.getElementById('qrLabelModeSelect')?.value || 'text';
       let iframe = document.getElementById('sarprasLabelPrintFrame');
       if (iframe) iframe.remove();
       iframe = document.createElement('iframe');
@@ -1029,20 +1130,24 @@
       iframe.style.border = '0';
       document.body.appendChild(iframe);
 
-      const cardsHtml = items.map((a, idx) => `
-        <div class="sticker">
-          <div class="st-head">INVENTARIS SMK MUHAMMADIYAH DENPASAR</div>
-          <div class="st-body">
-            <div class="st-qr" id="qr_${idx}"></div>
-            <div class="st-info">
-              <div class="st-code">${String(a.kode || '').replace(/</g, '&lt;')}</div>
-              <div class="st-name">${String(a.nama || '').replace(/</g, '&lt;')}</div>
-              <div class="st-meta">Lokasi: <strong>${String(a.ruangan || '-').replace(/</g, '&lt;')}</strong></div>
-              <div class="st-meta">Thn: ${a.tahun || '-'} • ${String(a.sumber || '-').replace(/</g, '&lt;')} • Qty: ${a.qty || 1}</div>
+      const cardsHtml = pendingLabelItems.map(a => {
+        const payload = buildAssetQrPayload(a, mode);
+        const qrPng = generateQrPngDataUrl(payload);
+        return `
+          <div class="sticker">
+            <div class="st-head">INVENTARIS SMK MUHAMMADIYAH DENPASAR</div>
+            <div class="st-body">
+              <div class="st-qr"><img src="${qrPng}" alt="QR"></div>
+              <div class="st-info">
+                <div class="st-code">${String(a.kode || '').replace(/</g, '&lt;')}</div>
+                <div class="st-name">${String(a.nama || '').replace(/</g, '&lt;')}</div>
+                <div class="st-meta">Lokasi: <strong>${String(a.ruangan || '-').replace(/</g, '&lt;')}</strong></div>
+                <div class="st-meta">Thn: ${a.tahun || '-'} • ${String(a.sumber || '-').replace(/</g, '&lt;')} • Qty: ${a.qty || 1}</div>
+              </div>
             </div>
           </div>
-        </div>
-      `).join('');
+        `;
+      }).join('');
 
       const idoc = iframe.contentWindow.document;
       idoc.open();
@@ -1054,8 +1159,8 @@
   <style>
     @page { size: A4 portrait; margin: 10mm; }
     * { box-sizing: border-box; font-family: 'Segoe UI', Arial, sans-serif; }
-    body { margin: 0; padding: 0; color: #0f172a; }
-    .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8mm; }
+    body { margin: 0; padding: 0; color: #0f172a; background: #fff; }
+    .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7mm; }
     .sticker {
       border: 1.5px dashed #0f172a;
       border-radius: 6px;
@@ -1081,20 +1186,25 @@
       padding: 8px 10px;
     }
     .st-qr {
-      width: 68px;
-      height: 68px;
+      background: #ffffff;
+      padding: 5px;
+      border: 1px solid #e2e8f0;
+      border-radius: 4px;
       flex-shrink: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+    }
+    .st-qr img {
+      width: 24mm;
+      height: 24mm;
+      display: block;
+      image-rendering: pixelated;
     }
     .st-info { flex: 1; min-width: 0; }
     .st-code {
       font-family: 'Consolas', 'Courier New', monospace;
-      font-size: 11pt;
+      font-size: 10.5pt;
       font-weight: 900;
       color: #0f766e;
-      margin-bottom: 2px;
+      margin-bottom: 3px;
       word-break: break-all;
     }
     .st-name {
@@ -1116,23 +1226,10 @@
 </html>`);
       idoc.close();
 
-      // Generate QR code untuk tiap stiker menggunakan library QRCode dari parent window
-      items.forEach((a, idx) => {
-        const el = idoc.getElementById('qr_' + idx);
-        if (el && typeof QRCode !== 'undefined') {
-          new QRCode(el, {
-            text: `${a.kode} | ${a.nama} | ${a.ruangan} (${a.tahun})`,
-            width: 66,
-            height: 66,
-            correctLevel: QRCode.CorrectLevel.M
-          });
-        }
-      });
-
       setTimeout(() => {
         iframe.contentWindow.focus();
         iframe.contentWindow.print();
-      }, 300);
+      }, 260);
     }
 
     function openModalAddAset() {
@@ -1481,6 +1578,19 @@
       renderPurchaseTable();
       renderPoDocumentPreview();
       lucide.createIcons();
+
+      // Deep-link hasil scan QR (?aset=KODE)
+      const asetParam = new URLSearchParams(window.location.search).get('aset');
+      if (asetParam) {
+        switchTab('sarpras-inventaris');
+        const searchEl = document.getElementById('searchAsetInput');
+        if (searchEl) {
+          searchEl.value = asetParam;
+          renderInventarisTable();
+        }
+        const found = inventarisAsetList.find(x => (x.kode || '').toLowerCase() === asetParam.toLowerCase());
+        if (found) openModalEditAset(found.kode);
+      }
     });
   </script>
 </body>
