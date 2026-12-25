@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Lab &amp; Learning Hub | SMK Muhammadiyah Denpasar</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    body { font-family: 'Plus Jakarta Sans', sans-serif; }
+    .font-mono-num { font-family: 'JetBrains Mono', monospace; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col antialiased">
+
+  <!-- Header Khusus Siswa -->
+  <header class="bg-white/95 backdrop-blur-md border-b border-slate-200/80 sticky top-0 z-20">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-2xl bg-slate-900 flex items-center justify-center text-white p-1.5 shrink-0">
+          <img src="../kesiswaan-app/logo-smk.png" alt="Logo SKeMSA" class="w-full h-full object-contain" onerror="this.style.display='none';">
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <h1 class="font-black text-slate-900 text-sm sm:text-base tracking-tight truncate">SKeMSA STUDENT LAB HUB</h1>
+            <span class="hidden sm:inline-flex px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">Portal Siswa</span>
+          </div>
+          <p class="text-[11px] text-slate-500 truncate">SMK Muhammadiyah Denpasar • DKV • Perhotelan • Kuliner</p>
+        </div>
+      </div>
+      <div id="liveClock" class="text-xs font-mono-num font-bold text-slate-500 bg-slate-100 px-3 py-1.5 rounded-xl border border-slate-200"></div>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 py-8 w-full flex-1 space-y-8">
+    <!-- Hero -->
+    <section class="rounded-3xl bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 text-white p-6 sm:p-8 shadow-sm">
+      <div class="space-y-2 max-w-2xl">
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-[11px] font-bold text-amber-300">
+          <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Ruang Belajar &amp; Lab Praktik 3 Program Keahlian
+        </span>
+        <h2 class="text-2xl sm:text-3xl font-black tracking-tight">Selamat Datang di Lab Digital SKeMSA</h2>
+        <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+          Pilih ruang praktik sesuai program keahlianmu atau buka materi pembelajaran dan perpustakaan digital sekolah.
+        </p>
+      </div>
+    </section>
+
+    <!-- 3 LAB PRAKTIK PRODI -->
+    <section class="space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-200 pb-2">
+        <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Lab Praktik Program Keahlian (Vokasi SMK)</h3>
+        <span class="text-[11px] font-mono-num text-slate-400">3 Program Keahlian</span>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+        <!-- DKV -->
+        <a href="../lab-dkv/index.html" class="group bg-white rounded-3xl border border-slate-200 hover:border-rose-400 hover:shadow-lg transition-all overflow-hidden flex flex-col">
+          <div class="h-2.5 bg-gradient-to-r from-rose-500 to-orange-500"></div>
+          <div class="p-6 flex-1 flex flex-col justify-between gap-5">
+            <div class="space-y-3">
+              <div class="flex items-center justify-between">
+                <div class="w-12 h-12 rounded-2xl bg-rose-50 text-rose-600 border border-rose-200 flex items-center justify-center group-hover:scale-105 transition">
+                  <i data-lucide="palette" class="w-6 h-6"></i>
+                </div>
+                <span class="px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-rose-50 text-rose-700 border border-rose-200">Prodi DKV</span>
+              </div>
+              <div>
+                <h4 class="text-base font-extrabold text-slate-900 group-hover:text-rose-700">Lab DKV: Asset Vault &amp; Karya</h4>
+                <p class="text-xs text-slate-500 mt-1.5 leading-relaxed">
+                  Generator folder &amp; penamaan file baku proyek desain, checklist pra-cetak (CMYK/300 DPI), dan pengumpulan karya ke Google Drive.
+                </p>
+              </div>
+            </div>
+            <div class="pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-extrabold text-rose-600">
+              <span>Masuk Lab DKV</span>
+              <i data-lucide="arrow-right" class="w-4 h-4 group-hover:translate-x-1 transition-transform"></i>
+            </div>
+          </div>
+        </a>
+
+        <!-- PERHOTELAN -->
+        <a href="../lab-perhotelan/index.html" class="group bg-white rounded-3xl border border-slate-200 hover:border-teal-400 hover:shadow-lg transition-all overflow-hidden flex flex-col">
+          <div class="h-2.5 bg-gradient-to-r from-teal-500 to-emerald-600"></div>
+          <div class="p-6 flex-1 flex flex-col justify-between gap-5">
+            <div class="space-y-3">
+              <div class="flex items-center justify-between">
+                <div class="w-12 h-12 rounded-2xl bg-teal-50 text-teal-600 border border-teal-200 flex items-center justify-center group-hover:scale-105 transition">
+                  <i data-lucide="hotel" class="w-6 h-6"></i>
+                </div>
+                <span class="px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-teal-50 text-teal-700 border border-teal-200">Prodi Perhotelan</span>
+              </div>
+              <div>
+                <h4 class="text-base font-extrabold text-slate-900 group-hover:text-teal-700">Lab Perhotelan: Hotel PMS Simulator</h4>
+                <p class="text-xs text-slate-500 mt-1.5 leading-relaxed">
+                  Simulasi sistem hotel standar industri (Opera/Cloudbeds): Room Rack, Reservasi, Front Office Check-In/Out, Folio Billing &amp; Housekeeping.
+                </p>
+              </div>
+            </div>
+            <div class="pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-extrabold text-teal-600">
+              <span>Masuk Lab Perhotelan</span>
+              <i data-lucide="arrow-right" class="w-4 h-4 group-hover:translate-x-1 transition-transform"></i>
+            </div>
+          </div>
+        </a>
+
+        <!-- KULINER -->
+        <a href="../lab-kuliner/index.html" class="group bg-white rounded-3xl border border-slate-200 hover:border-amber-400 hover:shadow-lg transition-all overflow-hidden flex flex-col">
+          <div class="h-2.5 bg-gradient-to-r from-amber-500 to-orange-600"></div>
+          <div class="p-6 flex-1 flex flex-col justify-between gap-5">
+            <div class="space-y-3">
+              <div class="flex items-center justify-between">
+                <div class="w-12 h-12 rounded-2xl bg-amber-50 text-amber-600 border border-amber-200 flex items-center justify-center group-hover:scale-105 transition">
+                  <i data-lucide="chef-hat" class="w-6 h-6"></i>
+                </div>
+                <span class="px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-amber-50 text-amber-800 border border-amber-200">Prodi Kuliner</span>
+              </div>
+              <div>
+                <h4 class="text-base font-extrabold text-slate-900 group-hover:text-amber-700">Lab Kuliner: Recipe &amp; Food Costing</h4>
+                <p class="text-xs text-slate-500 mt-1.5 leading-relaxed">
+                  Perencanaan resep sebelum memasak, kalkulator harga bahan per gram/ml, hitung HPP per porsi, harga jual, dan daftar belanja praktik.
+                </p>
+              </div>
+            </div>
+            <div class="pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-extrabold text-amber-700">
+              <span>Masuk Lab Kuliner</span>
+              <i data-lucide="arrow-right" class="w-4 h-4 group-hover:translate-x-1 transition-transform"></i>
+            </div>
+          </div>
+        </a>
+      </div>
+    </section>
+
+    <!-- BELAJAR & LITERASI -->
+    <section class="space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-200 pb-2">
+        <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Pembelajaran Interaktif &amp; Literasi</h3>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <a href="../media-ajar-interaktif/index.html" class="group bg-white rounded-2xl border border-slate-200 hover:border-indigo-400 hover:shadow-md p-5 flex items-center gap-4 transition">
+          <div class="w-12 h-12 rounded-2xl bg-indigo-50 text-indigo-600 border border-indigo-200 flex items-center justify-center shrink-0">
+            <i data-lucide="clapperboard" class="w-6 h-6"></i>
+          </div>
+          <div class="flex-1 min-w-0">
+            <h4 class="font-extrabold text-slate-900 text-sm group-hover:text-indigo-700">Media Ajar &amp; LKPD Interaktif</h4>
+            <p class="text-xs text-slate-500 mt-0.5">Video pembelajaran, kuis checkpoint, mini-lab praktik, dan pengumpulan LKPD digital.</p>
+          </div>
+          <i data-lucide="arrow-right" class="w-4 h-4 text-indigo-600 shrink-0"></i>
+        </a>
+
+        <a href="../perpustakaan-app/index.html" class="group bg-white rounded-2xl border border-slate-200 hover:border-amber-400 hover:shadow-md p-5 flex items-center gap-4 transition">
+          <div class="w-12 h-12 rounded-2xl bg-amber-50 text-amber-600 border border-amber-200 flex items-center justify-center shrink-0">
+            <i data-lucide="library" class="w-6 h-6"></i>
+          </div>
+          <div class="flex-1 min-w-0">
+            <h4 class="font-extrabold text-slate-900 text-sm group-hover:text-amber-700">Perpustakaan Digital SKeMSA</h4>
+            <p class="text-xs text-slate-500 mt-0.5">Cari katalog buku fisik OPAC dan baca E-Book PDF SMK langsung di browser.</p>
+          </div>
+          <i data-lucide="arrow-right" class="w-4 h-4 text-amber-600 shrink-0"></i>
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="bg-white border-t border-slate-200 py-4 text-center text-[11px] text-slate-500">
+    SMK Muhammadiyah Denpasar • SKeMSA Student Lab Hub • Jl. Batanta No. 80, Denpasar
+  </footer>
+
+  <script>
+    function updateClock() {
+      const el = document.getElementById('liveClock');
+      if (el) el.textContent = new Date().toLocaleString('id-ID', { weekday: 'short', day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
+    }
+    updateClock();
+    setInterval(updateClock, 30000);
+    if (window.lucide) lucide.createIcons();
+  </script>
+</body>
+</html>

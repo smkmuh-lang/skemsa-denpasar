@@ -68,9 +68,30 @@
             background: #94a3b8;
         }
 
+        /* Editable inline cues on screen (hilang saat cetak) */
+        .editable-doc {
+            border-radius: 4px;
+            transition: background-color 0.15s, box-shadow 0.15s;
+        }
+        .editable-doc:hover {
+            background-color: #fef9c3;
+            cursor: text;
+        }
+        .editable-doc:focus {
+            outline: none;
+            background-color: #ecfdf5;
+            box-shadow: 0 0 0 2px #10b981;
+        }
+
         /* Print Styling Khusus untuk Dokumen Resmi & Disposisi */
         @media print {
-            body {
+            @page {
+                size: A4 portrait;
+                margin: 10mm 12mm;
+            }
+            html, body {
+                height: auto !important;
+                overflow: visible !important;
                 background: white !important;
                 color: black !important;
             }
@@ -81,13 +102,19 @@
                 visibility: visible;
             }
             #printableArea {
-                position: absolute;
-                left: 0;
-                top: 0;
+                position: fixed !important;
+                left: 0 !important;
+                top: 0 !important;
                 width: 100% !important;
+                max-width: none !important;
                 margin: 0 !important;
-                padding: 10mm 15mm !important;
+                padding: 0 !important;
                 background: white !important;
+                box-shadow: none !important;
+                border-radius: 0 !important;
+            }
+            .editable-doc, .editable-doc:hover, .editable-doc:focus {
+                background: transparent !important;
                 box-shadow: none !important;
             }
             .no-print {
@@ -292,9 +319,6 @@
         <div class="p-3.5 border-t border-slate-800/80 bg-slate-950/60 space-y-2">
             <button onclick="openModalSettings()" class="w-full py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 transition flex items-center justify-center gap-2 border border-slate-700">
                 <i class="fa-solid fa-gear text-amber-400"></i> Pengaturan Identitas Sekolah
-            </button>
-            <button onclick="resetDataMuhammadiyah()" class="w-full py-1.5 px-3 rounded-lg hover:bg-slate-900 text-[11px] text-slate-400 hover:text-slate-300 transition flex items-center justify-center gap-1.5">
-                <i class="fa-solid fa-rotate-left"></i> Reset Data Awal (Demo SMK)
             </button>
         </div>
     </aside>
@@ -536,7 +560,7 @@
                         <i class="fa-solid fa-graduation-cap text-amber-500"></i> Khusus Kaur Kurikulum
                     </button>
                     <button onclick="applyFastFilter('Kesiswaan')" id="filter-btn-Kesiswaan" class="fast-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-slate-700 border border-slate-200 hover:border-emerald-500 flex items-center gap-1.5">
-                        <i class="fa-solid fa-user-graduate text-blue-500"></i> Kesiswaan / OSIS
+                        <i class="fa-solid fa-user-graduate text-blue-500"></i> Kesiswaan / IPM
                     </button>
                     <button onclick="applyFastFilter('Ismuba')" id="filter-btn-Ismuba" class="fast-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-slate-700 border border-slate-200 hover:border-emerald-500 flex items-center gap-1.5">
                         <i class="fa-solid fa-mosque text-emerald-600"></i> Ismuba (Muhammadiyah)
@@ -696,7 +720,7 @@
                         <select id="filterKategoriInfo" onchange="renderPapanInformasi()" class="px-3 py-2 text-xs sm:text-sm border border-slate-200 rounded-xl bg-white">
                             <option value="ALL">Semua Kategori</option>
                             <option value="Kurikulum">Kurikulum & KBM</option>
-                            <option value="Kesiswaan">Kesiswaan & OSIS</option>
+                            <option value="Kesiswaan">Kesiswaan & IPM</option>
                             <option value="Ismuba">Ismuba & Pengajian</option>
                             <option value="Disposisi Kepsek">Disposisi Kepala Sekolah</option>
                             <option value="Umum">Umum / Kepegawaian</option>
@@ -964,7 +988,7 @@
                             <label class="block font-semibold text-slate-800 mb-1">Diteruskan Kepada (Pejabat / Kaur) *</label>
                             <select id="sm_tujuanDisposisi" required class="w-full px-3 py-2 border border-slate-300 rounded-xl bg-white font-bold text-slate-800 focus:ring-2 focus:ring-amber-500">
                                 <option value="Kurikulum">⭐ Kaur Kurikulum (Pengajaran & UKK)</option>
-                                <option value="Kesiswaan">Kaur Kesiswaan (OSIS / IPM / Lomba)</option>
+                                <option value="Kesiswaan">Kaur Kesiswaan (IPM / Lomba)</option>
                                 <option value="Ismuba">Kaur Ismuba (Al-Islam, Kemuhammadiyahan & B. Arab)</option>
                                 <option value="Humas / BKK">Kaur Humas & Hubin / BKK (Mitra Industri)</option>
                                 <option value="Sarpras">Kaur Sarana & Prasarana</option>
@@ -1026,8 +1050,8 @@
                         <i class="fa-solid fa-hashtag"></i>
                     </div>
                     <div>
-                        <h3 class="font-bold text-sm sm:text-base leading-tight">Terbitkan Nomor Surat Keluar Resmi</h3>
-                        <p class="text-[11px] text-slate-300">Format Baku SMK Muhammadiyah</p>
+                        <h3 id="modalSuratKeluarTitle" class="font-bold text-sm sm:text-base leading-tight">Terbitkan Nomor Surat Keluar Resmi</h3>
+                        <p class="text-[11px] text-slate-300">Format Baku SMK Muhammadiyah (Nomor Bisa Diedit Manual)</p>
                     </div>
                 </div>
                 <button onclick="closeModal('modalSuratKeluar')" class="text-slate-400 hover:text-white p-1">
@@ -1036,15 +1060,21 @@
             </div>
 
             <form id="formSuratKeluar" onsubmit="saveSuratKeluar(event)" class="p-5 sm:p-6 space-y-4 text-xs sm:text-sm">
-                <!-- Preview Nomor Otomatis -->
-                <div class="bg-slate-950 text-white p-4 rounded-xl border border-slate-800 flex items-center justify-between">
-                    <div>
-                        <p class="text-[10px] uppercase tracking-wider text-slate-400 font-bold">Nomor Surat Resmi yang Diterbitkan:</p>
-                        <p id="sk_previewNomor" class="font-mono text-base sm:text-lg font-bold text-amber-400 mt-0.5">---</p>
+                <input type="hidden" id="sk_editId">
+                <!-- Nomor Surat Otomatis yang Bisa Diedit Langsung -->
+                <div class="bg-slate-950 text-white p-4 rounded-xl border border-slate-800 space-y-2">
+                    <div class="flex items-center justify-between gap-2">
+                        <label for="sk_nomorSurat" class="text-[10px] uppercase tracking-wider text-slate-300 font-bold">Nomor Surat Resmi (Bisa Diedit Langsung) *</label>
+                        <div class="flex items-center gap-1.5">
+                            <button type="button" onclick="updateNomorKeluarPreview(true)" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-[11px] rounded-lg border border-slate-600 text-emerald-300 transition flex items-center gap-1" title="Generate ulang nomor otomatis">
+                                <i class="fa-solid fa-wand-magic-sparkles"></i> Auto
+                            </button>
+                            <button type="button" onclick="copyGeneratedNumber()" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-[11px] rounded-lg border border-slate-600 text-slate-200 transition flex items-center gap-1">
+                                <i class="fa-regular fa-copy"></i> Salin
+                            </button>
+                        </div>
                     </div>
-                    <button type="button" onclick="copyGeneratedNumber()" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-xs rounded-lg border border-slate-600 text-slate-200 transition flex items-center gap-1.5">
-                        <i class="fa-regular fa-copy"></i> Salin
-                    </button>
+                    <input type="text" id="sk_nomorSurat" required oninput="skNomorManualEdited = true" placeholder="001/KUR/SMK-Muh/Dikdasmen/XII/2026" class="w-full bg-slate-900 text-amber-400 font-mono text-sm sm:text-base font-bold px-3 py-2 rounded-lg border border-slate-700 focus:border-amber-400 focus:outline-none">
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -1102,29 +1132,34 @@
     <!-- =========================================================================
          MODAL 3: CETAK LEMBAR DISPOSISI RESMI STANDAR DIKDASMEN (SIAP PRINT)
          ========================================================================= -->
-    <div id="modalCetakDisposisi" class="fixed inset-0 bg-slate-950/70 backdrop-blur-xs z-50 hidden flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
-        <div class="bg-white rounded-2xl max-w-3xl w-full shadow-2xl border border-slate-300 overflow-hidden my-6">
-            <!-- Header Aksi Modal (No-Print) -->
-            <div class="px-6 py-3.5 bg-slate-900 text-white flex items-center justify-between no-print">
-                <span class="text-sm font-semibold flex items-center gap-2">
-                    <i class="fa-solid fa-print text-amber-400"></i> Pratinjau Lembar Disposisi Kepala Sekolah
-                </span>
+    <div id="modalCetakDisposisi" class="fixed inset-0 bg-slate-950/75 backdrop-blur-xs z-50 hidden flex items-start sm:items-center justify-center p-2 sm:p-4">
+        <div class="bg-slate-100 rounded-2xl max-w-4xl w-full max-h-[94vh] flex flex-col shadow-2xl border border-slate-300 overflow-hidden">
+            <!-- Header Aksi Modal (No-Print, Sticky di Atas) -->
+            <div class="px-4 sm:px-6 py-3 bg-slate-900 text-white flex flex-wrap items-center justify-between gap-2 flex-shrink-0 no-print">
+                <div class="flex flex-col">
+                    <span class="text-sm font-bold flex items-center gap-2">
+                        <i class="fa-solid fa-print text-amber-400"></i> Pratinjau Lembar Disposisi Kepala Sekolah
+                    </span>
+                    <span class="text-[11px] text-slate-300">Tips: Klik langsung teks pada lembar disposisi atau centang instruksi kerja untuk mengedit sebelum dicetak.</span>
+                </div>
                 <div class="flex items-center gap-2">
                     <button onclick="window.print()" class="px-4 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold rounded-lg transition flex items-center gap-1.5 shadow">
                         <i class="fa-solid fa-print"></i> Cetak / Simpan PDF
                     </button>
-                    <button onclick="closeModal('modalCetakDisposisi')" class="text-slate-300 hover:text-white px-2">
-                        <i class="fa-solid fa-xmark text-lg"></i>
+                    <button onclick="closeModal('modalCetakDisposisi')" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 hover:text-white text-xs font-bold rounded-lg transition flex items-center gap-1">
+                        <i class="fa-solid fa-xmark"></i> Tutup
                     </button>
                 </div>
             </div>
 
+            <!-- Area Scroll Kertas A4 agar Tidak Terpotong di Layar Laptop -->
+            <div class="flex-1 overflow-y-auto p-3 sm:p-6 bg-slate-200/80">
             <!-- AREA LEMBAR DISPOSISI RESMI BERSTANDAR DIKDASMEN -->
-            <div id="printableArea" class="p-8 text-slate-900 bg-white">
-                <div class="border-2 border-slate-900 p-6">
+            <div id="printableArea" class="max-w-[760px] mx-auto p-6 sm:p-8 text-slate-900 bg-white shadow-lg rounded-lg">
+                <div class="border-2 border-slate-900 p-5 sm:p-6">
                     
                     <!-- KOP SURAT RESMI MUHAMMADIYAH -->
-                    <div class="flex items-center justify-between border-b-2 border-slate-900 pb-3 mb-4">
+                    <div class="flex items-center justify-between border-b-2 border-slate-900 pb-3 mb-4 gap-2">
                         <!-- Logo Muhammadiyah Kiri -->
                         <div class="w-16 h-16 flex-shrink-0 flex items-center justify-center" id="printLogoContainer">
                             <!-- SVG Resmi Muhammadiyah -->
@@ -1150,15 +1185,15 @@
                             </svg>
                         </div>
 
-                        <!-- Teks Kop -->
-                        <div class="text-center flex-1 px-4">
-                            <p id="printKopMajelis" class="text-xs font-bold uppercase tracking-wider text-slate-800">MAJELIS PENDIDIKAN DASAR MENENGAH DAN PENDIDIKAN NONFORMAL</p>
-                            <p id="printKopPimpinan" class="text-xs font-semibold uppercase text-slate-700">PIMPINAN DAERAH MUHAMMADIYAH</p>
-                            <h1 id="printKopSekolah" class="text-xl font-extrabold uppercase tracking-wide text-slate-900 mt-0.5">SMK MUHAMMADIYAH</h1>
-                            <p id="printKopAlamat" class="text-[11px] text-slate-600 mt-1">Jl. KH. Ahmad Dahlan No. 1 • Telp. (0274) 123456 • Website: www.smkmuh.sch.id</p>
+                        <!-- Teks Kop (Editable) -->
+                        <div class="text-center flex-1 px-2 sm:px-4">
+                            <p id="printKopMajelis" contenteditable="true" class="editable-doc text-xs font-bold uppercase tracking-wider text-slate-800">MAJELIS PENDIDIKAN DASAR MENENGAH DAN PENDIDIKAN NONFORMAL</p>
+                            <p id="printKopPimpinan" contenteditable="true" class="editable-doc text-xs font-semibold uppercase text-slate-700">PIMPINAN DAERAH MUHAMMADIYAH</p>
+                            <h1 id="printKopSekolah" contenteditable="true" class="editable-doc text-lg sm:text-xl font-extrabold uppercase tracking-wide text-slate-900 mt-0.5">SMK MUHAMMADIYAH DENPASAR</h1>
+                            <p id="printKopAlamat" contenteditable="true" class="editable-doc text-[11px] text-slate-600 mt-1">Jl. Batanta No. 80, Denpasar • Website: www.smkmuhdenpasar.sch.id</p>
                         </div>
 
-                        <!-- Simbol Kanan (Tut Wuri / Vokasi) -->
+                        <!-- Simbol Kanan (Vokasi) -->
                         <div class="w-16 h-16 flex-shrink-0 flex items-center justify-center border border-slate-300 rounded-lg p-1 text-center">
                             <div class="text-[9px] font-bold text-slate-600 uppercase">
                                 <i class="fa-solid fa-graduation-cap text-lg text-emerald-700 block mb-0.5"></i>
@@ -1169,84 +1204,86 @@
 
                     <!-- Judul Lembar -->
                     <div class="text-center mb-4">
-                        <h2 class="text-base font-extrabold uppercase tracking-widest underline decoration-2">LEMBAR DISPOSISI KEPALA SEKOLAH</h2>
+                        <h2 contenteditable="true" class="editable-doc inline-block text-base font-extrabold uppercase tracking-widest underline decoration-2">LEMBAR DISPOSISI KEPALA SEKOLAH</h2>
                         <p class="text-[11px] text-slate-600 mt-0.5">Sistem Informasi Manajemen Tata Usaha (SIM-TU)</p>
                     </div>
 
-                    <!-- Identitas Surat Masuk (Tabel Grid) -->
-                    <div class="grid grid-cols-2 gap-4 text-xs border border-slate-900 p-3 mb-4 bg-slate-50/50">
+                    <!-- Identitas Surat Masuk (Tabel Grid Terstruktur & Editable) -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs border border-slate-900 p-3.5 mb-4 bg-slate-50/50">
                         <div class="space-y-1.5">
-                            <p><span class="font-bold inline-block w-28">No. Agenda TU</span>: <span id="print_agenda" class="font-mono font-bold text-slate-900"></span></p>
-                            <p><span class="font-bold inline-block w-28">Tanggal Diterima</span>: <span id="print_tglTerima"></span></p>
-                            <p><span class="font-bold inline-block w-28">Tingkat Keamanan</span>: <span id="print_sifat" class="font-bold"></span></p>
+                            <div class="flex"><span class="font-bold w-28 shrink-0">No. Agenda TU</span><span class="mr-1.5">:</span><span id="print_agenda" contenteditable="true" class="editable-doc font-mono font-bold text-slate-900 flex-1"></span></div>
+                            <div class="flex"><span class="font-bold w-28 shrink-0">Tanggal Diterima</span><span class="mr-1.5">:</span><span id="print_tglTerima" contenteditable="true" class="editable-doc flex-1"></span></div>
+                            <div class="flex"><span class="font-bold w-28 shrink-0">Sifat Surat</span><span class="mr-1.5">:</span><span id="print_sifat" contenteditable="true" class="editable-doc font-bold flex-1"></span></div>
                         </div>
                         <div class="space-y-1.5">
-                            <p><span class="font-bold inline-block w-28">Nomor Surat</span>: <span id="print_noSurat" class="font-bold"></span></p>
-                            <p><span class="font-bold inline-block w-28">Tanggal Surat</span>: <span id="print_tglSurat"></span></p>
-                            <p><span class="font-bold inline-block w-28">Asal Surat / Dinas</span>: <span id="print_pengirim" class="font-semibold"></span></p>
+                            <div class="flex"><span class="font-bold w-28 shrink-0">Nomor Surat</span><span class="mr-1.5">:</span><span id="print_noSurat" contenteditable="true" class="editable-doc font-mono font-bold flex-1"></span></div>
+                            <div class="flex"><span class="font-bold w-28 shrink-0">Tanggal Surat</span><span class="mr-1.5">:</span><span id="print_tglSurat" contenteditable="true" class="editable-doc flex-1"></span></div>
+                            <div class="flex"><span class="font-bold w-28 shrink-0">Asal Surat / Dinas</span><span class="mr-1.5">:</span><span id="print_pengirim" contenteditable="true" class="editable-doc font-semibold flex-1"></span></div>
                         </div>
-                        <div class="col-span-2 pt-2 border-t border-slate-300">
-                            <p><span class="font-bold inline-block w-28">Perihal Dokumen</span>: <span id="print_perihal" class="font-semibold text-slate-900"></span></p>
+                        <div class="sm:col-span-2 pt-2 border-t border-slate-300 flex">
+                            <span class="font-bold w-28 shrink-0">Perihal Dokumen</span><span class="mr-1.5">:</span><span id="print_perihal" contenteditable="true" class="editable-doc font-semibold text-slate-900 flex-1"></span>
                         </div>
                     </div>
 
                     <!-- Kotak Disposisi & Arahan -->
-                    <div class="grid grid-cols-2 gap-4 border border-slate-900 p-3.5 text-xs mb-4">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 border border-slate-900 p-3.5 text-xs mb-4">
                         <!-- Sisi Kiri: Diteruskan Kepada -->
-                        <div class="border-r border-slate-400 pr-3 space-y-3">
+                        <div class="sm:border-r border-slate-400 sm:pr-3 space-y-3">
                             <div>
                                 <p class="font-extrabold uppercase text-slate-900 border-b border-slate-400 pb-1 mb-2">DITERUSKAN KEPADA YTH:</p>
-                                <div id="print_tujuan_box" class="p-2.5 rounded border-2 border-slate-900 bg-slate-100 font-bold text-sm text-slate-900">
+                                <div id="print_tujuan_box" contenteditable="true" class="editable-doc p-2.5 rounded border-2 border-slate-900 bg-slate-100 font-bold text-sm text-slate-900">
                                     <!-- Diisi via JS -->
                                 </div>
                             </div>
 
-                            <!-- Checklist Standar Arahan Kepala Sekolah -->
+                            <!-- Checklist Standar Arahan Kepala Sekolah (Bisa Dicentang Langsung) -->
                             <div>
                                 <p class="font-bold text-[11px] text-slate-800 mb-1.5">PILIHAN INSTRUKSI KERJA:</p>
-                                <div class="grid grid-cols-2 gap-1.5 text-[11px] text-slate-700">
-                                    <label class="flex items-center gap-1.5"><input type="checkbox" checked disabled> Tanggapi / Balas</label>
-                                    <label class="flex items-center gap-1.5"><input type="checkbox" checked disabled> Koordinasikan</label>
-                                    <label class="flex items-center gap-1.5"><input type="checkbox" disabled> Hadiri / Wakili</label>
-                                    <label class="flex items-center gap-1.5"><input type="checkbox" disabled> Buat Surat Tugas</label>
-                                    <label class="flex items-center gap-1.5"><input type="checkbox" disabled> Siapkan SK</label>
-                                    <label class="flex items-center gap-1.5"><input type="checkbox" disabled> Untuk Diketahui</label>
+                                <div class="grid grid-cols-2 gap-1.5 text-[11px] text-slate-800">
+                                    <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" checked class="accent-slate-900"> Tanggapi / Balas</label>
+                                    <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" checked class="accent-slate-900"> Koordinasikan</label>
+                                    <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" class="accent-slate-900"> Hadiri / Wakili</label>
+                                    <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" class="accent-slate-900"> Buat Surat Tugas</label>
+                                    <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" class="accent-slate-900"> Siapkan SK</label>
+                                    <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" class="accent-slate-900"> Untuk Diketahui</label>
+                                    <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" class="accent-slate-900"> Arsipkan</label>
+                                    <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" class="accent-slate-900"> Proses Lebih Lanjut</label>
                                 </div>
                             </div>
                         </div>
 
-                        <!-- Sisi Kanan: Catatan / Arahan Khusus Kepala Sekolah -->
+                        <!-- Sisi Kanan: Catatan / Arahan Khusus Kepala Sekolah (Editable) -->
                         <div class="space-y-2">
                             <p class="font-extrabold uppercase text-slate-900 border-b border-slate-400 pb-1">CATATAN / ARAHAN KEPALA SEKOLAH:</p>
-                            <div class="bg-amber-50/50 p-3 border border-amber-200 rounded min-h-[110px] text-xs leading-relaxed italic text-slate-900" id="print_instruksi">
+                            <div contenteditable="true" class="editable-doc bg-amber-50/50 p-3 border border-amber-200 rounded min-h-[110px] text-xs leading-relaxed text-slate-900" id="print_instruksi">
                                 <!-- Diisi via JS -->
                             </div>
                             <p class="text-[10px] text-slate-500 italic">* Harap segera dilaporkan hasil tindak lanjut kepada Kepala Sekolah setelah selesai.</p>
                         </div>
                     </div>
 
-                    <!-- Tanda Tangan & Legalisasi Pejabat -->
+                    <!-- Tanda Tangan & Legalisasi Pejabat (Editable) -->
                     <div class="grid grid-cols-2 gap-6 text-xs pt-3 mt-4 border-t border-slate-300">
-                        <!-- Kolom Penerima Disposisi (Kaur Kurikulum / Pejabat Terkait) -->
+                        <!-- Kolom Penerima Disposisi -->
                         <div>
                             <p class="text-slate-600">Diterima oleh Pejabat Terkait:</p>
-                            <p id="printJabatanPenerima" class="font-bold text-slate-800">Kaur Kurikulum</p>
+                            <p id="printJabatanPenerima" contenteditable="true" class="editable-doc font-bold text-slate-800">Kaur Kurikulum</p>
                             <div class="h-16 flex items-end">
-                                <p class="text-[10px] text-slate-400">Paraf & Tanggal: ___________________</p>
+                                <p class="text-[10px] text-slate-400">Paraf &amp; Tanggal: ___________________</p>
                             </div>
-                            <p id="printNamaPenerima" class="font-bold underline text-slate-900 mt-2">Hj. Nurul Hidayati, S.Pd., M.Kom.</p>
-                            <p id="printNbmPenerima" class="text-[11px] text-slate-600 font-mono">NBM. 1184729</p>
+                            <p id="printNamaPenerima" contenteditable="true" class="editable-doc font-bold underline text-slate-900 mt-2">Hj. Nurul Hidayati, S.Pd., M.Kom.</p>
+                            <p id="printNbmPenerima" contenteditable="true" class="editable-doc text-[11px] text-slate-600 font-mono">NBM. 1184729</p>
                         </div>
 
                         <!-- Kolom Kepala Sekolah -->
                         <div class="text-right">
-                            <p id="printKotaTanggal" class="text-slate-700">Yogyakarta, 30 Oktober 2026</p>
-                            <p class="font-bold text-slate-900">Kepala SMK Muhammadiyah</p>
+                            <p id="printKotaTanggal" contenteditable="true" class="editable-doc text-slate-700">Denpasar, 30 Oktober 2026</p>
+                            <p contenteditable="true" class="editable-doc font-bold text-slate-900">Kepala SMK Muhammadiyah</p>
                             <div class="h-16 flex items-center justify-end">
-                                <span class="text-[10px] text-slate-400 italic">[ Tanda Tangan & Cap Sekolah ]</span>
+                                <span class="text-[10px] text-slate-400 italic">[ Tanda Tangan &amp; Cap Sekolah ]</span>
                             </div>
-                            <p id="printNamaKepsek" class="font-bold underline text-slate-900 mt-2">Drs. H. Ahmad Dahlan, M.Pd.</p>
-                            <p id="printNbmKepsek" class="text-[11px] text-slate-600 font-mono">NBM. 1045892</p>
+                            <p id="printNamaKepsek" contenteditable="true" class="editable-doc font-bold underline text-slate-900 mt-2">Drs. H. Ahmad Dahlan, M.Pd.</p>
+                            <p id="printNbmKepsek" contenteditable="true" class="editable-doc text-[11px] text-slate-600 font-mono">NBM. 1045892</p>
                         </div>
                     </div>
 
@@ -1257,6 +1294,7 @@
                     </div>
 
                 </div>
+            </div>
             </div>
         </div>
     </div>
@@ -2219,14 +2257,16 @@
 
             const now = new Date();
             const months = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
-            document.getElementById('printKotaTanggal').textContent = `Yogyakarta, ${now.getDate()} ${months[now.getMonth()]} ${now.getFullYear()}`;
+            document.getElementById('printKotaTanggal').textContent = `Denpasar, ${now.getDate()} ${months[now.getMonth()]} ${now.getFullYear()}`;
 
             document.getElementById('modalCetakDisposisi').classList.remove('hidden');
         }
 
         // =========================================================================
-        // SURAT KELUAR & GENERATOR PENOMORAN OTOMATIS
+        // SURAT KELUAR & GENERATOR PENOMORAN OTOMATIS (NOMOR BISA DIEDIT)
         // =========================================================================
+        let skNomorManualEdited = false;
+
         function getNextSequenceNumber() {
             if (suratKeluarList.length === 0) return 1;
             const maxUrut = Math.max(...suratKeluarList.map(s => Number(s.noUrut) || 0));
@@ -2249,22 +2289,43 @@
 
         function openModalSuratKeluar() {
             document.getElementById('formSuratKeluar').reset();
+            document.getElementById('sk_editId').value = '';
+            document.getElementById('modalSuratKeluarTitle').textContent = 'Terbitkan Nomor Surat Keluar Resmi';
+            skNomorManualEdited = false;
             const today = new Date().toISOString().split('T')[0];
             document.getElementById('sk_tanggal').value = today;
-            updateNomorKeluarPreview();
+            updateNomorKeluarPreview(true);
             document.getElementById('modalSuratKeluar').classList.remove('hidden');
         }
 
-        function updateNomorKeluarPreview() {
+        function openEditSuratKeluar(id) {
+            const item = suratKeluarList.find(s => s.id === id);
+            if (!item) return;
+            document.getElementById('sk_editId').value = item.id;
+            document.getElementById('modalSuratKeluarTitle').textContent = 'Edit Nomor & Detail Surat Keluar';
+            document.getElementById('sk_nomorSurat').value = item.noSurat || '';
+            document.getElementById('sk_klasifikasi').value = item.klasifikasi || 'KUR';
+            document.getElementById('sk_tanggal').value = item.tanggal || new Date().toISOString().split('T')[0];
+            document.getElementById('sk_bagian').value = item.bagian || 'Tata Usaha';
+            document.getElementById('sk_tujuan').value = item.tujuan || '';
+            document.getElementById('sk_perihal').value = item.perihal || '';
+            skNomorManualEdited = true;
+            document.getElementById('modalSuratKeluar').classList.remove('hidden');
+        }
+
+        function updateNomorKeluarPreview(forceAuto = false) {
+            if (skNomorManualEdited && !forceAuto) return;
+            if (forceAuto) skNomorManualEdited = false;
             const klas = document.getElementById('sk_klasifikasi')?.value || 'KUR';
             const tgl = document.getElementById('sk_tanggal')?.value;
             const nomor = generateFormattedNumber(klas, tgl);
-            const el = document.getElementById('sk_previewNomor');
-            if (el) el.textContent = nomor;
+            const el = document.getElementById('sk_nomorSurat');
+            if (el) el.value = nomor;
         }
 
         function copyGeneratedNumber() {
-            const text = document.getElementById('sk_previewNomor').textContent;
+            const text = document.getElementById('sk_nomorSurat').value.trim();
+            if (!text) return;
             navigator.clipboard.writeText(text).then(() => {
                 showToast(`Nomor surat ${text} disalin ke clipboard!`);
             }).catch(() => {
@@ -2280,29 +2341,38 @@
 
         function saveSuratKeluar(e) {
             e.preventDefault();
+            const editId = document.getElementById('sk_editId').value.trim();
             const klasifikasi = document.getElementById('sk_klasifikasi').value;
             const tanggal = document.getElementById('sk_tanggal').value;
             const bagian = document.getElementById('sk_bagian').value;
             const tujuan = document.getElementById('sk_tujuan').value.trim();
             const perihal = document.getElementById('sk_perihal').value.trim();
-            const noUrut = getNextSequenceNumber();
-            const noSurat = generateFormattedNumber(klasifikasi, tanggal);
+            const noSurat = document.getElementById('sk_nomorSurat').value.trim() || generateFormattedNumber(klasifikasi, tanggal);
 
-            suratKeluarList.unshift({
-                id: 'SKEL-' + Date.now(),
-                noUrut,
-                noSurat,
-                tanggal,
-                klasifikasi,
-                bagian,
-                tujuan,
-                perihal
-            });
+            if (editId) {
+                const idx = suratKeluarList.findIndex(s => s.id === editId);
+                if (idx !== -1) {
+                    suratKeluarList[idx] = { ...suratKeluarList[idx], noSurat, tanggal, klasifikasi, bagian, tujuan, perihal };
+                }
+                showToast(`Surat Keluar ${noSurat} berhasil diperbarui!`);
+            } else {
+                const noUrut = getNextSequenceNumber();
+                suratKeluarList.unshift({
+                    id: 'SKEL-' + Date.now(),
+                    noUrut,
+                    noSurat,
+                    tanggal,
+                    klasifikasi,
+                    bagian,
+                    tujuan,
+                    perihal
+                });
+                showToast(`Nomor Surat Keluar ${noSurat} berhasil diterbitkan!`);
+            }
 
             saveAllToStorage();
             renderAll();
             closeModal('modalSuratKeluar');
-            showToast(`Nomor Surat Keluar ${noSurat} berhasil diterbitkan!`);
         }
 
         function renderSuratKeluar() {
@@ -2310,9 +2380,9 @@
             const filterBagian = document.getElementById('filterBagianKeluar')?.value || 'ALL';
 
             const filtered = suratKeluarList.filter(item => {
-                const matchText = item.noSurat.toLowerCase().includes(query) ||
-                                  item.tujuan.toLowerCase().includes(query) ||
-                                  item.perihal.toLowerCase().includes(query);
+                const matchText = (item.noSurat || '').toLowerCase().includes(query) ||
+                                  (item.tujuan || '').toLowerCase().includes(query) ||
+                                  (item.perihal || '').toLowerCase().includes(query);
                 const matchBagian = filterBagian === 'ALL' || item.bagian === filterBagian;
                 return matchText && matchBagian;
             });
@@ -2340,8 +2410,11 @@
                         <td class="py-3 px-4">
                             <span class="px-2.5 py-0.5 text-xs font-medium rounded-full bg-blue-50 text-blue-800 border border-blue-200">${item.bagian}</span>
                         </td>
-                        <td class="py-3 px-4 text-right">
-                            <button onclick="deleteSuratKeluar('${item.id}')" title="Hapus" class="p-1.5 text-slate-400 hover:text-rose-600 rounded-lg">
+                        <td class="py-3 px-4 text-right whitespace-nowrap">
+                            <button onclick="openEditSuratKeluar('${item.id}')" title="Edit Nomor & Detail Surat" class="p-1.5 text-slate-500 hover:text-emerald-700 hover:bg-emerald-50 rounded-lg transition">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </button>
+                            <button onclick="deleteSuratKeluar('${item.id}')" title="Hapus" class="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition">
                                 <i class="fa-solid fa-trash"></i>
                             </button>
                         </td>
@@ -2609,21 +2682,8 @@
             }, 3200);
         }
 
-        function resetDataMuhammadiyah() {
-            if (!confirm('Kembalikan semua data ke data percontohan resmi SMK Muhammadiyah?')) return;
-            appSettings = { ...DEFAULT_SETTINGS };
-            suratMasukList = [...INITIAL_SURAT_MASUK];
-            suratKeluarList = [...INITIAL_SURAT_KELUAR];
-            papanInfoList = [...INITIAL_PAPAN_INFO];
-            layananList = [...INITIAL_LAYANAN];
-            applySettingsToUI();
-            saveAllToStorage();
-            renderAll();
-            showToast('Data berhasil dikembalikan ke standar SMK Muhammadiyah!');
-        }
-
         window.onload = initApp;
     </script>
-    <script src="./sim-tu-extra.js?v=20261224"></script>
+    <script src="./sim-tu-extra.js?v=20261225"></script>
 </body>
 </html>

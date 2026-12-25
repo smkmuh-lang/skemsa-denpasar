@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Handout &amp; Modul Praktik Lab Perhotelan — SMK Muhammadiyah Denpasar</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      color: #0f172a;
+      background: #f1f5f9;
+      margin: 0;
+      padding: 20px;
+      line-height: 1.55;
+      font-size: 13.5px;
+    }
+    .toolbar {
+      max-width: 920px;
+      margin: 0 auto 16px;
+      background: #0f172a;
+      color: #fff;
+      padding: 12px 18px;
+      border-radius: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .toolbar a, .toolbar button {
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: none;
+      font-weight: 700;
+      font-size: 12px;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .btn-print { background: #14b8a6; color: #fff; }
+    .btn-back { background: #334155; color: #fff; }
+    .sheet {
+      max-width: 920px;
+      margin: 0 auto;
+      background: #fff;
+      padding: 32px 38px;
+      border-radius: 16px;
+      box-shadow: 0 4px 20px rgba(15, 23, 42, 0.08);
+    }
+    .kop {
+      border-bottom: 3px solid #0f766e;
+      padding-bottom: 14px;
+      margin-bottom: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .kop h1 { margin: 0; font-size: 20px; color: #0f766e; letter-spacing: 0.3px; }
+    .kop p { margin: 2px 0 0; font-size: 12px; color: #475569; }
+    .badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: #ccfbf1;
+      color: #115e59;
+    }
+    h2 {
+      font-size: 16px;
+      color: #0f766e;
+      border-left: 4px solid #0f766e;
+      padding-left: 10px;
+      margin: 26px 0 12px;
+    }
+    h3 { font-size: 14px; color: #1e293b; margin: 14px 0 6px; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 10px 0 16px;
+      font-size: 12.5px;
+    }
+    th, td {
+      border: 1px solid #cbd5e1;
+      padding: 8px 10px;
+      text-align: left;
+      vertical-align: top;
+    }
+    th { background: #f8fafc; color: #0f172a; font-weight: 700; }
+    .box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin: 12px 0;
+    }
+    .box-warn {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      color: #78350f;
+    }
+    .bab-card {
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+      page-break-inside: avoid;
+    }
+    .bab-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      border-bottom: 1px solid #e2e8f0;
+      padding-bottom: 8px;
+      margin-bottom: 10px;
+    }
+    .bab-title { font-size: 14.5px; font-weight: 800; color: #0f172a; }
+    .bab-meta { display: flex; gap: 6px; flex-wrap: wrap; }
+    .pill {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      color: #334155;
+    }
+    .pill-jp { background: #dbeafe; color: #1e40af; }
+    .pill-org { background: #dcfce7; color: #166534; }
+    ul, ol { margin: 6px 0 8px; padding-left: 20px; }
+    li { margin-bottom: 4px; }
+    .page-break { page-break-before: always; }
+    @media print {
+      @page { size: A4 portrait; margin: 14mm; }
+      body { background: #fff; padding: 0; font-size: 11.5px; }
+      .toolbar { display: none !important; }
+      .sheet { box-shadow: none; padding: 0; max-width: 100%; border-radius: 0; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="toolbar">
+    <div>
+      <strong>HANDOUT &amp; MODUL PRAKTIK LAB PERHOTELAN</strong>
+      <div style="font-size:11px;color:#cbd5e1;">Siap Cetak A4 • Bekerja 100% Offline di PC Lab Hotel</div>
+    </div>
+    <div style="display:flex;gap:8px;">
+      <button class="btn-print" onclick="window.print()">🖨️ Cetak / Simpan PDF (A4)</button>
+      <a class="btn-back" href="index.html">&larr; Kembali ke Aplikasi PMS</a>
+    </div>
+  </div>
+
+  <div class="sheet">
+    <div class="kop">
+      <div>
+        <span class="badge">MODUL PRAKTIK SISWA • PRODI PERHOTELAN</span>
+        <h1>SKeMSA HOTEL PMS SIMULATOR</h1>
+        <p>SMK Muhammadiyah Denpasar • Jl. Batanta No. 80, Denpasar • Lab Praktik Front Office &amp; Back Office</p>
+      </div>
+      <div style="text-align:right;font-size:11.5px;color:#475569;">
+        <div><strong>Total Beban:</strong> 6 Bab (24 JP)</div>
+        <div><strong>1 JP =</strong> 45 Menit</div>
+        <div><strong>Mode:</strong> 1 PC Lab Offline</div>
+      </div>
+    </div>
+
+    <h2>1. Panduan Cepat Penggunaan Aplikasi (Untuk Siswa)</h2>
+    <p>Aplikasi <strong>SKeMSA Hotel PMS Simulator</strong> dirancang menyerupai sistem manajemen hotel nyata (<em>Property Management System</em>). Berikut alur kerja 6 menu utama yang wajib dikuasai siswa:</p>
+    <table>
+      <thead>
+        <tr>
+          <th style="width:22%;">Menu Aplikasi</th>
+          <th style="width:38%;">Fungsi Utama</th>
+          <th style="width:40%;">Langkah Praktik Siswa</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>1. Room Rack</strong></td>
+          <td>Papan status 18 kamar hotel (Standard, Deluxe, Suite) secara real-time.</td>
+          <td>Cek warna status kamar: <strong>VC</strong> (Vacant Clean / Siap Jual), <strong>OCC</strong> (Occupied / Terisi), <strong>RSV</strong> (Reserved), <strong>VD</strong> (Vacant Dirty), <strong>OOO</strong> (Out of Order).</td>
+        </tr>
+        <tr>
+          <td><strong>2. Reservasi</strong></td>
+          <td>Mencatat pemesanan tamu individu (FIT), Online Travel Agent (OTA), dan Corporate.</td>
+          <td>Isi nama tamu, segmen, pilih kamar <strong>VC</strong>, tanggal check-in, lama inap, dan deposit. Cetak <em>Confirmation Letter</em> jika diminta.</td>
+        </tr>
+        <tr>
+          <td><strong>3. Front Office &amp; Bayar QR</strong></td>
+          <td>Proses Check-In, input tagihan tambahan (F&amp;B/Laundry), Pembayaran EDC QR, dan Check-Out.</td>
+          <td>Klik <strong>Check-In</strong> saat tamu tiba &rarr; cetak <em>Registration Card</em>. Saat pulang, klik <strong>Bayar via EDC / QR</strong>, arahkan Kartu Dummy QR ke kamera PC (atau klik <em>Tap Kartu</em>), lalu <strong>Check-Out</strong> &amp; cetak <em>Guest Folio</em>.</td>
+        </tr>
+        <tr>
+          <td><strong>4. Back Office &amp; Keuangan</strong></td>
+          <td>Perhitungan Night Audit harian, pajak, KPI hotel, dan laba operasional.</td>
+          <td>Periksa otomatis <strong>Room Revenue, Service 10%, PB1 11%, Occupancy %, ADR, RevPAR</strong>. Catat biaya operasional (laundry/listrik), cek <strong>GOP</strong>, lalu klik <strong>Export CSV</strong>.</td>
+        </tr>
+        <tr>
+          <td><strong>5. Speaking Lab</strong></td>
+          <td>Latihan pelafalan Bahasa Inggris Perhotelan (<em>Text-to-Speech</em>) + tambah teks sendiri.</td>
+          <td>Pilih skenario atau ketik kalimat Inggris sendiri di kolom <strong>Tambah Dialog</strong> &rarr; atur kecepatan suara (0.72x / 0.92x) &rarr; klik <strong>Dengar Suara</strong> lalu tirukan secara berpasangan (<em>roleplay</em>).</td>
+        </tr>
+        <tr>
+          <td><strong>6. Housekeeping &amp; Kartu QR</strong></td>
+          <td>Daftar kamar kotor (VD) setelah Check-Out dan cetak 3 Kartu Dummy Pembayaran QR.</td>
+          <td>Setelah kamar di-Check-Out, petugas Housekeeping mengubah status <strong>VD &rarr; VC</strong> agar kamar siap dijual lagi. Cetak 3 Kartu QR Dummy untuk simulasi EDC.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2>2. Rekapitulasi Materi Per Bab, Jumlah Orang &amp; Jam Pelajaran</h2>
+    <table>
+      <thead>
+        <tr>
+          <th style="width:8%;">Bab</th>
+          <th style="width:36%;">Topik &amp; Kompetensi Praktik</th>
+          <th style="width:26%;">Skenario &amp; Jumlah Orang</th>
+          <th style="width:15%;">Alokasi Waktu</th>
+          <th style="width:15%;">Menu Terkait</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Bab 1</strong></td>
+          <td>Pengenalan PMS, Tipe Kamar &amp; Kode Status Kamar</td>
+          <td><strong>1–2 Orang</strong> (Individu / Berpasangan)</td>
+          <td><strong>2 JP</strong> (90 Menit)</td>
+          <td>Room Rack</td>
+        </tr>
+        <tr>
+          <td><strong>Bab 2</strong></td>
+          <td>Penanganan Reservasi (FIT, OTA, Corporate) &amp; Confirmation Letter</td>
+          <td><strong>2 Orang</strong> (Reservation Clerk &amp; Guest)</td>
+          <td><strong>4 JP</strong> (180 Menit)</td>
+          <td>Reservasi</td>
+        </tr>
+        <tr>
+          <td><strong>Bab 3</strong></td>
+          <td>Prosedur Check-In, Registration Card &amp; Hospitality English</td>
+          <td><strong>3 Orang</strong> (Receptionist, Bellboy, Guest)</td>
+          <td><strong>4 JP</strong> (180 Menit)</td>
+          <td>Front Office, Speaking Lab</td>
+        </tr>
+        <tr>
+          <td><strong>Bab 4</strong></td>
+          <td>Guest Billing, Extra Charge &amp; Pembayaran EDC QR (Approved &amp; Declined)</td>
+          <td><strong>3 Orang</strong> (FO Cashier, Guest, Supervisor)</td>
+          <td><strong>4 JP</strong> (180 Menit)</td>
+          <td>Front Office EDC, Kartu QR</td>
+        </tr>
+        <tr>
+          <td><strong>Bab 5</strong></td>
+          <td>Handling Guest Complaint (L.E.A.R.N) &amp; Koordinasi Housekeeping</td>
+          <td><strong>3–4 Orang</strong> (FO, Housekeeping, Guest, Manager)</td>
+          <td><strong>4 JP</strong> (180 Menit)</td>
+          <td>Speaking Lab, Housekeeping</td>
+        </tr>
+        <tr>
+          <td><strong>Bab 6</strong></td>
+          <td>Back Office, Night Audit, ADR/RevPAR &amp; Ujian Praktik Terpadu</td>
+          <td><strong>4 Orang</strong> (Night Auditor, Cashier, Acc, GM)</td>
+          <td><strong>6 JP</strong> (270 Menit)</td>
+          <td>Back Office &amp; Semua Modul</td>
+        </tr>
+        <tr style="background:#f0fdfa;font-weight:700;">
+          <td colspan="3" style="text-align:right;">TOTAL ALOKASI WAKTU PRAKTIK LAB (1 SEMESTER)</td>
+          <td colspan="2"><strong>24 JP</strong> (1.080 Menit / 18 Jam)</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="page-break"></div>
+    <h2>3. Rincian Skenario Pembelajaran Per Bab</h2>
+
+    <div class="bab-card">
+      <div class="bab-header">
+        <div class="bab-title">BAB 1 — Pengenalan PMS, Klasifikasi Kamar &amp; Room Rack</div>
+        <div class="bab-meta">
+          <span class="pill pill-org">👥 1–2 Orang</span>
+          <span class="pill pill-jp">⏱️ 2 JP (90 Menit)</span>
+        </div>
+      </div>
+      <ul>
+        <li><strong>Tujuan:</strong> Siswa memahami istilah status kamar hotel internasional (VC, OCC, RSV, VD, OOO) dan perbedaan tarif Standard, Deluxe, serta Suite.</li>
+        <li><strong>Skenario Praktik:</strong> Guru menyebutkan kondisi nyata (misal: <em>"AC Kamar 206 rusak, Kamar 103 baru selesai dibersihkan"</em>). Siswa bergantian memperbarui status di tab <strong>Room Rack</strong>.</li>
+        <li><strong>Output Siswa:</strong> Mampu membaca ketersediaan kamar dalam waktu &lt; 10 detik untuk menjawab pertanyaan tamu.</li>
+      </ul>
+    </div>
+
+    <div class="bab-card">
+      <div class="bab-header">
+        <div class="bab-title">BAB 2 — Penanganan Reservasi &amp; Confirmation Letter</div>
+        <div class="bab-meta">
+          <span class="pill pill-org">👥 2 Orang (Clerk &amp; Guest)</span>
+          <span class="pill pill-jp">⏱️ 4 JP (180 Menit)</span>
+        </div>
+      </div>
+      <ul>
+        <li><strong>Tujuan:</strong> Siswa mampu menerima reservasi telepon/walk-in, mengecek ketersediaan kamar VC, mencatat permintaan khusus (<em>special request</em>), dan menerbitkan kode booking.</li>
+        <li><strong>Pembagian Peran:</strong> 1 siswa menjadi <em>Reservation Clerk</em> (di depan PC Lab), 1 siswa menjadi <em>Guest</em> (menelepon/datang memesan kamar). Setelah 15 menit, tukar peran.</li>
+        <li><strong>Output Siswa:</strong> Data reservasi tersimpan benar + cetak/preview <strong>Reservation Confirmation Letter</strong>.</li>
+      </ul>
+    </div>
+
+    <div class="bab-card">
+      <div class="bab-header">
+        <div class="bab-title">BAB 3 — Prosedur Check-In &amp; Hospitality English Speaking</div>
+        <div class="bab-meta">
+          <span class="pill pill-org">👥 3 Orang (Receptionist, Bellboy, Guest)</span>
+          <span class="pill pill-jp">⏱️ 4 JP (180 Menit)</span>
+        </div>
+      </div>
+      <ul>
+        <li><strong>Tujuan:</strong> Siswa mempraktikkan <em>Greeting</em>, verifikasi identitas (KTP/Paspor), pengisian <em>Registration Card</em>, dan pelafalan bahasa Inggris Front Office yang sopan.</li>
+        <li><strong>Pembagian Peran:</strong> <em>Receptionist</em> menyambut tamu dengan skenario #1 &amp; #2 di <strong>Speaking Lab</strong> (siswa juga boleh menambahkan kalimat sapaan sendiri di fitur Custom TTS), klik <strong>Check-In</strong>, lalu memanggil <em>Bellboy</em> untuk mengantar barang ke kamar.</li>
+        <li><strong>Output Siswa:</strong> Status kamar berubah <strong>RSV &rarr; OCC</strong>, dokumen <strong>Registration Card</strong> siap tanda tangan, dan kelancaran dialog bahasa Inggris.</li>
+      </ul>
+    </div>
+
+    <div class="bab-card">
+      <div class="bab-header">
+        <div class="bab-title">BAB 4 — Guest Billing, Extra Charge &amp; Simulasi EDC Kartu QR</div>
+        <div class="bab-meta">
+          <span class="pill pill-org">👥 3 Orang (FO Cashier, Guest, Supervisor)</span>
+          <span class="pill pill-jp">⏱️ 4 JP (180 Menit)</span>
+        </div>
+      </div>
+      <ul>
+        <li><strong>Tujuan:</strong> Siswa mampu memasukkan biaya tambahan tamu (Laundry, Minibar, Room Service), menjelaskan rincian <strong>Service 10% + Pajak PB1 11%</strong>, dan memproses pembayaran EDC QR.</li>
+        <li><strong>Skenario Khusus (Wajib Dipraktikkan):</strong>
+          <ol>
+            <li><strong>Skenario A (Approved):</strong> Tamu membayar menggunakan Kartu <code>SKM-CARD-GOLD-01</code> (Saldo Rp 10jt) atau <code>SKM-CARD-DEBIT-02</code> (Rp 2,5jt) via scan kamera PC &rarr; Transaksi disetujui.</li>
+            <li><strong>Skenario B (Declined / Saldo Kurang):</strong> Tamu mencoba membayar memakai Kartu <code>SKM-CARD-LOW-03</code> (Saldo Rp 300rb) &rarr; Mesin EDC menolak. Cashier wajib memakai kalimat diplomatis di <strong>Speaking Lab #4</strong> dan menawarkan kartu lain atau pembayaran terpisah (<em>split payment</em>) dengan tunai.</li>
+          </ol>
+        </li>
+        <li><strong>Output Siswa:</strong> Saldo folio menjadi <strong>LUNAS (Rp 0)</strong>, cetak <strong>Guest Folio / Invoice</strong>, dan klik <strong>Check-Out</strong>.</li>
+      </ul>
+    </div>
+
+    <div class="bab-card">
+      <div class="bab-header">
+        <div class="bab-title">BAB 5 — Handling Complaint (L.E.A.R.N) &amp; Housekeeping</div>
+        <div class="bab-meta">
+          <span class="pill pill-org">👥 3–4 Orang (FO, HK, Guest, Duty Manager)</span>
+          <span class="pill pill-jp">⏱️ 4 JP (180 Menit)</span>
+        </div>
+      </div>
+      <ul>
+        <li><strong>Tujuan:</strong> Siswa melatih sikap tenang menghadapi komplain tamu (metode <strong>L.E.A.R.N</strong>: <em>Listen, Empathize, Apologize, React, Notify</em>) dan alur komunikasi Front Office ke Housekeeping.</li>
+        <li><strong>Skenario Praktik:</strong> Tamu melapor kamar belum bersih atau AC bermasalah. Siswa membuat dialog komplain sendiri di <strong>Speaking Lab (Custom Teks)</strong>, mendengarkan pelafalan Inggrisnya, lalu tim <em>Housekeeping</em> menyelesaikan kamar <strong>VD &rarr; VC</strong> di tab <strong>Housekeeping</strong>.</li>
+      </ul>
+    </div>
+
+    <div class="bab-card">
+      <div class="bab-header">
+        <div class="bab-title">BAB 6 — Back Office, Night Audit &amp; Ujian Praktik Terpadu</div>
+        <div class="bab-meta">
+          <span class="pill pill-org">👥 4 Orang (Night Auditor, Cashier, Acc, Manager)</span>
+          <span class="pill pill-jp">⏱️ 6 JP (270 Menit)</span>
+        </div>
+      </div>
+      <ul>
+        <li><strong>Tujuan:</strong> Siswa memahami laporan keuangan harian hotel sederhana (<em>Night Audit</em>): menghitung total pendapatan kamar, extra revenue, Service 10%, PB1 11%, <strong>Occupancy Rate (%)</strong>, <strong>ADR</strong>, <strong>RevPAR</strong>, serta mencatat biaya operasional untuk melihat <strong>GOP (Laba Operasional)</strong>.</li>
+        <li><strong>Skenario Ujian Terpadu:</strong> 1 kelompok (4 siswa) menjalankan siklus penuh dari Reservasi &rarr; Check-In &rarr; Extra Charge &rarr; Bayar QR EDC &rarr; Check-Out &rarr; Housekeeping VC &rarr; Input Biaya Operasional &rarr; <strong>Export Laporan Night Audit CSV</strong> untuk diserahkan ke guru.</li>
+      </ul>
+    </div>
+
+    <h2>4. Rubrik Penilaian Praktik Siswa (Untuk Guru)</h2>
+    <table>
+      <thead>
+        <tr>
+          <th style="width:28%;">Aspek Penilaian</th>
+          <th style="width:12%;">Bobot</th>
+          <th style="width:60%;">Indikator Keberhasilan</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>1. Grooming &amp; Attitude</strong></td>
+          <td>20%</td>
+          <td>Seragam rapi, senyum (3S: Senyum, Salam, Sapa), kontak mata, bahasa tubuh profesional.</td>
+        </tr>
+        <tr>
+          <td><strong>2. Hospitality English Speaking</strong></td>
+          <td>25%</td>
+          <td>Pelafalan jelas, intonasi sopan (<em>May I...</em>, <em>Certainly...</em>), mampu menangani kartu ditolak/komplain dengan diplomatis.</td>
+        </tr>
+        <tr>
+          <td><strong>3. Ketepatan Operasional PMS</strong></td>
+          <td>30%</td>
+          <td>Tidak salah pilih kamar VC, data reservasi akurat, proses Check-In, Extra Charge, dan Check-Out sesuai urutan SOP.</td>
+        </tr>
+        <tr>
+          <td><strong>4. Pembayaran EDC &amp; Night Audit</strong></td>
+          <td>25%</td>
+          <td>Mampu memindai QR kartu dummy, menjelaskan Service 10% + PB1 11%, mencatat biaya operasional, dan membaca ADR/RevPAR/GOP.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2>5. Panduan Setup 1 PC Lab Offline (Tanpa Internet)</h2>
+    <div class="box box-warn">
+      <strong>Cara Menjalankan di 1 PC Khusus Lab Hotel (100% Offline):</strong>
+      <ol>
+        <li>Salin seluruh folder <code>lab-perhotelan</code> ke PC Lab Hotel (misal di <code>D:\SKeMSA-App\lab-perhotelan\</code>).</li>
+        <li>Klik ganda file <strong><code>JALANKAN_LAB_PERHOTELAN_OFFLINE.bat</code></strong>. Jendela hitam kecil akan muncul (jangan ditutup selama praktik) dan browser Chrome/Edge otomatis membuka <code>http://localhost:8090/index.html</code>.</li>
+        <li><strong>Kenapa lewat <code>.bat</code> (localhost)?</strong> Agar kamera webcam PC diizinkan oleh browser untuk <strong>Scan QR Kartu Dummy</strong> secara <strong>OFFLINE</strong> tanpa perlu internet/Netlify.</li>
+        <li><strong>Agar Suara Bahasa Inggris (TTS) Jernih Offline:</strong> Di Windows 10/11 PC Lab, pastikan paket bahasa Inggris sudah terpasang melalui <em>Settings &rarr; Time &amp; Language &rarr; Speech &rarr; Add voices &rarr; English (United States)</em>.</li>
+        <li><strong>Reset Data Antar Kelas:</strong> Setiap pergantian kelas/rombongan belajar, cukup klik tombol <strong>Reset Latihan</strong> di pojok kanan atas aplikasi.</li>
+      </ol>
+    </div>
+  </div>
+
+</body>
+</html>

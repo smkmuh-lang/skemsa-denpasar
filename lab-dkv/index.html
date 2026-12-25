@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lab DKV: Asset Vault &amp; Karya | SMK Muhammadiyah Denpasar</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    body { font-family: 'Plus Jakarta Sans', sans-serif; }
+    .font-mono-num { font-family: 'JetBrains Mono', monospace; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col antialiased">
+
+  <div id="toastBox" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <header class="bg-white/95 backdrop-blur-md border-b border-slate-200 sticky top-0 z-20">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-rose-600 to-orange-500 text-white flex items-center justify-center shadow-xs shrink-0">
+          <i data-lucide="palette" class="w-4 h-4"></i>
+        </div>
+        <div class="min-w-0">
+          <h1 class="font-extrabold text-slate-900 text-sm truncate">LAB DKV — Asset Vault &amp; Pengumpulan Karya</h1>
+          <p class="text-[11px] text-slate-500 truncate">SMK Muhammadiyah Denpasar • Standar Penamaan File &amp; Folder Praktik</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <a href="../siswa/index.html" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">&larr; Lab Siswa</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 py-6 w-full flex-1 space-y-6">
+    <!-- Banner Info Hybrid Storage -->
+    <div class="rounded-2xl bg-gradient-to-r from-slate-900 via-rose-950 to-slate-900 text-white p-5 sm:p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div class="space-y-1">
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/10 text-amber-300 text-[10px] font-bold">
+          <i data-lucide="folder-check" class="w-3 h-3"></i> Aturan Emas Lab DKV (Hybrid: Lokal Rapi + Google Drive)
+        </span>
+        <h2 class="text-lg sm:text-xl font-extrabold">Simpan File Kerja di <code class="text-amber-300">D:\KARYA_DKV\</code> → Kumpulkan Final ke Google Drive</h2>
+        <p class="text-xs text-slate-300">Gunakan generator di bawah agar nama folder &amp; nama file desain (PSD/AI/CDR/PDF/PNG) selalu seragam dan mudah dinilai guru.</p>
+      </div>
+      <button onclick="downloadBuatFolderBat()" class="px-4 py-2.5 rounded-xl bg-rose-500 hover:bg-rose-400 text-white text-xs font-extrabold shrink-0 inline-flex items-center gap-2">
+        <i data-lucide="folder-plus" class="w-4 h-4"></i> Unduh Script Buat Folder (.bat)
+      </button>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+      <!-- KIRI: GENERATOR NAMA FOLDER & FILE BAKU + CHECKLIST PRA-CETAK -->
+      <div class="lg:col-span-6 space-y-5">
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs space-y-4">
+          <h3 class="text-sm font-extrabold text-slate-900 flex items-center gap-2">
+            <i data-lucide="wand-sparkles" class="w-4 h-4 text-rose-600"></i> 1. Generator Nama Folder &amp; File Standar DKV
+          </h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+            <div>
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">Kelas</label>
+              <select id="dkvKelas" onchange="updateDkvNaming()" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-semibold">
+                <option value="XA">XA — DKV</option>
+                <option value="XB">XB — DKV</option>
+                <option value="XIA">XIA — DKV</option>
+                <option value="XIB">XIB — DKV</option>
+                <option value="XIIA">XIIA — DKV</option>
+                <option value="XIIB">XIIB — DKV</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">Nama Siswa</label>
+              <input id="dkvNama" oninput="updateDkvNaming()" placeholder="Contoh: Putu Arya" value="Putu Arya" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-medium">
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">Nama Tugas / Proyek</label>
+              <input id="dkvTugas" oninput="updateDkvNaming()" placeholder="Contoh: Tugas01 Poster" value="Tugas01 Poster" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-medium">
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">Format Output</label>
+              <select id="dkvExt" onchange="updateDkvNaming()" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-semibold">
+                <option value="pdf">PDF Siap Cetak (.pdf)</option>
+                <option value="png">PNG Transparan/Digital (.png)</option>
+                <option value="jpg">JPG Presentasi (.jpg)</option>
+                <option value="psd">Master Photoshop (.psd)</option>
+                <option value="ai">Master Illustrator (.ai)</option>
+                <option value="cdr">Master CorelDraw (.cdr)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="p-3.5 rounded-xl bg-slate-900 text-slate-100 space-y-2.5 text-xs">
+            <div>
+              <div class="text-[10px] font-bold uppercase text-slate-400">Path Folder Lokal Standar (Simpan di PC Lab):</div>
+              <div class="flex items-center justify-between gap-2 mt-0.5">
+                <code id="outFolderPath" class="font-mono-num text-amber-300 break-all"></code>
+                <button onclick="copyElText('outFolderPath')" class="px-2 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-[10px] font-bold shrink-0">Salin</button>
+              </div>
+            </div>
+            <div class="pt-2 border-t border-white/10">
+              <div class="text-[10px] font-bold uppercase text-slate-400">Nama File Standar (Wajib dipakai saat Save As / Export):</div>
+              <div class="flex items-center justify-between gap-2 mt-0.5">
+                <code id="outFileName" class="font-mono-num text-emerald-300 break-all"></code>
+                <button onclick="copyElText('outFileName')" class="px-2 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-[10px] font-bold shrink-0">Salin</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Checklist Pra-Cetak & Pra-Kumpul -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs space-y-3">
+          <h3 class="text-sm font-extrabold text-slate-900 flex items-center gap-2">
+            <i data-lucide="list-checks" class="w-4 h-4 text-emerald-600"></i> 2. Checklist Standar Industri Sebelum Kumpul
+          </h3>
+          <div class="space-y-2 text-xs">
+            <label class="flex items-start gap-2.5 p-2.5 rounded-xl bg-slate-50 border border-slate-200/80 cursor-pointer hover:bg-emerald-50/40"><input type="checkbox" class="mt-0.5 accent-emerald-600"><span class="text-slate-700">Mode warna sesuai: CMYK (untuk cetak poster/brosur) atau RGB (untuk konten medsos/web).</span></label>
+            <label class="flex items-start gap-2.5 p-2.5 rounded-xl bg-slate-50 border border-slate-200/80 cursor-pointer hover:bg-emerald-50/40"><input type="checkbox" class="mt-0.5 accent-emerald-600"><span class="text-slate-700">Resolusi minimal 300 DPI untuk cetak, atau minimal 1080px untuk media digital.</span></label>
+            <label class="flex items-start gap-2.5 p-2.5 rounded-xl bg-slate-50 border border-slate-200/80 cursor-pointer hover:bg-emerald-50/40"><input type="checkbox" class="mt-0.5 accent-emerald-600"><span class="text-slate-700">Semua teks/font sudah di-Convert to Curves / Create Outlines agar tidak berubah saat dibuka di PC guru.</span></label>
+            <label class="flex items-start gap-2.5 p-2.5 rounded-xl bg-slate-50 border border-slate-200/80 cursor-pointer hover:bg-emerald-50/40"><input type="checkbox" class="mt-0.5 accent-emerald-600"><span class="text-slate-700">File master (.psd/.ai/.cdr) sudah tersimpan rapi di folder D:\KARYA_DKV\.</span></label>
+            <label class="flex items-start gap-2.5 p-2.5 rounded-xl bg-slate-50 border border-slate-200/80 cursor-pointer hover:bg-emerald-50/40"><input type="checkbox" class="mt-0.5 accent-emerald-600"><span class="text-slate-700">Hasil final (PDF/JPG/PNG) sudah diunggah ke Google Drive kelas (akses: Siapa saja yang memiliki link).</span></label>
+          </div>
+        </div>
+      </div>
+
+      <!-- KANAN: PENGUMPULAN KARYA & REKAP GURU -->
+      <div class="lg:col-span-6 space-y-5">
+        <form onsubmit="submitDkvKarya(event)" class="bg-white rounded-2xl border border-rose-200 p-5 shadow-2xs space-y-3.5 text-xs">
+          <h3 class="text-sm font-extrabold text-slate-900 flex items-center gap-2">
+            <i data-lucide="upload-cloud" class="w-4 h-4 text-rose-600"></i> 3. Form Pengumpulan Karya DKV
+          </h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">Nama Siswa *</label>
+              <input name="nama" required placeholder="Nama lengkap..." class="w-full px-3 py-2 rounded-xl border border-slate-300">
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">Kelas *</label>
+              <select name="kelas" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-semibold">
+                <option>XA</option><option>XB</option><option>XIA</option><option>XIB</option><option>XIIA</option><option>XIIB</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-600 mb-1">Judul Proyek / Nama File *</label>
+            <input name="judul" required placeholder="Contoh: XA_PutuArya_Tugas01_Poster.pdf" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-mono-num">
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-600 mb-1">Link Karya (Google Drive / Canva / Figma / Behance) *</label>
+            <input type="url" name="link" required placeholder="https://drive.google.com/file/d/..." class="w-full px-3 py-2 rounded-xl border border-slate-300">
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-600 mb-1">Software &amp; Catatan Singkat</label>
+            <input name="catatan" placeholder="Contoh: Adobe Illustrator + Photoshop, ukuran A3 CMYK 300 DPI" class="w-full px-3 py-2 rounded-xl border border-slate-300">
+          </div>
+          <div class="flex justify-end">
+            <button type="submit" class="px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold">
+              Kumpulkan Karya Sekarang
+            </button>
+          </div>
+        </form>
+
+        <!-- Daftar Karya Terkumpul -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-extrabold text-slate-900">Karya Terkumpul (<span id="karyaCount">0</span>)</h3>
+            <button onclick="exportDkvCsv()" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold">Export CSV Guru</button>
+          </div>
+          <div id="karyaList" class="space-y-2.5 max-h-[380px] overflow-y-auto"></div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const DKV_KEY = 'smkm_lab_dkv_karya_v1';
+    let karyaList = [];
+
+    function toast(msg) {
+      const box = document.getElementById('toastBox');
+      const el = document.createElement('div');
+      el.className = 'bg-slate-900 text-white px-4 py-2 rounded-xl text-xs font-bold shadow-lg';
+      el.textContent = msg;
+      box.appendChild(el);
+      setTimeout(() => el.remove(), 2600);
+    }
+
+    function cleanSlug(str) {
+      return String(str || '').trim().replace(/[^a-zA-Z0-9]+/g, '_').replace(/^_+|_+$/g, '') || 'TanpaNama';
+    }
+
+    function updateDkvNaming() {
+      const kls = document.getElementById('dkvKelas').value;
+      const nama = cleanSlug(document.getElementById('dkvNama').value);
+      const tugas = cleanSlug(document.getElementById('dkvTugas').value);
+      const ext = document.getElementById('dkvExt').value;
+      const tgl = new Date().toISOString().slice(0, 10).replace(/-/g, '');
+      document.getElementById('outFolderPath').textContent = `D:\\KARYA_DKV\\2026_2027\\${kls}\\${nama}\\${tugas}\\`;
+      document.getElementById('outFileName').textContent = `${kls}_${nama}_${tugas}_${tgl}.${ext}`;
+    }
+
+    function copyElText(id) {
+      const txt = document.getElementById(id).textContent;
+      if (navigator.clipboard) navigator.clipboard.writeText(txt);
+      toast('Disalin: ' + txt);
+    }
+
+    function downloadBuatFolderBat() {
+      const folder = document.getElementById('outFolderPath').textContent;
+      const bat = `@echo off\r\nmkdir "${folder}" 2>nul\r\nstart "" "${folder}"\r\n`;
+      const blob = new Blob([bat], { type: 'text/plain' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'BUAT_FOLDER_KARYA_DKV.bat';
+      a.click();
+      URL.revokeObjectURL(url);
+      toast('Script pembuat folder diunduh!');
+    }
+
+    function loadKarya() {
+      try { karyaList = JSON.parse(localStorage.getItem(DKV_KEY) || '[]'); } catch (_) { karyaList = []; }
+      renderKarya();
+    }
+
+    function submitDkvKarya(e) {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      karyaList.unshift({
+        id: 'DKV-' + Date.now(),
+        tanggal: new Date().toLocaleString('id-ID'),
+        nama: String(fd.get('nama') || '').trim(),
+        kelas: String(fd.get('kelas') || 'XA'),
+        judul: String(fd.get('judul') || '').trim(),
+        link: String(fd.get('link') || '').trim(),
+        catatan: String(fd.get('catatan') || '').trim()
+      });
+      localStorage.setItem(DKV_KEY, JSON.stringify(karyaList));
+      e.target.reset();
+      renderKarya();
+      toast('Karya DKV berhasil dikumpulkan!');
+    }
+
+    function deleteKarya(id) {
+      if (!confirm('Hapus data karya ini?')) return;
+      karyaList = karyaList.filter(k => k.id !== id);
+      localStorage.setItem(DKV_KEY, JSON.stringify(karyaList));
+      renderKarya();
+    }
+
+    function renderKarya() {
+      document.getElementById('karyaCount').textContent = karyaList.length;
+      const box = document.getElementById('karyaList');
+      if (!karyaList.length) {
+        box.innerHTML = '<p class="text-xs text-slate-400 text-center py-6">Belum ada karya yang dikumpulkan.</p>';
+        return;
+      }
+      box.innerHTML = karyaList.map(k => `
+        <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50/70 flex items-start justify-between gap-3 text-xs">
+          <div class="min-w-0 space-y-0.5">
+            <div class="font-extrabold text-slate-900">${k.nama} <span class="px-1.5 py-0.5 rounded bg-rose-50 text-rose-700 text-[10px]">${k.kelas}</span></div>
+            <div class="font-mono-num text-[11px] font-bold text-indigo-700 break-all">${k.judul}</div>
+            <div class="text-[11px] text-slate-500">${k.catatan || '-'} • ${k.tanggal}</div>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <a href="${k.link}" target="_blank" class="px-2.5 py-1 rounded-lg bg-slate-900 text-white text-[11px] font-bold">Buka</a>
+            <button onclick="deleteKarya('${k.id}')" class="p-1 text-rose-500 hover:bg-rose-50 rounded-lg">✕</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function exportDkvCsv() {
+      const headers = ['Tanggal', 'Nama Siswa', 'Kelas', 'Judul/File', 'Link Karya', 'Catatan'];
+      const rows = karyaList.map(k => [k.tanggal, k.nama, k.kelas, k.judul, k.link, k.catatan].map(v => `"${String(v||'').replace(/"/g,'""')}"`).join(','));
+      const blob = new Blob(['\uFEFF' + [headers.join(','), ...rows].join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'rekap-karya-lab-dkv.csv';
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    updateDkvNaming();
+    loadKarya();
+    if (window.lucide) lucide.createIcons();
+  </script>
+</body>
+</html>

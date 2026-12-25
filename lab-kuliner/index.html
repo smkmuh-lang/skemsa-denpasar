@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SKeMSA Kitchen Costing &amp; Recipe Planner | Prodi Kuliner</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    body { font-family: 'Plus Jakarta Sans', sans-serif; }
+    .font-mono-num { font-family: 'JetBrains Mono', monospace; }
+    @media print {
+      @page { size: A4 portrait; margin: 14mm; }
+      .no-print { display: none !important; }
+      #printArea { display: block !important; }
+      body > *:not(#printArea) { display: none !important; }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col antialiased">
+
+  <div id="toastBox" class="no-print fixed bottom-4 left-1/2 -translate-x-1/2 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <header class="no-print bg-white/95 backdrop-blur-md border-b border-slate-200 sticky top-0 z-20">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-500 to-orange-600 text-white flex items-center justify-center shadow-xs shrink-0">
+          <i data-lucide="chef-hat" class="w-4 h-4"></i>
+        </div>
+        <div class="min-w-0">
+          <h1 class="font-extrabold text-slate-900 text-sm truncate">SKeMSA KITCHEN COSTING &amp; RECIPE PLANNER</h1>
+          <p class="text-[11px] text-slate-500 truncate">Lab Praktik Prodi Kuliner • Standard Recipe Card, Hitungan Per-Gram &amp; HPP</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <a href="../siswa/index.html" class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold">&larr; Lab Siswa</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="no-print max-w-7xl mx-auto px-4 sm:px-6 py-6 w-full flex-1 space-y-5">
+    <!-- Tab Navigasi -->
+    <div class="flex flex-wrap items-center justify-between gap-3 bg-white p-2 rounded-2xl border border-slate-200 shadow-2xs">
+      <div class="flex flex-wrap gap-1.5">
+        <button onclick="switchKulTab('planner')" id="kulTab-planner" class="kul-tab px-3.5 py-2 rounded-xl text-xs font-extrabold bg-amber-600 text-white">1. Perencana Resep &amp; Food Costing</button>
+        <button onclick="switchKulTab('saved')" id="kulTab-saved" class="kul-tab px-3.5 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100">2. Resep Tersimpan &amp; Daftar Belanja</button>
+        <button onclick="switchKulTab('master')" id="kulTab-master" class="kul-tab px-3.5 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100">3. Master Harga Pasar Bahan</button>
+      </div>
+      <span class="text-[11px] font-bold text-amber-800 bg-amber-50 border border-amber-200 px-3 py-1 rounded-xl">Standar Food Cost Industri: 30% – 35%</span>
+    </div>
+
+    <div id="kulContent"></div>
+  </main>
+
+  <div id="printArea" class="hidden p-8 bg-white text-slate-900"></div>
+
+  <script>
+    const KUL_KEY = 'smkm_lab_kuliner_v1';
+
+    const DEFAULT_INGREDIENTS = [
+      { id: 'ING-01', nama: 'Tepung Terigu Protein Sedang', satuan: 'gr', isiBeli: 1000, hargaBeli: 14000 },
+      { id: 'ING-02', nama: 'Tepung Terigu Protein Tinggi (Cakra)', satuan: 'gr', isiBeli: 1000, hargaBeli: 16500 },
+      { id: 'ING-03', nama: 'Gula Pasir Halus', satuan: 'gr', isiBeli: 1000, hargaBeli: 17500 },
+      { id: 'ING-04', nama: 'Gula Halus (Icing Sugar)', satuan: 'gr', isiBeli: 500, hargaBeli: 14000 },
+      { id: 'ING-05', nama: 'Mentega (Butter Anchor/Salted)', satuan: 'gr', isiBeli: 227, hargaBeli: 54000 },
+      { id: 'ING-06', nama: 'Margarin Serbaguna', satuan: 'gr', isiBeli: 200, hargaBeli: 9500 },
+      { id: 'ING-07', nama: 'Telur Ayam Negeri', satuan: 'butir', isiBeli: 10, hargaBeli: 28000 },
+      { id: 'ING-08', nama: 'Susu Cair UHT Full Cream', satuan: 'ml', isiBeli: 1000, hargaBeli: 21000 },
+      { id: 'ING-09', nama: 'Whipping Cream Cair', satuan: 'ml', isiBeli: 1000, hargaBeli: 58000 },
+      { id: 'ING-10', nama: 'Dark Cooking Chocolate (DCC)', satuan: 'gr', isiBeli: 250, hargaBeli: 24000 },
+      { id: 'ING-11', nama: 'Keju Cheddar Blok', satuan: 'gr', isiBeli: 165, hargaBeli: 22000 },
+      { id: 'ING-12', nama: 'Dada Ayam Fillet', satuan: 'gr', isiBeli: 1000, hargaBeli: 52000 },
+      { id: 'ING-13', nama: 'Daging Sapi Has Dalam', satuan: 'gr', isiBeli: 1000, hargaBeli: 145000 },
+      { id: 'ING-14', nama: 'Beras Premium', satuan: 'gr', isiBeli: 1000, hargaBeli: 16000 },
+      { id: 'ING-15', nama: 'Minyak Goreng', satuan: 'ml', isiBeli: 1000, hargaBeli: 18000 },
+      { id: 'ING-16', nama: 'Bawang Merah', satuan: 'gr', isiBeli: 1000, hargaBeli: 40000 },
+      { id: 'ING-17', nama: 'Bawang Putih', satuan: 'gr', isiBeli: 1000, hargaBeli: 42000 },
+      { id: 'ING-18', nama: 'Bawang Bombay', satuan: 'gr', isiBeli: 1000, hargaBeli: 36000 },
+      { id: 'ING-19', nama: 'Kecap Manis', satuan: 'ml', isiBeli: 550, hargaBeli: 22000 },
+      { id: 'ING-20', nama: 'Saus Tiram', satuan: 'ml', isiBeli: 270, hargaBeli: 16000 },
+      { id: 'ING-21', nama: 'Garam & Lada / Seasoning', satuan: 'gr', isiBeli: 250, hargaBeli: 8000 },
+      { id: 'ING-22', nama: 'Kemasan Box / Mika Food Grade', satuan: 'pcs', isiBeli: 50, hargaBeli: 35000 }
+    ];
+
+    const DEFAULT_RECIPES = [
+      {
+        id: 'RCP-DEMO-1',
+        namaMenu: 'Fudgy Brownies Panggang SKeMSA',
+        kategori: 'Pastry & Bakery',
+        kelompok: 'Kelompok 1 — XA Kuliner',
+        tanggal: new Date().toISOString().slice(0, 10),
+        yieldPorsi: 12,
+        overheadPct: 10,
+        targetFcPct: 35,
+        items: [
+          { ingId: 'ING-10', qty: 150 },
+          { ingId: 'ING-05', qty: 50 },
+          { ingId: 'ING-07', qty: 2 },
+          { ingId: 'ING-03', qty: 130 },
+          { ingId: 'ING-01', qty: 100 },
+          { ingId: 'ING-22', qty: 1 }
+        ]
+      }
+    ];
+
+    let kulState = { ingredients: [], recipes: [] };
+    let activeTab = 'planner';
+    let draft = {
+      namaMenu: 'Chicken Teriyaki Rice Bowl',
+      kategori: 'Main Course',
+      kelompok: 'Kelompok 1 — XA Kuliner',
+      tanggal: new Date().toISOString().slice(0, 10),
+      yieldPorsi: 4,
+      overheadPct: 10,
+      targetFcPct: 35,
+      items: [
+        { ingId: 'ING-12', qty: 400 },
+        { ingId: 'ING-14', qty: 300 },
+        { ingId: 'ING-18', qty: 100 },
+        { ingId: 'ING-19', qty: 40 },
+        { ingId: 'ING-20', qty: 30 },
+        { ingId: 'ING-15', qty: 50 },
+        { ingId: 'ING-22', qty: 4 }
+      ]
+    };
+
+    function rupiah(n) { return 'Rp ' + Math.round(Number(n) || 0).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }
+    function toast(msg) {
+      const box = document.getElementById('toastBox');
+      const el = document.createElement('div');
+      el.className = 'bg-slate-900 text-white px-4 py-2 rounded-xl text-xs font-bold shadow-lg';
+      el.textContent = msg;
+      box.appendChild(el);
+      setTimeout(() => el.remove(), 2600);
+    }
+
+    function loadKul() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(KUL_KEY) || 'null');
+        if (raw && Array.isArray(raw.ingredients) && raw.ingredients.length) {
+          kulState = raw;
+        } else {
+          kulState = { ingredients: JSON.parse(JSON.stringify(DEFAULT_INGREDIENTS)), recipes: JSON.parse(JSON.stringify(DEFAULT_RECIPES)) };
+          saveKul();
+        }
+      } catch (_) {
+        kulState = { ingredients: JSON.parse(JSON.stringify(DEFAULT_INGREDIENTS)), recipes: JSON.parse(JSON.stringify(DEFAULT_RECIPES)) };
+      }
+    }
+    function saveKul() { localStorage.setItem(KUL_KEY, JSON.stringify(kulState)); }
+
+    function unitPrice(ing) {
+      return (Number(ing.hargaBeli) || 0) / Math.max(1, Number(ing.isiBeli) || 1);
+    }
+
+    function calcRecipe(rcp) {
+      let foodCost = 0;
+      const lines = (rcp.items || []).map(it => {
+        const ing = kulState.ingredients.find(x => x.id === it.ingId);
+        const up = ing ? unitPrice(ing) : 0;
+        const cost = up * (Number(it.qty) || 0);
+        foodCost += cost;
+        return { ...it, ing, unitPrice: up, cost };
+      });
+      const overhead = foodCost * ((Number(rcp.overheadPct) || 0) / 100);
+      const totalHpp = foodCost + overhead;
+      const porsi = Math.max(1, Number(rcp.yieldPorsi) || 1);
+      const hppPerPorsi = totalHpp / porsi;
+      const fcPct = Math.max(15, Math.min(80, Number(rcp.targetFcPct) || 35));
+      const hargaJual = Math.ceil((hppPerPorsi / (fcPct / 100)) / 500) * 500;
+      const labaPerPorsi = hargaJual - hppPerPorsi;
+      return { lines, foodCost, overhead, totalHpp, hppPerPorsi, hargaJual, labaPerPorsi };
+    }
+
+    function switchKulTab(tab) {
+      activeTab = tab;
+      document.querySelectorAll('.kul-tab').forEach(b => {
+        const on = b.id === 'kulTab-' + tab;
+        b.className = on ? 'kul-tab px-3.5 py-2 rounded-xl text-xs font-extrabold bg-amber-600 text-white' : 'kul-tab px-3.5 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100';
+      });
+      renderKul();
+    }
+
+    function renderKul() {
+      const root = document.getElementById('kulContent');
+      if (activeTab === 'planner') root.innerHTML = renderPlanner();
+      else if (activeTab === 'saved') root.innerHTML = renderSaved();
+      else root.innerHTML = renderMaster();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function renderPlanner() {
+      const c = calcRecipe(draft);
+      return `
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+          <div class="lg:col-span-8 space-y-5">
+            <!-- Identitas Resep -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs space-y-3.5 text-xs">
+              <div class="flex items-center justify-between">
+                <h3 class="text-sm font-extrabold text-slate-900">Informasi Rencana Praktik Memasak</h3>
+                <button onclick="draft.items=[]; draft.namaMenu=''; renderKul();" class="text-[11px] font-bold text-rose-600 hover:underline">Kosongkan Form</button>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div class="sm:col-span-2"><label class="block text-[11px] font-bold text-slate-600 mb-1">Nama Hidangan / Menu *</label><input value="${draft.namaMenu}" oninput="draft.namaMenu=this.value" placeholder="Contoh: Nasi Goreng Kampung / Choux Paste" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-bold"></div>
+                <div><label class="block text-[11px] font-bold text-slate-600 mb-1">Kategori</label><select onchange="draft.kategori=this.value" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-semibold">${['Appetizer','Main Course','Dessert','Pastry & Bakery','Beverage','Indonesian Food'].map(k=>`<option ${draft.kategori===k?'selected':''}>${k}</option>`).join('')}</select></div>
+              </div>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                <div class="col-span-2"><label class="block text-[11px] font-bold text-slate-600 mb-1">Nama Siswa / Kelompok</label><input value="${draft.kelompok}" oninput="draft.kelompok=this.value" class="w-full px-3 py-2 rounded-xl border border-slate-300"></div>
+                <div><label class="block text-[11px] font-bold text-slate-600 mb-1">Hasil Porsi (Yield)</label><input type="number" min="1" value="${draft.yieldPorsi}" oninput="draft.yieldPorsi=Number(this.value)||1; renderKul();" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-mono-num font-bold"></div>
+                <div><label class="block text-[11px] font-bold text-slate-600 mb-1">Overhead Gas/Air (%)</label><input type="number" min="0" max="50" value="${draft.overheadPct}" oninput="draft.overheadPct=Number(this.value)||0; renderKul();" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-mono-num font-bold"></div>
+              </div>
+            </div>
+
+            <!-- Tambah Bahan & Gramasi -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs space-y-4 text-xs">
+              <h3 class="text-sm font-extrabold text-slate-900">Rincian Bahan &amp; Perhitungan Harga Per Gram / Ml</h3>
+              <form onsubmit="addDraftIngredient(event)" class="flex flex-col sm:flex-row gap-2.5 bg-amber-50/70 p-3 rounded-xl border border-amber-200">
+                <select name="ingId" class="flex-1 px-3 py-2 rounded-xl border border-slate-300 bg-white font-semibold">
+                  ${kulState.ingredients.map(i => `<option value="${i.id}">${i.nama} (${rupiah(i.hargaBeli)} / ${i.isiBeli} ${i.satuan} ≈ ${rupiah(unitPrice(i))}/${i.satuan})</option>`).join('')}
+                </select>
+                <input type="number" name="qty" step="any" min="0.1" required placeholder="Takaran (gr/ml/pcs)" class="w-full sm:w-40 px-3 py-2 rounded-xl border border-slate-300 bg-white font-mono-num font-bold">
+                <button type="submit" class="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-extrabold shrink-0">+ Tambah Bahan</button>
+              </form>
+
+              <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                  <thead><tr class="bg-slate-50 border-b border-slate-200 text-[10px] font-bold uppercase text-slate-500"><th class="px-3 py-2.5">Nama Bahan</th><th class="px-3 py-2.5 text-right">Harga/Satuan</th><th class="px-3 py-2.5 text-center">Takaran Praktik</th><th class="px-3 py-2.5 text-right">Biaya Bahan</th><th class="px-3 py-2.5 text-right">Hapus</th></tr></thead>
+                  <tbody class="divide-y divide-slate-100">
+                    ${c.lines.map((ln, idx) => `
+                      <tr>
+                        <td class="px-3 py-2.5 font-bold text-slate-900">${ln.ing ? ln.ing.nama : ln.ingId}</td>
+                        <td class="px-3 py-2.5 text-right font-mono-num text-slate-500">${rupiah(ln.unitPrice)} / ${ln.ing?.satuan || ''}</td>
+                        <td class="px-3 py-2.5 text-center">
+                          <input type="number" step="any" min="0" value="${ln.qty}" onchange="draft.items[${idx}].qty=Number(this.value)||0; renderKul();" class="w-20 px-2 py-1 rounded-lg border border-slate-300 text-center font-mono-num font-bold">
+                          <span class="text-slate-500 ml-1">${ln.ing?.satuan || ''}</span>
+                        </td>
+                        <td class="px-3 py-2.5 text-right font-mono-num font-extrabold text-slate-900">${rupiah(ln.cost)}</td>
+                        <td class="px-3 py-2.5 text-right"><button onclick="draft.items.splice(${idx},1); renderKul();" class="text-rose-500 hover:bg-rose-50 px-2 py-1 rounded-lg">✕</button></td>
+                      </tr>
+                    `).join('')}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- KANAN: RINGKASAN FOOD COST & REKOMENDASI HARGA JUAL -->
+          <div class="lg:col-span-4 space-y-4">
+            <div class="bg-slate-900 text-white rounded-2xl p-5 shadow-md space-y-4 text-xs">
+              <div>
+                <div class="text-[10px] font-bold uppercase tracking-wider text-amber-300">Ringkasan Food Costing &amp; HPP</div>
+                <h3 class="text-base font-extrabold mt-0.5">${draft.namaMenu || 'Resep Baru'}</h3>
+              </div>
+              <div class="space-y-1.5 font-mono-num">
+                <div class="flex justify-between text-slate-300"><span>Total Biaya Bahan:</span><strong>${rupiah(c.foodCost)}</strong></div>
+                <div class="flex justify-between text-slate-300"><span>Overhead (${draft.overheadPct}%):</span><strong>${rupiah(c.overhead)}</strong></div>
+                <div class="flex justify-between text-white font-extrabold text-sm pt-2 border-t border-white/15"><span>Total HPP (${draft.yieldPorsi} Porsi):</span><span class="text-amber-300">${rupiah(c.totalHpp)}</span></div>
+                <div class="flex justify-between text-emerald-300 font-extrabold text-sm"><span>HPP per 1 Porsi:</span><span>${rupiah(c.hppPerPorsi)}</span></div>
+              </div>
+              <div class="p-3 rounded-xl bg-white/10 border border-white/15 space-y-2">
+                <div class="flex items-center justify-between">
+                  <span class="text-[11px] font-bold text-slate-200">Target Food Cost %:</span>
+                  <select onchange="draft.targetFcPct=Number(this.value); renderKul();" class="px-2 py-1 rounded-lg bg-slate-800 text-amber-300 font-mono-num font-bold text-xs">
+                    <option value="30" ${draft.targetFcPct===30?'selected':''}>30% (Hotel/Cafe)</option>
+                    <option value="35" ${draft.targetFcPct===35?'selected':''}>35% (Standar)</option>
+                    <option value="40" ${draft.targetFcPct===40?'selected':''}>40% (UMKM/Kantin)</option>
+                  </select>
+                </div>
+                <div class="flex justify-between text-xs font-extrabold"><span>Rekomendasi Harga Jual:</span><span class="font-mono-num text-amber-300 text-base">${rupiah(c.hargaJual)}</span></div>
+                <div class="flex justify-between text-[11px] text-emerald-300"><span>Estimasi Laba / Porsi:</span><span class="font-mono-num font-bold">${rupiah(c.labaPerPorsi)}</span></div>
+              </div>
+              <div class="flex flex-col gap-2 pt-1">
+                <button onclick="saveDraftRecipe()" class="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold">Simpan Rencana Resep</button>
+                <button onclick="printRecipeSheet(draft)" class="w-full py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white font-bold">Cetak Lembar Persetujuan (A4/PDF)</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderSaved() {
+      // Hitung gabungan daftar belanja dari semua resep tersimpan
+      const agg = new Map();
+      kulState.recipes.forEach(r => {
+        (r.items || []).forEach(it => {
+          agg.set(it.ingId, (agg.get(it.ingId) || 0) + (Number(it.qty) || 0));
+        });
+      });
+      const marketRows = Array.from(agg.entries()).map(([ingId, qty]) => {
+        const ing = kulState.ingredients.find(x => x.id === ingId);
+        const cost = ing ? unitPrice(ing) * qty : 0;
+        return { ing, qty, cost };
+      });
+      const totalBelanja = marketRows.reduce((a, b) => a + b.cost, 0);
+
+      return `
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 text-xs">
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs space-y-3">
+            <h3 class="text-sm font-extrabold text-slate-900">Resep Praktik Tersimpan (${kulState.recipes.length})</h3>
+            ${kulState.recipes.map((r, i) => {
+              const c = calcRecipe(r);
+              return `
+                <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/70 space-y-2">
+                  <div class="flex items-start justify-between gap-2">
+                    <div>
+                      <div class="font-extrabold text-slate-900 text-sm">${r.namaMenu}</div>
+                      <div class="text-[11px] text-slate-500">${r.kelompok} • ${r.yieldPorsi} Porsi • HPP/Porsi: <strong>${rupiah(c.hppPerPorsi)}</strong></div>
+                    </div>
+                    <span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold">Jual ${rupiah(c.hargaJual)}</span>
+                  </div>
+                  <div class="flex gap-2 pt-1">
+                    <button onclick="draft=JSON.parse(JSON.stringify(kulState.recipes[${i}])); switchKulTab('planner');" class="px-3 py-1 rounded-lg bg-white border border-slate-300 font-bold">Edit</button>
+                    <button onclick="printRecipeSheet(kulState.recipes[${i}])" class="px-3 py-1 rounded-lg bg-slate-900 text-white font-bold">Cetak A4</button>
+                    <button onclick="kulState.recipes.splice(${i},1); saveKul(); renderKul();" class="ml-auto px-2 py-1 text-rose-600 font-bold">Hapus</button>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+
+          <div class="bg-white rounded-2xl border border-emerald-200 p-5 shadow-2xs space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-extrabold text-slate-900">Market Order (Daftar Belanja Gabungan)</h3>
+              <span class="font-mono-num font-extrabold text-emerald-700">${rupiah(totalBelanja)}</span>
+            </div>
+            <div class="divide-y divide-slate-100 border border-slate-200 rounded-xl overflow-hidden">
+              ${marketRows.map(m => `
+                <div class="px-3.5 py-2 flex items-center justify-between bg-white">
+                  <div><div class="font-bold text-slate-800">${m.ing ? m.ing.nama : '-'}</div><div class="text-[10px] text-slate-400">Kebutuhan: <strong>${m.qty} ${m.ing?.satuan || ''}</strong></div></div>
+                  <div class="font-mono-num font-bold text-slate-900">${rupiah(m.cost)}</div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderMaster() {
+      return `
+        <div class="space-y-5 text-xs">
+          <form onsubmit="addMasterIngredient(event)" class="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
+            <div class="sm:col-span-4"><label class="block text-[11px] font-bold text-slate-600 mb-1">Nama Bahan Baru *</label><input name="nama" required placeholder="Contoh: Santan Instan / Cokelat Bubuk" class="w-full px-3 py-2 rounded-xl border border-slate-300"></div>
+            <div class="sm:col-span-2"><label class="block text-[11px] font-bold text-slate-600 mb-1">Satuan</label><select name="satuan" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-semibold"><option value="gr">gram (gr)</option><option value="ml">mililiter (ml)</option><option value="butir">butir</option><option value="pcs">pcs / buah</option></select></div>
+            <div class="sm:col-span-2"><label class="block text-[11px] font-bold text-slate-600 mb-1">Isi Kemasan Beli</label><input type="number" name="isiBeli" min="1" required value="1000" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-mono-num font-bold"></div>
+            <div class="sm:col-span-2"><label class="block text-[11px] font-bold text-slate-600 mb-1">Harga Beli (Rp)</label><input type="number" name="hargaBeli" min="100" step="500" required value="15000" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-mono-num font-bold"></div>
+            <div class="sm:col-span-2"><button type="submit" class="w-full py-2 rounded-xl bg-slate-900 text-white font-bold">+ Tambah</button></div>
+          </form>
+
+          <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-2xs">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead><tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase text-slate-500"><th class="px-4 py-3">Nama Bahan</th><th class="px-4 py-3">Kemasan Beli</th><th class="px-4 py-3 text-right">Harga Beli Pasar</th><th class="px-4 py-3 text-right">Harga Per Satuan Kecil</th><th class="px-4 py-3 text-right">Hapus</th></tr></thead>
+                <tbody class="divide-y divide-slate-100">
+                  ${kulState.ingredients.map((i, idx) => `
+                    <tr class="hover:bg-slate-50">
+                      <td class="px-4 py-2.5 font-bold text-slate-900">${i.nama}</td>
+                      <td class="px-4 py-2.5 font-mono-num">${i.isiBeli} ${i.satuan}</td>
+                      <td class="px-4 py-2.5 text-right"><input type="number" value="${i.hargaBeli}" onchange="kulState.ingredients[${idx}].hargaBeli=Number(this.value)||0; saveKul(); renderKul();" class="w-28 px-2 py-1 rounded-lg border border-slate-300 text-right font-mono-num font-bold"></td>
+                      <td class="px-4 py-2.5 text-right font-mono-num font-extrabold text-amber-700">${rupiah(unitPrice(i))} / ${i.satuan}</td>
+                      <td class="px-4 py-2.5 text-right"><button onclick="kulState.ingredients.splice(${idx},1); saveKul(); renderKul();" class="text-rose-500 px-2">✕</button></td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function addDraftIngredient(e) {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      draft.items.push({ ingId: fd.get('ingId'), qty: Number(fd.get('qty')) || 1 });
+      renderKul();
+    }
+
+    function saveDraftRecipe() {
+      if (!draft.namaMenu.trim()) return toast('Isi nama menu terlebih dahulu!');
+      kulState.recipes.unshift({ ...JSON.parse(JSON.stringify(draft)), id: 'RCP-' + Date.now() });
+      saveKul();
+      toast('Rencana resep & kalkulasi biaya disimpan!');
+      switchKulTab('saved');
+    }
+
+    function addMasterIngredient(e) {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      kulState.ingredients.unshift({
+        id: 'ING-' + Date.now(),
+        nama: String(fd.get('nama') || '').trim(),
+        satuan: String(fd.get('satuan') || 'gr'),
+        isiBeli: Number(fd.get('isiBeli')) || 1000,
+        hargaBeli: Number(fd.get('hargaBeli')) || 0
+      });
+      saveKul(); e.target.reset(); renderKul();
+      toast('Bahan baru ditambahkan ke Master Harga Pasar!');
+    }
+
+    function printRecipeSheet(rcp) {
+      const c = calcRecipe(rcp);
+      document.getElementById('printArea').innerHTML = `
+        <div style="font-family:'Plus Jakarta Sans',sans-serif; font-size:11.5px; color:#0f172a; line-height:1.5;">
+          <div style="border-bottom:3px solid #d97706; padding-bottom:10px; margin-bottom:16px; display:flex; justify-content:space-between;">
+            <div>
+              <div style="font-size:17px; font-weight:900;">STANDARD RECIPE &amp; FOOD COSTING SHEET</div>
+              <div style="font-size:11px; color:#475569;">Program Keahlian Kuliner — SMK Muhammadiyah Denpasar</div>
+            </div>
+            <div style="text-align:right;"><strong>Tanggal:</strong> ${rcp.tanggal}<br><strong>Yield:</strong> ${rcp.yieldPorsi} Porsi</div>
+          </div>
+          <div style="margin-bottom:14px;">
+            <div><strong>Nama Hidangan:</strong> ${rcp.namaMenu} (${rcp.kategori})</div>
+            <div><strong>Kelompok / Siswa:</strong> ${rcp.kelompok}</div>
+          </div>
+          <table style="width:100%; border-collapse:collapse; margin-bottom:16px;">
+            <thead><tr style="background:#fef3c7;"><th style="border:1px solid #cbd5e1; padding:6px; text-align:left;">Nama Bahan</th><th style="border:1px solid #cbd5e1; padding:6px; text-align:center;">Takaran</th><th style="border:1px solid #cbd5e1; padding:6px; text-align:right;">Harga Satuan</th><th style="border:1px solid #cbd5e1; padding:6px; text-align:right;">Jumlah Biaya</th></tr></thead>
+            <tbody>
+              ${c.lines.map(l => `<tr><td style="border:1px solid #cbd5e1; padding:6px;">${l.ing?l.ing.nama:'-'}</td><td style="border:1px solid #cbd5e1; padding:6px; text-align:center;">${l.qty} ${l.ing?.satuan||''}</td><td style="border:1px solid #cbd5e1; padding:6px; text-align:right;">${rupiah(l.unitPrice)}/${l.ing?.satuan||''}</td><td style="border:1px solid #cbd5e1; padding:6px; text-align:right;">${rupiah(l.cost)}</td></tr>`).join('')}
+              <tr style="font-weight:bold;"><td colspan="3" style="border:1px solid #cbd5e1; padding:6px;">Total Biaya Bahan (Food Cost)</td><td style="border:1px solid #cbd5e1; padding:6px; text-align:right;">${rupiah(c.foodCost)}</td></tr>
+              <tr><td colspan="3" style="border:1px solid #cbd5e1; padding:6px;">Overhead Gas/Air/Listrik (${rcp.overheadPct}%)</td><td style="border:1px solid #cbd5e1; padding:6px; text-align:right;">${rupiah(c.overhead)}</td></tr>
+              <tr style="font-weight:900; background:#f8fafc;"><td colspan="3" style="border:1px solid #cbd5e1; padding:6px;">TOTAL HPP (${rcp.yieldPorsi} Porsi) / HPP per Porsi: ${rupiah(c.hppPerPorsi)}</td><td style="border:1px solid #cbd5e1; padding:6px; text-align:right;">${rupiah(c.totalHpp)}</td></tr>
+              <tr style="font-weight:900; background:#ecfdf5;"><td colspan="3" style="border:1px solid #cbd5e1; padding:6px;">Rekomendasi Harga Jual (Target Food Cost ${rcp.targetFcPct}%)</td><td style="border:1px solid #cbd5e1; padding:6px; text-align:right;">${rupiah(c.hargaJual)} / porsi</td></tr>
+            </tbody>
+          </table>
+          <div style="display:flex; justify-content:space-between; margin-top:34px; text-align:center;">
+            <div style="width:40%;">Disiapkan Oleh (Ketua Kelompok),<div style="height:54px;"></div>__________________________</div>
+            <div style="width:40%;">Disetujui Guru Produktif Kuliner,<div style="height:54px;"></div>__________________________</div>
+          </div>
+        </div>
+      `;
+      window.print();
+    }
+
+    loadKul();
+    renderKul();
+  </script>
+</body>
+</html>

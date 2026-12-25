@@ -1,0 +1,1140 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SKeMSA Hotel PMS Simulator | Prodi Perhotelan</title>
+  <script src="vendor/tailwind.js" onerror="var s=document.createElement('script');s.src='https://cdn.tailwindcss.com';document.head.appendChild(s);"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <script src="vendor/lucide.min.js" onerror="var s=document.createElement('script');s.src='https://unpkg.com/lucide@latest';document.head.appendChild(s);"></script>
+  <script src="vendor/qrcode.min.js" onerror="var s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';document.head.appendChild(s);"></script>
+  <script src="vendor/html5-qrcode.min.js" onerror="var s=document.createElement('script');s.src='https://unpkg.com/html5-qrcode';document.head.appendChild(s);"></script>
+  <style>
+    body { font-family: 'Plus Jakarta Sans', sans-serif; }
+    .font-mono-num { font-family: 'JetBrains Mono', monospace; }
+    @media print {
+      @page { size: A4 portrait; margin: 14mm; }
+      .no-print { display: none !important; }
+      #printArea { display: block !important; }
+      body > *:not(#printArea) { display: none !important; }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col antialiased">
+
+  <div id="toastBox" class="no-print fixed bottom-4 left-1/2 -translate-x-1/2 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Header -->
+  <header class="no-print bg-white/95 backdrop-blur-md border-b border-slate-200 sticky top-0 z-20">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-teal-600 to-emerald-700 text-white flex items-center justify-center shadow-xs shrink-0">
+          <i data-lucide="hotel" class="w-4 h-4"></i>
+        </div>
+        <div class="min-w-0">
+          <h1 class="font-extrabold text-slate-900 text-sm truncate">SKeMSA HOTEL PMS SIMULATOR</h1>
+          <p class="text-[11px] text-slate-500 truncate">Reservasi • Front Office EDC QR • Speaking Lab • Back Office Night Audit</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <a href="HANDOUT_MODUL_PERHOTELAN.html" target="_blank" class="px-3 py-1.5 rounded-xl bg-amber-50 border border-amber-200 hover:bg-amber-100 text-amber-800 text-xs font-bold">📘 Handout &amp; Modul</a>
+        <button onclick="resetDemoPms()" class="px-3 py-1.5 rounded-xl border border-slate-200 hover:bg-slate-100 text-slate-600 text-xs font-bold">Reset Latihan</button>
+        <a href="../siswa/index.html" class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold">&larr; Lab Siswa</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="no-print max-w-7xl mx-auto px-4 sm:px-6 py-6 w-full flex-1 space-y-5">
+    <!-- Tab Navigasi PMS -->
+    <div class="flex flex-wrap items-center justify-between gap-3 bg-white p-2 rounded-2xl border border-slate-200 shadow-2xs">
+      <div class="flex flex-wrap gap-1.5">
+        <button onclick="switchPmsTab('rack')" id="pmsTab-rack" class="pms-tab px-3 py-2 rounded-xl text-xs font-extrabold bg-teal-600 text-white">Room Rack</button>
+        <button onclick="switchPmsTab('reservasi')" id="pmsTab-reservasi" class="pms-tab px-3 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100">Reservasi</button>
+        <button onclick="switchPmsTab('frontoffice')" id="pmsTab-frontoffice" class="pms-tab px-3 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100">Front Office &amp; Bayar QR</button>
+        <button onclick="switchPmsTab('backoffice')" id="pmsTab-backoffice" class="pms-tab px-3 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100">Back Office &amp; Keuangan</button>
+        <button onclick="switchPmsTab('speaking')" id="pmsTab-speaking" class="pms-tab px-3 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100">🎤 Speaking Lab</button>
+        <button onclick="switchPmsTab('housekeeping')" id="pmsTab-housekeeping" class="pms-tab px-3 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100">Housekeeping &amp; Kartu QR</button>
+      </div>
+      <div id="pmsQuickStats" class="flex items-center gap-2 text-[11px] font-bold px-2"></div>
+    </div>
+
+    <!-- Konten Utama Dinamis -->
+    <div id="pmsContent"></div>
+  </main>
+
+  <!-- MODAL EDC PEMBAYARAN & SCAN KAMERA QR KARTU DUMMY -->
+  <div id="edcModal" class="no-print hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-xl w-full max-h-[92vh] overflow-y-auto shadow-2xl border border-slate-200 p-5 sm:p-6 space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div>
+          <div class="text-[10px] font-bold uppercase tracking-wider text-teal-600">Simulasi Mesin EDC &amp; Kamera QR</div>
+          <h3 id="edcModalTitle" class="text-base font-extrabold text-slate-900">Pembayaran Tamu</h3>
+        </div>
+        <button onclick="closeEdcModal()" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500">✕</button>
+      </div>
+      <div id="edcModalBody" class="space-y-4 text-xs"></div>
+    </div>
+  </div>
+
+  <!-- Area Cetak Dokumen Hotel (Confirmation / Reg Card / Guest Folio / Kartu Dummy QR) -->
+  <div id="printArea" class="hidden p-8 bg-white text-slate-900"></div>
+
+  <script>
+    const PMS_KEY = 'smkm_lab_hotel_pms_v2';
+
+    function todayISO() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+    }
+    function addDays(iso, n) {
+      const d = new Date(iso + 'T00:00:00');
+      d.setDate(d.getDate() + n);
+      return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+    }
+    function rupiah(n) {
+      return 'Rp ' + Math.round(Number(n) || 0).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+    }
+    function toast(msg, type = 'info') {
+      const box = document.getElementById('toastBox');
+      const cls = type === 'error' ? 'bg-rose-600 text-white' : type === 'success' ? 'bg-emerald-600 text-white' : 'bg-slate-900 text-white';
+      const el = document.createElement('div');
+      el.className = `${cls} px-4 py-2.5 rounded-xl text-xs font-bold shadow-lg`;
+      el.textContent = msg;
+      box.appendChild(el);
+      setTimeout(() => el.remove(), 3000);
+    }
+
+    const DEFAULT_ROOMS = [
+      { no: '101', tipe: 'Standard', rate: 450000, status: 'VC' },
+      { no: '102', tipe: 'Standard', rate: 450000, status: 'OCC' },
+      { no: '103', tipe: 'Standard', rate: 450000, status: 'VD' },
+      { no: '104', tipe: 'Standard', rate: 450000, status: 'VC' },
+      { no: '105', tipe: 'Standard', rate: 450000, status: 'RSV' },
+      { no: '106', tipe: 'Standard', rate: 450000, status: 'VC' },
+      { no: '201', tipe: 'Deluxe', rate: 750000, status: 'VC' },
+      { no: '202', tipe: 'Deluxe', rate: 750000, status: 'OCC' },
+      { no: '203', tipe: 'Deluxe', rate: 750000, status: 'VC' },
+      { no: '204', tipe: 'Deluxe', rate: 750000, status: 'VD' },
+      { no: '205', tipe: 'Deluxe', rate: 750000, status: 'VC' },
+      { no: '206', tipe: 'Deluxe', rate: 750000, status: 'OOO' },
+      { no: '301', tipe: 'Suite', rate: 1350000, status: 'VC' },
+      { no: '302', tipe: 'Suite', rate: 1350000, status: 'VC' },
+      { no: '303', tipe: 'Suite', rate: 1350000, status: 'VC' },
+      { no: '304', tipe: 'Suite', rate: 1350000, status: 'VC' }
+    ];
+
+    const DEFAULT_CARDS = [
+      { code: 'SKM-CARD-GOLD-01', nama: 'SKeMSA Platinum VIP Card', pemegang: 'Tamu VIP / Corporate', saldo: 10000000, warna: 'from-slate-900 via-amber-900 to-slate-900' },
+      { code: 'SKM-CARD-DEBIT-02', nama: 'SKeMSA Debit Standard', pemegang: 'Tamu FIT Reguler', saldo: 2500000, warna: 'from-teal-700 to-emerald-800' },
+      { code: 'SKM-CARD-LOW-03', nama: 'Kartu Uji Saldo Kurang (Declined)', pemegang: 'Skenario Gagal Bayar', saldo: 300000, warna: 'from-rose-700 to-orange-700' }
+    ];
+
+    const DEFAULT_RESERVATIONS = [
+      {
+        id: 'RSV-101', kode: 'SKM-2026-001', tamu: 'Budi Santoso', segmen: 'FIT (Individual)', telp: '081234567890',
+        roomNo: '102', checkIn: todayISO(), checkOut: addDays(todayISO(), 2), malam: 2, rate: 450000, deposit: 450000,
+        paidAmount: 450000, paymentMethod: 'Deposit Awal', request: 'Non-smoking, High floor', status: 'Checked-In',
+        charges: [
+          { desc: 'Room Service — Nasi Goreng Spesial', amount: 85000 },
+          { desc: 'Laundry — 1 Set Kemeja Express', amount: 60000 }
+        ]
+      },
+      {
+        id: 'RSV-102', kode: 'SKM-2026-002', tamu: 'Sarah Wijaya (Traveloka OTA)', segmen: 'OTA', telp: '081987654321',
+        roomNo: '202', checkIn: todayISO(), checkOut: addDays(todayISO(), 3), malam: 3, rate: 750000, deposit: 1000000,
+        paidAmount: 1000000, paymentMethod: 'Deposit OTA', request: 'King Bed + Airport Pickup', status: 'Checked-In', charges: []
+      },
+      {
+        id: 'RSV-103', kode: 'SKM-2026-003', tamu: 'Dr. Hendra Kusuma', segmen: 'Corporate', telp: '081333444555',
+        roomNo: '105', checkIn: todayISO(), checkOut: addDays(todayISO(), 1), malam: 1, rate: 450000, deposit: 200000,
+        paidAmount: 200000, paymentMethod: 'Deposit', request: 'Late check-in 19.00 WITA', status: 'Reserved', charges: []
+      }
+    ];
+
+    const DEFAULT_EXPENSES = [
+      { id: 'EXP-1', tanggal: todayISO(), kategori: 'Housekeeping & Amenities', ket: 'Pengadaan Sabun, Shampo, & Linen Laundry', amount: 350000 },
+      { id: 'EXP-2', tanggal: todayISO(), kategori: 'F&B Kitchen Breakfast', ket: 'Bahan Masak Sarapan Pagi Tamu In-House', amount: 420000 },
+      { id: 'EXP-3', tanggal: todayISO(), kategori: 'Utilitas (Listrik & Air)', ket: 'Estimasi Biaya Utilitas Harian Hotel', amount: 250000 }
+    ];
+
+    const SPEAKING_SCRIPTS = [
+      {
+        id: 'sp-1',
+        judul: '1. Greeting & Welcoming Guest (Menyambut Tamu)',
+        en: 'Good morning, welcome to SKeMSA Training Hotel Denpasar. How may I assist you today?',
+        idn: 'Selamat pagi, selamat datang di SKeMSA Training Hotel Denpasar. Ada yang bisa saya bantu hari ini?',
+        tips: 'Senyum hangat, kontak mata, sikap tubuh tegap, intonasi ramah.'
+      },
+      {
+        id: 'sp-2',
+        judul: '2. Check-In & Asking ID/Reservation',
+        en: 'May I have your reservation code and passport or ID card, please? Let me verify your booking details.',
+        idn: 'Boleh saya minta kode reservasi beserta paspor atau KTP Anda? Mohon tunggu sebentar, saya verifikasi data pemesanan Anda.',
+        tips: 'Gunakan "May I..." bukan "Give me...", terima dokumen dengan dua tangan.'
+      },
+      {
+        id: 'sp-3',
+        judul: '3. Payment & Card Authorization (Pembayaran Kartu)',
+        en: 'Your total balance including service charge and government tax is ready. Would you like to settle by card or cash?',
+        idn: 'Total tagihan Anda termasuk biaya layanan dan pajak sudah siap. Apakah Anda ingin melunasi dengan kartu atau tunai?',
+        tips: 'Sebutkan nominal dengan jelas sebelum melakukan scan/tap kartu di mesin EDC.'
+      },
+      {
+        id: 'sp-4',
+        judul: '4. Handling Declined Card Politely (Kartu Saldo Kurang)',
+        en: 'I apologize, it seems the transaction could not be approved by the bank. Would you like to try another card or split the payment?',
+        idn: 'Mohon maaf, sepertinya transaksi belum dapat disetujui oleh bank. Apakah Anda berkenan mencoba kartu lain atau membagi pembayaran?',
+        tips: 'Jangan pernah menyebut "kartu Anda tidak ada uangnya" di depan tamu lain! Gunakan bahasa diplomatis.'
+      },
+      {
+        id: 'sp-5',
+        judul: '5. Handling Guest Complaint (Metode L.E.A.R.N)',
+        en: 'I sincerely apologize for the inconvenience with your room. I will send our housekeeping team right away to resolve this for you.',
+        idn: 'Saya mohon maaf yang sebesar-besarnya atas ketidaknyamanan di kamar Anda. Saya akan segera mengirim tim tata graha untuk menanganinya.',
+        tips: 'Listen, Empathize, Apologize, React, Notify (L.E.A.R.N).'
+      }
+    ];
+
+    let pmsState = { rooms: [], reservations: [], cards: [], payments: [], expenses: [], customScripts: [] };
+    let activeTab = 'rack';
+    let activeEdcRsvId = null;
+    let html5QrScanner = null;
+    let activeSpeakingId = 'sp-1';
+    let lastTranscript = '';
+    let lastSpeakingScore = null;
+    let isListening = false;
+    let ttsRate = 0.92;
+    let selectedVoiceName = '';
+
+    function getAllSpeakingScripts() {
+      return [...SPEAKING_SCRIPTS, ...(Array.isArray(pmsState.customScripts) ? pmsState.customScripts : [])];
+    }
+
+    function loadPms() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(PMS_KEY) || 'null');
+        if (raw && Array.isArray(raw.rooms) && raw.rooms.length) {
+          pmsState = {
+            rooms: raw.rooms,
+            reservations: raw.reservations || [],
+            cards: Array.isArray(raw.cards) && raw.cards.length ? raw.cards : JSON.parse(JSON.stringify(DEFAULT_CARDS)),
+            payments: Array.isArray(raw.payments) ? raw.payments : [],
+            expenses: Array.isArray(raw.expenses) ? raw.expenses : JSON.parse(JSON.stringify(DEFAULT_EXPENSES)),
+            customScripts: Array.isArray(raw.customScripts) ? raw.customScripts : []
+          };
+        } else {
+          resetStateDefaults();
+        }
+      } catch (_) {
+        resetStateDefaults();
+      }
+    }
+    function resetStateDefaults() {
+      pmsState = {
+        rooms: JSON.parse(JSON.stringify(DEFAULT_ROOMS)),
+        reservations: JSON.parse(JSON.stringify(DEFAULT_RESERVATIONS)),
+        cards: JSON.parse(JSON.stringify(DEFAULT_CARDS)),
+        payments: [
+          { id: 'PAY-1', tanggal: todayISO(), kodeBooking: 'SKM-2026-001', tamu: 'Budi Santoso', metode: 'Deposit Awal', amount: 450000 },
+          { id: 'PAY-2', tanggal: todayISO(), kodeBooking: 'SKM-2026-002', tamu: 'Sarah Wijaya (Traveloka OTA)', metode: 'Deposit OTA', amount: 1000000 }
+        ],
+        expenses: JSON.parse(JSON.stringify(DEFAULT_EXPENSES)),
+        customScripts: []
+      };
+      savePms();
+    }
+    function savePms() { localStorage.setItem(PMS_KEY, JSON.stringify(pmsState)); }
+    function resetDemoPms() {
+      if (!confirm('Reset seluruh data simulasi Hotel PMS (kamar, kartu dummy, keuangan) ke awal?')) return;
+      resetStateDefaults();
+      renderPms();
+      toast('Simulasi Hotel PMS di-reset ke awal.');
+    }
+
+    function switchPmsTab(tab) {
+      stopQrScanner();
+      activeTab = tab;
+      document.querySelectorAll('.pms-tab').forEach(b => {
+        const on = b.id === 'pmsTab-' + tab;
+        b.className = on ? 'pms-tab px-3 py-2 rounded-xl text-xs font-extrabold bg-teal-600 text-white' : 'pms-tab px-3 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100';
+      });
+      renderPms();
+    }
+
+    function statusMeta(st) {
+      const m = {
+        VC: { label: 'Vacant Clean', cls: 'bg-emerald-50 border-emerald-300 text-emerald-800', dot: 'bg-emerald-500' },
+        VD: { label: 'Vacant Dirty', cls: 'bg-amber-50 border-amber-300 text-amber-800', dot: 'bg-amber-500' },
+        OCC: { label: 'Occupied', cls: 'bg-sky-50 border-sky-300 text-sky-800', dot: 'bg-sky-500' },
+        RSV: { label: 'Reserved', cls: 'bg-violet-50 border-violet-300 text-violet-800', dot: 'bg-violet-500' },
+        OOO: { label: 'Out of Order', cls: 'bg-rose-50 border-rose-300 text-rose-800', dot: 'bg-rose-500' }
+      };
+      return m[st] || m.VC;
+    }
+
+    function calcFolio(r) {
+      const roomTotal = (Number(r.malam) || 1) * (Number(r.rate) || 0);
+      const extraTotal = (r.charges || []).reduce((a, c) => a + (Number(c.amount) || 0), 0);
+      const subtotal = roomTotal + extraTotal;
+      const service = Math.round(subtotal * 0.10);
+      const tax = Math.round((subtotal + service) * 0.11);
+      const grandTotal = subtotal + service + tax;
+      const paid = Number(r.paidAmount ?? r.deposit) || 0;
+      const balance = Math.max(0, grandTotal - paid);
+      return { roomTotal, extraTotal, subtotal, service, tax, grandTotal, paid, balance };
+    }
+
+    function renderPms() {
+      const vc = pmsState.rooms.filter(r => r.status === 'VC').length;
+      const occ = pmsState.rooms.filter(r => r.status === 'OCC').length;
+      const vd = pmsState.rooms.filter(r => r.status === 'VD').length;
+      document.getElementById('pmsQuickStats').innerHTML = `
+        <span class="px-2 py-0.5 rounded-lg bg-emerald-50 text-emerald-700">VC: ${vc}</span>
+        <span class="px-2 py-0.5 rounded-lg bg-sky-50 text-sky-700">OCC: ${occ}</span>
+        <span class="px-2 py-0.5 rounded-lg bg-amber-50 text-amber-800">VD: ${vd}</span>
+        <span class="px-2 py-0.5 rounded-lg bg-slate-100 text-slate-700">Occ: ${Math.round((occ / pmsState.rooms.length) * 100)}%</span>
+      `;
+
+      const root = document.getElementById('pmsContent');
+      if (activeTab === 'rack') root.innerHTML = renderRack();
+      else if (activeTab === 'reservasi') root.innerHTML = renderReservasi();
+      else if (activeTab === 'frontoffice') root.innerHTML = renderFrontOffice();
+      else if (activeTab === 'backoffice') root.innerHTML = renderBackOffice();
+      else if (activeTab === 'speaking') root.innerHTML = renderSpeakingLab();
+      else root.innerHTML = renderHousekeeping();
+
+      if (activeTab === 'housekeeping') renderDummyCardQrs();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function renderRack() {
+      return `
+        <div class="space-y-4">
+          <div class="flex flex-wrap gap-2 text-[11px] font-bold">
+            ${['VC','VD','OCC','RSV','OOO'].map(k => {
+              const m = statusMeta(k);
+              return `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border ${m.cls}"><span class="w-2 h-2 rounded-full ${m.dot}"></span>${k} = ${m.label}</span>`;
+            }).join('')}
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
+            ${pmsState.rooms.map(rm => {
+              const m = statusMeta(rm.status);
+              const activeRsv = pmsState.reservations.find(r => r.roomNo === rm.no && (r.status === 'Checked-In' || r.status === 'Reserved'));
+              return `
+                <div class="rounded-2xl border-2 p-4 ${m.cls} flex flex-col justify-between gap-2.5 shadow-2xs">
+                  <div class="flex items-start justify-between">
+                    <div>
+                      <div class="text-xl font-black font-mono-num">${rm.no}</div>
+                      <div class="text-[11px] font-bold opacity-80">${rm.tipe} • ${rupiah(rm.rate)}/mlm</div>
+                    </div>
+                    <span class="px-2 py-0.5 rounded-md text-[10px] font-black bg-white/70">${rm.status}</span>
+                  </div>
+                  <div class="text-xs font-bold truncate">${activeRsv ? activeRsv.tamu : m.label}</div>
+                  <div class="flex gap-1.5 pt-2 border-t border-black/10">
+                    ${rm.status === 'VC' ? `<button onclick="switchPmsTab('reservasi')" class="flex-1 py-1 rounded-lg bg-slate-900 text-white text-[10px] font-bold">Reservasi</button>` : ''}
+                    ${rm.status === 'VD' ? `<button onclick="setRoomStatus('${rm.no}','VC')" class="flex-1 py-1 rounded-lg bg-emerald-600 text-white text-[10px] font-bold">Set Clean (VC)</button>` : ''}
+                    ${rm.status === 'OCC' ? `<button onclick="switchPmsTab('frontoffice')" class="flex-1 py-1 rounded-lg bg-sky-700 text-white text-[10px] font-bold">Folio &amp; Bayar</button>` : ''}
+                    ${rm.status === 'RSV' ? `<button onclick="switchPmsTab('frontoffice')" class="flex-1 py-1 rounded-lg bg-violet-700 text-white text-[10px] font-bold">Check-In</button>` : ''}
+                    ${rm.status === 'OOO' ? `<button onclick="setRoomStatus('${rm.no}','VC')" class="flex-1 py-1 rounded-lg bg-slate-700 text-white text-[10px] font-bold">Selesai Repair</button>` : ''}
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderReservasi() {
+      const vcRooms = pmsState.rooms.filter(r => r.status === 'VC');
+      return `
+        <div class="space-y-5">
+          <form onsubmit="createReservation(event)" class="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs space-y-3.5 text-xs">
+            <h3 class="text-sm font-extrabold text-slate-900">Buat Reservasi Kamar Baru (FIT / Group / OTA / Walk-In)</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+              <div><label class="block text-[11px] font-bold text-slate-600 mb-1">Nama Tamu *</label><input name="tamu" required placeholder="Nama lengkap tamu..." class="w-full px-3 py-2 rounded-xl border border-slate-300"></div>
+              <div><label class="block text-[11px] font-bold text-slate-600 mb-1">Segmen Pasar</label><select name="segmen" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-semibold"><option>FIT (Individual)</option><option>Walk-In</option><option>OTA (Traveloka/Booking)</option><option>Corporate</option><option>Group</option></select></div>
+              <div><label class="block text-[11px] font-bold text-slate-600 mb-1">No. HP / Email Tamu</label><input name="telp" placeholder="0812..." class="w-full px-3 py-2 rounded-xl border border-slate-300"></div>
+              <div><label class="block text-[11px] font-bold text-slate-600 mb-1">Pilih Kamar Tersedia (VC) *</label><select name="roomNo" required class="w-full px-3 py-2 rounded-xl border border-slate-300 font-semibold">${vcRooms.map(r => `<option value="${r.no}">Kamar ${r.no} — ${r.tipe} (${rupiah(r.rate)})</option>`).join('')}</select></div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+              <div><label class="block text-[11px] font-bold text-slate-600 mb-1">Tanggal Check-In</label><input type="date" name="checkIn" value="${todayISO()}" required class="w-full px-3 py-2 rounded-xl border border-slate-300 font-mono-num"></div>
+              <div><label class="block text-[11px] font-bold text-slate-600 mb-1">Jumlah Malam</label><input type="number" name="malam" min="1" max="30" value="2" required class="w-full px-3 py-2 rounded-xl border border-slate-300 font-mono-num font-bold"></div>
+              <div><label class="block text-[11px] font-bold text-slate-600 mb-1">Deposit Awal (Rp)</label><input type="number" name="deposit" min="0" step="50000" value="200000" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-mono-num"></div>
+              <div><label class="block text-[11px] font-bold text-slate-600 mb-1">Special Request</label><input name="request" placeholder="Extra bed, non-smoking..." class="w-full px-3 py-2 rounded-xl border border-slate-300"></div>
+            </div>
+            <div class="flex justify-end"><button type="submit" class="px-5 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-extrabold">Simpan Reservasi</button></div>
+          </form>
+
+          <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-2xs">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead><tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase text-slate-500"><th class="px-4 py-3">Kode Booking</th><th class="px-4 py-3">Tamu &amp; Segmen</th><th class="px-4 py-3">Kamar &amp; Menginap</th><th class="px-4 py-3">Status</th><th class="px-4 py-3 text-right">Dokumen</th></tr></thead>
+                <tbody class="divide-y divide-slate-100">
+                  ${pmsState.reservations.map(r => `
+                    <tr class="hover:bg-slate-50">
+                      <td class="px-4 py-3 font-mono-num font-bold text-teal-700">${r.kode}</td>
+                      <td class="px-4 py-3"><div class="font-bold text-slate-900">${r.tamu}</div><div class="text-[11px] text-slate-500">${r.segmen} • ${r.request || '-'}</div></td>
+                      <td class="px-4 py-3"><div class="font-bold">Kamar ${r.roomNo} (${r.malam} malam)</div><div class="text-[11px] font-mono-num text-slate-500">${r.checkIn} s/d ${r.checkOut}</div></td>
+                      <td class="px-4 py-3"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${r.status==='Checked-In'?'bg-sky-50 text-sky-700':r.status==='Reserved'?'bg-violet-50 text-violet-700':'bg-emerald-50 text-emerald-700'}">${r.status}</span></td>
+                      <td class="px-4 py-3 text-right"><button onclick="printDoc('confirmation','${r.id}')" class="px-3 py-1.5 rounded-lg bg-slate-900 text-white text-[11px] font-bold">Confirmation Letter</button></td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderFrontOffice() {
+      const list = pmsState.reservations.filter(r => r.status === 'Reserved' || r.status === 'Checked-In');
+      return `
+        <div class="space-y-4">
+          ${list.length === 0 ? '<div class="bg-white rounded-2xl p-8 text-center text-xs text-slate-400 border border-slate-200">Tidak ada tamu Reserved / In-House saat ini.</div>' : list.map(r => {
+            const f = calcFolio(r);
+            return `
+              <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs space-y-4 text-xs">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-3">
+                  <div>
+                    <div class="flex items-center gap-2">
+                      <span class="px-2 py-0.5 rounded-md bg-teal-50 text-teal-800 font-mono-num font-extrabold">Kamar ${r.roomNo}</span>
+                      <span class="font-extrabold text-sm text-slate-900">${r.tamu}</span>
+                      <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${r.status==='Checked-In'?'bg-sky-100 text-sky-800':'bg-violet-100 text-violet-800'}">${r.status}</span>
+                    </div>
+                    <div class="text-[11px] text-slate-500 mt-0.5">${r.kode} • ${r.checkIn} s/d ${r.checkOut} (${r.malam} malam) • Terbayar: <strong>${rupiah(f.paid)}</strong></div>
+                  </div>
+                  <div class="flex flex-wrap gap-1.5">
+                    ${r.status === 'Reserved' ? `<button onclick="doCheckIn('${r.id}')" class="px-3.5 py-1.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold">Proses Check-In</button>` : ''}
+                    ${r.status === 'Checked-In' && f.balance > 0 ? `<button onclick="openEdcModal('${r.id}')" class="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold inline-flex items-center gap-1"><i data-lucide="qr-code" class="w-3.5 h-3.5"></i> Bayar / Scan Kartu QR</button>` : ''}
+                    <button onclick="printDoc('regcard','${r.id}')" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold">Reg. Card</button>
+                    <button onclick="printDoc('folio','${r.id}')" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold">Guest Folio</button>
+                    ${r.status === 'Checked-In' ? `<button onclick="doCheckOut('${r.id}')" class="px-3.5 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold">Check-Out</button>` : ''}
+                  </div>
+                </div>
+
+                ${r.status === 'Checked-In' ? `
+                  <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                    <div class="space-y-2">
+                      <div class="font-bold text-slate-700">Tambah Charge / Transaksi Tamu:</div>
+                      <form onsubmit="addExtraCharge(event,'${r.id}')" class="flex gap-2">
+                        <input name="desc" required placeholder="Room Service / Laundry / Extra Bed..." class="flex-1 px-3 py-1.5 rounded-xl border border-slate-300">
+                        <input type="number" name="amount" required min="1000" step="1000" placeholder="Nominal Rp" class="w-28 px-3 py-1.5 rounded-xl border border-slate-300 font-mono-num">
+                        <button type="submit" class="px-3 py-1.5 rounded-xl bg-slate-900 text-white font-bold">+ Charge</button>
+                      </form>
+                      <div class="space-y-1 pt-1">
+                        ${(r.charges || []).map(c => `<div class="flex justify-between text-[11px] bg-slate-50 px-2.5 py-1 rounded-lg"><span>${c.desc}</span><strong class="font-mono-num">${rupiah(c.amount)}</strong></div>`).join('')}
+                      </div>
+                    </div>
+                    <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200 space-y-1 font-mono-num text-[11px]">
+                      <div class="flex justify-between"><span>Room Charge (${r.malam} mlm):</span><span>${rupiah(f.roomTotal)}</span></div>
+                      <div class="flex justify-between"><span>Extra Charges:</span><span>${rupiah(f.extraTotal)}</span></div>
+                      <div class="flex justify-between"><span>Service Charge (10%):</span><span>${rupiah(f.service)}</span></div>
+                      <div class="flex justify-between"><span>Gov. Tax PB1 (11%):</span><span>${rupiah(f.tax)}</span></div>
+                      <div class="flex justify-between font-extrabold text-xs pt-1 border-t border-slate-300 text-slate-900"><span>Grand Total:</span><span>${rupiah(f.grandTotal)}</span></div>
+                      <div class="flex justify-between text-emerald-700"><span>Total Terbayar:</span><span>- ${rupiah(f.paid)}</span></div>
+                      <div class="flex justify-between font-black text-sm pt-1 border-t border-slate-300 ${f.balance===0?'text-emerald-700':'text-teal-700'}"><span>Sisa Tagihan (Balance):</span><span>${f.balance === 0 ? 'LUNAS ✓' : rupiah(f.balance)}</span></div>
+                    </div>
+                  </div>
+                ` : ''}
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // EDC PEMBAYARAN & KAMERA SCANNER QR KARTU DUMMY
+    // =========================================================================
+    function openEdcModal(rsvId) {
+      activeEdcRsvId = rsvId;
+      const r = pmsState.reservations.find(x => x.id === rsvId);
+      if (!r) return;
+      const f = calcFolio(r);
+      document.getElementById('edcModalTitle').textContent = `EDC Payment — Kamar ${r.roomNo} (${r.tamu})`;
+      document.getElementById('edcModalBody').innerHTML = `
+        <div class="p-4 rounded-2xl bg-slate-900 text-white flex items-center justify-between">
+          <div>
+            <div class="text-[10px] uppercase text-amber-300 font-bold">Total Tagihan (Balance Due)</div>
+            <div class="text-2xl font-black font-mono-num">${rupiah(f.balance)}</div>
+          </div>
+          <button onclick="processCashPayment('${r.id}', ${f.balance})" class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold">Bayar Tunai (Cash)</button>
+        </div>
+
+        <!-- Kamera Laptop Scanner QR Kartu Dummy -->
+        <div class="rounded-2xl border border-teal-200 bg-teal-50/40 p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <div class="font-extrabold text-teal-900">📷 Pindai Kartu Dummy QR dengan Kamera Laptop</div>
+            <button onclick="startQrScanner()" class="px-3 py-1.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold">Aktifkan Kamera</button>
+          </div>
+          <div id="qrReaderBox" class="rounded-xl overflow-hidden bg-slate-900 min-h-[40px]"></div>
+          <p class="text-[11px] text-slate-500">Arahkan Kartu Dummy QR (yang bisa dicetak di tab <strong>Housekeeping &amp; Kartu QR</strong>) ke kamera laptop untuk memotong saldo secara otomatis.</p>
+        </div>
+
+        <!-- Simulasi Tap Kartu Dummy (Tanpa Kamera) -->
+        <div class="space-y-2">
+          <div class="font-extrabold text-slate-800">Atau Simulasi Tap Kartu Dummy Langsung:</div>
+          <div class="space-y-2">
+            ${pmsState.cards.map(c => `
+              <div class="p-3 rounded-xl border border-slate-200 bg-slate-50 flex items-center justify-between gap-2">
+                <div>
+                  <div class="font-extrabold text-slate-900">${c.nama} <span class="font-mono-num text-[10px] text-slate-400">(${c.code})</span></div>
+                  <div class="text-[11px] text-slate-600">Saldo Tersedia: <strong class="font-mono-num ${c.saldo < f.balance ? 'text-rose-600' : 'text-emerald-700'}">${rupiah(c.saldo)}</strong></div>
+                </div>
+                <button onclick="processCardCodePayment('${c.code}')" class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold shrink-0">Tap Kartu</button>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+        <div id="edcResultBanner" class="hidden p-3 rounded-xl font-bold text-xs"></div>
+      `;
+      document.getElementById('edcModal').classList.remove('hidden');
+    }
+
+    function closeEdcModal() {
+      stopQrScanner();
+      document.getElementById('edcModal').classList.add('hidden');
+      activeEdcRsvId = null;
+    }
+
+    function startQrScanner() {
+      if (typeof Html5Qrcode === 'undefined') {
+        toast('Library kamera QR belum termuat (cek koneksi internet).', 'error');
+        return;
+      }
+      stopQrScanner();
+      html5QrScanner = new Html5Qrcode('qrReaderBox');
+      html5QrScanner.start(
+        { facingMode: 'environment' },
+        { fps: 10, qrbox: { width: 220, height: 220 } },
+        (decodedText) => {
+          stopQrScanner();
+          processCardCodePayment(decodedText.trim());
+        },
+        () => {}
+      ).catch(err => {
+        toast('Kamera tidak dapat diakses: ' + err, 'error');
+      });
+    }
+
+    function stopQrScanner() {
+      if (html5QrScanner) {
+        try { html5QrScanner.stop().then(() => html5QrScanner.clear()).catch(() => {}); } catch (_) {}
+        html5QrScanner = null;
+      }
+    }
+
+    function processCardCodePayment(cardCode) {
+      const r = pmsState.reservations.find(x => x.id === activeEdcRsvId);
+      const card = pmsState.cards.find(c => c.code.toLowerCase() === String(cardCode || '').toLowerCase());
+      const banner = document.getElementById('edcResultBanner');
+      if (!r) return;
+      const f = calcFolio(r);
+
+      if (!card) {
+        if (banner) {
+          banner.className = 'p-3 rounded-xl font-bold text-xs bg-rose-50 text-rose-700 border border-rose-200';
+          banner.textContent = `❌ Kartu tidak dikenali (${cardCode}). Gunakan Kartu Dummy SKeMSA.`;
+        }
+        return;
+      }
+      if (card.saldo < f.balance) {
+        if (banner) {
+          banner.className = 'p-3 rounded-xl font-bold text-xs bg-rose-50 text-rose-700 border border-rose-200';
+          banner.textContent = `❌ DECLINED — Saldo ${card.nama} (${rupiah(card.saldo)}) tidak mencukupi tagihan ${rupiah(f.balance)}! Latih siswa meminta kartu lain / tunai dengan sopan.`;
+        }
+        toast('DECLINED: Saldo kartu tidak cukup!', 'error');
+        return;
+      }
+
+      card.saldo -= f.balance;
+      r.paidAmount = (Number(r.paidAmount ?? r.deposit) || 0) + f.balance;
+      r.paymentMethod = `EDC Card (${card.nama})`;
+      pmsState.payments.unshift({
+        id: 'PAY-' + Date.now(),
+        tanggal: todayISO(),
+        kodeBooking: r.kode,
+        tamu: r.tamu,
+        metode: `EDC ${card.nama}`,
+        amount: f.balance
+      });
+      savePms();
+      toast(`APPROVED ✅ Pembayaran ${rupiah(f.balance)} sukses! Sisa saldo kartu: ${rupiah(card.saldo)}`, 'success');
+      closeEdcModal();
+      renderPms();
+    }
+
+    function processCashPayment(rsvId, amount) {
+      const r = pmsState.reservations.find(x => x.id === rsvId);
+      if (!r) return;
+      r.paidAmount = (Number(r.paidAmount ?? r.deposit) || 0) + Number(amount);
+      r.paymentMethod = 'Cash (Tunai)';
+      pmsState.payments.unshift({
+        id: 'PAY-' + Date.now(),
+        tanggal: todayISO(),
+        kodeBooking: r.kode,
+        tamu: r.tamu,
+        metode: 'Cash (Tunai)',
+        amount: Number(amount)
+      });
+      savePms();
+      toast(`Pembayaran tunai ${rupiah(amount)} berhasil dicatat!`, 'success');
+      closeEdcModal();
+      renderPms();
+    }
+
+    // =========================================================================
+    // TAB 4: BACK OFFICE & NIGHT AUDIT KEUANGAN HOTEL
+    // =========================================================================
+    function renderBackOffice() {
+      let roomRev = 0, extraRev = 0, serviceRev = 0, taxRev = 0;
+      const soldRooms = pmsState.reservations.filter(r => r.status === 'Checked-In' || r.status === 'Checked-Out');
+      soldRooms.forEach(r => {
+        const f = calcFolio(r);
+        roomRev += f.roomTotal;
+        extraRev += f.extraTotal;
+        serviceRev += f.service;
+        taxRev += f.tax;
+      });
+      const totalCashIn = pmsState.payments.reduce((a, p) => a + (Number(p.amount) || 0), 0);
+      const totalExpense = pmsState.expenses.reduce((a, e) => a + (Number(e.amount) || 0), 0);
+      const gop = (roomRev + extraRev) - totalExpense;
+      const occCount = pmsState.rooms.filter(r => r.status === 'OCC').length;
+      const occPct = Math.round((occCount / pmsState.rooms.length) * 100);
+      const adr = soldRooms.length ? Math.round(roomRev / soldRooms.reduce((a, r) => a + (Number(r.malam) || 1), 0)) : 0;
+      const revpar = Math.round(roomRev / pmsState.rooms.length);
+
+      return `
+        <div class="space-y-5 text-xs">
+          <!-- KPI Night Audit Industri Hotel -->
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-2xs">
+              <div class="text-[11px] font-bold text-slate-500">Total Room + F&amp;B Revenue</div>
+              <div class="text-xl font-black font-mono-num text-teal-700 mt-1">${rupiah(roomRev + extraRev)}</div>
+              <div class="text-[10px] text-slate-400">Room: ${rupiah(roomRev)} • Extra: ${rupiah(extraRev)}</div>
+            </div>
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-2xs">
+              <div class="text-[11px] font-bold text-slate-500">Service (10%) &amp; PB1 (11%)</div>
+              <div class="text-xl font-black font-mono-num text-indigo-700 mt-1">${rupiah(serviceRev + taxRev)}</div>
+              <div class="text-[10px] text-slate-400">Kas Masuk Diterima: ${rupiah(totalCashIn)}</div>
+            </div>
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-2xs">
+              <div class="text-[11px] font-bold text-slate-500">ADR &amp; RevPAR (Night Audit)</div>
+              <div class="text-lg font-black font-mono-num text-slate-900 mt-1">${rupiah(adr)}</div>
+              <div class="text-[10px] text-slate-500">RevPAR: <strong>${rupiah(revpar)}</strong> • Occ: ${occPct}%</div>
+            </div>
+            <div class="bg-white rounded-2xl border border-emerald-200 p-4 shadow-2xs">
+              <div class="text-[11px] font-bold text-emerald-700">Gross Operating Profit (GOP)</div>
+              <div class="text-xl font-black font-mono-num ${gop >= 0 ? 'text-emerald-700' : 'text-rose-600'} mt-1">${rupiah(gop)}</div>
+              <div class="text-[10px] text-slate-400">Biaya Operasional: ${rupiah(totalExpense)}</div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <!-- Jurnal Pemasukan Pembayaran -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs space-y-3">
+              <div class="flex items-center justify-between">
+                <h3 class="text-sm font-extrabold text-slate-900">Buku Kas Pemasukan (Front Office Cashier)</h3>
+                <button onclick="exportBackOfficeCsv()" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white font-bold">Export CSV</button>
+              </div>
+              <div class="divide-y divide-slate-100 border border-slate-200 rounded-xl overflow-hidden">
+                ${pmsState.payments.map(p => `
+                  <div class="p-3 bg-white flex items-center justify-between">
+                    <div><div class="font-bold text-slate-900">${p.tamu} <span class="font-mono-num text-[10px] text-teal-700">(${p.kodeBooking})</span></div><div class="text-[10px] text-slate-500">${p.tanggal} • ${p.metode}</div></div>
+                    <div class="font-mono-num font-extrabold text-emerald-700">+ ${rupiah(p.amount)}</div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+
+            <!-- Biaya Operasional Hotel -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs space-y-3">
+              <h3 class="text-sm font-extrabold text-slate-900">Biaya Operasional Hotel (Back Office Expense)</h3>
+              <form onsubmit="addHotelExpense(event)" class="flex flex-col sm:flex-row gap-2">
+                <select name="kategori" class="px-2.5 py-2 rounded-xl border border-slate-300 font-semibold"><option>Housekeeping &amp; Amenities</option><option>F&amp;B Kitchen</option><option>Utilitas (Listrik/Air)</option><option>Maintenance</option></select>
+                <input name="ket" required placeholder="Keterangan biaya..." class="flex-1 px-2.5 py-2 rounded-xl border border-slate-300">
+                <input type="number" name="amount" required min="1000" step="1000" placeholder="Rp" class="w-24 px-2.5 py-2 rounded-xl border border-slate-300 font-mono-num">
+                <button type="submit" class="px-3 py-2 rounded-xl bg-slate-900 text-white font-bold">+ Biaya</button>
+              </form>
+              <div class="divide-y divide-slate-100 border border-slate-200 rounded-xl overflow-hidden">
+                ${pmsState.expenses.map((ex, idx) => `
+                  <div class="p-3 bg-white flex items-center justify-between gap-2">
+                    <div><div class="font-bold text-slate-900">${ex.ket}</div><div class="text-[10px] text-slate-500">${ex.tanggal} • ${ex.kategori}</div></div>
+                    <div class="flex items-center gap-2 shrink-0">
+                      <span class="font-mono-num font-extrabold text-rose-600">- ${rupiah(ex.amount)}</span>
+                      <button onclick="pmsState.expenses.splice(${idx},1); savePms(); renderPms();" class="text-slate-400 hover:text-rose-600">✕</button>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function addHotelExpense(e) {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      pmsState.expenses.unshift({
+        id: 'EXP-' + Date.now(),
+        tanggal: todayISO(),
+        kategori: String(fd.get('kategori') || 'Operasional'),
+        ket: String(fd.get('ket') || '').trim(),
+        amount: Number(fd.get('amount')) || 0
+      });
+      savePms(); renderPms(); toast('Biaya operasional dicatat.');
+    }
+
+    function exportBackOfficeCsv() {
+      const headers = ['Tanggal', 'Tipe', 'Referensi', 'Keterangan', 'Nominal (Rp)'];
+      const rows = [
+        ...pmsState.payments.map(p => [p.tanggal, 'PEMASUKAN', p.kodeBooking, `${p.tamu} (${p.metode})`, p.amount]),
+        ...pmsState.expenses.map(e => [e.tanggal, 'PENGELUARAN', e.kategori, e.ket, -e.amount])
+      ].map(r => r.map(v => `"${String(v).replace(/"/g,'""')}"`).join(','));
+      const blob = new Blob(['\uFEFF' + [headers.join(','), ...rows].join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = `night-audit-hotel-${todayISO()}.csv`; a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    // =========================================================================
+    // TAB 5: HOSPITALITY ENGLISH SPEAKING LAB (TTS + CUSTOM TEXT + MIC CHECK)
+    // =========================================================================
+    function getEnglishVoices() {
+      if (!('speechSynthesis' in window)) return [];
+      const all = window.speechSynthesis.getVoices() || [];
+      const en = all.filter(v => /^en[-_]/i.test(v.lang));
+      return en.length ? en : all;
+    }
+
+    function renderSpeakingLab() {
+      const allScripts = getAllSpeakingScripts();
+      const sc = allScripts.find(s => s.id === activeSpeakingId) || allScripts[0];
+      const voices = getEnglishVoices();
+      const safeEn = (sc.en || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/\n/g, ' ');
+
+      return `
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 text-xs">
+          <!-- Kolom Kiri: Daftar Skenario + Form Tambah Teks Sendiri -->
+          <div class="lg:col-span-4 space-y-4">
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-2xs space-y-2">
+              <div class="flex items-center justify-between mb-1">
+                <h3 class="text-sm font-extrabold text-slate-900">Daftar Skenario Speaking</h3>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-teal-50 text-teal-700">${allScripts.length} Skenario</span>
+              </div>
+              <div class="space-y-1.5 max-h-[300px] overflow-y-auto pr-1">
+                ${allScripts.map(s => `
+                  <div class="flex items-center gap-1">
+                    <button onclick="activeSpeakingId='${s.id}'; lastTranscript=''; lastSpeakingScore=null; renderPms();" class="flex-1 text-left p-2.5 rounded-xl border transition font-bold ${
+                      s.id === sc.id ? 'bg-teal-600 text-white border-teal-600' : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+                    }">
+                      <div class="flex items-center justify-between gap-1">
+                        <span class="truncate">${s.judul}</span>
+                        ${s.custom ? '<span class="text-[9px] px-1.5 py-0.5 rounded bg-amber-400/20 text-amber-300 shrink-0">Custom</span>' : ''}
+                      </div>
+                    </button>
+                    ${s.custom ? `<button onclick="deleteCustomScript('${s.id}')" title="Hapus skenario custom" class="p-2 rounded-xl border border-rose-200 text-rose-600 hover:bg-rose-50 font-bold">✕</button>` : ''}
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+
+            <!-- Form Tambah Teks Sendiri (Custom English TTS) -->
+            <div class="bg-white rounded-2xl border border-indigo-200 p-4 shadow-2xs space-y-3">
+              <div>
+                <span class="px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 text-[10px] font-extrabold">Buat Teks Suara Sendiri (Offline TTS)</span>
+                <h3 class="text-sm font-extrabold text-slate-900 mt-1">Tambah Dialog / Teks Inggris</h3>
+              </div>
+              <form id="customScriptForm" onsubmit="saveCustomScript(event)" class="space-y-2.5">
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-600 mb-1">Judul Skenario / Bab</label>
+                  <input name="judul" id="csJudul" required placeholder="Contoh: Bab 3 - Menawarkan Breakfast" class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:border-indigo-500 outline-none">
+                </div>
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-600 mb-1">Teks Bahasa Inggris (Akan diubah jadi Suara)</label>
+                  <textarea name="en" id="csEn" required rows="3" placeholder="Ketik kalimat bahasa Inggris di sini, contoh: Would you like to include our buffet breakfast for tomorrow morning?" class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:border-indigo-500 outline-none"></textarea>
+                </div>
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-600 mb-1">Arti Bahasa Indonesia (Opsional)</label>
+                  <input name="idn" id="csIdn" placeholder="Apakah Anda ingin menambahkan sarapan prasmanan besok pagi?" class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:border-indigo-500 outline-none">
+                </div>
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-600 mb-1">Tips / Catatan Peran (Opsional)</label>
+                  <input name="tips" id="csTips" placeholder="Contoh: Peran 2 orang (Receptionist & Guest), ucapkan dengan senyum." class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:border-indigo-500 outline-none">
+                </div>
+                <div class="flex flex-wrap gap-2 pt-1">
+                  <button type="button" onclick="previewCustomTts()" class="flex-1 px-3 py-2 rounded-xl bg-indigo-50 border border-indigo-200 hover:bg-indigo-100 text-indigo-700 font-extrabold">🔊 Tes Suara</button>
+                  <button type="submit" class="flex-1 px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold">💾 Simpan Skenario</button>
+                </div>
+              </form>
+            </div>
+          </div>
+
+          <!-- Kolom Kanan: Player Suara Inggris + Latihan Bicara -->
+          <div class="lg:col-span-8 bg-white rounded-2xl border border-slate-200 p-6 shadow-2xs space-y-5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <span class="px-2.5 py-0.5 rounded-full bg-teal-50 text-teal-700 border border-teal-200 text-[10px] font-extrabold">Hospitality English Speaking Practice (Offline TTS Ready)</span>
+                <h3 class="text-lg font-extrabold text-slate-900 mt-1">${sc.judul}</h3>
+              </div>
+              <a href="HANDOUT_MODUL_PERHOTELAN.html" target="_blank" class="px-3 py-1.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 font-bold text-[11px] self-start">📘 Buka Modul Per Bab</a>
+            </div>
+
+            <!-- Pengaturan Kecepatan & Jenis Suara Windows Offline -->
+            <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 flex flex-wrap items-center gap-3">
+              <div class="flex items-center gap-2">
+                <label class="font-bold text-slate-600">Kecepatan Suara:</label>
+                <select onchange="ttsRate=parseFloat(this.value)" class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white font-bold">
+                  <option value="0.72" ${ttsRate === 0.72 ? 'selected' : ''}>0.72x (Pelan / Pemula)</option>
+                  <option value="0.92" ${ttsRate === 0.92 ? 'selected' : ''}>0.92x (Normal Standar Hotel)</option>
+                  <option value="1.08" ${ttsRate === 1.08 ? 'selected' : ''}>1.08x (Cepat / Fluent)</option>
+                </select>
+              </div>
+              ${voices.length ? `
+                <div class="flex items-center gap-2 flex-1 min-w-[200px]">
+                  <label class="font-bold text-slate-600 shrink-0">Suara (Voice):</label>
+                  <select onchange="selectedVoiceName=this.value" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white font-semibold">
+                    <option value="">Otomatis (English US / UK)</option>
+                    ${voices.map(v => `<option value="${v.name.replace(/"/g, '&quot;')}" ${selectedVoiceName === v.name ? 'selected' : ''}>${v.name} (${v.lang})</option>`).join('')}
+                  </select>
+                </div>
+              ` : ''}
+            </div>
+
+            <div class="p-5 rounded-2xl bg-slate-900 text-white space-y-2">
+              <div class="text-[10px] uppercase tracking-wider text-amber-300 font-bold">Kalimat Standar Front Office (English):</div>
+              <p class="text-base sm:text-lg font-bold leading-relaxed whitespace-pre-line">"${sc.en}"</p>
+              ${sc.idn ? `<p class="text-xs text-slate-300 italic pt-1">Arti: "${sc.idn}"</p>` : ''}
+            </div>
+
+            ${sc.tips ? `
+              <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-900">
+                <strong>Tips Grooming &amp; Attitude:</strong> ${sc.tips}
+              </div>
+            ` : ''}
+
+            <div class="flex flex-wrap gap-2.5">
+              <button onclick="speakText('${safeEn}')" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold inline-flex items-center gap-2">
+                🔊 Dengar Suara Bahasa Inggris
+              </button>
+              <button onclick="stopSpeak()" class="px-3.5 py-2.5 rounded-xl border border-slate-300 hover:bg-slate-100 text-slate-700 font-bold">
+                ⏹ Stop
+              </button>
+              <button onclick="startSpeakingCheck()" class="px-4 py-2.5 rounded-xl ${isListening ? 'bg-rose-600 animate-pulse' : 'bg-emerald-600 hover:bg-emerald-700'} text-white font-extrabold inline-flex items-center gap-2">
+                🎤 ${isListening ? 'Mendengarkan Mikrofon... Bicara Sekarang!' : 'Cek Ucapan via Mikrofon'}
+              </button>
+            </div>
+
+            ${lastTranscript ? `
+              <div class="p-4 rounded-2xl border ${lastSpeakingScore >= 75 ? 'bg-emerald-50 border-emerald-300' : 'bg-amber-50 border-amber-300'} space-y-1.5">
+                <div class="flex items-center justify-between">
+                  <span class="font-extrabold text-slate-900">Hasil Ucapan Siswa (Speech-to-Text):</span>
+                  <span class="px-2.5 py-0.5 rounded-full font-mono-num font-black text-xs ${lastSpeakingScore >= 75 ? 'bg-emerald-600 text-white' : 'bg-amber-600 text-white'}">Akurasi: ${lastSpeakingScore}%</span>
+                </div>
+                <p class="text-sm font-semibold text-slate-800">"${lastTranscript}"</p>
+              </div>
+            ` : ''}
+
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-[11px] text-slate-600 leading-relaxed">
+              <strong>Info Mode PC Lab Offline:</strong> Fitur <strong>Dengar Suara Bahasa Inggris (Text-to-Speech)</strong> dan <strong>Tambah Teks Sendiri</strong> berjalan <strong>100% OFFLINE</strong> menggunakan paket suara bahasa Inggris bawaan Windows (tanpa internet). Sedangkan tombol <em>Cek Ucapan via Mikrofon</em> memerlukan internet pada browser Chrome/Edge; saat PC benar-benar offline, siswa tetap dapat mendengarkan contoh suara native lalu berlatih <em>roleplay</em> berpasangan dengan lembar penilaian guru.
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function previewCustomTts() {
+      const txt = (document.getElementById('csEn')?.value || '').trim();
+      if (!txt) return toast('Ketik teks bahasa Inggris terlebih dahulu.', 'error');
+      speakText(txt);
+    }
+
+    function saveCustomScript(e) {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const judul = String(fd.get('judul') || '').trim();
+      const en = String(fd.get('en') || '').trim();
+      if (!judul || !en) return toast('Judul dan Teks Inggris wajib diisi.', 'error');
+      const item = {
+        id: 'sp-custom-' + Date.now(),
+        judul,
+        en,
+        idn: String(fd.get('idn') || '').trim(),
+        tips: String(fd.get('tips') || '').trim() || 'Latih intonasi sopan, senyum, dan kontak mata dengan tamu.',
+        custom: true
+      };
+      if (!Array.isArray(pmsState.customScripts)) pmsState.customScripts = [];
+      pmsState.customScripts.push(item);
+      activeSpeakingId = item.id;
+      lastTranscript = '';
+      lastSpeakingScore = null;
+      savePms();
+      renderPms();
+      toast('Skenario teks bahasa Inggris disimpan! Klik Dengar Suara untuk memutar.', 'success');
+    }
+
+    function deleteCustomScript(id) {
+      if (!confirm('Hapus skenario custom ini?')) return;
+      pmsState.customScripts = (pmsState.customScripts || []).filter(x => x.id !== id);
+      if (activeSpeakingId === id) activeSpeakingId = SPEAKING_SCRIPTS[0].id;
+      savePms();
+      renderPms();
+      toast('Skenario custom dihapus.');
+    }
+
+    function stopSpeak() {
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+    }
+
+    function speakText(text) {
+      if (!('speechSynthesis' in window)) return toast('Browser tidak mendukung Text-to-Speech.', 'error');
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = 'en-US';
+      u.rate = ttsRate || 0.92;
+      const voices = getEnglishVoices();
+      if (selectedVoiceName) {
+        const picked = voices.find(v => v.name === selectedVoiceName);
+        if (picked) u.voice = picked;
+      } else if (voices.length) {
+        const preferred = voices.find(v => /en[-_]US/i.test(v.lang)) || voices[0];
+        if (preferred) u.voice = preferred;
+      }
+      window.speechSynthesis.speak(u);
+    }
+
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.onvoiceschanged = () => { if (activeTab === 'speaking') renderPms(); };
+    }
+
+    function startSpeakingCheck() {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) return toast('Fitur Mikrofon Speech Recognition didukung penuh di Google Chrome & Microsoft Edge.', 'error');
+      const sc = getAllSpeakingScripts().find(s => s.id === activeSpeakingId) || SPEAKING_SCRIPTS[0];
+      const rec = new SR();
+      rec.lang = 'en-US';
+      rec.interimResults = false;
+      isListening = true;
+      renderPms();
+
+      rec.onresult = (ev) => {
+        const said = ev.results[0][0].transcript || '';
+        lastTranscript = said;
+        const targetWords = sc.en.toLowerCase().replace(/[^a-z0-9\s]/g, '').split(/\s+/).filter(Boolean);
+        const saidSet = new Set(said.toLowerCase().replace(/[^a-z0-9\s]/g, '').split(/\s+/).filter(Boolean));
+        const matched = targetWords.filter(w => saidSet.has(w)).length;
+        lastSpeakingScore = Math.round((matched / Math.max(1, targetWords.length)) * 100);
+        isListening = false;
+        renderPms();
+      };
+      rec.onerror = () => { isListening = false; renderPms(); toast('Mikrofon tidak menangkap suara atau PC sedang offline.', 'error'); };
+      rec.onend = () => { isListening = false; renderPms(); };
+      rec.start();
+    }
+
+    // =========================================================================
+    // TAB 6: HOUSEKEEPING & KARTU DUMMY QR SIAP CETAK
+    // =========================================================================
+    function renderHousekeeping() {
+      const dirtyRooms = pmsState.rooms.filter(r => r.status === 'VD' || r.status === 'OOO');
+      return `
+        <div class="space-y-6 text-xs">
+          <!-- Kartu Dummy QR Siap Cetak -->
+          <div class="bg-white rounded-2xl border border-teal-200 p-5 shadow-2xs space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <h3 class="text-sm font-extrabold text-slate-900">Kartu Pembayaran Dummy (QR Code) untuk Latihan Scan Kamera</h3>
+                <p class="text-[11px] text-slate-500">Cetak 3 kartu ini (atau tampilkan di HP) lalu arahkan ke kamera laptop saat siswa praktik pembayaran EDC di Front Office!</p>
+              </div>
+              <button onclick="printDummyCards()" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold self-start">Cetak Semua Kartu QR</button>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              ${pmsState.cards.map((c, idx) => `
+                <div class="rounded-2xl bg-gradient-to-br ${c.warna} text-white p-4 shadow-md flex flex-col justify-between gap-3">
+                  <div class="flex items-start justify-between gap-2">
+                    <div>
+                      <div class="text-[10px] uppercase tracking-wider text-amber-300 font-bold">SKeMSA Dummy Card</div>
+                      <div class="text-sm font-extrabold">${c.nama}</div>
+                      <div class="text-[11px] text-white/80">${c.pemegang}</div>
+                    </div>
+                    <div id="qrCard_${idx}" class="bg-white p-1.5 rounded-lg shrink-0"></div>
+                  </div>
+                  <div class="pt-2 border-t border-white/15 flex items-center justify-between">
+                    <span class="font-mono-num text-[10px] opacity-80">${c.code}</span>
+                    <span class="font-mono-num text-sm font-black text-amber-300">${rupiah(c.saldo)}</span>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs space-y-3">
+            <h3 class="text-sm font-extrabold text-slate-900">Room Attendant Worksheet (Kamar VD / OOO)</h3>
+            ${dirtyRooms.length === 0 ? '<p class="text-emerald-600 font-bold py-4 text-center">Semua kamar bersih &amp; siap jual (VC)!</p>' : dirtyRooms.map(r => `
+              <div class="p-3.5 rounded-xl border border-amber-200 bg-amber-50/50 flex items-center justify-between">
+                <div><div class="font-extrabold text-slate-900">Kamar ${r.no} — ${r.tipe}</div><div class="text-[11px] text-amber-800">Status: <strong>${r.status}</strong></div></div>
+                <button onclick="setRoomStatus('${r.no}','VC')" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold">Inspect &amp; Set VC</button>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderDummyCardQrs() {
+      if (typeof QRCode === 'undefined') return;
+      pmsState.cards.forEach((c, idx) => {
+        const el = document.getElementById('qrCard_' + idx);
+        if (el) {
+          el.innerHTML = '';
+          new QRCode(el, { text: c.code, width: 68, height: 68, correctLevel: QRCode.CorrectLevel.M });
+        }
+      });
+    }
+
+    function printDummyCards() {
+      const area = document.getElementById('printArea');
+      area.innerHTML = `
+        <div style="font-family:'Plus Jakarta Sans',sans-serif;">
+          <h2 style="text-align:center; font-weight:900; margin-bottom:16px;">KARTU DUMMY PEMBAYARAN LAB PERHOTELAN SKeMSA</h2>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px;">
+            ${pmsState.cards.map((c, idx) => `
+              <div style="border:2px solid #0f172a; border-radius:14px; padding:16px; display:flex; justify-content:space-between; align-items:center;">
+                <div>
+                  <div style="font-size:10px; font-weight:bold; color:#0f766e;">SKeMSA TRAINING HOTEL</div>
+                  <div style="font-size:14px; font-weight:900; margin:4px 0;">${c.nama}</div>
+                  <div style="font-size:11px; color:#475569;">${c.pemegang}</div>
+                  <div style="font-family:monospace; font-size:11px; margin-top:6px;">${c.code}</div>
+                  <div style="font-weight:900; margin-top:4px;">Saldo Awal: ${rupiah(c.saldo)}</div>
+                </div>
+                <div id="printQr_${idx}"></div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+      pmsState.cards.forEach((c, idx) => {
+        const el = document.getElementById('printQr_' + idx);
+        if (el && typeof QRCode !== 'undefined') new QRCode(el, { text: c.code, width: 92, height: 92 });
+      });
+      setTimeout(() => window.print(), 250);
+    }
+
+    function setRoomStatus(roomNo, status) {
+      const rm = pmsState.rooms.find(r => r.no === roomNo);
+      if (rm) { rm.status = status; savePms(); renderPms(); toast(`Kamar ${roomNo} diubah ke ${status}!`); }
+    }
+
+    function createReservation(e) {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const roomNo = fd.get('roomNo');
+      const rm = pmsState.rooms.find(r => r.no === roomNo);
+      if (!rm) return;
+      const checkIn = fd.get('checkIn');
+      const malam = Number(fd.get('malam')) || 1;
+      const dep = Number(fd.get('deposit')) || 0;
+      const rsv = {
+        id: 'RSV-' + Date.now(),
+        kode: 'SKM-2026-' + String(pmsState.reservations.length + 1).padStart(3, '0'),
+        tamu: String(fd.get('tamu') || '').trim(),
+        segmen: String(fd.get('segmen') || 'FIT'),
+        telp: String(fd.get('telp') || '-').trim(),
+        roomNo, checkIn, checkOut: addDays(checkIn, malam), malam, rate: rm.rate, deposit: dep, paidAmount: dep,
+        request: String(fd.get('request') || '').trim(), status: 'Reserved', charges: []
+      };
+      rm.status = 'RSV';
+      pmsState.reservations.unshift(rsv);
+      if (dep > 0) {
+        pmsState.payments.unshift({ id: 'PAY-' + Date.now(), tanggal: todayISO(), kodeBooking: rsv.kode, tamu: rsv.tamu, metode: 'Deposit Reservasi', amount: dep });
+      }
+      savePms(); renderPms();
+      toast(`Reservasi ${rsv.kode} untuk ${rsv.tamu} berhasil dibuat!`, 'success');
+    }
+
+    function doCheckIn(id) {
+      const r = pmsState.reservations.find(x => x.id === id);
+      if (!r) return;
+      r.status = 'Checked-In';
+      const rm = pmsState.rooms.find(x => x.no === r.roomNo);
+      if (rm) rm.status = 'OCC';
+      savePms(); renderPms();
+      toast(`Check-In berhasil! Kamar ${r.roomNo} sekarang OCC.`, 'success');
+    }
+
+    function addExtraCharge(e, id) {
+      e.preventDefault();
+      const r = pmsState.reservations.find(x => x.id === id);
+      if (!r) return;
+      const fd = new FormData(e.target);
+      if (!Array.isArray(r.charges)) r.charges = [];
+      r.charges.push({ desc: String(fd.get('desc') || '').trim(), amount: Number(fd.get('amount')) || 0 });
+      savePms(); renderPms();
+      toast('Charge ditambahkan ke Guest Folio.');
+    }
+
+    function doCheckOut(id) {
+      const r = pmsState.reservations.find(x => x.id === id);
+      if (!r) return;
+      const f = calcFolio(r);
+      if (f.balance > 0 && !confirm(`Masih ada sisa tagihan ${rupiah(f.balance)}. Tetap proses Check-Out?`)) return;
+      r.status = 'Checked-Out';
+      const rm = pmsState.rooms.find(x => x.no === r.roomNo);
+      if (rm) rm.status = 'VD';
+      savePms(); renderPms();
+      toast(`Check-Out selesai! Kamar ${r.roomNo} masuk antrean Housekeeping (VD).`, 'success');
+    }
+
+    function printDoc(type, id) {
+      const r = pmsState.reservations.find(x => x.id === id);
+      if (!r) return;
+      const f = calcFolio(r);
+      const area = document.getElementById('printArea');
+      const title = type === 'confirmation' ? 'RESERVATION CONFIRMATION LETTER' : type === 'regcard' ? 'GUEST REGISTRATION CARD' : 'GUEST FOLIO / HOTEL INVOICE';
+      area.innerHTML = `
+        <div style="font-family: 'Plus Jakarta Sans', sans-serif; color:#0f172a; font-size:12px; line-height:1.6;">
+          <div style="border-bottom:3px solid #0f766e; padding-bottom:12px; margin-bottom:18px; display:flex; justify-content:space-between; align-items:center;">
+            <div>
+              <div style="font-size:18px; font-weight:900; color:#0f766e;">SKeMSA TRAINING HOTEL</div>
+              <div style="font-size:11px; color:#475569;">Lab Praktik Perhotelan SMK Muhammadiyah Denpasar • Jl. Batanta No. 80, Denpasar</div>
+            </div>
+            <div style="text-align:right; font-weight:800; font-size:12px;">${title}<br><span style="font-family:monospace; color:#0f766e;">${r.kode}</span></div>
+          </div>
+          <table style="width:100%; border-collapse:collapse; margin-bottom:16px;">
+            <tr><td style="padding:5px 0; width:25%;"><strong>Guest Name</strong></td><td>: ${r.tamu}</td><td style="width:20%;"><strong>Room No</strong></td><td>: ${r.roomNo}</td></tr>
+            <tr><td style="padding:5px 0;"><strong>Market Segment</strong></td><td>: ${r.segmen}</td><td><strong>Check-In</strong></td><td>: ${r.checkIn}</td></tr>
+            <tr><td style="padding:5px 0;"><strong>Contact</strong></td><td>: ${r.telp}</td><td><strong>Check-Out</strong></td><td>: ${r.checkOut} (${r.malam} Nights)</td></tr>
+            <tr><td style="padding:5px 0;"><strong>Special Request</strong></td><td colspan="3">: ${r.request || '-'}</td></tr>
+          </table>
+          <table style="width:100%; border-collapse:collapse; margin-bottom:18px;">
+            <thead><tr style="background:#f1f5f9;"><th style="border:1px solid #cbd5e1; padding:8px; text-align:left;">Description</th><th style="border:1px solid #cbd5e1; padding:8px; text-align:right;">Amount (IDR)</th></tr></thead>
+            <tbody>
+              <tr><td style="border:1px solid #cbd5e1; padding:8px;">Room Charge — Room ${r.roomNo} (${r.malam} nights @ ${rupiah(r.rate)})</td><td style="border:1px solid #cbd5e1; padding:8px; text-align:right;">${rupiah(f.roomTotal)}</td></tr>
+              ${(r.charges || []).map(c => `<tr><td style="border:1px solid #cbd5e1; padding:8px;">${c.desc}</td><td style="border:1px solid #cbd5e1; padding:8px; text-align:right;">${rupiah(c.amount)}</td></tr>`).join('')}
+              <tr><td style="border:1px solid #cbd5e1; padding:8px;">Service Charge (10%)</td><td style="border:1px solid #cbd5e1; padding:8px; text-align:right;">${rupiah(f.service)}</td></tr>
+              <tr><td style="border:1px solid #cbd5e1; padding:8px;">Government Tax PB1 (11%)</td><td style="border:1px solid #cbd5e1; padding:8px; text-align:right;">${rupiah(f.tax)}</td></tr>
+              <tr style="font-weight:bold; background:#f8fafc;"><td style="border:1px solid #cbd5e1; padding:8px;">GRAND TOTAL</td><td style="border:1px solid #cbd5e1; padding:8px; text-align:right;">${rupiah(f.grandTotal)}</td></tr>
+              <tr><td style="border:1px solid #cbd5e1; padding:8px;">Total Paid (${r.paymentMethod || 'Deposit'})</td><td style="border:1px solid #cbd5e1; padding:8px; text-align:right;">- ${rupiah(f.paid)}</td></tr>
+              <tr style="font-weight:900; font-size:13px; background:#f0fdfa;"><td style="border:1px solid #cbd5e1; padding:8px;">BALANCE DUE</td><td style="border:1px solid #cbd5e1; padding:8px; text-align:right;">${f.balance === 0 ? 'PAID / LUNAS' : rupiah(f.balance)}</td></tr>
+            </tbody>
+          </table>
+          <div style="display:flex; justify-content:space-between; margin-top:36px; text-align:center;">
+            <div style="width:40%;">Guest Signature<div style="height:56px;"></div>_________________________</div>
+            <div style="width:40%;">Front Desk Officer (Siswa Praktik)<div style="height:56px;"></div>_________________________</div>
+          </div>
+        </div>
+      `;
+      window.print();
+    }
+
+    loadPms();
+    renderPms();
+  </script>
+</body>
+</html>

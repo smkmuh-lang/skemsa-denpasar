@@ -12,7 +12,7 @@ const ALL_APP_IDS = [
   "spmb", "spp", "tutup_buku", "rab_spmb",
   "kesiswaan", "bk", "seragam",
   "simtu", "rapat", "sarpras",
-  "buku_guru", "media_ajar", "perpustakaan", "erapor", "guru_ajar", "penilaian_ai", "sertifikat"
+  "buku_guru", "media_ajar", "perpustakaan", "siswa_hub", "erapor", "guru_ajar", "penilaian_ai", "sertifikat"
 ];
 
 const DEFAULT_PORTAL_USERS = [
@@ -50,7 +50,7 @@ const DEFAULT_PORTAL_USERS = [
     nama: "Guru Mapel SKeMSA",
     jabatan: "Guru Pengajar",
     isAdmin: false,
-    allowedApps: ["buku_guru", "media_ajar", "perpustakaan", "erapor", "penilaian_ai", "sertifikat"]
+    allowedApps: ["buku_guru", "media_ajar", "perpustakaan", "siswa_hub", "erapor", "penilaian_ai", "sertifikat"]
   },
   {
     id: "usr-tu",
