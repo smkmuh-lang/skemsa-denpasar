@@ -53,9 +53,12 @@
         <button onclick="switchPmsTab('rack')" id="pmsTab-rack" class="pms-tab px-3 py-2 rounded-xl text-xs font-extrabold bg-teal-600 text-white">Room Rack</button>
         <button onclick="switchPmsTab('reservasi')" id="pmsTab-reservasi" class="pms-tab px-3 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100">Reservasi</button>
         <button onclick="switchPmsTab('frontoffice')" id="pmsTab-frontoffice" class="pms-tab px-3 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100">Front Office &amp; Bayar QR</button>
-        <button onclick="switchPmsTab('backoffice')" id="pmsTab-backoffice" class="pms-tab px-3 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100">Back Office &amp; Keuangan</button>
+        <button onclick="switchPmsTab('fnblaundry')" id="pmsTab-fnblaundry" class="pms-tab px-3 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100">🍽️ F&amp;B POS &amp; Laundry</button>
+        <button onclick="switchPmsTab('hkops')" id="pmsTab-hkops" class="pms-tab px-3 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100">🧹 HK Inspection &amp; L&amp;F</button>
+        <button onclick="switchPmsTab('miceukk')" id="pmsTab-miceukk" class="pms-tab px-3 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100">🎪 MICE/BEO &amp; UKK</button>
+        <button onclick="switchPmsTab('backoffice')" id="pmsTab-backoffice" class="pms-tab px-3 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100">Back Office</button>
         <button onclick="switchPmsTab('speaking')" id="pmsTab-speaking" class="pms-tab px-3 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100">🎤 Speaking Lab</button>
-        <button onclick="switchPmsTab('housekeeping')" id="pmsTab-housekeeping" class="pms-tab px-3 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100">Housekeeping &amp; Kartu QR</button>
+        <button onclick="switchPmsTab('housekeeping')" id="pmsTab-housekeeping" class="pms-tab px-3 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100">Kartu QR &amp; VD</button>
       </div>
       <div id="pmsQuickStats" class="flex items-center gap-2 text-[11px] font-bold px-2"></div>
     </div>
@@ -222,7 +225,8 @@
             cards: Array.isArray(raw.cards) && raw.cards.length ? raw.cards : JSON.parse(JSON.stringify(DEFAULT_CARDS)),
             payments: Array.isArray(raw.payments) ? raw.payments : [],
             expenses: Array.isArray(raw.expenses) ? raw.expenses : JSON.parse(JSON.stringify(DEFAULT_EXPENSES)),
-            customScripts: Array.isArray(raw.customScripts) ? raw.customScripts : []
+            customScripts: Array.isArray(raw.customScripts) ? raw.customScripts : [],
+            extra: raw.extra || null
           };
         } else {
           resetStateDefaults();
@@ -301,6 +305,9 @@
       if (activeTab === 'rack') root.innerHTML = renderRack();
       else if (activeTab === 'reservasi') root.innerHTML = renderReservasi();
       else if (activeTab === 'frontoffice') root.innerHTML = renderFrontOffice();
+      else if (activeTab === 'fnblaundry' && typeof renderFnbLaundryTab === 'function') root.innerHTML = renderFnbLaundryTab();
+      else if (activeTab === 'hkops' && typeof renderHkOpsTab === 'function') root.innerHTML = renderHkOpsTab();
+      else if (activeTab === 'miceukk' && typeof renderMiceUkkTab === 'function') root.innerHTML = renderMiceUkkTab();
       else if (activeTab === 'backoffice') root.innerHTML = renderBackOffice();
       else if (activeTab === 'speaking') root.innerHTML = renderSpeakingLab();
       else root.innerHTML = renderHousekeeping();
@@ -1136,5 +1143,6 @@
     loadPms();
     renderPms();
   </script>
+  <script src="lab-perhotelan-extra.js"></script>
 </body>
 </html>
