@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pusat Dokumentasi &amp; Panduan Penggunaan SKeMSA</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f8fafc; color: #0f172a; margin: 0; padding: 0; line-height: 1.55; }
+    header { background: #0f172a; color: #fff; padding: 18px 24px; border-bottom: 3px solid #0d9488; }
+    .head-in { max-width: 1080px; margin: 0 auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+    .head-in h1 { margin: 0; font-size: 18px; font-weight: 800; }
+    .head-in p { margin: 2px 0 0; font-size: 12px; color: #94a3b8; }
+    .btn-back { padding: 8px 14px; border-radius: 10px; background: #1e293b; color: #fff; text-decoration: none; font-size: 12px; font-weight: 700; border: 1px solid #334155; }
+    .btn-back:hover { background: #334155; }
+    main { max-width: 1080px; margin: 0 auto; padding: 24px; space-y: 28px; }
+    .sec-title { font-size: 15px; font-weight: 800; color: #0f766e; border-left: 4px solid #0f766e; padding-left: 10px; margin: 24px 0 12px; display: flex; align-items: center; justify-content: space-between; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 14px; }
+    .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 18px; display: flex; flex-direction: column; justify-content: space-between; gap: 12px; transition: border-color 0.15s, box-shadow 0.15s; text-decoration: none; color: inherit; }
+    .card:hover { border-color: #0d9488; box-shadow: 0 6px 20px rgba(15, 23, 42, 0.06); }
+    .card.tech { border-color: #c7d2fe; background: linear-gradient(180deg, #eef2ff 0%, #ffffff 42%); }
+    .card.tech:hover { border-color: #4f46e5; }
+    .tag { display: inline-block; font-size: 10px; font-weight: 800; padding: 3px 9px; border-radius: 999px; background: #ccfbf1; color: #115e59; text-transform: uppercase; letter-spacing: 0.4px; }
+    .tag.indigo { background: #e0e7ff; color: #3730a3; }
+    .tag.amber { background: #fef3c7; color: #92400e; }
+    .card h3 { margin: 8px 0 4px; font-size: 14.5px; color: #0f172a; }
+    .card p { margin: 0; font-size: 12px; color: #475569; }
+    .card-foot { display: flex; align-items: center; justify-content: space-between; font-size: 11.5px; font-weight: 700; color: #0f766e; padding-top: 10px; border-top: 1px solid #f1f5f9; }
+    .card.tech .card-foot { color: #4338ca; }
+    footer { text-align: center; padding: 20px; font-size: 11.5px; color: #64748b; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="head-in">
+      <div>
+        <h1>📚 PUSAT DOKUMENTASI &amp; PANDUAN SKeMSA</h1>
+        <p>SMK Muhammadiyah Denpasar • Dokumentasi Cara Penggunaan Aplikasi &amp; Arsitektur Teknis</p>
+      </div>
+      <a class="btn-back" href="../index.html">&larr; Kembali ke Portal SKeMSA</a>
+    </div>
+  </header>
+
+  <main>
+    <div class="sec-title"><span>📘 1. Dokumentasi Cara Penggunaan Aplikasi (Guru, TU, Admin &amp; Siswa)</span></div>
+    <div class="grid">
+      <a class="card" href="./BUKU_PANDUAN_LENGKAP.html" target="_blank">
+        <div>
+          <span class="tag">Panduan Utama • Siap Cetak A4</span>
+          <h3>Buku Panduan Lengkap Sistem Terpadu SKeMSA</h3>
+          <p>Panduan menyeluruh penggunaan modul SPMB, Keuangan, SPP, Seragam, Kesiswaan, E-Rapor, dan operasional harian sekolah.</p>
+        </div>
+        <div class="card-foot"><span>Buka Buku Panduan (HTML)</span><span>&rarr;</span></div>
+      </a>
+
+      <a class="card" href="../lab-perhotelan/HANDOUT_MODUL_PERHOTELAN.html" target="_blank">
+        <div>
+          <span class="tag amber">Modul Praktik • Kelas X–XII</span>
+          <h3>Handout &amp; Silabus Lab Perhotelan &amp; Bahasa (48 JP)</h3>
+          <p>Panduan siswa 12 Bab (PMS, EDC QR, F&amp;B POS, Laundry, HK Inspection, MICE/BEO, UKK, Speaking TTS) &amp; panduan 1 PC Lab Offline.</p>
+        </div>
+        <div class="card-foot"><span>Buka Handout A4</span><span>&rarr;</span></div>
+      </a>
+
+      <a class="card" href="./MANUAL_OPERASIONAL_ONLINE_SKEMSA.md" target="_blank">
+        <div>
+          <span class="tag">SOP Harian Online</span>
+          <h3>Manual Operasional Online &amp; Troubleshooting</h3>
+          <p>SOP update aplikasi 1-klik ke GitHub/Cloudflare, sinkronisasi Supabase per-modul, manajemen password guru, dan solusi error umum.</p>
+        </div>
+        <div class="card-foot"><span>Buka Manual (.md)</span><span>&rarr;</span></div>
+      </a>
+
+      <a class="card" href="./PANDUAN_ONLINE_SUPABASE_SKEMSA.md" target="_blank">
+        <div>
+          <span class="tag">Sinkronisasi Cloud</span>
+          <h3>Panduan Koneksi Online Supabase Multi-Laptop</h3>
+          <p>Langkah menghubungkan laptop guru/TU ke database cloud Supabase menggunakan URL &amp; Publishable Key serta Tarik/Kirim Cloud.</p>
+        </div>
+        <div class="card-foot"><span>Buka Panduan (.md)</span><span>&rarr;</span></div>
+      </a>
+
+      <a class="card" href="./PANDUAN_ADMIN_DAN_BLUEPRINT_LAB_PRODI_SKEMSA.md" target="_blank">
+        <div>
+          <span class="tag">Panduan Admin Prodi</span>
+          <h3>Panduan Admin &amp; Blueprint 3 Lab Prodi SMK</h3>
+          <p>Pengelolaan PC Lab DKV (autostart &amp; arsip rapi), Lab Perhotelan (PMS &amp; kamera QR), dan Lab Kuliner (HPP &amp; Market Order).</p>
+        </div>
+        <div class="card-foot"><span>Buka Panduan Admin (.md)</span><span>&rarr;</span></div>
+      </a>
+
+      <a class="card" href="./DOKUMENTASI_SKEMSA.md" target="_blank">
+        <div>
+          <span class="tag">Ringkasan Modul</span>
+          <h3>Daftar Modul &amp; Catatan Versi (Changelog)</h3>
+          <p>Ringkasan seluruh modul aplikasi SKeMSA yang terpasang beserta peta penyimpanan lokalnya.</p>
+        </div>
+        <div class="card-foot"><span>Buka Ringkasan (.md)</span><span>&rarr;</span></div>
+      </a>
+    </div>
+
+    <div class="sec-title"><span>⚙️ 2. Dokumentasi Teknis, Arsitektur &amp; Roadmap Pengembangan</span></div>
+    <div class="grid">
+      <a class="card tech" href="./DOKUMENTASI_TEKNIS_ARSITEKTUR_SKEMSA.html" target="_blank">
+        <div>
+          <span class="tag indigo">Arsitektur Visual • Siap Cetak A4</span>
+          <h3>Dokumentasi Arsitektur Teknis &amp; Scale-Up Roadmap</h3>
+          <p>Bagan proses Prompt-to-Web, arsitektur sistem v1.x, hubungan GitHub–Supabase–Cloudflare–Netlify, dan peta jalan pengembangan v1 &rarr; v3.</p>
+        </div>
+        <div class="card-foot"><span>Buka Dokumentasi Visual (HTML)</span><span>&rarr;</span></div>
+      </a>
+
+      <a class="card tech" href="./DOKUMENTASI_TEKNIS_ARSITEKTUR_SKEMSA.md" target="_blank">
+        <div>
+          <span class="tag indigo">Markdown + Mermaid</span>
+          <h3>Dokumentasi Teknis (Format GitHub Markdown)</h3>
+          <p>Versi Markdown lengkap dengan diagram Mermaid untuk dibaca di GitHub, VS Code, atau serah terima tim pengembang.</p>
+        </div>
+        <div class="card-foot"><span>Buka Teknis (.md)</span><span>&rarr;</span></div>
+      </a>
+
+      <a class="card tech" href="./SKEMSA_SUPABASE_ALL.sql" target="_blank">
+        <div>
+          <span class="tag indigo">Database PostgreSQL</span>
+          <h3>Skema SQL Supabase Terpadu</h3>
+          <p>Script SQL lengkap pembuatan 3 tabel utama (<code>skemsa_cloud_store</code>, <code>media_ajar_bab</code>, <code>submissions</code>), RLS, dan izin <code>GRANT</code>.</p>
+        </div>
+        <div class="card-foot"><span>Lihat Skema SQL (.sql)</span><span>&rarr;</span></div>
+      </a>
+    </div>
+  </main>
+
+  <footer>
+    SMK Muhammadiyah Denpasar • Pusat Dokumentasi Ekosistem SKeMSA (Otomatis Tersalin &amp; Online di GitHub Pages / Cloudflare)
+  </footer>
+</body>
+</html>

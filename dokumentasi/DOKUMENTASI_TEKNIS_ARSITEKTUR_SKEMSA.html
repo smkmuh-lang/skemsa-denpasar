@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dokumentasi Arsitektur Teknis &amp; Roadmap Pengembangan SKeMSA</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f1f5f9; color: #0f172a; margin: 0; padding: 20px; line-height: 1.56; font-size: 13px; }
+    .toolbar { max-width: 980px; margin: 0 auto 16px; background: #0f172a; color: #fff; padding: 12px 18px; border-radius: 14px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+    .toolbar a, .toolbar button { padding: 8px 14px; border-radius: 10px; border: none; font-weight: 700; font-size: 12px; cursor: pointer; text-decoration: none; }
+    .btn-print { background: #0d9488; color: #fff; }
+    .btn-back { background: #334155; color: #fff; }
+    .sheet { max-width: 980px; margin: 0 auto; background: #fff; padding: 32px 38px; border-radius: 16px; box-shadow: 0 4px 24px rgba(15, 23, 42, 0.08); }
+    .header { border-bottom: 3px solid #0f766e; padding-bottom: 14px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+    .header h1 { margin: 4px 0 0; font-size: 20px; color: #0f172a; }
+    .badge { display: inline-block; padding: 3px 10px; border-radius: 999px; background: #ccfbf1; color: #115e59; font-size: 11px; font-weight: 800; }
+    h2 { font-size: 15.5px; color: #0f766e; border-left: 4px solid #0f766e; padding-left: 10px; margin: 24px 0 10px; }
+    h3 { font-size: 13.5px; color: #1e293b; margin: 14px 0 6px; }
+    table { width: 100%; border-collapse: collapse; margin: 10px 0 16px; font-size: 12px; }
+    th, td { border: 1px solid #cbd5e1; padding: 7px 9px; text-align: left; vertical-align: top; }
+    th { background: #f8fafc; font-weight: 700; }
+    code { background: #f1f5f9; padding: 1px 5px; border-radius: 4px; font-family: Consolas, 'Courier New', monospace; font-size: 11.5px; color: #0f766e; }
+
+    /* Visual Flowchart Styling */
+    .flow-wrap { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; align-items: stretch; margin: 14px 0 18px; }
+    .flow-step { border: 1.5px solid #0f766e; border-radius: 12px; padding: 10px 8px; background: #f0fdfa; text-align: center; position: relative; }
+    .flow-num { display: inline-block; width: 22px; height: 22px; line-height: 22px; border-radius: 999px; background: #0f766e; color: #fff; font-weight: 800; font-size: 11px; margin-bottom: 5px; }
+    .flow-step strong { display: block; font-size: 11px; color: #0f172a; margin-bottom: 3px; }
+    .flow-step span { display: block; font-size: 10px; color: #475569; line-height: 1.35; }
+    .flow-loop { text-align: center; font-size: 11px; color: #0f766e; font-weight: 700; background: #f8fafc; border: 1px dashed #94a3b8; border-radius: 8px; padding: 6px 10px; margin-bottom: 14px; }
+
+    /* System Architecture Diagram */
+    .arch-diagram { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 12px 0 16px; }
+    .arch-col { border: 1px solid #cbd5e1; border-radius: 12px; padding: 12px; background: #f8fafc; }
+    .arch-col-title { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.4px; color: #fff; background: #0f172a; padding: 4px 8px; border-radius: 6px; margin-bottom: 8px; text-align: center; }
+    .arch-col-title.teal { background: #0f766e; }
+    .arch-col-title.indigo { background: #4338ca; }
+    .arch-col-title.amber { background: #b45309; }
+    .arch-item { background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 7px 8px; margin-bottom: 6px; font-size: 11px; }
+    .arch-item strong { display: block; color: #0f172a; margin-bottom: 2px; }
+
+    /* Scale-Up Roadmap Cards */
+    .roadmap-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 12px 0 16px; }
+    .rm-card { border: 1.5px solid #cbd5e1; border-radius: 14px; padding: 14px; background: #fff; page-break-inside: avoid; }
+    .rm-card.v1 { border-color: #0d9488; background: #f0fdfa; }
+    .rm-card.v2 { border-color: #4f46e5; background: #eef2ff; }
+    .rm-card.v3 { border-color: #0f172a; background: #f8fafc; }
+    .rm-tag { display: inline-block; font-size: 10px; font-weight: 800; padding: 2px 8px; border-radius: 999px; margin-bottom: 6px; color: #fff; }
+    .rm-card.v1 .rm-tag { background: #0d9488; }
+    .rm-card.v2 .rm-tag { background: #4f46e5; }
+    .rm-card.v3 .rm-tag { background: #0f172a; }
+    .rm-card h3 { margin: 2px 0 8px; font-size: 13.5px; }
+    .rm-card ul { margin: 0; padding-left: 16px; font-size: 11.5px; }
+    .rm-card li { margin-bottom: 4px; }
+
+    .page-break { page-break-before: always; }
+    @media (max-width: 780px) {
+      .flow-wrap, .arch-diagram, .roadmap-grid { grid-template-columns: 1fr; }
+    }
+    @media print {
+      @page { size: A4 portrait; margin: 11mm; }
+      body { background: #fff; padding: 0; font-size: 11px; }
+      .toolbar { display: none !important; }
+      .sheet { box-shadow: none; padding: 0; max-width: 100%; border-radius: 0; }
+      .flow-wrap { grid-template-columns: repeat(7, 1fr); }
+      .arch-diagram { grid-template-columns: repeat(4, 1fr); }
+      .roadmap-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="toolbar">
+    <div>
+      <strong>DOKUMENTASI ARSITEKTUR TEKNIS &amp; ROADMAP PENGEMBANGAN SKeMSA</strong>
+      <div style="font-size:11px;color:#cbd5e1;">Bagan Proses Prompt-to-Web • Arsitektur Sistem • Hubungan Cloud • Roadmap Scale-Up v1 &rarr; v3</div>
+    </div>
+    <div style="display:flex;gap:8px;">
+      <button class="btn-print" onclick="window.print()">🖨️ Cetak / Simpan PDF (A4)</button>
+      <a class="btn-back" href="index.html">&larr; Portal SKeMSA</a>
+    </div>
+  </div>
+
+  <div class="sheet">
+    <div class="header">
+      <div>
+        <span class="badge">TECHNICAL ARCHITECTURE &amp; SCALE-UP BLUEPRINT</span>
+        <h1>ARSITEKTUR TEKNIS EKOSISTEM SKeMSA</h1>
+        <p style="margin:3px 0 0;color:#475569;font-size:12px;">SMK Muhammadiyah Denpasar • Dokumentasi Internal Pengembang &amp; Peta Jalan Pengembangan Skala Besar</p>
+      </div>
+      <div style="text-align:right;font-size:11px;color:#475569;">
+        <div><strong>Versi Saat Ini:</strong> v1.x (Static Local-First)</div>
+        <div><strong>Target Jangka Panjang:</strong> v3.x (Fullstack Next.js)</div>
+        <div><strong>Total Modul Aktif:</strong> 17+ Aplikasi</div>
+      </div>
+    </div>
+
+    <h2>1. Bagan Proses: Dari Prompt Menjadi Aplikasi Web Aktif</h2>
+    <p>Seluruh ekosistem SKeMSA dikembangkan melalui siklus <em>AI-Assisted Engineering</em> yang terstruktur dalam 7 tahapan:</p>
+
+    <div class="flow-wrap">
+      <div class="flow-step">
+        <div class="flow-num">1</div>
+        <strong>Prompt &amp; SOP</strong>
+        <span>Kebutuhan fitur sekolah, dokumen cetak, &amp; aturan bisnis.</span>
+      </div>
+      <div class="flow-step">
+        <div class="flow-num">2</div>
+        <strong>Desain Data</strong>
+        <span>Folder modul, prefix <code>localStorage</code>, &amp; skema SQL.</span>
+      </div>
+      <div class="flow-step">
+        <div class="flow-num">3</div>
+        <strong>Coding Lokal</strong>
+        <span>HTML5 + Tailwind + Vanilla JS di workspace <code>scratch\</code>.</span>
+      </div>
+      <div class="flow-step">
+        <div class="flow-num">4</div>
+        <strong>Uji &amp; Iterasi</strong>
+        <span>Tes browser, cetak A4, QR, kamera, &amp; perbaikan bug.</span>
+      </div>
+      <div class="flow-step">
+        <div class="flow-num">5</div>
+        <strong>Build &amp; Push</strong>
+        <span>Script <code>.bat</code> salin bersih ke <code>D:\</code> &amp; <code>git push</code>.</span>
+      </div>
+      <div class="flow-step">
+        <div class="flow-num">6</div>
+        <strong>Auto-Deploy</strong>
+        <span>GitHub Pages &amp; Cloudflare aktif HTTPS &plusmn;30 detik.</span>
+      </div>
+      <div class="flow-step">
+        <div class="flow-num">7</div>
+        <strong>Cloud &amp; Backup</strong>
+        <span>Sync Supabase REST API + arsip JSON Google Drive.</span>
+      </div>
+    </div>
+    <div class="flow-loop">&#8634; Siklus Iterasi Cepat: Setiap kali ada masukan dari guru/TU pada Tahap 4 atau 7, kembali ke Tahap 1 (Prompt) &rarr; Update kode &rarr; 1-klik <code>.bat</code> langsung tayang ke seluruh perangkat.</div>
+
+    <h2>2. Bagan Arsitektur Sistem Saat Ini (v1.x)</h2>
+    <div class="arch-diagram">
+      <div class="arch-col">
+        <div class="arch-col-title">1. Dev &amp; Automation</div>
+        <div class="arch-item"><strong>Workspace Source</strong>File HTML/JS/CSS di <code>scratch\</code> tanpa kompilasi (<em>zero-build</em>).</div>
+        <div class="arch-item"><strong>Deploy Script (.bat)</strong><code>robocopy</code> bersih ke <code>D:\SKeMSA-App\</code> + <code>git push main</code>.</div>
+      </div>
+      <div class="arch-col">
+        <div class="arch-col-title teal">2. Git &amp; Static Hosting</div>
+        <div class="arch-item"><strong>GitHub Repository</strong><em>Single source of truth</em> kode (tanpa data siswa).</div>
+        <div class="arch-item"><strong>GitHub Pages (Utama)</strong>Hosting HTTPS gratis selamanya tanpa batas kredit.</div>
+        <div class="arch-item"><strong>Cloudflare (Cadangan)</strong>500 deploy/bln, bandwidth unlimited, support Private.</div>
+      </div>
+      <div class="arch-col">
+        <div class="arch-col-title indigo">3. Client &amp; Offline Lab</div>
+        <div class="arch-item"><strong>Browser (PC / HP)</strong>Portal Utama + 17 Modul + <code>localStorage</code> instan.</div>
+        <div class="arch-item"><strong>PC Lab 100% Offline</strong>PowerShell <code>HttpListener</code> di <code>localhost:8090</code> (Kamera QR &amp; TTS aktif tanpa internet).</div>
+      </div>
+      <div class="arch-col">
+        <div class="arch-col-title amber">4. Cloud &amp; AI Backend</div>
+        <div class="arch-item"><strong>Supabase PostgreSQL</strong>REST API + RLS (3 tabel: <code>skemsa_cloud_store</code>, <code>media_ajar_bab</code>, <code>submissions</code>).</div>
+        <div class="arch-item"><strong>Gemini AI &amp; GDrive</strong>API Gemini 3.5+ (soal/LKPD) &amp; Backup <code>.json</code> mingguan.</div>
+      </div>
+    </div>
+
+    <h2>3. Stack Teknologi &amp; Hubungan Infrastruktur</h2>
+    <table>
+      <thead>
+        <tr><th style="width:22%;">Komponen</th><th style="width:28%;">Teknologi / Layanan</th><th style="width:50%;">Spesifikasi &amp; Peran Teknis</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>Frontend &amp; Cetak</strong></td><td>HTML5, Tailwind CSS, Iframe Print A4</td><td>UI responsif + cetak dokumen resmi (Kop Surat, Disposisi, BEO, Guest Folio, Stiker QR 200px PNG).</td></tr>
+        <tr><td><strong>Logika &amp; Hardware</strong></td><td>Vanilla JS (ES6+), <code>qrcodejs</code>, <code>html5-qrcode</code>, Web Speech API</td><td>State management ringan, kompresi foto kamera HP via <code>&lt;canvas&gt;</code>, scan QR webcam, &amp; TTS Bahasa Inggris offline.</td></tr>
+        <tr><td><strong>Sinkronisasi Data</strong></td><td><code>skemsa-cloud-sync.js</code> (DJB2 Hash Smart Diff)</td><td>Hanya mengirim <code>localStorage</code> key yang berubah ke Supabase (<code>UPSERT</code>) + isolasi key per guru (<code>smkm_buku_guru_user_&lt;user&gt;</code>).</td></tr>
+        <tr><td><strong>Keamanan API Browser</strong></td><td>Supabase Publishable Key (<code>sb_publishable_...</code>) + RLS</td><td>Header <code>apikey</code> otomatis dibedakan dari JWT <code>eyJ...</code>; <em>Secret Key</em> dilarang keras masuk ke kode browser.</td></tr>
+        <tr><td><strong>Hosting &amp; CI/CD</strong></td><td>GitHub &rarr; GitHub Pages / Cloudflare / Netlify</td><td>1x <code>git push</code> memperbarui hosting utama &amp; cadangan otomatis. Netlify dipensiunkan karena batas kredit Free Plan.</td></tr>
+      </tbody>
+    </table>
+
+    <div class="page-break"></div>
+    <h2>4. Katalog Teknis Modul &amp; Kontrak Data (17+ Aplikasi)</h2>
+    <table>
+      <thead>
+        <tr><th style="width:20%;">Domain</th><th style="width:26%;">Modul &amp; Folder</th><th style="width:22%;">Prefix Key</th><th style="width:32%;">Integrasi Teknis</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>Portal &amp; Auth</strong></td><td><code>index.html</code>, <code>skemsa-portal-auth.js</code>, <code>skemsa-cloud-sync.js</code></td><td><code>smkm_portal_*</code>, <code>smkm_global_*</code></td><td>Hak akses per-menu, popup pengumuman dari SIM-TU, Backup/Restore JSON.</td></tr>
+        <tr><td><strong>Keuangan &amp; SPMB</strong></td><td><code>excel-to-web-app/</code>, <code>spp-app/</code>, <code>sistem-seragam/</code></td><td><code>smkm_spmb_*</code>, <code>spmbStudents</code>, <code>smkm_spp_*</code>, <code>smkm_seragam_*</code></td><td>Master calon siswa, kasir, kuitansi, piutang SPP, stok seragam.</td></tr>
+        <tr><td><strong>Kesiswaan &amp; BK</strong></td><td><code>kesiswaan-app/</code>, <code>bk-konseling-app/</code>, <code>perpustakaan-app/</code></td><td><code>kesiswaan_*</code>, <code>smkm_bk_konseling_*</code>, <code>smkm_perpustakaan_*</code></td><td>Read-only Merit System 1.000 poin ke BK, live API Internet Archive &amp; PDF reader.</td></tr>
+        <tr><td><strong>TU &amp; Sarpras</strong></td><td><code>sim-tu-muhammadiyah/</code>, <code>sarpras-app/</code>, <code>resume-rapat-app/</code></td><td><code>simtu_*</code>, <code>smkm_sarpras_aset_v1</code>, <code>rapat_*</code></td><td>8 Template Surat editable + Kop/TTD, Disposisi A4, foto aset kamera HP + stiker QR deep-link <code>?aset=</code>.</td></tr>
+        <tr><td><strong>Akademik &amp; AI</strong></td><td><code>buku-guru-app/</code>, <code>media-ajar-interaktif/</code>, <code>penilaian-ai-app/</code>, <code>e-rapor-smk/</code></td><td><code>smkm_buku_guru_user_*</code>, <code>smkm_media_ajar_*</code>, <code>erapor_*</code></td><td>Isolasi penyimpanan per-guru, Dual-Engine AI Gemini 3.5+ &amp; Offline LKPD, tabel relasional Supabase.</td></tr>
+        <tr><td><strong>Lab Prodi Siswa</strong></td><td><code>siswa/</code>, <code>lab-dkv/</code>, <code>lab-perhotelan/</code>, <code>lab-kuliner/</code></td><td><code>smkm_lab_dkv_*</code>, <code>smkm_lab_hotel_pms_v2</code>, <code>smkm_lab_kuliner_*</code></td><td>Autostart PC DKV, Hotel PMS offline (EDC QR, F&amp;B/Laundry Post to Room, HK, BEO, UKK, TTS), HPP Kuliner.</td></tr>
+      </tbody>
+    </table>
+
+    <h2>5. Peta Jalan Pengembangan Skala Besar (Scale-Up Roadmap: v1 &rarr; v2 &rarr; v3)</h2>
+    <p>Pengembangan menuju sistem berskala besar dilakukan bertahap memakai pola <strong><em>Strangler Fig Migration</em></strong> — memindahkan modul demi modul tanpa menghentikan operasional harian sekolah:</p>
+
+    <div class="roadmap-grid">
+      <div class="rm-card v1">
+        <span class="rm-tag">FASE 1 • SAAT INI (v1.x)</span>
+        <h3>Static Local-First + Cloud Sync</h3>
+        <ul>
+          <li>HTML5 + Vanilla JS + Tailwind CSS (<em>zero-build</em>).</li>
+          <li>Penyimpanan <code>localStorage</code> + Supabase Key-Value (<code>skemsa_cloud_store</code>).</li>
+          <li>Hosting gratis GitHub Pages &amp; Cloudflare.</li>
+          <li>Mode 100% offline untuk PC Lab Prodi.</li>
+          <li><strong>Biaya: Rp 0 / bulan.</strong></li>
+        </ul>
+      </div>
+      <div class="rm-card v2">
+        <span class="rm-tag">FASE 2 • MENENGAH (v2.x)</span>
+        <h3>Relasional Penuh &amp; Server Auth</h3>
+        <ul>
+          <li>Normalisasi JSON menjadi tabel relasional PostgreSQL (<code>students</code>, <code>payments</code>, <code>assets</code>, <code>letters</code>).</li>
+          <li>Migrasi login ke <strong>Supabase Auth (JWT)</strong> + RLS per-role di server.</li>
+          <li>Pindahkan foto Sarpras &amp; PDF TU ke <strong>Supabase Storage</strong>.</li>
+          <li>Aktifkan <strong>Supabase Realtime</strong> (sinkron otomatis tanpa klik manual).</li>
+        </ul>
+      </div>
+      <div class="rm-card v3">
+        <span class="rm-tag">FASE 3 • ENTERPRISE (v3.x)</span>
+        <h3>Fullstack Next.js + Integrasi Eksternal</h3>
+        <ul>
+          <li>Migrasi modul inti ke <strong>Next.js (App Router) + TypeScript + Tailwind</strong>.</li>
+          <li><strong>Payment Gateway (QRIS / VA Midtrans)</strong> untuk SPP &amp; SPMB otomatis lunas.</li>
+          <li><strong>WhatsApp Gateway</strong> notifikasi absensi &amp; tagihan ke orang tua.</li>
+          <li><strong>Audit Trail</strong> aktivitas user + <strong>PWA / Mobile App</strong> siswa &amp; wali murid.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

@@ -12,7 +12,8 @@ const ALL_APP_IDS = [
   "spmb", "spp", "tutup_buku", "rab_spmb",
   "kesiswaan", "bk", "seragam",
   "simtu", "rapat", "sarpras",
-  "buku_guru", "media_ajar", "perpustakaan", "siswa_hub", "erapor", "guru_ajar", "penilaian_ai", "sertifikat"
+  "buku_guru", "media_ajar", "perpustakaan", "siswa_hub", "erapor", "guru_ajar", "penilaian_ai", "sertifikat",
+  "doc_panduan", "doc_teknis"
 ];
 
 const DEFAULT_PORTAL_USERS = [
@@ -153,6 +154,7 @@ window.SkemsaAuth = {
   canAccessApp(user, appId) {
     if (!user) return false;
     if (user.isAdmin) return true;
+    if (appId === "doc_panduan") return true;
     return Array.isArray(user.allowedApps) && user.allowedApps.includes(appId);
   }
 };
