@@ -102,45 +102,15 @@
         </div>
 
         <form id="formIzinKeluar" onsubmit="submitIzinForm(event)" class="space-y-3.5 text-xs">
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div>
-              <label class="block font-bold text-slate-700 mb-1">Filter Kelas</label>
-              <select id="izinFilterKelas" onchange="populateSiswaDropdown()" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white font-bold">
-                <option value="ALL">Semua Kelas (XA–XIIB)</option>
-                <option value="XA">Kelas XA</option>
-                <option value="XB">Kelas XB</option>
-                <option value="XIA">Kelas XIA</option>
-                <option value="XIB">Kelas XIB</option>
-                <option value="XIIA">Kelas XIIA</option>
-                <option value="XIIB">Kelas XIIB</option>
-              </select>
-            </div>
-            <div class="sm:col-span-2">
-              <label class="block font-bold text-slate-700 mb-1">Pilih Siswa (Bisa Sampai 3 Siswa dalam 1 Surat)</label>
-              <div class="flex gap-2">
-                <select id="izinSiswaSelect" onchange="onSelectSiswa(this.value)" class="flex-1 px-3 py-2.5 rounded-xl border border-indigo-300 bg-indigo-50/40 font-bold text-slate-900">
-                  <option value="">-- Pilih Nama Siswa --</option>
-                </select>
-                <button type="button" onclick="addSelectedSiswaToForm()" class="px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold shrink-0">+ Tambah</button>
+          <!-- 3 SLOT SISWA YANG JELAS (1 WAJIB + OPSIONAL SISWA KE-2 & KE-3) -->
+          <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-[11px] font-extrabold text-slate-800 uppercase">Daftar Siswa yang Izin Keluar (<span id="activeSlotCountLbl">1</span>/3 Siswa)</span>
+              <div class="flex items-center gap-1.5">
+                <button type="button" id="btnAddSlotSiswa" onclick="addSiswaSlot()" class="px-3 py-1 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-extrabold shadow-2xs">+ Tambah Siswa (Maks. 3)</button>
               </div>
             </div>
-          </div>
-
-          <!-- DAFTAR SISWA TERPILIH (MAKSIMAL 3 SISWA) -->
-          <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
-            <div class="flex items-center justify-between">
-              <span class="text-[11px] font-extrabold text-slate-700 uppercase">Daftar Siswa di Surat Ini (<span id="selectedSiswaCount">0</span>/3)</span>
-              <span class="text-[10px] text-slate-500">Pilih dari dropdown di atas atau isi manual di bawah</span>
-            </div>
-            <div id="selectedSiswaList" class="space-y-1.5"></div>
-            <div class="grid grid-cols-1 sm:grid-cols-4 gap-2 pt-1 border-t border-slate-200/70">
-              <input type="text" id="izinNamaManual" placeholder="Nama siswa (jika ketik manual)" class="sm:col-span-2 px-2.5 py-1.5 rounded-xl border border-slate-300 bg-white font-semibold">
-              <input type="text" id="izinKelasManual" placeholder="Kelas (XA)" class="px-2.5 py-1.5 rounded-xl border border-slate-300 bg-white font-mono font-bold text-center">
-              <div class="flex gap-1.5">
-                <input type="text" id="izinNisManual" placeholder="NIS" class="w-full px-2 py-1.5 rounded-xl border border-slate-300 bg-white font-mono text-center">
-                <button type="button" onclick="addManualSiswaToForm()" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-bold shrink-0" title="Masukkan siswa manual ke daftar">+</button>
-              </div>
-            </div>
+            <div id="siswaSlotsContainer" class="space-y-2.5"></div>
           </div>
 
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
@@ -481,87 +451,83 @@
       }
     }
 
-    function populateSiswaDropdown() {
-      const kls = document.getElementById('izinFilterKelas')?.value || 'ALL';
-      const sel = document.getElementById('izinSiswaSelect');
-      if (!sel) return;
+    let siswaSlots = [{ filterKelas: 'ALL', nama: '', kelas: '', nis: '' }];
+
+    function getFilteredStudentOptions(filterKelas, selectedNama) {
       const list = getStudentsMaster()
-        .filter(s => kls === 'ALL' || String(s.kelas || '').toUpperCase().replace(/\s+/g, '') === kls)
+        .filter(s => filterKelas === 'ALL' || String(s.kelas || '').toUpperCase().replace(/\s+/g, '') === filterKelas)
         .sort((a, b) => String(a.kelas || '').localeCompare(String(b.kelas || '')) || String(a.nama || '').localeCompare(String(b.nama || '')));
-      sel.innerHTML = '<option value="">-- Pilih Nama Siswa (' + list.length + ' siswa) --</option>' +
-        list.map(s => `<option value="${escHtml(s.nama)}|${escHtml(s.kelas || '')}|${escHtml(s.nis || '')}">${escHtml(s.kelas || '-')} — ${escHtml(s.nama)} (${escHtml(s.nis || '-')})</option>`).join('');
+      return `<option value="">-- Pilih Nama Siswa (${list.length} siswa) --</option>` +
+        list.map(s => {
+          const val = `${escHtml(s.nama)}|${escHtml(s.kelas || '')}|${escHtml(s.nis || '')}`;
+          const sel = selectedNama && String(s.nama || '').toLowerCase() === String(selectedNama).toLowerCase() ? 'selected' : '';
+          return `<option value="${val}" ${sel}>${escHtml(s.kelas || '-')} — ${escHtml(s.nama)} (${escHtml(s.nis || '-')})</option>`;
+        }).join('');
     }
 
-    function renderSelectedSiswaList() {
-      const box = document.getElementById('selectedSiswaList');
-      const cnt = document.getElementById('selectedSiswaCount');
-      if (cnt) cnt.textContent = String(selectedFormStudents.length);
+    function renderSiswaSlots() {
+      const box = document.getElementById('siswaSlotsContainer');
+      const lbl = document.getElementById('activeSlotCountLbl');
+      const btnAdd = document.getElementById('btnAddSlotSiswa');
+      if (lbl) lbl.textContent = String(siswaSlots.length);
+      if (btnAdd) btnAdd.classList.toggle('hidden', siswaSlots.length >= 3);
       if (!box) return;
-      if (selectedFormStudents.length === 0) {
-        box.innerHTML = '<div class="text-[11px] text-slate-400 italic py-1">Belum ada siswa dipilih (pilih dari dropdown di atas, maksimal 3 siswa).</div>';
-        return;
-      }
-      box.innerHTML = selectedFormStudents.map((s, idx) => `
-        <div class="flex items-center justify-between gap-2 px-3 py-1.5 rounded-xl bg-white border border-indigo-200">
-          <div class="min-w-0">
-            <span class="inline-flex items-center justify-center w-4 h-4 rounded-full bg-indigo-600 text-white text-[10px] font-black mr-1.5">${idx + 1}</span>
-            <strong class="text-slate-900">${escHtml(s.nama)}</strong>
-            <span class="ml-1 px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 font-mono font-bold text-[10px]">${escHtml(s.kelas)}</span>
-            ${s.nis ? `<span class="text-[10px] text-slate-400 font-mono ml-1">NIS ${escHtml(s.nis)}</span>` : ''}
+      box.innerHTML = siswaSlots.map((slot, idx) => `
+        <div class="p-3 rounded-2xl bg-white border ${idx === 0 ? 'border-indigo-200' : 'border-slate-200'} space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="inline-flex items-center gap-1.5 text-[11px] font-black text-indigo-800">
+              <span class="w-5 h-5 rounded-full bg-indigo-600 text-white text-[10px] inline-flex items-center justify-center">${idx + 1}</span>
+              Siswa ke-${idx + 1} ${idx === 0 ? '(Wajib)' : '(Opsional)'}
+            </span>
+            ${idx > 0 ? `<button type="button" onclick="removeSiswaSlot(${idx})" class="px-2 py-0.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-[10px] font-bold">Hapus Siswa ${idx + 1}</button>` : ''}
           </div>
-          <button type="button" onclick="removeFormSiswa(${idx})" class="px-2 py-0.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold text-[10px]">Hapus</button>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <select onchange="onSlotFilterChange(${idx}, this.value)" class="px-2.5 py-2 rounded-xl border border-slate-300 bg-white font-bold text-xs">
+              ${['ALL','XA','XB','XIA','XIB','XIIA','XIIB'].map(k => `<option value="${k}" ${slot.filterKelas === k ? 'selected' : ''}>${k === 'ALL' ? 'Semua Kelas' : 'Kelas ' + k}</option>`).join('')}
+            </select>
+            <select onchange="onSlotSelectChange(${idx}, this.value)" class="sm:col-span-2 px-2.5 py-2 rounded-xl border border-indigo-200 bg-indigo-50/40 font-bold text-slate-900 text-xs">
+              ${getFilteredStudentOptions(slot.filterKelas, slot.nama)}
+            </select>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-4 gap-2">
+            <input type="text" value="${escHtml(slot.nama)}" oninput="onSlotInput(${idx},'nama',this.value)" placeholder="Nama lengkap siswa ${idx + 1}${idx === 0 ? ' *' : ''}" class="sm:col-span-2 px-2.5 py-1.5 rounded-xl border border-slate-300 font-semibold text-xs">
+            <input type="text" value="${escHtml(slot.kelas)}" oninput="onSlotInput(${idx},'kelas',this.value)" placeholder="Kelas (XA)" class="px-2.5 py-1.5 rounded-xl border border-slate-300 font-mono font-bold text-center text-xs">
+            <input type="text" value="${escHtml(slot.nis)}" oninput="onSlotInput(${idx},'nis',this.value)" placeholder="NIS" class="px-2.5 py-1.5 rounded-xl border border-slate-300 font-mono text-center text-xs">
+          </div>
         </div>
       `).join('');
     }
 
-    function pushSiswaToForm(nama, kelas, nis) {
-      if (selectedFormStudents.length >= 3) {
-        alert('Maksimal 3 siswa dalam 1 surat izin keluar.');
-        return false;
-      }
-      const nClean = String(nama || '').trim();
-      const kClean = String(kelas || '').trim().toUpperCase();
-      if (!nClean || !kClean) return false;
-      const dup = selectedFormStudents.some(s => s.nama.toLowerCase() === nClean.toLowerCase() && s.kelas.toLowerCase() === kClean.toLowerCase());
-      if (dup) {
-        alert('Siswa ini sudah ada di daftar surat izin.');
-        return false;
-      }
-      selectedFormStudents.push({ nama: nClean, kelas: kClean, nis: String(nis || '').trim() });
-      renderSelectedSiswaList();
-      return true;
+    function addSiswaSlot() {
+      if (siswaSlots.length >= 3) return;
+      siswaSlots.push({ filterKelas: 'ALL', nama: '', kelas: '', nis: '' });
+      renderSiswaSlots();
     }
 
-    function onSelectSiswa(val) {
-      if (!val) return;
+    function removeSiswaSlot(idx) {
+      if (siswaSlots.length <= 1) return;
+      siswaSlots.splice(idx, 1);
+      renderSiswaSlots();
+    }
+
+    function onSlotFilterChange(idx, val) {
+      if (!siswaSlots[idx]) return;
+      siswaSlots[idx].filterKelas = val;
+      renderSiswaSlots();
+    }
+
+    function onSlotSelectChange(idx, val) {
+      if (!siswaSlots[idx] || !val) return;
       const [nama, kelas, nis] = val.split('|');
-      if (pushSiswaToForm(nama, kelas, nis)) {
-        const sel = document.getElementById('izinSiswaSelect');
-        if (sel) sel.value = '';
-      }
+      siswaSlots[idx].nama = nama || '';
+      siswaSlots[idx].kelas = kelas || '';
+      siswaSlots[idx].nis = nis || '';
+      renderSiswaSlots();
     }
 
-    function addSelectedSiswaToForm() {
-      const sel = document.getElementById('izinSiswaSelect');
-      if (!sel || !sel.value) { alert('Silakan pilih nama siswa terlebih dahulu.'); return; }
-      onSelectSiswa(sel.value);
-    }
-
-    function addManualSiswaToForm() {
-      const nama = document.getElementById('izinNamaManual').value.trim();
-      const kelas = document.getElementById('izinKelasManual').value.trim().toUpperCase();
-      const nis = document.getElementById('izinNisManual').value.trim();
-      if (!nama || !kelas) { alert('Isi minimal Nama Siswa dan Kelas.'); return; }
-      if (pushSiswaToForm(nama, kelas, nis)) {
-        document.getElementById('izinNamaManual').value = '';
-        document.getElementById('izinKelasManual').value = '';
-        document.getElementById('izinNisManual').value = '';
-      }
-    }
-
-    function removeFormSiswa(idx) {
-      selectedFormStudents.splice(idx, 1);
-      renderSelectedSiswaList();
+    function onSlotInput(idx, field, val) {
+      if (!siswaSlots[idx]) return;
+      siswaSlots[idx][field] = field === 'kelas' ? String(val || '').toUpperCase() : val;
     }
 
     function onJenisIzinChange(val) {
@@ -576,8 +542,8 @@
     }
 
     function resetFormDefaults() {
-      selectedFormStudents = [];
-      renderSelectedSiswaList();
+      siswaSlots = [{ filterKelas: 'ALL', nama: '', kelas: '', nis: '' }];
+      renderSiswaSlots();
       setTimeout(() => {
         document.getElementById('izinTanggal').value = todayStr();
         document.getElementById('izinJamKeluar').value = nowTimeStr();
@@ -600,15 +566,16 @@
 
     function submitIzinForm(e) {
       e.preventDefault();
-      // Jika user mengetik manual tanpa klik +, masukkan otomatis
-      const manNama = document.getElementById('izinNamaManual').value.trim();
-      const manKelas = document.getElementById('izinKelasManual').value.trim().toUpperCase();
-      const manNis = document.getElementById('izinNisManual').value.trim();
-      if (manNama && manKelas && selectedFormStudents.length < 3) {
-        pushSiswaToForm(manNama, manKelas, manNis);
+      const studentsCopy = siswaSlots
+        .map(s => ({ nama: String(s.nama || '').trim(), kelas: String(s.kelas || '').trim().toUpperCase(), nis: String(s.nis || '').trim() }))
+        .filter(s => s.nama.length > 0);
+      if (studentsCopy.length === 0) {
+        alert('Pilih atau isi minimal 1 nama siswa (maksimal 3 siswa) untuk membuat surat izin.');
+        return;
       }
-      if (selectedFormStudents.length === 0) {
-        alert('Pilih minimal 1 siswa (maksimal 3 siswa) untuk membuat surat izin.');
+      const missingKelas = studentsCopy.find(s => !s.kelas);
+      if (missingKelas) {
+        alert(`Mohon isi Kelas untuk siswa "${missingKelas.nama}".`);
         return;
       }
 
@@ -616,7 +583,6 @@
       const directAcc = !!sess && document.getElementById('izinDirectApprove')?.checked;
       const pembuatTipe = document.getElementById('izinPembuatTipe').value;
       const jenis = document.getElementById('izinJenis').value;
-      const studentsCopy = selectedFormStudents.map(s => ({ ...s }));
       const rec = {
         id: 'IZN-' + Date.now(),
         nomor: generateNomorSurat(),
@@ -990,7 +956,6 @@
       }
 
       loadIzinState();
-      populateSiswaDropdown();
       resetFormDefaults();
       updateNotifBtnUI();
 

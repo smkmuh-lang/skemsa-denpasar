@@ -46,7 +46,7 @@ const SYNC_MODULES = [
   { id: "komite", label: "SIM Komite Sekolah (Permendikbud 75/2016)", prefixes: ["smkm_komite_"] },
   { id: "keuangan_ops", label: "Kas Operasional, Koperasi & Panitia Kegiatan", prefixes: ["smkm_kas_operasional_", "smkm_koperasi_", "smkm_kegiatan_sekolah_"] },
   { id: "erapor", label: "E-Rapor SMK (Nilai & Rapor)", prefixes: ["smk_muh_", "erapor_"] },
-  { id: "manajemen", label: "SIM-TU, Izin Keluar, Sarpras, Rapat, Absen Kegiatan & E-Rapor", prefixes: ["simtu_", "smkm_ijin_keluar_", "smkm_wa_security_", "sarpras_", "rapat_", "smkm_absen_kegiatan_", "erapor_", "smk_muhammadiyah_"] }
+  { id: "manajemen", label: "SIM-TU, Izin Keluar, App Siswa, Sarpras, Rapat, Absen Kegiatan & E-Rapor", prefixes: ["simtu_", "smkm_ijin_keluar_", "smkm_wa_security_", "smkm_siswa_app_", "sarpras_", "rapat_", "smkm_absen_kegiatan_", "erapor_", "smk_muhammadiyah_"] }
 ];
 
 function normalizeSupabaseUrl(raw) {
