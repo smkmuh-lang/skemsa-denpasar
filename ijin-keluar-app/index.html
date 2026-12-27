@@ -116,26 +116,29 @@
               </select>
             </div>
             <div class="sm:col-span-2">
-              <label class="block font-bold text-slate-700 mb-1">Pilih Nama Siswa (Database Kesiswaan) *</label>
-              <select id="izinSiswaSelect" onchange="onSelectSiswa(this.value)" class="w-full px-3 py-2.5 rounded-xl border border-indigo-300 bg-indigo-50/40 font-bold text-slate-900">
-                <option value="">-- Pilih Nama Siswa --</option>
-              </select>
+              <label class="block font-bold text-slate-700 mb-1">Pilih Siswa (Bisa Sampai 3 Siswa dalam 1 Surat)</label>
+              <div class="flex gap-2">
+                <select id="izinSiswaSelect" onchange="onSelectSiswa(this.value)" class="flex-1 px-3 py-2.5 rounded-xl border border-indigo-300 bg-indigo-50/40 font-bold text-slate-900">
+                  <option value="">-- Pilih Nama Siswa --</option>
+                </select>
+                <button type="button" onclick="addSelectedSiswaToForm()" class="px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold shrink-0">+ Tambah</button>
+              </div>
             </div>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div class="sm:col-span-2">
-              <label class="block font-bold text-slate-700 mb-1">Nama Lengkap Siswa *</label>
-              <input type="text" id="izinNamaManual" required placeholder="Otomatis terisi saat memilih siswa (atau ketik manual)" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-semibold">
+          <!-- DAFTAR SISWA TERPILIH (MAKSIMAL 3 SISWA) -->
+          <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-extrabold text-slate-700 uppercase">Daftar Siswa di Surat Ini (<span id="selectedSiswaCount">0</span>/3)</span>
+              <span class="text-[10px] text-slate-500">Pilih dari dropdown di atas atau isi manual di bawah</span>
             </div>
-            <div class="grid grid-cols-2 gap-2">
-              <div>
-                <label class="block font-bold text-slate-700 mb-1">Kelas *</label>
-                <input type="text" id="izinKelasManual" required placeholder="XA" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 font-mono font-bold text-center">
-              </div>
-              <div>
-                <label class="block font-bold text-slate-700 mb-1">NIS</label>
-                <input type="text" id="izinNisManual" placeholder="-" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 font-mono text-center">
+            <div id="selectedSiswaList" class="space-y-1.5"></div>
+            <div class="grid grid-cols-1 sm:grid-cols-4 gap-2 pt-1 border-t border-slate-200/70">
+              <input type="text" id="izinNamaManual" placeholder="Nama siswa (jika ketik manual)" class="sm:col-span-2 px-2.5 py-1.5 rounded-xl border border-slate-300 bg-white font-semibold">
+              <input type="text" id="izinKelasManual" placeholder="Kelas (XA)" class="px-2.5 py-1.5 rounded-xl border border-slate-300 bg-white font-mono font-bold text-center">
+              <div class="flex gap-1.5">
+                <input type="text" id="izinNisManual" placeholder="NIS" class="w-full px-2 py-1.5 rounded-xl border border-slate-300 bg-white font-mono text-center">
+                <button type="button" onclick="addManualSiswaToForm()" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-bold shrink-0" title="Masukkan siswa manual ke daftar">+</button>
               </div>
             </div>
           </div>
@@ -293,7 +296,10 @@
           <h2 class="text-lg font-black mt-1">Pos Security — Pantauan Izin Siswa Keluar Sekolah</h2>
           <p class="text-xs text-slate-300">Hanya surat izin yang sudah <strong>DISETUJUI (ACC)</strong> oleh TU / Guru Piket / Kesiswaan yang boleh diizinkan keluar gerbang.</p>
         </div>
-        <div class="flex items-center gap-2">
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" onclick="enableBrowserNotif()" id="btnEnableNotif" class="px-3 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-extrabold flex items-center gap-1.5">
+            <i data-lucide="bell-ring" class="w-4 h-4"></i> Aktifkan Notif HP
+          </button>
           <button type="button" onclick="toggleSoundAlert()" id="btnSoundToggle" class="px-3 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold flex items-center gap-1.5">
             <i data-lucide="volume-2" class="w-4 h-4"></i> Bunyi Notif: ON
           </button>
@@ -344,7 +350,34 @@
     let izinState = { records: [] };
     let activeTab = 'ajukan';
     let soundAlertOn = true;
-    let lastKnownApprovedIds = new Set();
+    let selectedFormStudents = [];
+
+    function updateNotifBtnUI() {
+      const btn = document.getElementById('btnEnableNotif');
+      if (!btn || typeof Notification === 'undefined') return;
+      if (Notification.permission === 'granted') {
+        btn.innerHTML = '<i data-lucide="bell-ring" class="w-4 h-4"></i> Notif HP: AKTIF';
+        btn.className = 'px-3 py-2 rounded-xl bg-emerald-500/30 border border-emerald-400/50 text-emerald-100 text-xs font-extrabold flex items-center gap-1.5';
+      } else {
+        btn.innerHTML = '<i data-lucide="bell-ring" class="w-4 h-4"></i> Aktifkan Notif HP';
+        btn.className = 'px-3 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-extrabold flex items-center gap-1.5';
+      }
+      if (typeof lucide !== 'undefined') lucide.createIcons();
+    }
+
+    async function enableBrowserNotif() {
+      if (typeof Notification === 'undefined') {
+        alert('Browser ini belum mendukung notifikasi popup sistem, namun bunyi alarm & banner kuning tetap aktif otomatis.');
+        return;
+      }
+      const perm = await Notification.requestPermission();
+      updateNotifBtnUI();
+      if (perm === 'granted') {
+        new Notification('Monitor Pos Security SKeMSA Aktif', { body: 'Notifikasi izin siswa keluar yang sudah di-ACC akan otomatis muncul di layar HP ini.' });
+      } else {
+        alert('Izin notifikasi belum diberikan. Anda tetap akan mendapat banner kuning & bunyi notifikasi di layar ini.');
+      }
+    }
 
     function todayStr() { return new Date().toISOString().split('T')[0]; }
     function nowTimeStr() {
@@ -423,11 +456,19 @@
             const newApproved = izinState.records.filter(r => r.status === 'approved' && !prevApproved.has(r.id));
             if (newApproved.length > 0 && activeTab === 'security') {
               playNotifBeep();
+              const summaryTxt = newApproved.map(x => `${x.nama} (${x.kelas})`).join(', ');
               const b = document.getElementById('securityAlertBanner');
               const t = document.getElementById('securityAlertText');
               if (b && t) {
-                t.textContent = `🔔 IZIN BARU DI-ACC: ${newApproved.map(x => `${x.nama} (${x.kelas})`).join(', ')} — Disetujui oleh ${newApproved[0].approvedBy || 'Petugas'}`;
+                t.textContent = `🔔 IZIN BARU DI-ACC: ${summaryTxt} — Disetujui oleh ${newApproved[0].approvedBy || 'Petugas'}`;
                 b.classList.remove('hidden');
+              }
+              if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
+                try {
+                  new Notification('IZIN SISWA KELUAR DI-ACC!', {
+                    body: `${summaryTxt}\nDisetujui oleh: ${newApproved[0].approvedBy || 'TU/Piket'}`
+                  });
+                } catch (_) {}
               }
             }
           }
@@ -451,12 +492,76 @@
         list.map(s => `<option value="${escHtml(s.nama)}|${escHtml(s.kelas || '')}|${escHtml(s.nis || '')}">${escHtml(s.kelas || '-')} — ${escHtml(s.nama)} (${escHtml(s.nis || '-')})</option>`).join('');
     }
 
+    function renderSelectedSiswaList() {
+      const box = document.getElementById('selectedSiswaList');
+      const cnt = document.getElementById('selectedSiswaCount');
+      if (cnt) cnt.textContent = String(selectedFormStudents.length);
+      if (!box) return;
+      if (selectedFormStudents.length === 0) {
+        box.innerHTML = '<div class="text-[11px] text-slate-400 italic py-1">Belum ada siswa dipilih (pilih dari dropdown di atas, maksimal 3 siswa).</div>';
+        return;
+      }
+      box.innerHTML = selectedFormStudents.map((s, idx) => `
+        <div class="flex items-center justify-between gap-2 px-3 py-1.5 rounded-xl bg-white border border-indigo-200">
+          <div class="min-w-0">
+            <span class="inline-flex items-center justify-center w-4 h-4 rounded-full bg-indigo-600 text-white text-[10px] font-black mr-1.5">${idx + 1}</span>
+            <strong class="text-slate-900">${escHtml(s.nama)}</strong>
+            <span class="ml-1 px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 font-mono font-bold text-[10px]">${escHtml(s.kelas)}</span>
+            ${s.nis ? `<span class="text-[10px] text-slate-400 font-mono ml-1">NIS ${escHtml(s.nis)}</span>` : ''}
+          </div>
+          <button type="button" onclick="removeFormSiswa(${idx})" class="px-2 py-0.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold text-[10px]">Hapus</button>
+        </div>
+      `).join('');
+    }
+
+    function pushSiswaToForm(nama, kelas, nis) {
+      if (selectedFormStudents.length >= 3) {
+        alert('Maksimal 3 siswa dalam 1 surat izin keluar.');
+        return false;
+      }
+      const nClean = String(nama || '').trim();
+      const kClean = String(kelas || '').trim().toUpperCase();
+      if (!nClean || !kClean) return false;
+      const dup = selectedFormStudents.some(s => s.nama.toLowerCase() === nClean.toLowerCase() && s.kelas.toLowerCase() === kClean.toLowerCase());
+      if (dup) {
+        alert('Siswa ini sudah ada di daftar surat izin.');
+        return false;
+      }
+      selectedFormStudents.push({ nama: nClean, kelas: kClean, nis: String(nis || '').trim() });
+      renderSelectedSiswaList();
+      return true;
+    }
+
     function onSelectSiswa(val) {
       if (!val) return;
       const [nama, kelas, nis] = val.split('|');
-      document.getElementById('izinNamaManual').value = nama || '';
-      document.getElementById('izinKelasManual').value = kelas || '';
-      document.getElementById('izinNisManual').value = nis || '';
+      if (pushSiswaToForm(nama, kelas, nis)) {
+        const sel = document.getElementById('izinSiswaSelect');
+        if (sel) sel.value = '';
+      }
+    }
+
+    function addSelectedSiswaToForm() {
+      const sel = document.getElementById('izinSiswaSelect');
+      if (!sel || !sel.value) { alert('Silakan pilih nama siswa terlebih dahulu.'); return; }
+      onSelectSiswa(sel.value);
+    }
+
+    function addManualSiswaToForm() {
+      const nama = document.getElementById('izinNamaManual').value.trim();
+      const kelas = document.getElementById('izinKelasManual').value.trim().toUpperCase();
+      const nis = document.getElementById('izinNisManual').value.trim();
+      if (!nama || !kelas) { alert('Isi minimal Nama Siswa dan Kelas.'); return; }
+      if (pushSiswaToForm(nama, kelas, nis)) {
+        document.getElementById('izinNamaManual').value = '';
+        document.getElementById('izinKelasManual').value = '';
+        document.getElementById('izinNisManual').value = '';
+      }
+    }
+
+    function removeFormSiswa(idx) {
+      selectedFormStudents.splice(idx, 1);
+      renderSelectedSiswaList();
     }
 
     function onJenisIzinChange(val) {
@@ -471,6 +576,8 @@
     }
 
     function resetFormDefaults() {
+      selectedFormStudents = [];
+      renderSelectedSiswaList();
       setTimeout(() => {
         document.getElementById('izinTanggal').value = todayStr();
         document.getElementById('izinJamKeluar').value = nowTimeStr();
@@ -493,17 +600,31 @@
 
     function submitIzinForm(e) {
       e.preventDefault();
+      // Jika user mengetik manual tanpa klik +, masukkan otomatis
+      const manNama = document.getElementById('izinNamaManual').value.trim();
+      const manKelas = document.getElementById('izinKelasManual').value.trim().toUpperCase();
+      const manNis = document.getElementById('izinNisManual').value.trim();
+      if (manNama && manKelas && selectedFormStudents.length < 3) {
+        pushSiswaToForm(manNama, manKelas, manNis);
+      }
+      if (selectedFormStudents.length === 0) {
+        alert('Pilih minimal 1 siswa (maksimal 3 siswa) untuk membuat surat izin.');
+        return;
+      }
+
       const sess = getPortalSession();
       const directAcc = !!sess && document.getElementById('izinDirectApprove')?.checked;
       const pembuatTipe = document.getElementById('izinPembuatTipe').value;
       const jenis = document.getElementById('izinJenis').value;
+      const studentsCopy = selectedFormStudents.map(s => ({ ...s }));
       const rec = {
         id: 'IZN-' + Date.now(),
         nomor: generateNomorSurat(),
         tanggal: document.getElementById('izinTanggal').value || todayStr(),
-        nama: document.getElementById('izinNamaManual').value.trim(),
-        kelas: document.getElementById('izinKelasManual').value.trim().toUpperCase(),
-        nis: document.getElementById('izinNisManual').value.trim(),
+        students: studentsCopy,
+        nama: studentsCopy.map(s => s.nama).join(', '),
+        kelas: [...new Set(studentsCopy.map(s => s.kelas))].join(', '),
+        nis: studentsCopy.map(s => s.nis || '-').join(', '),
         jamKeluar: document.getElementById('izinJamKeluar').value,
         jamMasukRencana: jenis === 'Pulang' ? 'Pulang Awal' : (document.getElementById('izinJamMasuk').value || '-'),
         jamKeluarAktual: '',
@@ -786,6 +907,18 @@
     function printSuratIzin(id) {
       const r = izinState.records.find(x => x.id === id);
       if (!r) return;
+      const stList = (Array.isArray(r.students) && r.students.length > 0)
+        ? r.students
+        : [{ nama: r.nama, kelas: r.kelas, nis: r.nis }];
+      const studentBlock = stList.length > 1
+        ? `<tr><td style="vertical-align:top;width:135px;">Daftar Siswa (${stList.length})</td><td>
+            <table style="width:100%;border-collapse:collapse;font-size:10.5px;margin-top:2px;">
+              <thead><tr style="background:#f1f5f9;"><th style="border:1px solid #64748b;padding:2px 4px;width:24px;">No</th><th style="border:1px solid #64748b;padding:2px 4px;text-align:left;">Nama Siswa</th><th style="border:1px solid #64748b;padding:2px 4px;width:55px;">Kelas</th><th style="border:1px solid #64748b;padding:2px 4px;width:70px;">NIS</th></tr></thead>
+              <tbody>${stList.map((s, i) => `<tr><td style="border:1px solid #64748b;padding:2px 4px;text-align:center;">${i + 1}</td><td style="border:1px solid #64748b;padding:2px 4px;font-weight:bold;">${escHtml(s.nama)}</td><td style="border:1px solid #64748b;padding:2px 4px;text-align:center;">${escHtml(s.kelas)}</td><td style="border:1px solid #64748b;padding:2px 4px;text-align:center;">${escHtml(s.nis || '-')}</td></tr>`).join('')}</tbody>
+            </table>
+           </td></tr>`
+        : `<tr><td style="width:135px;">Nama Siswa</td><td>: <strong>${escHtml(stList[0].nama)}</strong> (NIS: ${escHtml(stList[0].nis || '-')})</td></tr>
+           <tr><td>Kelas</td><td>: <strong>${escHtml(stList[0].kelas)}</strong></td></tr>`;
       document.getElementById('printIzinArea').innerHTML = `
         <div style="font-family:Arial,sans-serif;font-size:11px;color:#0f172a;border:2px solid #0f172a;padding:12px;">
           <div style="display:flex;align-items:center;gap:12px;border-bottom:2px solid #0f172a;padding-bottom:8px;margin-bottom:10px;">
@@ -797,8 +930,7 @@
             </div>
           </div>
           <table style="width:100%;font-size:11px;line-height:1.55;">
-            <tr><td style="width:135px;">Nama Siswa</td><td>: <strong>${escHtml(r.nama)}</strong> (NIS: ${escHtml(r.nis || '-')})</td></tr>
-            <tr><td>Kelas</td><td>: <strong>${escHtml(r.kelas)}</strong></td></tr>
+            ${studentBlock}
             <tr><td>Tanggal / Jam Keluar</td><td>: ${escHtml(r.tanggal)} &bull; Pukul <strong>${escHtml(r.jamKeluarAktual || r.jamKeluar)} WITA</strong></td></tr>
             <tr><td>Jenis / Jam Kembali</td><td>: ${r.jenis === 'Pulang' ? '<strong>Pulang Lebih Awal</strong>' : 'Kembali ke Sekolah (Pukul ' + escHtml(r.jamMasukAktual || r.jamMasukRencana) + ' WITA)'}</td></tr>
             <tr><td>Alasan Keluar</td><td>: ${escHtml(r.kategori)} — ${escHtml(r.alasan)}</td></tr>
@@ -860,6 +992,7 @@
       loadIzinState();
       populateSiswaDropdown();
       resetFormDefaults();
+      updateNotifBtnUI();
 
       const hash = (window.location.hash || '').replace('#', '').toLowerCase();
       if (hash === 'security') switchIzinTab('security');

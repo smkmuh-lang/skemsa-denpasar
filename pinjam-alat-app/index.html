@@ -115,6 +115,8 @@
               <select id="paPeminjamTipe" onchange="onPeminjamTipeChange()" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white font-bold">
                 <option value="Siswa">Siswa</option>
                 <option value="Guru">Guru / Instruktur</option>
+                <option value="IPM">IPM / Organisasi Siswa</option>
+                <option value="Sekolah Lain">Sekolah Lain / Eksternal</option>
               </select>
             </div>
             <div id="wrapFilterKelas">
@@ -129,13 +131,13 @@
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div class="sm:col-span-2">
-              <label class="block font-bold text-slate-700 mb-1">Pilih Nama Peminjam (Database Sekolah)</label>
+            <div id="wrapPeminjamSelect" class="sm:col-span-2">
+              <label class="block font-bold text-slate-700 mb-1">Pilih Nama Peminjam (Opsional — Bisa Ketik Manual di Bawah)</label>
               <select id="paPeminjamSelect" onchange="onSelectPeminjam(this.value)" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white font-bold text-slate-800">
                 <option value="">-- Pilih Nama Peminjam --</option>
               </select>
             </div>
-            <div>
+            <div id="wrapHpCol">
               <label class="block font-bold text-slate-700 mb-1">No. HP / WA Peminjam</label>
               <input type="text" id="paHp" placeholder="08xxxxxxxxxx" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 font-mono">
             </div>
@@ -143,12 +145,12 @@
 
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div class="sm:col-span-2">
-              <label class="block font-bold text-slate-700 mb-1">Nama Lengkap Peminjam *</label>
-              <input type="text" id="paNama" required placeholder="Otomatis terisi saat memilih nama (atau ketik manual)" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-semibold">
+              <label class="block font-bold text-slate-700 mb-1">Nama Lengkap Peminjam (Editable / Manual) *</label>
+              <input type="text" id="paNama" required placeholder="Ketik nama lengkap peminjam..." class="w-full px-3 py-2 rounded-xl border border-slate-300 font-semibold">
             </div>
             <div>
-              <label class="block font-bold text-slate-700 mb-1">Kelas / Jabatan *</label>
-              <input type="text" id="paKelas" required placeholder="Contoh: XIA / Guru DKV" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-bold">
+              <label id="paKelasLabel" class="block font-bold text-slate-700 mb-1">Kelas / Jabatan / Asal Sekolah *</label>
+              <input type="text" id="paKelas" required placeholder="Contoh: XIA / IPM / SMPN 1 Denpasar" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-bold">
             </div>
           </div>
 
@@ -188,7 +190,28 @@
 
           <div>
             <label class="block font-bold text-slate-700 mb-1">Keperluan / Mata Pelajaran / Lokasi Penggunaan *</label>
-            <input type="text" id="paKeperluan" required placeholder="Contoh: Praktik Fotografi Produk di Studio DKV / Praktik Pastry Kelas XI..." class="w-full px-3 py-2 rounded-xl border border-slate-300">
+            <input type="text" id="paKeperluan" required placeholder="Contoh: Praktik Fotografi Produk / Kegiatan IPM / Lomba Sekolah..." class="w-full px-3 py-2 rounded-xl border border-slate-300">
+          </div>
+
+          <!-- FOTO BUKTI ALAT / PENYERAHAN -->
+          <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <label class="block font-bold text-slate-800">Foto Alat / Bukti Peminjaman (Kamera HP / Galeri)</label>
+                <p class="text-[10.5px] text-slate-500">Opsional — foto kondisi alat atau peminjam saat serah terima (otomatis dikompres ringan).</p>
+              </div>
+              <label class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold cursor-pointer flex items-center gap-1.5 shrink-0">
+                <i data-lucide="camera" class="w-3.5 h-3.5"></i> Ambil / Pilih Foto
+                <input type="file" id="paFotoInput" accept="image/*" capture="environment" onchange="handleFotoUpload(this)" class="hidden">
+              </label>
+            </div>
+            <div id="paFotoPreviewWrap" class="hidden flex items-center gap-3 pt-1">
+              <img id="paFotoPreviewImg" src="" alt="Preview Foto" class="w-20 h-20 object-cover rounded-xl border border-slate-300 shadow-2xs">
+              <div class="space-y-1">
+                <div class="text-[11px] font-bold text-emerald-700">✓ Foto siap dilampirkan</div>
+                <button type="button" onclick="clearFormFoto()" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-[10.5px] font-bold">Hapus Foto</button>
+              </div>
+            </div>
           </div>
 
           <div id="directAccKaprodiBox" class="hidden p-3 rounded-2xl bg-emerald-50 border border-emerald-200 flex flex-wrap items-center justify-between gap-2">
@@ -289,6 +312,17 @@
 
   </main>
 
+  <!-- MODAL PREVIEW FOTO -->
+  <div id="modalFotoPreview" class="no-print fixed inset-0 bg-slate-900/80 z-50 hidden flex items-center justify-center p-4" onclick="this.classList.add('hidden')">
+    <div class="bg-white rounded-3xl p-3 max-w-lg w-full shadow-2xl space-y-2" onclick="event.stopPropagation()">
+      <div class="flex items-center justify-between px-1">
+        <strong id="modalFotoTitle" class="text-xs font-black text-slate-900">Foto Bukti Peminjaman</strong>
+        <button type="button" onclick="document.getElementById('modalFotoPreview').classList.add('hidden')" class="px-2 py-0.5 rounded-lg bg-slate-100 text-slate-700 font-bold text-xs">Tutup</button>
+      </div>
+      <img id="modalFotoImg" src="" alt="Foto Bukti" class="w-full max-h-[70vh] object-contain rounded-2xl bg-slate-100">
+    </div>
+  </div>
+
   <div id="printPinjamArea" class="hidden"></div>
 
   <script src="../kesiswaan-app/kesiswaan-data.js"></script>
@@ -323,6 +357,48 @@
     let paState = { tools: JSON.parse(JSON.stringify(DEFAULT_TOOLS)), records: [] };
     let activeTab = 'form';
     let lockedProdi = null;
+    let currentFormFoto = '';
+
+    function handleFotoUpload(input) {
+      const file = input?.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          const maxDim = 600;
+          let w = img.width, h = img.height;
+          if (w > maxDim || h > maxDim) {
+            if (w > h) { h = Math.round(h * (maxDim / w)); w = maxDim; }
+            else { w = Math.round(w * (maxDim / h)); h = maxDim; }
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = w; canvas.height = h;
+          canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+          currentFormFoto = canvas.toDataURL('image/jpeg', 0.72);
+          document.getElementById('paFotoPreviewImg').src = currentFormFoto;
+          document.getElementById('paFotoPreviewWrap').classList.remove('hidden');
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function clearFormFoto() {
+      currentFormFoto = '';
+      const inp = document.getElementById('paFotoInput');
+      if (inp) inp.value = '';
+      document.getElementById('paFotoPreviewImg').src = '';
+      document.getElementById('paFotoPreviewWrap').classList.add('hidden');
+    }
+
+    function openFotoModal(id) {
+      const r = paState.records.find(x => x.id === id);
+      if (!r || !r.foto) return;
+      document.getElementById('modalFotoTitle').textContent = `Foto Bukti — ${r.kode} (${r.alatNama})`;
+      document.getElementById('modalFotoImg').src = r.foto;
+      document.getElementById('modalFotoPreview').classList.remove('hidden');
+    }
 
     function todayStr() { return new Date().toISOString().split('T')[0]; }
     function nowTimeStr() { const d = new Date(); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); }
@@ -426,24 +502,42 @@
 
     function onPeminjamTipeChange() {
       const tipe = document.getElementById('paPeminjamTipe').value;
-      document.getElementById('wrapFilterKelas').classList.toggle('hidden', tipe !== 'Siswa');
-      populatePeminjamDropdown();
+      const isSiswaLike = tipe === 'Siswa' || tipe === 'IPM';
+      const isExternal = tipe === 'Sekolah Lain';
+      document.getElementById('wrapFilterKelas').classList.toggle('hidden', !isSiswaLike);
+      document.getElementById('wrapPeminjamSelect').classList.toggle('hidden', isExternal);
+      const kLbl = document.getElementById('paKelasLabel');
+      const kInp = document.getElementById('paKelas');
+      if (tipe === 'Sekolah Lain') {
+        if (kLbl) kLbl.textContent = 'Asal Sekolah / Instansi *';
+        if (kInp) kInp.placeholder = 'Contoh: SMP Muhammadiyah 1 Denpasar / Instansi...';
+      } else if (tipe === 'IPM') {
+        if (kLbl) kLbl.textContent = 'Kelas / Bidang IPM *';
+        if (kInp) kInp.placeholder = 'Contoh: IPM — Bidang Media / XIA';
+      } else if (tipe === 'Guru') {
+        if (kLbl) kLbl.textContent = 'Jabatan / Mapel *';
+        if (kInp) kInp.placeholder = 'Contoh: Guru Produktif DKV';
+      } else {
+        if (kLbl) kLbl.textContent = 'Kelas / Jabatan *';
+        if (kInp) kInp.placeholder = 'Contoh: XIA';
+      }
+      if (!isExternal) populatePeminjamDropdown();
     }
 
     function populatePeminjamDropdown() {
       const tipe = document.getElementById('paPeminjamTipe')?.value || 'Siswa';
       const sel = document.getElementById('paPeminjamSelect');
       if (!sel) return;
-      if (tipe === 'Siswa') {
+      if (tipe === 'Siswa' || tipe === 'IPM') {
         const kls = document.getElementById('paFilterKelas')?.value || 'ALL';
         const list = getStudentsMaster()
           .filter(s => kls === 'ALL' || String(s.kelas || '').toUpperCase().replace(/\s+/g, '') === kls)
           .sort((a, b) => String(a.kelas || '').localeCompare(String(b.kelas || '')) || String(a.nama || '').localeCompare(String(b.nama || '')));
-        sel.innerHTML = `<option value="">-- Pilih Siswa (${list.length} siswa) --</option>` +
-          list.map(s => `<option value="${escHtml(s.nama)}|${escHtml(s.kelas || '')}">${escHtml(s.kelas || '-')} — ${escHtml(s.nama)}</option>`).join('');
-      } else {
+        sel.innerHTML = `<option value="">-- Pilih ${tipe === 'IPM' ? 'Siswa Pengurus IPM' : 'Siswa'} (${list.length} siswa) atau Ketik Manual --</option>` +
+          list.map(s => `<option value="${escHtml(s.nama)}|${escHtml(tipe === 'IPM' ? ('IPM - ' + (s.kelas || '')) : (s.kelas || ''))}">${escHtml(s.kelas || '-')} — ${escHtml(s.nama)}</option>`).join('');
+      } else if (tipe === 'Guru') {
         const list = getPortalTeachers();
-        sel.innerHTML = `<option value="">-- Pilih Guru / Staf (${list.length} akun) --</option>` +
+        sel.innerHTML = `<option value="">-- Pilih Guru / Staf (${list.length} akun) atau Ketik Manual --</option>` +
           list.map(u => `<option value="${escHtml(u.nama)}|${escHtml(u.jabatan || 'Guru')}">${escHtml(u.nama)} (${escHtml(u.jabatan || 'Guru')})</option>`).join('');
       }
     }
@@ -456,12 +550,14 @@
     }
 
     function resetFormDefaults() {
+      clearFormFoto();
       setTimeout(() => {
         document.getElementById('paTglPinjam').value = todayStr();
         document.getElementById('paJamPinjam').value = nowTimeStr();
         document.getElementById('paTglKembali').value = todayStr();
         document.getElementById('paJamKembali').value = '14:00';
         if (lockedProdi) document.getElementById('paProdi').value = lockedProdi;
+        onPeminjamTipeChange();
         populateAlatDropdown();
       }, 20);
     }
@@ -490,6 +586,7 @@
         tglKembaliRencana: document.getElementById('paTglKembali').value,
         jamKembaliRencana: document.getElementById('paJamKembali').value || '14:00',
         keperluan: document.getElementById('paKeperluan').value.trim(),
+        foto: currentFormFoto || '',
         status: directAcc ? 'borrowed' : 'pending',
         approvedBy: directAcc ? `${sess.nama} (${sess.jabatan || 'Kaprodi ' + prodi})` : '',
         approvedAt: directAcc ? `${todayStr()} ${nowTimeStr()}` : '',
@@ -707,8 +804,13 @@
             <div class="text-[10.5px] text-slate-500">${escHtml(r.kelas)} (${escHtml(r.peminjamTipe)})</div>
           </td>
           <td class="py-2.5 px-3">
-            <div class="font-bold text-indigo-800">${escHtml(r.alatNama)} <span class="font-mono text-slate-900">×${r.qty}</span></div>
-            <div class="text-[10.5px] text-slate-500">${escHtml(r.keperluan)}</div>
+            <div class="flex items-center gap-2">
+              ${r.foto ? `<img src="${r.foto}" onclick="openFotoModal('${r.id}')" title="Klik untuk memperbesar foto" class="w-10 h-10 object-cover rounded-lg border border-slate-200 cursor-pointer shrink-0 hover:opacity-80">` : ''}
+              <div>
+                <div class="font-bold text-indigo-800">${escHtml(r.alatNama)} <span class="font-mono text-slate-900">×${r.qty}</span></div>
+                <div class="text-[10.5px] text-slate-500">${escHtml(r.keperluan)}</div>
+              </div>
+            </div>
           </td>
           <td class="py-2.5 px-3 font-mono text-[10.5px]">
             <div>Pinjam: ${escHtml(r.tglPinjam)} ${escHtml(r.jamPinjam)}</div>
@@ -747,15 +849,18 @@
               <div style="font-size:10px;">Kode: ${escHtml(r.kode)}</div>
             </div>
           </div>
-          <table style="width:100%;font-size:11px;line-height:1.55;">
-            <tr><td style="width:145px;">Nama Peminjam</td><td>: <strong>${escHtml(r.nama)}</strong> (${escHtml(r.kelas)} / ${escHtml(r.peminjamTipe)})</td></tr>
-            <tr><td>Alat yang Dipinjam</td><td>: <strong>${escHtml(r.alatNama)}</strong> — Jumlah: <strong>${r.qty} unit</strong></td></tr>
-            <tr><td>Keperluan Praktik</td><td>: ${escHtml(r.keperluan)}</td></tr>
-            <tr><td>Waktu Pinjam</td><td>: ${escHtml(r.tglPinjam)} pukul ${escHtml(r.jamPinjam)} WITA</td></tr>
-            <tr><td>Batas / Aktual Kembali</td><td>: ${escHtml(r.returnedAt || (r.tglKembaliRencana + ' pukul ' + r.jamKembaliRencana + ' WITA'))}</td></tr>
-            <tr><td>Persetujuan Kaprodi</td><td>: <strong>${escHtml(r.approvedBy || 'Menunggu ACC Kaprodi')}</strong></td></tr>
-            <tr><td>Kondisi Pengembalian</td><td>: ${escHtml(r.kondisiKembali || '-')}</td></tr>
-          </table>
+          <div style="display:flex;gap:12px;align-items:flex-start;">
+            <table style="flex:1;font-size:11px;line-height:1.55;">
+              <tr><td style="width:145px;">Nama Peminjam</td><td>: <strong>${escHtml(r.nama)}</strong> (${escHtml(r.kelas)} / ${escHtml(r.peminjamTipe)})</td></tr>
+              <tr><td>Alat yang Dipinjam</td><td>: <strong>${escHtml(r.alatNama)}</strong> — Jumlah: <strong>${r.qty} unit</strong></td></tr>
+              <tr><td>Keperluan Praktik</td><td>: ${escHtml(r.keperluan)}</td></tr>
+              <tr><td>Waktu Pinjam</td><td>: ${escHtml(r.tglPinjam)} pukul ${escHtml(r.jamPinjam)} WITA</td></tr>
+              <tr><td>Batas / Aktual Kembali</td><td>: ${escHtml(r.returnedAt || (r.tglKembaliRencana + ' pukul ' + r.jamKembaliRencana + ' WITA'))}</td></tr>
+              <tr><td>Persetujuan Kaprodi</td><td>: <strong>${escHtml(r.approvedBy || 'Menunggu ACC Kaprodi')}</strong></td></tr>
+              <tr><td>Kondisi Pengembalian</td><td>: ${escHtml(r.kondisiKembali || '-')}</td></tr>
+            </table>
+            ${r.foto ? `<div style="width:120px;text-align:center;"><img src="${r.foto}" style="width:115px;height:115px;object-fit:cover;border:1px solid #94a3b8;border-radius:6px;"><div style="font-size:9px;color:#475569;margin-top:2px;">Foto Bukti Alat</div></div>` : ''}
+          </div>
           <div style="display:flex;justify-content:space-between;margin-top:20px;text-align:center;font-size:10.5px;">
             <div style="width:32%;">Peminjam,<br><br><br><strong>${escHtml(r.nama)}</strong></div>
             <div style="width:32%;">Menyetujui (Kaprodi ${PRODI_INFO[r.prodi].label}),<br><br><br><strong>${escHtml(r.approvedBy || '___________________')}</strong></div>
