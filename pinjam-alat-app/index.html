@@ -1,0 +1,810 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Peminjaman Alat Praktik Prodi (DKV • Kuliner • Perhotelan) | SMK Muhammadiyah Denpasar</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <style>
+    body { font-family: 'Plus Jakarta Sans', sans-serif; }
+    .font-mono-num { font-family: 'JetBrains Mono', monospace; }
+    .hidden { display: none !important; }
+    @media print {
+      @page { size: A5 landscape; margin: 10mm; }
+      body { background: #fff !important; color: #0f172a !important; }
+      body > *:not(#printPinjamArea) { display: none !important; }
+      #printPinjamArea { display: block !important; position: static !important; width: 100% !important; }
+      .no-print { display: none !important; }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col antialiased">
+
+  <!-- HEADER -->
+  <header class="no-print bg-white/95 backdrop-blur-md border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <a href="../index.html" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold shrink-0">&larr; Portal</a>
+        <div class="min-w-0">
+          <h1 class="font-black text-slate-900 text-xs sm:text-sm truncate">PEMINJAMAN ALAT LAB PRODI (DKV • KULINER • PERHOTELAN)</h1>
+          <p class="text-[10.5px] text-slate-500 truncate">Pengajuan Siswa/Guru &bull; Persetujuan (ACC) Kaprodi &bull; Cek Kondisi Kembali</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <span id="paUserBadge" class="hidden sm:inline-flex items-center px-2.5 py-1 rounded-xl bg-slate-100 text-slate-700 text-[11px] font-bold">Mode Siswa / Peminjam</span>
+        <button type="button" onclick="syncCloudNow()" class="px-2.5 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-bold flex items-center gap-1">
+          <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> <span class="hidden sm:inline">Refresh</span>
+        </button>
+        <button type="button" onclick="exportPinjamExcel()" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1">
+          <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i> <span class="hidden sm:inline">Excel</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="no-print max-w-7xl mx-auto px-4 sm:px-6 py-5 w-full flex-1 space-y-5">
+
+    <!-- 4 KPI RINGKASAN -->
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+      <div class="bg-amber-50/80 p-4 rounded-2xl border border-amber-200 shadow-2xs">
+        <div class="text-[10px] font-bold uppercase text-amber-800">Menunggu ACC Kaprodi</div>
+        <div id="kpiPending" class="text-2xl font-black font-mono-num text-amber-700 mt-0.5">0</div>
+        <div class="text-[10.5px] text-amber-700/80">Perlu persetujuan prodi</div>
+      </div>
+      <div class="bg-indigo-50/80 p-4 rounded-2xl border border-indigo-200 shadow-2xs">
+        <div class="text-[10px] font-bold uppercase text-indigo-800">Sedang Dipinjam</div>
+        <div id="kpiActive" class="text-2xl font-black font-mono-num text-indigo-700 mt-0.5">0</div>
+        <div class="text-[10.5px] text-indigo-700/80">Alat sedang dipakai praktik</div>
+      </div>
+      <div class="bg-emerald-50/80 p-4 rounded-2xl border border-emerald-200 shadow-2xs">
+        <div class="text-[10px] font-bold uppercase text-emerald-800">Sudah Dikembalikan</div>
+        <div id="kpiReturned" class="text-2xl font-black font-mono-num text-emerald-700 mt-0.5">0</div>
+        <div class="text-[10.5px] text-emerald-700/80">Tercatat lengkap &amp; aman</div>
+      </div>
+      <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-2xs">
+        <div class="text-[10px] font-bold uppercase text-slate-500">Total Katalog Alat Lab</div>
+        <div id="kpiTools" class="text-2xl font-black font-mono-num text-slate-900 mt-0.5">0</div>
+        <div class="text-[10.5px] text-slate-400">DKV • Kuliner • Perhotelan</div>
+      </div>
+    </section>
+
+    <!-- 3 TAB -->
+    <div class="flex items-center gap-2 overflow-x-auto pb-1 flex-nowrap">
+      <button type="button" id="tabBtn-form" onclick="switchTab('form')" class="px-4 py-2.5 rounded-2xl text-xs font-extrabold bg-slate-900 text-white shadow-2xs shrink-0 flex items-center gap-1.5">
+        <i data-lucide="clipboard-plus" class="w-4 h-4"></i> 1. Form Pinjam Alat (Siswa / Guru)
+      </button>
+      <button type="button" id="tabBtn-approval" onclick="switchTab('approval')" class="px-4 py-2.5 rounded-2xl text-xs font-bold bg-white text-slate-700 border border-slate-200 hover:bg-slate-100 shrink-0 flex items-center gap-1.5">
+        <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-600"></i> 2. Persetujuan Kaprodi &amp; Pengembalian
+        <span id="badgePending" class="hidden px-1.5 py-0.5 rounded-full bg-amber-500 text-white text-[10px] font-black">0</span>
+      </button>
+      <button type="button" id="tabBtn-katalog" onclick="switchTab('katalog')" class="px-4 py-2.5 rounded-2xl text-xs font-bold bg-white text-slate-700 border border-slate-200 hover:bg-slate-100 shrink-0 flex items-center gap-1.5">
+        <i data-lucide="package" class="w-4 h-4 text-indigo-600"></i> 3. Katalog &amp; Stok Alat Lab (3 Prodi)
+      </button>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- TAB 1: FORM PEMINJAMAN ALAT -->
+    <!-- =================================================================== -->
+    <section id="panel-form" class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+      <div class="lg:col-span-2 bg-white p-5 sm:p-6 rounded-3xl border border-slate-200 shadow-xs space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+          <div>
+            <h2 class="text-sm sm:text-base font-black text-slate-900">Formulir Peminjaman Alat Praktik Prodi</h2>
+            <p class="text-xs text-slate-500">Pilih prodi, nama peminjam, alat yang dibutuhkan, dan tanggal pengembalian.</p>
+          </div>
+          <span id="formProdiLockInfo" class="px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-indigo-50 text-indigo-700">3 Lab Prodi Aktif</span>
+        </div>
+
+        <form id="formPinjamAlat" onsubmit="submitPinjamForm(event)" class="space-y-3.5 text-xs">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Laboratorium Prodi *</label>
+              <select id="paProdi" onchange="populateAlatDropdown()" class="w-full px-3 py-2.5 rounded-xl border border-indigo-300 bg-indigo-50/40 font-extrabold text-slate-900">
+                <option value="DKV">DKV (Studio &amp; Desain)</option>
+                <option value="KUL">Kuliner (Kitchen &amp; Pastry)</option>
+                <option value="HTL">Perhotelan (HK &amp; F&amp;B)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Status Peminjam</label>
+              <select id="paPeminjamTipe" onchange="onPeminjamTipeChange()" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white font-bold">
+                <option value="Siswa">Siswa</option>
+                <option value="Guru">Guru / Instruktur</option>
+              </select>
+            </div>
+            <div id="wrapFilterKelas">
+              <label class="block font-bold text-slate-700 mb-1">Filter Kelas</label>
+              <select id="paFilterKelas" onchange="populatePeminjamDropdown()" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white font-bold">
+                <option value="ALL">Semua Kelas</option>
+                <option value="XA">XA</option><option value="XB">XB</option>
+                <option value="XIA">XIA</option><option value="XIB">XIB</option>
+                <option value="XIIA">XIIA</option><option value="XIIB">XIIB</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="sm:col-span-2">
+              <label class="block font-bold text-slate-700 mb-1">Pilih Nama Peminjam (Database Sekolah)</label>
+              <select id="paPeminjamSelect" onchange="onSelectPeminjam(this.value)" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white font-bold text-slate-800">
+                <option value="">-- Pilih Nama Peminjam --</option>
+              </select>
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">No. HP / WA Peminjam</label>
+              <input type="text" id="paHp" placeholder="08xxxxxxxxxx" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 font-mono">
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="sm:col-span-2">
+              <label class="block font-bold text-slate-700 mb-1">Nama Lengkap Peminjam *</label>
+              <input type="text" id="paNama" required placeholder="Otomatis terisi saat memilih nama (atau ketik manual)" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-semibold">
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Kelas / Jabatan *</label>
+              <input type="text" id="paKelas" required placeholder="Contoh: XIA / Guru DKV" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-bold">
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
+            <div class="sm:col-span-2">
+              <label class="block font-bold text-slate-700 mb-1">Pilih Alat dari Katalog Lab</label>
+              <select id="paAlatSelect" onchange="onSelectAlat(this.value)" class="w-full px-3 py-2 rounded-xl border border-indigo-200 bg-white font-bold text-slate-900"></select>
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Nama Alat / Tambahan *</label>
+              <input type="text" id="paAlatNama" required placeholder="Nama alat..." class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-semibold">
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Jumlah (Unit) *</label>
+              <input type="number" id="paQty" min="1" value="1" required class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-mono font-black text-center">
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Tanggal Pinjam *</label>
+              <input type="date" id="paTglPinjam" required class="w-full px-2.5 py-2 rounded-xl border border-slate-300 font-mono font-bold">
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Jam Pinjam *</label>
+              <input type="time" id="paJamPinjam" required class="w-full px-2.5 py-2 rounded-xl border border-slate-300 font-mono font-bold">
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Rencana Tgl Kembali *</label>
+              <input type="date" id="paTglKembali" required class="w-full px-2.5 py-2 rounded-xl border border-slate-300 font-mono font-bold">
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Jam Kembali</label>
+              <input type="time" id="paJamKembali" value="14:00" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 font-mono font-bold">
+            </div>
+          </div>
+
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Keperluan / Mata Pelajaran / Lokasi Penggunaan *</label>
+            <input type="text" id="paKeperluan" required placeholder="Contoh: Praktik Fotografi Produk di Studio DKV / Praktik Pastry Kelas XI..." class="w-full px-3 py-2 rounded-xl border border-slate-300">
+          </div>
+
+          <div id="directAccKaprodiBox" class="hidden p-3 rounded-2xl bg-emerald-50 border border-emerald-200 flex flex-wrap items-center justify-between gap-2">
+            <label class="inline-flex items-center gap-2 font-bold text-emerald-900 cursor-pointer">
+              <input type="checkbox" id="paDirectAcc" checked class="accent-emerald-600 w-4 h-4">
+              <span>Langsung Setujui (ACC Kaprodi) &amp; Serahkan Alat</span>
+            </label>
+            <span id="directAccKaprodiLbl" class="text-[11px] font-bold text-emerald-700">-</span>
+          </div>
+
+          <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
+            <button type="reset" onclick="resetFormDefaults()" class="px-4 py-2.5 rounded-xl bg-slate-100 text-slate-700 font-bold">Reset</button>
+            <button type="submit" class="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-extrabold flex items-center gap-1.5 shadow-sm">
+              <i data-lucide="send" class="w-4 h-4"></i> Ajukan Peminjaman Alat
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- SIDEBAR STATUS TERBARU -->
+      <div class="space-y-4">
+        <div class="bg-gradient-to-br from-slate-900 to-indigo-950 text-white p-5 rounded-3xl space-y-2.5">
+          <h3 class="text-sm font-black flex items-center gap-2"><i data-lucide="wrench" class="w-4 h-4 text-emerald-400"></i> Ketentuan Peminjaman Lab</h3>
+          <ul class="text-xs text-slate-200 space-y-1.5 list-disc pl-4">
+            <li>Peminjaman wajib mendapat <strong>ACC Kaprodi</strong> sesuai jurusan (DKV, Kuliner, atau Perhotelan).</li>
+            <li>Peminjam bertanggung jawab penuh atas keutuhan dan kebersihan alat selama digunakan.</li>
+            <li>Saat dikembalikan, Kaprodi/Laboran memeriksa kondisi alat dan mencatat status pengembalian.</li>
+          </ul>
+        </div>
+
+        <div class="bg-white p-4 rounded-3xl border border-slate-200 shadow-xs space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h4 class="text-xs font-black text-slate-900 uppercase">Peminjaman Terbaru</h4>
+            <span id="recentCount" class="text-[10px] font-bold text-slate-400">0 data</span>
+          </div>
+          <div id="recentPinjamBox" class="space-y-2 text-xs max-h-80 overflow-y-auto"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 2: PERSETUJUAN KAPRODI & PENGEMBALIAN -->
+    <!-- =================================================================== -->
+    <section id="panel-approval" class="hidden space-y-4">
+      <div class="bg-white p-4 rounded-3xl border border-slate-200 shadow-xs flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div class="flex flex-wrap items-center gap-2">
+          <select id="fltProdi" onchange="renderAll()" class="px-3 py-2 rounded-xl border border-indigo-200 bg-indigo-50/40 font-extrabold text-indigo-900">
+            <option value="ALL">Semua Prodi (DKV • Kuliner • Hotel)</option>
+            <option value="DKV">Prodi DKV</option>
+            <option value="KUL">Prodi Kuliner</option>
+            <option value="HTL">Prodi Perhotelan</option>
+          </select>
+          <select id="fltStatus" onchange="renderAll()" class="px-3 py-2 rounded-xl border border-slate-300 bg-white font-bold">
+            <option value="ALL">Semua Status</option>
+            <option value="pending">Menunggu ACC Kaprodi</option>
+            <option value="borrowed">Sedang Dipinjam</option>
+            <option value="returned">Sudah Dikembalikan</option>
+            <option value="rejected">Ditolak</option>
+          </select>
+          <input type="text" id="fltSearch" oninput="renderAll()" placeholder="Cari peminjam / nama alat..." class="px-3 py-2 rounded-xl border border-slate-300 min-w-[200px]">
+        </div>
+        <span id="kaprodiFilterBadge" class="text-[11px] font-bold text-slate-500">Mode Monitoring 3 Prodi</span>
+      </div>
+
+      <div class="bg-white rounded-3xl border border-slate-200 shadow-xs overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-50 text-slate-600 border-b border-slate-200 text-[10px] uppercase">
+                <th class="py-2.5 px-3">Kode &amp; Prodi</th>
+                <th class="py-2.5 px-3">Peminjam</th>
+                <th class="py-2.5 px-3">Alat &amp; Jumlah</th>
+                <th class="py-2.5 px-3">Waktu Pinjam / Kembali</th>
+                <th class="py-2.5 px-3">ACC Kaprodi &amp; Kondisi</th>
+                <th class="py-2.5 px-3 text-center">Status</th>
+                <th class="py-2.5 px-3 text-right">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="approvalTableBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 3: KATALOG & STOK ALAT LAB -->
+    <!-- =================================================================== -->
+    <section id="panel-katalog" class="hidden space-y-4">
+      <div class="bg-white p-4 rounded-3xl border border-slate-200 shadow-xs flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h3 class="text-sm font-black text-slate-900">Katalog &amp; Stok Alat Lab Praktik (Editable per Prodi)</h3>
+          <p class="text-xs text-slate-500">Stok tersedia otomatis berkurang saat alat berstatus <strong>Sedang Dipinjam</strong> dan kembali penuh saat dikembalikan.</p>
+        </div>
+        <button type="button" onclick="addToolPrompt()" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">+ Tambah Alat Lab</button>
+      </div>
+      <div id="katalogGrid" class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs"></div>
+    </section>
+
+  </main>
+
+  <div id="printPinjamArea" class="hidden"></div>
+
+  <script src="../kesiswaan-app/kesiswaan-data.js"></script>
+  <script src="../skemsa-portal-auth.js"></script>
+  <script src="../skemsa-cloud-sync.js"></script>
+  <script>
+    const PINJAM_KEY = 'smkm_pinjam_alat_state_v1';
+    const PRODI_INFO = {
+      DKV: { label: 'DKV', full: 'Desain Komunikasi Visual (DKV)', badge: 'bg-indigo-100 text-indigo-800 border-indigo-200' },
+      KUL: { label: 'Kuliner', full: 'Kuliner (Tata Boga)', badge: 'bg-amber-100 text-amber-800 border-amber-200' },
+      HTL: { label: 'Perhotelan', full: 'Perhotelan', badge: 'bg-sky-100 text-sky-800 border-sky-200' }
+    };
+
+    const DEFAULT_TOOLS = [
+      { id: 'T-DKV-1', prodi: 'DKV', kode: 'DKV-CAM-01', nama: 'Kamera DSLR / Mirrorless Kit', stok: 5 },
+      { id: 'T-DKV-2', prodi: 'DKV', kode: 'DKV-TRP-02', nama: 'Tripod Studio & Holder', stok: 6 },
+      { id: 'T-DKV-3', prodi: 'DKV', kode: 'DKV-LGT-03', nama: 'Lighting Studio Softbox / LED', stok: 4 },
+      { id: 'T-DKV-4', prodi: 'DKV', kode: 'DKV-PEN-04', nama: 'Pen Tablet Wacom / Huion', stok: 10 },
+      { id: 'T-DKV-5', prodi: 'DKV', kode: 'DKV-MIC-05', nama: 'Microphone Wireless Clip-On', stok: 4 },
+      { id: 'T-KUL-1', prodi: 'KUL', kode: 'KUL-MXR-01', nama: 'Stand Mixer Heavy Duty', stok: 4 },
+      { id: 'T-KUL-2', prodi: 'KUL', kode: 'KUL-OVN-02', nama: 'Oven Listrik / Gas Portable', stok: 3 },
+      { id: 'T-KUL-3', prodi: 'KUL', kode: 'KUL-KNF-03', nama: 'Set Pisau Chef & Talenan', stok: 12 },
+      { id: 'T-KUL-4', prodi: 'KUL', kode: 'KUL-SCL-04', nama: 'Timbangan Digital Kitchen', stok: 10 },
+      { id: 'T-KUL-5', prodi: 'KUL', kode: 'KUL-BLD-05', nama: 'Blender / Food Chopper', stok: 5 },
+      { id: 'T-HTL-1', prodi: 'HTL', kode: 'HTL-VAC-01', nama: 'Vacuum Cleaner Housekeeping', stok: 3 },
+      { id: 'T-HTL-2', prodi: 'HTL', kode: 'HTL-TRY-02', nama: 'Set Round Tray & Chinaware F&B', stok: 10 },
+      { id: 'T-HTL-3', prodi: 'HTL', kode: 'HTL-TRL-03', nama: 'Room Attendant Trolley', stok: 2 },
+      { id: 'T-HTL-4', prodi: 'HTL', kode: 'HTL-LIN-04', nama: 'Set Linen Bed Making & Towel', stok: 8 },
+      { id: 'T-HTL-5', prodi: 'HTL', kode: 'HTL-COF-05', nama: 'Coffee Maker / Electric Kettle', stok: 4 }
+    ];
+
+    let paState = { tools: JSON.parse(JSON.stringify(DEFAULT_TOOLS)), records: [] };
+    let activeTab = 'form';
+    let lockedProdi = null;
+
+    function todayStr() { return new Date().toISOString().split('T')[0]; }
+    function nowTimeStr() { const d = new Date(); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); }
+    function escHtml(s) { return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+    function getPortalSession() { try { return window.SkemsaAuth ? window.SkemsaAuth.getSession() : null; } catch (_) { return null; } }
+
+    function detectKaprodiLock() {
+      const s = getPortalSession();
+      if (!s || s.isAdmin) return null;
+      const u = String(s.username || '').toLowerCase();
+      if (u.includes('kaprodi_dkv') || u === 'dkv') return 'DKV';
+      if (u.includes('kaprodi_kul') || u === 'kuliner') return 'KUL';
+      if (u.includes('kaprodi_htl') || u === 'perhotelan') return 'HTL';
+      return null;
+    }
+
+    function canApproveProdi(prodi) {
+      const s = getPortalSession();
+      if (!s) return false;
+      if (s.isAdmin) return true;
+      if (lockedProdi) return lockedProdi === prodi;
+      const txt = `${s.username || ''} ${s.jabatan || ''}`.toLowerCase();
+      return /kaprodi|sarpras|admin|kepsek|kepala|kurikulum/.test(txt);
+    }
+
+    function getStudentsMaster() {
+      try {
+        const raw = localStorage.getItem('kesiswaan_master_students_v3') || localStorage.getItem('kesiswaan_master_students');
+        let list = raw ? JSON.parse(raw) : [];
+        if ((!Array.isArray(list) || list.length === 0) && typeof masterStudents !== 'undefined') list = masterStudents;
+        return (Array.isArray(list) ? list : []).filter(s => s && s.status !== 'alumni' && String(s.kelas || '').toLowerCase() !== 'alumni');
+      } catch (_) { return []; }
+    }
+
+    function getPortalTeachers() {
+      try {
+        const arr = JSON.parse(localStorage.getItem('smkm_portal_users_v1') || '[]');
+        return Array.isArray(arr) ? arr : [];
+      } catch (_) { return []; }
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(PINJAM_KEY);
+        if (raw) {
+          const p = JSON.parse(raw);
+          if (p && Array.isArray(p.records)) {
+            paState.records = p.records;
+            if (Array.isArray(p.tools) && p.tools.length > 0) paState.tools = p.tools;
+          }
+        }
+      } catch (_) {}
+    }
+
+    function saveState() {
+      try { localStorage.setItem(PINJAM_KEY, JSON.stringify(paState)); } catch (_) {}
+      if (window.SkemsaCloud && window.SkemsaCloud.isConfigured() && navigator.onLine) {
+        window.SkemsaCloud.pushSingleKey(PINJAM_KEY, JSON.stringify(paState)).catch(() => {});
+      }
+    }
+
+    async function syncCloudNow() {
+      if (window.SkemsaCloud && window.SkemsaCloud.isConfigured() && navigator.onLine) {
+        try {
+          const pulled = await window.SkemsaCloud.pullSingleKey(PINJAM_KEY);
+          if (pulled) loadState();
+        } catch (_) {}
+      }
+      populateAlatDropdown();
+      renderAll();
+    }
+
+    function getBorrowedCountByTool(toolId) {
+      return paState.records
+        .filter(r => r.status === 'borrowed' && r.toolId === toolId)
+        .reduce((a, b) => a + (Number(b.qty) || 0), 0);
+    }
+
+    function populateAlatDropdown() {
+      const prodi = document.getElementById('paProdi')?.value || 'DKV';
+      const sel = document.getElementById('paAlatSelect');
+      if (!sel) return;
+      const list = paState.tools.filter(t => t.prodi === prodi);
+      sel.innerHTML = '<option value="">-- Pilih Alat Lab ' + PRODI_INFO[prodi].label + ' --</option>' +
+        list.map(t => {
+          const avail = Math.max(0, (Number(t.stok) || 0) - getBorrowedCountByTool(t.id));
+          return `<option value="${t.id}|${escHtml(t.nama)}">[${escHtml(t.kode)}] ${escHtml(t.nama)} (Tersedia: ${avail}/${t.stok})</option>`;
+        }).join('') +
+        '<option value="__MANUAL__">+ Ketik Nama Alat Lainnya...</option>';
+    }
+
+    function onSelectAlat(val) {
+      const inp = document.getElementById('paAlatNama');
+      if (!val || val === '__MANUAL__') {
+        if (val === '__MANUAL__') { inp.value = ''; inp.focus(); }
+        return;
+      }
+      const [, nama] = val.split('|');
+      inp.value = nama || '';
+    }
+
+    function onPeminjamTipeChange() {
+      const tipe = document.getElementById('paPeminjamTipe').value;
+      document.getElementById('wrapFilterKelas').classList.toggle('hidden', tipe !== 'Siswa');
+      populatePeminjamDropdown();
+    }
+
+    function populatePeminjamDropdown() {
+      const tipe = document.getElementById('paPeminjamTipe')?.value || 'Siswa';
+      const sel = document.getElementById('paPeminjamSelect');
+      if (!sel) return;
+      if (tipe === 'Siswa') {
+        const kls = document.getElementById('paFilterKelas')?.value || 'ALL';
+        const list = getStudentsMaster()
+          .filter(s => kls === 'ALL' || String(s.kelas || '').toUpperCase().replace(/\s+/g, '') === kls)
+          .sort((a, b) => String(a.kelas || '').localeCompare(String(b.kelas || '')) || String(a.nama || '').localeCompare(String(b.nama || '')));
+        sel.innerHTML = `<option value="">-- Pilih Siswa (${list.length} siswa) --</option>` +
+          list.map(s => `<option value="${escHtml(s.nama)}|${escHtml(s.kelas || '')}">${escHtml(s.kelas || '-')} — ${escHtml(s.nama)}</option>`).join('');
+      } else {
+        const list = getPortalTeachers();
+        sel.innerHTML = `<option value="">-- Pilih Guru / Staf (${list.length} akun) --</option>` +
+          list.map(u => `<option value="${escHtml(u.nama)}|${escHtml(u.jabatan || 'Guru')}">${escHtml(u.nama)} (${escHtml(u.jabatan || 'Guru')})</option>`).join('');
+      }
+    }
+
+    function onSelectPeminjam(val) {
+      if (!val) return;
+      const [nama, kelas] = val.split('|');
+      document.getElementById('paNama').value = nama || '';
+      document.getElementById('paKelas').value = kelas || '';
+    }
+
+    function resetFormDefaults() {
+      setTimeout(() => {
+        document.getElementById('paTglPinjam').value = todayStr();
+        document.getElementById('paJamPinjam').value = nowTimeStr();
+        document.getElementById('paTglKembali').value = todayStr();
+        document.getElementById('paJamKembali').value = '14:00';
+        if (lockedProdi) document.getElementById('paProdi').value = lockedProdi;
+        populateAlatDropdown();
+      }, 20);
+    }
+
+    function submitPinjamForm(e) {
+      e.preventDefault();
+      const prodi = document.getElementById('paProdi').value;
+      const alatVal = document.getElementById('paAlatSelect').value;
+      const toolId = (alatVal && alatVal !== '__MANUAL__') ? alatVal.split('|')[0] : '';
+      const sess = getPortalSession();
+      const directAcc = canApproveProdi(prodi) && document.getElementById('paDirectAcc')?.checked;
+      const seq = String(paState.records.length + 1).padStart(3, '0');
+      const rec = {
+        id: 'PNJ-' + Date.now(),
+        kode: `LAB-${prodi}-${seq}`,
+        prodi,
+        toolId,
+        alatNama: document.getElementById('paAlatNama').value.trim(),
+        qty: Math.max(1, Number(document.getElementById('paQty').value) || 1),
+        peminjamTipe: document.getElementById('paPeminjamTipe').value,
+        nama: document.getElementById('paNama').value.trim(),
+        kelas: document.getElementById('paKelas').value.trim(),
+        hp: document.getElementById('paHp').value.trim(),
+        tglPinjam: document.getElementById('paTglPinjam').value,
+        jamPinjam: document.getElementById('paJamPinjam').value,
+        tglKembaliRencana: document.getElementById('paTglKembali').value,
+        jamKembaliRencana: document.getElementById('paJamKembali').value || '14:00',
+        keperluan: document.getElementById('paKeperluan').value.trim(),
+        status: directAcc ? 'borrowed' : 'pending',
+        approvedBy: directAcc ? `${sess.nama} (${sess.jabatan || 'Kaprodi ' + prodi})` : '',
+        approvedAt: directAcc ? `${todayStr()} ${nowTimeStr()}` : '',
+        returnedAt: '',
+        kondisiKembali: '',
+        catatan: ''
+      };
+      paState.records.unshift(rec);
+      saveState();
+      e.target.reset();
+      resetFormDefaults();
+      renderAll();
+      alert(directAcc
+        ? `Peminjaman ${rec.kode} (${rec.alatNama} × ${rec.qty}) langsung DISETUJUI (ACC) & dicatat sebagai Sedang Dipinjam.`
+        : `Pengajuan Peminjaman ${rec.kode} (${rec.alatNama} × ${rec.qty}) berhasil dikirim!\n\nStatus: MENUNGGU ACC Kaprodi ${PRODI_INFO[prodi].label}.`);
+    }
+
+    function accPinjam(id) {
+      const r = paState.records.find(x => x.id === id);
+      if (!r) return;
+      const sess = getPortalSession();
+      let approver = sess ? `${sess.nama} (${sess.jabatan || 'Kaprodi ' + r.prodi})` : '';
+      if (!approver) {
+        approver = prompt(`Nama Kaprodi ${PRODI_INFO[r.prodi].label} yang menyetujui:`, `Kaprodi ${PRODI_INFO[r.prodi].label}`);
+        if (!approver || !approver.trim()) return;
+      }
+      r.status = 'borrowed';
+      r.approvedBy = approver.trim();
+      r.approvedAt = `${todayStr()} ${nowTimeStr()}`;
+      saveState();
+      populateAlatDropdown();
+      renderAll();
+    }
+
+    function rejectPinjam(id) {
+      const r = paState.records.find(x => x.id === id);
+      if (!r) return;
+      const reason = prompt('Alasan penolakan peminjaman:', 'Alat sedang dipakai kelas lain / perawatan');
+      if (reason === null) return;
+      const sess = getPortalSession();
+      r.status = 'rejected';
+      r.approvedBy = sess ? `${sess.nama} (Ditolak)` : 'Kaprodi (Ditolak)';
+      r.catatan = reason.trim();
+      saveState();
+      renderAll();
+    }
+
+    function markReturned(id) {
+      const r = paState.records.find(x => x.id === id);
+      if (!r) return;
+      const kondisi = prompt(`Konfirmasi pengembalian "${r.alatNama} (×${r.qty})" oleh ${r.nama}.\n\nKetik kondisi alat saat kembali (misal: Baik & Lengkap / Rusak Ringan / Kurang):`, 'Baik & Lengkap');
+      if (kondisi === null) return;
+      r.status = 'returned';
+      r.returnedAt = `${todayStr()} ${nowTimeStr()}`;
+      r.kondisiKembali = kondisi.trim() || 'Baik & Lengkap';
+      saveState();
+      populateAlatDropdown();
+      renderAll();
+    }
+
+    function deletePinjam(id) {
+      if (!confirm('Hapus data peminjaman ini?')) return;
+      paState.records = paState.records.filter(x => x.id !== id);
+      saveState();
+      populateAlatDropdown();
+      renderAll();
+    }
+
+    function waPeminjam(id) {
+      const r = paState.records.find(x => x.id === id);
+      if (!r) return;
+      const hp = String(r.hp || '').replace(/[^0-9]/g, '').replace(/^0/, '62');
+      const txt = encodeURIComponent(
+        `Halo *${r.nama}* (${r.kelas}),\n` +
+        `Info peminjaman alat Lab *${PRODI_INFO[r.prodi].label}* (${r.kode}):\n` +
+        `• Alat: *${r.alatNama}* (${r.qty} unit)\n` +
+        `• Status: *${r.status === 'borrowed' ? 'Sedang Dipinjam (ACC Kaprodi)' : r.status}*\n` +
+        `• Batas Kembali: ${r.tglKembaliRencana} pukul ${r.jamKembaliRencana}\n\n` +
+        `Mohon alat dikembalikan tepat waktu dalam kondisi bersih & lengkap. Terima kasih.`
+      );
+      window.open(hp ? `https://wa.me/${hp}?text=${txt}` : `https://wa.me/?text=${txt}`, '_blank');
+    }
+
+    function addToolPrompt() {
+      const prodi = lockedProdi || (prompt('Pilih Prodi (ketik: DKV, KUL, atau HTL):', 'DKV') || '').toUpperCase().trim();
+      if (!['DKV', 'KUL', 'HTL'].includes(prodi)) { alert('Prodi harus DKV, KUL, atau HTL.'); return; }
+      const nama = prompt(`Nama Alat Lab ${PRODI_INFO[prodi].label}:`);
+      if (!nama || !nama.trim()) return;
+      const kode = prompt('Kode Inventaris Alat:', `${prodi}-ALT-${paState.tools.length + 1}`) || `${prodi}-ALT`;
+      const stok = Math.max(1, Number(prompt('Jumlah Total Stok (Unit):', '2')) || 1);
+      paState.tools.push({ id: 'T-' + Date.now(), prodi, kode: kode.trim(), nama: nama.trim(), stok });
+      saveState();
+      populateAlatDropdown();
+      renderAll();
+    }
+
+    function editToolStok(id, val) {
+      const t = paState.tools.find(x => x.id === id);
+      if (!t) return;
+      t.stok = Math.max(0, Number(val) || 0);
+      saveState();
+      populateAlatDropdown();
+      renderKatalog();
+    }
+
+    function deleteTool(id) {
+      if (!confirm('Hapus alat ini dari katalog lab?')) return;
+      paState.tools = paState.tools.filter(x => x.id !== id);
+      saveState();
+      populateAlatDropdown();
+      renderAll();
+    }
+
+    function statusBadge(st) {
+      const m = {
+        pending: ['Menunggu ACC Kaprodi', 'bg-amber-100 text-amber-800 border-amber-200'],
+        borrowed: ['Sedang Dipinjam', 'bg-indigo-100 text-indigo-800 border-indigo-200'],
+        returned: ['Sudah Kembali', 'bg-emerald-100 text-emerald-800 border-emerald-200'],
+        rejected: ['Ditolak', 'bg-rose-50 text-rose-700 border-rose-200']
+      };
+      const [lbl, cls] = m[st] || [st, 'bg-slate-100 text-slate-700'];
+      return `<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold border ${cls}">${lbl}</span>`;
+    }
+
+    function switchTab(tab) {
+      activeTab = tab;
+      ['form', 'approval', 'katalog'].forEach(t => {
+        document.getElementById('panel-' + t)?.classList.toggle('hidden', t !== tab);
+        const b = document.getElementById('tabBtn-' + t);
+        if (b) b.className = t === tab
+          ? 'px-4 py-2.5 rounded-2xl text-xs font-extrabold bg-slate-900 text-white shadow-2xs shrink-0 flex items-center gap-1.5'
+          : 'px-4 py-2.5 rounded-2xl text-xs font-bold bg-white text-slate-700 border border-slate-200 hover:bg-slate-100 shrink-0 flex items-center gap-1.5';
+      });
+      renderAll();
+    }
+
+    function renderKatalog() {
+      const grid = document.getElementById('katalogGrid');
+      if (!grid) return;
+      const prodis = lockedProdi ? [lockedProdi] : ['DKV', 'KUL', 'HTL'];
+      grid.innerHTML = prodis.map(p => {
+        const items = paState.tools.filter(t => t.prodi === p);
+        return `
+          <div class="bg-white p-4 rounded-3xl border border-slate-200 shadow-xs space-y-2.5">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+              <strong class="text-slate-900 text-sm">${PRODI_INFO[p].full}</strong>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border ${PRODI_INFO[p].badge}">${items.length} alat</span>
+            </div>
+            <div class="space-y-2">
+              ${items.map(t => {
+                const dipinjam = getBorrowedCountByTool(t.id);
+                const avail = Math.max(0, (Number(t.stok) || 0) - dipinjam);
+                return `
+                  <div class="p-2.5 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2">
+                    <div class="min-w-0">
+                      <div class="font-bold text-slate-900 truncate">${escHtml(t.nama)}</div>
+                      <div class="text-[10px] font-mono text-slate-500">${escHtml(t.kode)} • Tersedia: <strong class="${avail === 0 ? 'text-rose-600' : 'text-emerald-700'}">${avail}</strong> (Dipinjam: ${dipinjam})</div>
+                    </div>
+                    <div class="flex items-center gap-1 shrink-0">
+                      <input type="number" min="0" value="${t.stok}" onchange="editToolStok('${t.id}',this.value)" title="Total Stok" class="w-12 px-1.5 py-1 rounded-lg border border-slate-300 bg-white font-mono font-bold text-center text-[11px]">
+                      <button type="button" onclick="deleteTool('${t.id}')" class="px-1.5 py-1 rounded-lg bg-rose-50 text-rose-600 font-bold text-[10px]">&times;</button>
+                    </div>
+                  </div>
+                `;
+              }).join('') || '<div class="py-4 text-center text-slate-400">Belum ada alat.</div>'}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderAll() {
+      const scoped = lockedProdi ? paState.records.filter(r => r.prodi === lockedProdi) : paState.records;
+      const pend = scoped.filter(r => r.status === 'pending').length;
+      const act = scoped.filter(r => r.status === 'borrowed').length;
+      const ret = scoped.filter(r => r.status === 'returned').length;
+
+      document.getElementById('kpiPending').textContent = pend;
+      document.getElementById('kpiActive').textContent = act;
+      document.getElementById('kpiReturned').textContent = ret;
+      document.getElementById('kpiTools').textContent = (lockedProdi ? paState.tools.filter(t => t.prodi === lockedProdi) : paState.tools).length;
+
+      const bp = document.getElementById('badgePending');
+      if (bp) { bp.textContent = pend; bp.classList.toggle('hidden', pend === 0); }
+
+      document.getElementById('recentCount').textContent = `${scoped.length} data`;
+      document.getElementById('recentPinjamBox').innerHTML = scoped.slice(0, 8).map(r => `
+        <div class="p-2.5 rounded-xl border border-slate-200 bg-slate-50/70 space-y-1">
+          <div class="flex items-center justify-between gap-1">
+            <strong class="text-slate-900 truncate">${escHtml(r.alatNama)} (×${r.qty})</strong>
+            ${statusBadge(r.status)}
+          </div>
+          <div class="text-[10.5px] text-slate-500">${escHtml(r.nama)} (${escHtml(r.kelas)}) • Prodi ${PRODI_INFO[r.prodi]?.label || r.prodi}</div>
+        </div>
+      `).join('') || '<div class="py-5 text-center text-slate-400">Belum ada pengajuan peminjaman.</div>';
+
+      const fp = lockedProdi || (document.getElementById('fltProdi')?.value || 'ALL');
+      const fs = document.getElementById('fltStatus')?.value || 'ALL';
+      const fq = (document.getElementById('fltSearch')?.value || '').trim().toLowerCase();
+      const filtered = paState.records.filter(r => {
+        if (fp !== 'ALL' && r.prodi !== fp) return false;
+        if (fs !== 'ALL' && r.status !== fs) return false;
+        if (fq && !(`${r.kode} ${r.nama} ${r.kelas} ${r.alatNama} ${r.keperluan}`).toLowerCase().includes(fq)) return false;
+        return true;
+      });
+
+      document.getElementById('approvalTableBody').innerHTML = filtered.map(r => `
+        <tr class="hover:bg-slate-50">
+          <td class="py-2.5 px-3">
+            <div class="font-mono font-bold text-slate-900">${escHtml(r.kode)}</div>
+            <span class="px-1.5 py-0.5 rounded text-[9.5px] font-bold border ${PRODI_INFO[r.prodi]?.badge || ''}">${PRODI_INFO[r.prodi]?.label || r.prodi}</span>
+          </td>
+          <td class="py-2.5 px-3">
+            <div class="font-bold text-slate-900">${escHtml(r.nama)}</div>
+            <div class="text-[10.5px] text-slate-500">${escHtml(r.kelas)} (${escHtml(r.peminjamTipe)})</div>
+          </td>
+          <td class="py-2.5 px-3">
+            <div class="font-bold text-indigo-800">${escHtml(r.alatNama)} <span class="font-mono text-slate-900">×${r.qty}</span></div>
+            <div class="text-[10.5px] text-slate-500">${escHtml(r.keperluan)}</div>
+          </td>
+          <td class="py-2.5 px-3 font-mono text-[10.5px]">
+            <div>Pinjam: ${escHtml(r.tglPinjam)} ${escHtml(r.jamPinjam)}</div>
+            <div class="text-slate-500">Kembali: ${escHtml(r.returnedAt || (r.tglKembaliRencana + ' ' + r.jamKembaliRencana))}</div>
+          </td>
+          <td class="py-2.5 px-3 text-[10.5px]">
+            ${r.approvedBy ? `<div class="font-bold text-emerald-700">${escHtml(r.approvedBy)}</div>` : '<span class="text-slate-400 italic">Menunggu Kaprodi</span>'}
+            ${r.kondisiKembali ? `<div class="text-slate-600">Kondisi: <strong>${escHtml(r.kondisiKembali)}</strong></div>` : ''}
+            ${r.catatan ? `<div class="text-rose-600">${escHtml(r.catatan)}</div>` : ''}
+          </td>
+          <td class="py-2.5 px-3 text-center">${statusBadge(r.status)}</td>
+          <td class="py-2.5 px-3 text-right space-x-1 whitespace-nowrap">
+            ${r.status === 'pending' ? `<button type="button" onclick="accPinjam('${r.id}')" class="px-2 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[10px]">✓ ACC Kaprodi</button><button type="button" onclick="rejectPinjam('${r.id}')" class="px-2 py-1 rounded-lg bg-rose-50 text-rose-700 font-bold text-[10px]">Tolak</button>` : ''}
+            ${r.status === 'borrowed' ? `<button type="button" onclick="markReturned('${r.id}')" class="px-2 py-1 rounded-lg bg-sky-600 hover:bg-sky-700 text-white font-bold text-[10px]">✓ Kembali</button>` : ''}
+            <button type="button" onclick="printBuktiPinjam('${r.id}')" class="px-2 py-1 rounded-lg bg-slate-900 text-white font-bold text-[10px]">Cetak</button>
+            <button type="button" onclick="waPeminjam('${r.id}')" class="px-2 py-1 rounded-lg bg-emerald-50 text-emerald-700 font-bold text-[10px]">WA</button>
+            <button type="button" onclick="deletePinjam('${r.id}')" class="px-2 py-1 rounded-lg bg-rose-50 text-rose-600 font-bold text-[10px]">Hapus</button>
+          </td>
+        </tr>
+      `).join('') || '<tr><td colspan="7" class="py-8 text-center text-slate-400">Belum ada data peminjaman alat.</td></tr>';
+
+      renderKatalog();
+      if (typeof lucide !== 'undefined') lucide.createIcons();
+    }
+
+    function printBuktiPinjam(id) {
+      const r = paState.records.find(x => x.id === id);
+      if (!r) return;
+      document.getElementById('printPinjamArea').innerHTML = `
+        <div style="font-family:Arial,sans-serif;font-size:11px;color:#0f172a;border:2px solid #0f172a;padding:12px;">
+          <div style="display:flex;align-items:center;gap:12px;border-bottom:2px solid #0f172a;padding-bottom:8px;margin-bottom:10px;">
+            <img src="../kesiswaan-app/logo-smk.png" style="width:44px;height:44px;object-fit:contain;" onerror="this.style.display='none'">
+            <div style="flex:1;text-align:center;">
+              <div style="font-size:14px;font-weight:900;">SMK MUHAMMADIYAH DENPASAR</div>
+              <div style="font-size:12px;font-weight:bold;">BUKTI PEMINJAMAN ALAT LAB ${PRODI_INFO[r.prodi].full.toUpperCase()}</div>
+              <div style="font-size:10px;">Kode: ${escHtml(r.kode)}</div>
+            </div>
+          </div>
+          <table style="width:100%;font-size:11px;line-height:1.55;">
+            <tr><td style="width:145px;">Nama Peminjam</td><td>: <strong>${escHtml(r.nama)}</strong> (${escHtml(r.kelas)} / ${escHtml(r.peminjamTipe)})</td></tr>
+            <tr><td>Alat yang Dipinjam</td><td>: <strong>${escHtml(r.alatNama)}</strong> — Jumlah: <strong>${r.qty} unit</strong></td></tr>
+            <tr><td>Keperluan Praktik</td><td>: ${escHtml(r.keperluan)}</td></tr>
+            <tr><td>Waktu Pinjam</td><td>: ${escHtml(r.tglPinjam)} pukul ${escHtml(r.jamPinjam)} WITA</td></tr>
+            <tr><td>Batas / Aktual Kembali</td><td>: ${escHtml(r.returnedAt || (r.tglKembaliRencana + ' pukul ' + r.jamKembaliRencana + ' WITA'))}</td></tr>
+            <tr><td>Persetujuan Kaprodi</td><td>: <strong>${escHtml(r.approvedBy || 'Menunggu ACC Kaprodi')}</strong></td></tr>
+            <tr><td>Kondisi Pengembalian</td><td>: ${escHtml(r.kondisiKembali || '-')}</td></tr>
+          </table>
+          <div style="display:flex;justify-content:space-between;margin-top:20px;text-align:center;font-size:10.5px;">
+            <div style="width:32%;">Peminjam,<br><br><br><strong>${escHtml(r.nama)}</strong></div>
+            <div style="width:32%;">Menyetujui (Kaprodi ${PRODI_INFO[r.prodi].label}),<br><br><br><strong>${escHtml(r.approvedBy || '___________________')}</strong></div>
+            <div style="width:32%;">Petugas Penerima Kembali,<br><br><br>___________________</div>
+          </div>
+        </div>
+      `;
+      window.print();
+    }
+
+    function exportPinjamExcel() {
+      if (typeof XLSX === 'undefined') { alert('Library Excel belum termuat.'); return; }
+      const rows = paState.records.map((r, i) => ({
+        No: i + 1, Kode: r.kode, Prodi: r.prodi, Peminjam: r.nama, Kelas_Jabatan: r.kelas, Tipe: r.peminjamTipe,
+        Alat: r.alatNama, Qty: r.qty, Keperluan: r.keperluan, Tgl_Pinjam: r.tglPinjam, Jam_Pinjam: r.jamPinjam,
+        Rencana_Kembali: r.tglKembaliRencana, Kembali_Aktual: r.returnedAt, ACC_Kaprodi: r.approvedBy, Kondisi: r.kondisiKembali, Status: r.status
+      }));
+      const ws = XLSX.utils.json_to_sheet(rows);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, 'Pinjam_Alat_Lab');
+      XLSX.writeFile(wb, `REKAP_PINJAM_ALAT_LAB_${todayStr()}.xlsx`);
+    }
+
+    window.addEventListener('DOMContentLoaded', async () => {
+      lockedProdi = detectKaprodiLock();
+      const sess = getPortalSession();
+      if (sess) {
+        document.getElementById('paUserBadge').textContent = `${sess.nama} (${sess.jabatan || sess.username})`;
+        if (canApproveProdi(lockedProdi || 'DKV')) {
+          document.getElementById('directAccKaprodiBox').classList.remove('hidden');
+          document.getElementById('directAccKaprodiLbl').textContent = `ACC: ${sess.nama}`;
+        }
+      }
+      if (lockedProdi) {
+        const fp = document.getElementById('fltProdi');
+        if (fp) { fp.value = lockedProdi; fp.disabled = true; }
+        document.getElementById('kaprodiFilterBadge').textContent = `Terkunci Akun Kaprodi ${PRODI_INFO[lockedProdi].label}`;
+        document.getElementById('formProdiLockInfo').textContent = `Fokus Lab ${PRODI_INFO[lockedProdi].label}`;
+      }
+
+      loadState();
+      populatePeminjamDropdown();
+      resetFormDefaults();
+      if (window.location.hash === '#approval') switchTab('approval');
+      else if (window.location.hash === '#katalog') switchTab('katalog');
+      else switchTab('form');
+
+      await syncCloudNow();
+    });
+  </script>
+</body>
+</html>

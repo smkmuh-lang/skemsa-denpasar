@@ -1,0 +1,877 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Surat Izin Siswa Keluar Sekolah (Siswa • TU/Piket/Kesiswaan • Pos Security) | SMK Muhammadiyah Denpasar</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <style>
+    body { font-family: 'Plus Jakarta Sans', sans-serif; }
+    .font-mono-num { font-family: 'JetBrains Mono', monospace; }
+    .hidden { display: none !important; }
+    @media print {
+      @page { size: A5 landscape; margin: 10mm; }
+      body { background: #fff !important; color: #0f172a !important; }
+      body > *:not(#printIzinArea) { display: none !important; }
+      #printIzinArea { display: block !important; position: static !important; width: 100% !important; }
+      .no-print { display: none !important; }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col antialiased">
+
+  <!-- TOP HEADER -->
+  <header class="no-print bg-white/95 backdrop-blur-md border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <a href="../index.html" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold shrink-0">&larr; Portal</a>
+        <div class="min-w-0">
+          <h1 class="font-black text-slate-900 text-xs sm:text-sm truncate">SURAT IZIN SISWA KELUAR SEKOLAH</h1>
+          <p class="text-[10.5px] text-slate-500 truncate">Pengajuan Siswa/TU &bull; Persetujuan TU/Piket/Kesiswaan &bull; Monitor Pos Security</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <span id="activePetugasBadge" class="hidden sm:inline-flex items-center px-2.5 py-1 rounded-xl bg-slate-100 text-slate-700 text-[11px] font-bold">Mode Tamu / Siswa</span>
+        <button type="button" onclick="syncCloudNow()" class="px-2.5 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-bold flex items-center gap-1" title="Segarkan data dari Cloud Supabase">
+          <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> <span class="hidden sm:inline">Refresh</span>
+        </button>
+        <button type="button" onclick="exportIzinExcel()" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1">
+          <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i> <span class="hidden sm:inline">Excel</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="no-print max-w-7xl mx-auto px-4 sm:px-6 py-5 w-full flex-1 space-y-5">
+
+    <!-- 4 KPI RINGKASAN HARI INI -->
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+      <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-2xs">
+        <div class="text-[10px] font-bold uppercase text-slate-500">Izin Hari Ini</div>
+        <div id="kpiTodayTotal" class="text-2xl font-black font-mono-num text-slate-900 mt-0.5">0</div>
+        <div id="kpiTodayDate" class="text-[10.5px] text-slate-400">-</div>
+      </div>
+      <div class="bg-amber-50/80 p-4 rounded-2xl border border-amber-200 shadow-2xs">
+        <div class="text-[10px] font-bold uppercase text-amber-800">Menunggu ACC (TU/Piket)</div>
+        <div id="kpiPending" class="text-2xl font-black font-mono-num text-amber-700 mt-0.5">0</div>
+        <div class="text-[10.5px] text-amber-700/80">Perlu persetujuan petugas</div>
+      </div>
+      <div class="bg-rose-50/80 p-4 rounded-2xl border border-rose-200 shadow-2xs">
+        <div class="text-[10px] font-bold uppercase text-rose-800">Sedang Di Luar / Siap Keluar</div>
+        <div id="kpiOutside" class="text-2xl font-black font-mono-num text-rose-700 mt-0.5">0</div>
+        <div class="text-[10.5px] text-rose-700/80">Pantauan Pos Security</div>
+      </div>
+      <div class="bg-emerald-50/80 p-4 rounded-2xl border border-emerald-200 shadow-2xs">
+        <div class="text-[10px] font-bold uppercase text-emerald-800">Sudah Kembali / Selesai</div>
+        <div id="kpiDone" class="text-2xl font-black font-mono-num text-emerald-700 mt-0.5">0</div>
+        <div class="text-[10.5px] text-emerald-700/80">Tercatat aman kembali/pulang</div>
+      </div>
+    </section>
+
+    <!-- 3 TAB MODE KERJA -->
+    <div class="flex items-center gap-2 overflow-x-auto pb-1 flex-nowrap">
+      <button type="button" id="tabBtn-ajukan" onclick="switchIzinTab('ajukan')" class="px-4 py-2.5 rounded-2xl text-xs font-extrabold bg-slate-900 text-white shadow-2xs shrink-0 flex items-center gap-1.5">
+        <i data-lucide="file-plus-2" class="w-4 h-4"></i> 1. Buat Surat Izin (Siswa / TU)
+      </button>
+      <button type="button" id="tabBtn-approval" onclick="switchIzinTab('approval')" class="px-4 py-2.5 rounded-2xl text-xs font-bold bg-white text-slate-700 border border-slate-200 hover:bg-slate-100 shrink-0 flex items-center gap-1.5">
+        <i data-lucide="shield-check" class="w-4 h-4 text-indigo-600"></i> 2. Persetujuan &amp; Rekap (TU / Piket / Kesiswaan)
+        <span id="badgePendingTab" class="hidden px-1.5 py-0.5 rounded-full bg-amber-500 text-white text-[10px] font-black">0</span>
+      </button>
+      <button type="button" id="tabBtn-security" onclick="switchIzinTab('security')" class="px-4 py-2.5 rounded-2xl text-xs font-bold bg-white text-slate-700 border border-slate-200 hover:bg-slate-100 shrink-0 flex items-center gap-1.5">
+        <i data-lucide="shield-alert" class="w-4 h-4 text-rose-600"></i> 3. Monitor Pos Security (Gerbang)
+        <span id="badgeSecurityTab" class="hidden px-1.5 py-0.5 rounded-full bg-rose-600 text-white text-[10px] font-black">0</span>
+      </button>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- TAB 1: FORM PENGAJUAN SURAT IZIN (SISWA / TU / PIKET) -->
+    <!-- =================================================================== -->
+    <section id="panel-ajukan" class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+      <div class="lg:col-span-2 bg-white p-5 sm:p-6 rounded-3xl border border-slate-200 shadow-xs space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+          <div>
+            <h2 class="text-sm sm:text-base font-black text-slate-900">Formulir Surat Izin Meninggalkan Sekolah</h2>
+            <p class="text-xs text-slate-500">Pilih kelas &amp; nama siswa dari database sekolah, isi jam keluar/masuk dan alasan.</p>
+          </div>
+          <span id="formRolePill" class="px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-amber-100 text-amber-800">Pengajuan Mandiri (Perlu ACC)</span>
+        </div>
+
+        <form id="formIzinKeluar" onsubmit="submitIzinForm(event)" class="space-y-3.5 text-xs">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Filter Kelas</label>
+              <select id="izinFilterKelas" onchange="populateSiswaDropdown()" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white font-bold">
+                <option value="ALL">Semua Kelas (XA–XIIB)</option>
+                <option value="XA">Kelas XA</option>
+                <option value="XB">Kelas XB</option>
+                <option value="XIA">Kelas XIA</option>
+                <option value="XIB">Kelas XIB</option>
+                <option value="XIIA">Kelas XIIA</option>
+                <option value="XIIB">Kelas XIIB</option>
+              </select>
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block font-bold text-slate-700 mb-1">Pilih Nama Siswa (Database Kesiswaan) *</label>
+              <select id="izinSiswaSelect" onchange="onSelectSiswa(this.value)" class="w-full px-3 py-2.5 rounded-xl border border-indigo-300 bg-indigo-50/40 font-bold text-slate-900">
+                <option value="">-- Pilih Nama Siswa --</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="sm:col-span-2">
+              <label class="block font-bold text-slate-700 mb-1">Nama Lengkap Siswa *</label>
+              <input type="text" id="izinNamaManual" required placeholder="Otomatis terisi saat memilih siswa (atau ketik manual)" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-semibold">
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">Kelas *</label>
+                <input type="text" id="izinKelasManual" required placeholder="XA" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 font-mono font-bold text-center">
+              </div>
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">NIS</label>
+                <input type="text" id="izinNisManual" placeholder="-" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 font-mono text-center">
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Tanggal *</label>
+              <input type="date" id="izinTanggal" required class="w-full px-2.5 py-2 rounded-xl border border-slate-300 font-mono font-bold">
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Jam Keluar *</label>
+              <input type="time" id="izinJamKeluar" required class="w-full px-2.5 py-2 rounded-xl border border-slate-300 font-mono font-bold">
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Rencana Jam Masuk</label>
+              <input type="time" id="izinJamMasuk" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 font-mono font-bold">
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Jenis Izin *</label>
+              <select id="izinJenis" onchange="onJenisIzinChange(this.value)" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 bg-white font-bold">
+                <option value="Kembali">Keluar Sementara (Kembali)</option>
+                <option value="Pulang">Pulang Lebih Awal</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Kategori Alasan *</label>
+              <select id="izinKategori" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-bold">
+                <option value="Sakit / Ke Klinik">Sakit / Ke Klinik</option>
+                <option value="Urusan Keluarga">Urusan Keluarga / Dijemput Ortu</option>
+                <option value="Keperluan Administrasi">Keperluan Administrasi / Bank / KTP</option>
+                <option value="Tugas Sekolah / Lomba">Tugas Sekolah / Lomba / PKL</option>
+                <option value="Lainnya">Lainnya</option>
+              </select>
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block font-bold text-slate-700 mb-1">Alasan Detail *</label>
+              <input type="text" id="izinAlasan" required placeholder="Contoh: Sakit pusing dijemput ibu / Mengurus KTP di Dukcapil..." class="w-full px-3 py-2 rounded-xl border border-slate-300">
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Penjemput / Mandiri</label>
+              <input type="text" id="izinPenjemput" placeholder="Contoh: Ibu / Ayah / Mandiri" class="w-full px-3 py-2 rounded-xl border border-slate-300">
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">No. HP Ortu / Penjemput</label>
+              <input type="text" id="izinHpOrtu" placeholder="08xxxxxxxxxx" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-mono">
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Dibuat Oleh</label>
+              <select id="izinPembuatTipe" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-bold">
+                <option value="Siswa">Siswa (Pengajuan Mandiri)</option>
+                <option value="TU">Staf Tata Usaha (TU)</option>
+                <option value="Guru Piket">Guru Piket</option>
+                <option value="Kesiswaan">Kaur Kesiswaan / BK</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- OPSI LANGSUNG ACC KHUSUS PETUGAS LOGIN -->
+          <div id="directApproveBox" class="hidden p-3 rounded-2xl bg-emerald-50 border border-emerald-200 flex flex-wrap items-center justify-between gap-2">
+            <label class="inline-flex items-center gap-2 font-bold text-emerald-900 cursor-pointer">
+              <input type="checkbox" id="izinDirectApprove" checked class="accent-emerald-600 w-4 h-4">
+              <span>Langsung Setujui (ACC) &amp; Teruskan Notifikasi ke Pos Security</span>
+            </label>
+            <span id="directApproveBy" class="text-[11px] font-bold text-emerald-700">Petugas: -</span>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-end gap-2 pt-2 border-t border-slate-100">
+            <button type="reset" onclick="resetFormDefaults()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold">Reset</button>
+            <button type="submit" class="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-extrabold flex items-center gap-1.5 shadow-sm">
+              <i data-lucide="send" class="w-4 h-4"></i> Kirim / Simpan Surat Izin
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- SIDEBAR INFO ALUR & STATUS TERBARU -->
+      <div class="space-y-4">
+        <div class="bg-gradient-to-br from-slate-900 to-indigo-950 text-white p-5 rounded-3xl space-y-3">
+          <h3 class="text-sm font-black flex items-center gap-2"><i data-lucide="info" class="w-4 h-4 text-emerald-400"></i> Alur Surat Izin Keluar</h3>
+          <ol class="text-xs text-slate-200 space-y-2 list-decimal pl-4">
+            <li><strong>Siswa atau TU</strong> memilih nama siswa, jam keluar/masuk, dan alasan.</li>
+            <li><strong>TU / Guru Piket / Kesiswaan</strong> memverifikasi dan klik <strong>Setujui (ACC)</strong>.</li>
+            <li><strong>Pos Security</strong> otomatis melihat surat izin yang sudah di-ACC di layar Monitor Gerbang (atau menerima notif WA) &amp; mencatat jam keluar/masuk riil.</li>
+          </ol>
+        </div>
+
+        <div class="bg-white p-4 rounded-3xl border border-slate-200 shadow-xs space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h4 class="text-xs font-black text-slate-900 uppercase">Status Pengajuan Hari Ini</h4>
+            <span id="recentCountLbl" class="text-[10px] font-bold text-slate-400">0 surat</span>
+          </div>
+          <div id="recentIzinBox" class="space-y-2 text-xs max-h-80 overflow-y-auto"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 2: PERSETUJUAN & REKAP (TU / GURU PIKET / KESISWAAN) -->
+    <!-- =================================================================== -->
+    <section id="panel-approval" class="hidden space-y-4">
+      <div class="bg-white p-4 rounded-3xl border border-slate-200 shadow-xs flex flex-wrap items-center justify-between gap-3 text-xs">
+        <div class="flex flex-wrap items-center gap-2">
+          <input type="text" id="filterSearch" oninput="renderAll()" placeholder="Cari nama / kelas / alasan..." class="px-3 py-2 rounded-xl border border-slate-300 min-w-[200px]">
+          <input type="date" id="filterTanggal" onchange="renderAll()" class="px-2.5 py-2 rounded-xl border border-slate-300 font-mono">
+          <select id="filterStatus" onchange="renderAll()" class="px-2.5 py-2 rounded-xl border border-slate-300 bg-white font-bold">
+            <option value="ALL">Semua Status</option>
+            <option value="pending">Menunggu ACC</option>
+            <option value="approved">Disetujui (Siap Keluar)</option>
+            <option value="out">Sedang Di Luar</option>
+            <option value="returned">Sudah Kembali</option>
+            <option value="pulang_done">Pulang Lebih Awal (Selesai)</option>
+            <option value="rejected">Ditolak</option>
+          </select>
+          <button type="button" onclick="clearFilters()" class="px-2.5 py-2 rounded-xl bg-slate-100 text-slate-600 font-bold">Semua Tanggal</button>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <label class="font-bold text-slate-600">No. WA Pos Security:</label>
+          <input type="text" id="cfgWaSecurity" onchange="saveWaSecurity(this.value)" placeholder="628xxxxxxxxxx" class="w-36 px-2.5 py-1.5 rounded-xl border border-slate-300 font-mono text-xs">
+        </div>
+      </div>
+
+      <div class="bg-white rounded-3xl border border-slate-200 shadow-xs overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-50 text-slate-600 border-b border-slate-200 text-[10px] uppercase">
+                <th class="py-2.5 px-3">No. Surat &amp; Tgl</th>
+                <th class="py-2.5 px-3">Siswa &amp; Kelas</th>
+                <th class="py-2.5 px-3">Jam Keluar / Masuk</th>
+                <th class="py-2.5 px-3">Alasan &amp; Penjemput</th>
+                <th class="py-2.5 px-3">Persetujuan (ACC)</th>
+                <th class="py-2.5 px-3 text-center">Status</th>
+                <th class="py-2.5 px-3 text-right">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="approvalTableBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 3: MONITOR POS SECURITY (GERBANG SEKOLAH) -->
+    <!-- =================================================================== -->
+    <section id="panel-security" class="hidden space-y-4">
+      <div class="bg-gradient-to-r from-slate-900 via-rose-950 to-slate-900 text-white p-5 rounded-3xl flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-rose-500/30 text-rose-200 border border-rose-400/40 uppercase">LIVE MONITOR GERBANG • AUTO-REFRESH 15 DETIK</span>
+          <h2 class="text-lg font-black mt-1">Pos Security — Pantauan Izin Siswa Keluar Sekolah</h2>
+          <p class="text-xs text-slate-300">Hanya surat izin yang sudah <strong>DISETUJUI (ACC)</strong> oleh TU / Guru Piket / Kesiswaan yang boleh diizinkan keluar gerbang.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="toggleSoundAlert()" id="btnSoundToggle" class="px-3 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold flex items-center gap-1.5">
+            <i data-lucide="volume-2" class="w-4 h-4"></i> Bunyi Notif: ON
+          </button>
+          <button type="button" onclick="syncCloudNow()" class="px-3 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-extrabold flex items-center gap-1.5">
+            <i data-lucide="refresh-cw" class="w-4 h-4"></i> Cek Izin Baru
+          </button>
+        </div>
+      </div>
+
+      <div id="securityAlertBanner" class="hidden p-4 rounded-2xl bg-amber-100 border-2 border-amber-400 text-amber-950 text-xs font-extrabold flex items-center justify-between gap-2">
+        <span id="securityAlertText">🔔 Ada surat izin siswa baru yang disetujui!</span>
+        <button type="button" onclick="document.getElementById('securityAlertBanner').classList.add('hidden')" class="px-2.5 py-1 rounded-lg bg-amber-300 text-amber-950 font-bold">Tutup</button>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <!-- KOLOM 1: SIAP KELUAR GERBANG (SUDAH DI-ACC) -->
+        <div class="bg-white p-4 rounded-3xl border-2 border-emerald-200 shadow-xs space-y-3">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+            <h3 class="text-sm font-black text-emerald-900">1. Sudah Di-ACC — Siap Keluar Gerbang</h3>
+            <span id="secReadyCount" class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-xs font-black">0</span>
+          </div>
+          <div id="secReadyList" class="space-y-2.5 text-xs"></div>
+        </div>
+
+        <!-- KOLOM 2: SEDANG DI LUAR SEKOLAH (BELUM KEMBALI) -->
+        <div class="bg-white p-4 rounded-3xl border-2 border-rose-200 shadow-xs space-y-3">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+            <h3 class="text-sm font-black text-rose-900">2. Sedang Di Luar Sekolah (Menunggu Kembali)</h3>
+            <span id="secOutCount" class="px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-800 text-xs font-black">0</span>
+          </div>
+          <div id="secOutList" class="space-y-2.5 text-xs"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- AREA CETAK SURAT IZIN RESMI -->
+  <div id="printIzinArea" class="hidden"></div>
+
+  <script src="../kesiswaan-app/kesiswaan-data.js"></script>
+  <script src="../skemsa-portal-auth.js"></script>
+  <script src="../skemsa-cloud-sync.js"></script>
+  <script>
+    const IZIN_KEY = 'smkm_ijin_keluar_siswa_v1';
+    const WA_SEC_KEY = 'smkm_wa_security_v1';
+
+    let izinState = { records: [] };
+    let activeTab = 'ajukan';
+    let soundAlertOn = true;
+    let lastKnownApprovedIds = new Set();
+
+    function todayStr() { return new Date().toISOString().split('T')[0]; }
+    function nowTimeStr() {
+      const d = new Date();
+      return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+    }
+    function escHtml(s) { return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+
+    function getPortalSession() {
+      try { return window.SkemsaAuth ? window.SkemsaAuth.getSession() : null; } catch (_) { return null; }
+    }
+
+    function getStudentsMaster() {
+      try {
+        const raw = localStorage.getItem('kesiswaan_master_students_v3') || localStorage.getItem('kesiswaan_master_students');
+        let list = raw ? JSON.parse(raw) : [];
+        if ((!Array.isArray(list) || list.length === 0) && typeof masterStudents !== 'undefined') list = masterStudents;
+        return (Array.isArray(list) ? list : []).filter(s => s && s.status !== 'alumni' && String(s.kelas || '').toLowerCase() !== 'alumni');
+      } catch (_) { return []; }
+    }
+
+    function loadIzinState() {
+      try {
+        const raw = localStorage.getItem(IZIN_KEY);
+        if (raw) {
+          const p = JSON.parse(raw);
+          if (p && Array.isArray(p.records)) izinState = p;
+        }
+      } catch (_) {}
+      const wa = localStorage.getItem(WA_SEC_KEY) || '';
+      const waInp = document.getElementById('cfgWaSecurity');
+      if (waInp) waInp.value = wa;
+    }
+
+    function saveIzinState() {
+      try { localStorage.setItem(IZIN_KEY, JSON.stringify(izinState)); } catch (_) {}
+      if (window.SkemsaCloud && window.SkemsaCloud.isConfigured() && navigator.onLine) {
+        window.SkemsaCloud.pushSingleKey(IZIN_KEY, JSON.stringify(izinState)).catch(() => {});
+      }
+    }
+
+    function saveWaSecurity(val) {
+      localStorage.setItem(WA_SEC_KEY, String(val || '').replace(/[^0-9]/g, ''));
+    }
+
+    function playNotifBeep() {
+      if (!soundAlertOn) return;
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(880, ctx.currentTime);
+        gain.gain.setValueAtTime(0.12, ctx.currentTime);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.22);
+      } catch (_) {}
+    }
+
+    function toggleSoundAlert() {
+      soundAlertOn = !soundAlertOn;
+      const btn = document.getElementById('btnSoundToggle');
+      if (btn) btn.innerHTML = `<i data-lucide="${soundAlertOn ? 'volume-2' : 'volume-x'}" class="w-4 h-4"></i> Bunyi Notif: ${soundAlertOn ? 'ON' : 'OFF'}`;
+      if (typeof lucide !== 'undefined') lucide.createIcons();
+    }
+
+    async function syncCloudNow(silent = false) {
+      if (window.SkemsaCloud && window.SkemsaCloud.isConfigured() && navigator.onLine) {
+        try {
+          const prevApproved = new Set(izinState.records.filter(r => r.status === 'approved').map(r => r.id));
+          const pulled = await window.SkemsaCloud.pullSingleKey(IZIN_KEY);
+          if (pulled) {
+            loadIzinState();
+            const newApproved = izinState.records.filter(r => r.status === 'approved' && !prevApproved.has(r.id));
+            if (newApproved.length > 0 && activeTab === 'security') {
+              playNotifBeep();
+              const b = document.getElementById('securityAlertBanner');
+              const t = document.getElementById('securityAlertText');
+              if (b && t) {
+                t.textContent = `🔔 IZIN BARU DI-ACC: ${newApproved.map(x => `${x.nama} (${x.kelas})`).join(', ')} — Disetujui oleh ${newApproved[0].approvedBy || 'Petugas'}`;
+                b.classList.remove('hidden');
+              }
+            }
+          }
+          renderAll();
+          if (!silent) console.log('Cloud synced');
+        } catch (_) {}
+      } else {
+        loadIzinState();
+        renderAll();
+      }
+    }
+
+    function populateSiswaDropdown() {
+      const kls = document.getElementById('izinFilterKelas')?.value || 'ALL';
+      const sel = document.getElementById('izinSiswaSelect');
+      if (!sel) return;
+      const list = getStudentsMaster()
+        .filter(s => kls === 'ALL' || String(s.kelas || '').toUpperCase().replace(/\s+/g, '') === kls)
+        .sort((a, b) => String(a.kelas || '').localeCompare(String(b.kelas || '')) || String(a.nama || '').localeCompare(String(b.nama || '')));
+      sel.innerHTML = '<option value="">-- Pilih Nama Siswa (' + list.length + ' siswa) --</option>' +
+        list.map(s => `<option value="${escHtml(s.nama)}|${escHtml(s.kelas || '')}|${escHtml(s.nis || '')}">${escHtml(s.kelas || '-')} — ${escHtml(s.nama)} (${escHtml(s.nis || '-')})</option>`).join('');
+    }
+
+    function onSelectSiswa(val) {
+      if (!val) return;
+      const [nama, kelas, nis] = val.split('|');
+      document.getElementById('izinNamaManual').value = nama || '';
+      document.getElementById('izinKelasManual').value = kelas || '';
+      document.getElementById('izinNisManual').value = nis || '';
+    }
+
+    function onJenisIzinChange(val) {
+      const jm = document.getElementById('izinJamMasuk');
+      if (!jm) return;
+      if (val === 'Pulang') {
+        jm.value = '';
+        jm.disabled = true;
+      } else {
+        jm.disabled = false;
+      }
+    }
+
+    function resetFormDefaults() {
+      setTimeout(() => {
+        document.getElementById('izinTanggal').value = todayStr();
+        document.getElementById('izinJamKeluar').value = nowTimeStr();
+        document.getElementById('izinJamMasuk').disabled = false;
+        const sess = getPortalSession();
+        if (sess) {
+          document.getElementById('izinPembuatTipe').value = /kesiswaan|bk/i.test(sess.jabatan || sess.username) ? 'Kesiswaan' : (/tu|tata usaha/i.test(sess.jabatan || sess.username) ? 'TU' : 'Guru Piket');
+        } else {
+          document.getElementById('izinPembuatTipe').value = 'Siswa';
+        }
+      }, 20);
+    }
+
+    function generateNomorSurat() {
+      const d = new Date();
+      const romawi = ['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII'][d.getMonth()];
+      const seq = String((izinState.records.length || 0) + 1).padStart(3, '0');
+      return `${seq}/IZIN-TU/SMKM/${romawi}/${d.getFullYear()}`;
+    }
+
+    function submitIzinForm(e) {
+      e.preventDefault();
+      const sess = getPortalSession();
+      const directAcc = !!sess && document.getElementById('izinDirectApprove')?.checked;
+      const pembuatTipe = document.getElementById('izinPembuatTipe').value;
+      const jenis = document.getElementById('izinJenis').value;
+      const rec = {
+        id: 'IZN-' + Date.now(),
+        nomor: generateNomorSurat(),
+        tanggal: document.getElementById('izinTanggal').value || todayStr(),
+        nama: document.getElementById('izinNamaManual').value.trim(),
+        kelas: document.getElementById('izinKelasManual').value.trim().toUpperCase(),
+        nis: document.getElementById('izinNisManual').value.trim(),
+        jamKeluar: document.getElementById('izinJamKeluar').value,
+        jamMasukRencana: jenis === 'Pulang' ? 'Pulang Awal' : (document.getElementById('izinJamMasuk').value || '-'),
+        jamKeluarAktual: '',
+        jamMasukAktual: '',
+        jenis,
+        kategori: document.getElementById('izinKategori').value,
+        alasan: document.getElementById('izinAlasan').value.trim(),
+        penjemput: document.getElementById('izinPenjemput').value.trim() || 'Mandiri',
+        hpOrtu: document.getElementById('izinHpOrtu').value.trim(),
+        pembuatTipe,
+        dibuatOleh: sess ? `${sess.nama} (${pembuatTipe})` : 'Siswa (Mandiri)',
+        status: directAcc ? 'approved' : 'pending',
+        approvedBy: directAcc ? `${sess.nama} (${sess.jabatan || pembuatTipe})` : '',
+        approvedAt: directAcc ? nowTimeStr() : '',
+        catatanTolak: '',
+        createdAt: new Date().toISOString()
+      };
+      izinState.records.unshift(rec);
+      saveIzinState();
+      e.target.reset();
+      resetFormDefaults();
+      renderAll();
+
+      if (directAcc) {
+        const waSec = localStorage.getItem(WA_SEC_KEY) || '';
+        const msg = `Surat Izin ${rec.nomor} untuk ${rec.nama} (${rec.kelas}) telah DISETUJUI dan otomatis tampil di Monitor Pos Security!`;
+        if (waSec && confirm(msg + '\n\nKirim notifikasi WhatsApp ke Pos Security sekarang?')) {
+          sendWaSecurity(rec.id);
+        } else {
+          alert(msg);
+        }
+      } else {
+        alert(`Pengajuan Surat Izin (${rec.nomor}) untuk ${rec.nama} berhasil dikirim!\n\nStatus: MENUNGGU ACC dari TU / Guru Piket / Kesiswaan.`);
+      }
+    }
+
+    function approveIzin(id) {
+      const rec = izinState.records.find(r => r.id === id);
+      if (!rec) return;
+      const sess = getPortalSession();
+      let approver = sess ? `${sess.nama} (${sess.jabatan || 'Petugas'})` : '';
+      if (!approver) {
+        approver = prompt('Masukkan Nama & Jabatan Penyetuju (TU / Guru Piket / Kesiswaan):', 'Staf TU / Guru Piket');
+        if (!approver || !approver.trim()) return;
+      }
+      rec.status = 'approved';
+      rec.approvedBy = approver.trim();
+      rec.approvedAt = nowTimeStr();
+      saveIzinState();
+      renderAll();
+      const waSec = localStorage.getItem(WA_SEC_KEY) || '';
+      if (waSec && confirm(`Izin ${rec.nama} (${rec.kelas}) DISETUJUI!\nKirim notifikasi WA ke Pos Security sekarang?`)) {
+        sendWaSecurity(rec.id);
+      }
+    }
+
+    function rejectIzin(id) {
+      const rec = izinState.records.find(r => r.id === id);
+      if (!rec) return;
+      const reason = prompt('Alasan penolakan surat izin:', 'Belum ada konfirmasi orang tua');
+      if (reason === null) return;
+      const sess = getPortalSession();
+      rec.status = 'rejected';
+      rec.approvedBy = sess ? `${sess.nama} (Ditolak)` : 'Petugas (Ditolak)';
+      rec.catatanTolak = reason.trim();
+      saveIzinState();
+      renderAll();
+    }
+
+    function markGateOut(id) {
+      const rec = izinState.records.find(r => r.id === id);
+      if (!rec) return;
+      rec.jamKeluarAktual = nowTimeStr();
+      rec.status = rec.jenis === 'Pulang' ? 'pulang_done' : 'out';
+      saveIzinState();
+      renderAll();
+    }
+
+    function markGateReturn(id) {
+      const rec = izinState.records.find(r => r.id === id);
+      if (!rec) return;
+      rec.jamMasukAktual = nowTimeStr();
+      rec.status = 'returned';
+      saveIzinState();
+      renderAll();
+    }
+
+    function deleteIzin(id) {
+      if (!confirm('Hapus data surat izin ini?')) return;
+      izinState.records = izinState.records.filter(r => r.id !== id);
+      saveIzinState();
+      renderAll();
+    }
+
+    function sendWaSecurity(id) {
+      const rec = izinState.records.find(r => r.id === id);
+      if (!rec) return;
+      const waSec = (localStorage.getItem(WA_SEC_KEY) || '').replace(/^0/, '62');
+      const text = encodeURIComponent(
+        `*[NOTIF POS SECURITY — IZIN SISWA KELUAR]*\n` +
+        `No. Surat: ${rec.nomor}\n` +
+        `Nama: *${rec.nama}* (${rec.kelas})\n` +
+        `Tanggal: ${rec.tanggal}\n` +
+        `Jam Keluar: ${rec.jamKeluar} | Jenis: ${rec.jenis === 'Pulang' ? 'Pulang Lebih Awal' : 'Kembali (' + rec.jamMasukRencana + ')'}\n` +
+        `Alasan: ${rec.kategori} - ${rec.alasan}\n` +
+        `Penjemput: ${rec.penjemput}\n` +
+        `Disetujui (ACC) oleh: *${rec.approvedBy || 'TU/Piket'}* (${rec.approvedAt || nowTimeStr()})\n\n` +
+        `_Mohon Pos Security mencatat jam keluar/masuk gerbang di aplikasi Monitor Security._`
+      );
+      window.open(waSec ? `https://wa.me/${waSec}?text=${text}` : `https://wa.me/?text=${text}`, '_blank');
+    }
+
+    function sendWaOrtu(id) {
+      const rec = izinState.records.find(r => r.id === id);
+      if (!rec) return;
+      const hp = String(rec.hpOrtu || '').replace(/[^0-9]/g, '').replace(/^0/, '62');
+      const text = encodeURIComponent(
+        `Assalamu'alaikum Bapak/Ibu Wali Murid *${rec.nama}* (${rec.kelas}),\n` +
+        `Menginformasikan bahwa putra/putri Bapak/Ibu telah diberikan *Surat Izin Keluar Sekolah* (${rec.nomor}) pada tanggal ${rec.tanggal} pukul ${rec.jamKeluar}.\n` +
+        `Alasan: ${rec.kategori} (${rec.alasan}).\n` +
+        `Penjemput: ${rec.penjemput}.\n` +
+        `Disetujui oleh: ${rec.approvedBy || 'TU / Guru Piket SMK Muhammadiyah Denpasar'}.`
+      );
+      window.open(hp ? `https://wa.me/${hp}?text=${text}` : `https://wa.me/?text=${text}`, '_blank');
+    }
+
+    function statusBadge(status) {
+      const map = {
+        pending: ['Menunggu ACC', 'bg-amber-100 text-amber-800 border-amber-200'],
+        approved: ['Di-ACC (Siap Keluar)', 'bg-emerald-100 text-emerald-800 border-emerald-200'],
+        out: ['Sedang Di Luar', 'bg-rose-100 text-rose-800 border-rose-200'],
+        returned: ['Sudah Kembali', 'bg-sky-100 text-sky-800 border-sky-200'],
+        pulang_done: ['Pulang Awal (Selesai)', 'bg-slate-200 text-slate-800 border-slate-300'],
+        rejected: ['Ditolak', 'bg-rose-50 text-rose-600 border-rose-200']
+      };
+      const [lbl, cls] = map[status] || [status, 'bg-slate-100 text-slate-700'];
+      return `<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold border ${cls}">${lbl}</span>`;
+    }
+
+    function switchIzinTab(tab) {
+      activeTab = tab;
+      ['ajukan', 'approval', 'security'].forEach(t => {
+        document.getElementById('panel-' + t)?.classList.toggle('hidden', t !== tab);
+        const btn = document.getElementById('tabBtn-' + t);
+        if (btn) {
+          btn.className = t === tab
+            ? 'px-4 py-2.5 rounded-2xl text-xs font-extrabold bg-slate-900 text-white shadow-2xs shrink-0 flex items-center gap-1.5'
+            : 'px-4 py-2.5 rounded-2xl text-xs font-bold bg-white text-slate-700 border border-slate-200 hover:bg-slate-100 shrink-0 flex items-center gap-1.5';
+        }
+      });
+      if (tab === 'security') syncCloudNow(true);
+      renderAll();
+    }
+
+    function clearFilters() {
+      document.getElementById('filterSearch').value = '';
+      document.getElementById('filterTanggal').value = '';
+      document.getElementById('filterStatus').value = 'ALL';
+      renderAll();
+    }
+
+    function renderAll() {
+      const today = todayStr();
+      const todayRecs = izinState.records.filter(r => r.tanggal === today);
+      const pendingCount = izinState.records.filter(r => r.status === 'pending').length;
+      const secActiveCount = izinState.records.filter(r => r.status === 'approved' || r.status === 'out').length;
+      const doneToday = todayRecs.filter(r => r.status === 'returned' || r.status === 'pulang_done').length;
+
+      document.getElementById('kpiTodayTotal').textContent = todayRecs.length;
+      document.getElementById('kpiTodayDate').textContent = today;
+      document.getElementById('kpiPending').textContent = pendingCount;
+      document.getElementById('kpiOutside').textContent = secActiveCount;
+      document.getElementById('kpiDone').textContent = doneToday;
+
+      const bp = document.getElementById('badgePendingTab');
+      if (bp) { bp.textContent = pendingCount; bp.classList.toggle('hidden', pendingCount === 0); }
+      const bs = document.getElementById('badgeSecurityTab');
+      if (bs) { bs.textContent = secActiveCount; bs.classList.toggle('hidden', secActiveCount === 0); }
+
+      // Recent box di Tab 1
+      document.getElementById('recentCountLbl').textContent = `${todayRecs.length} surat`;
+      document.getElementById('recentIzinBox').innerHTML = todayRecs.slice(0, 8).map(r => `
+        <div class="p-2.5 rounded-xl border border-slate-200 bg-slate-50/70 space-y-1">
+          <div class="flex items-center justify-between gap-1">
+            <strong class="text-slate-900 truncate">${escHtml(r.nama)} (${escHtml(r.kelas)})</strong>
+            ${statusBadge(r.status)}
+          </div>
+          <div class="text-[10.5px] text-slate-500">Keluar ${escHtml(r.jamKeluar)} • ${escHtml(r.kategori)}</div>
+        </div>
+      `).join('') || '<div class="py-5 text-center text-slate-400">Belum ada pengajuan izin hari ini.</div>';
+
+      // Tabel Approval & Rekap (Tab 2)
+      const q = (document.getElementById('filterSearch')?.value || '').trim().toLowerCase();
+      const ft = document.getElementById('filterTanggal')?.value || '';
+      const fs = document.getElementById('filterStatus')?.value || 'ALL';
+      const filtered = izinState.records.filter(r => {
+        if (ft && r.tanggal !== ft) return false;
+        if (fs !== 'ALL' && r.status !== fs) return false;
+        if (q && !(`${r.nama} ${r.kelas} ${r.alasan} ${r.kategori} ${r.nomor}`).toLowerCase().includes(q)) return false;
+        return true;
+      });
+      document.getElementById('approvalTableBody').innerHTML = filtered.map(r => `
+        <tr class="hover:bg-slate-50">
+          <td class="py-2.5 px-3 font-mono">
+            <div class="font-bold text-slate-900">${escHtml(r.nomor)}</div>
+            <div class="text-[10px] text-slate-400">${escHtml(r.tanggal)} • Oleh: ${escHtml(r.pembuatTipe)}</div>
+          </td>
+          <td class="py-2.5 px-3">
+            <div class="font-bold text-slate-900">${escHtml(r.nama)}</div>
+            <div class="text-[10.5px] text-slate-500">Kelas ${escHtml(r.kelas)} ${r.nis ? '• NIS ' + escHtml(r.nis) : ''}</div>
+          </td>
+          <td class="py-2.5 px-3 font-mono text-[11px]">
+            <div>Keluar: <strong>${escHtml(r.jamKeluarAktual || r.jamKeluar)}</strong></div>
+            <div class="text-slate-500">${r.jenis === 'Pulang' ? 'Pulang Awal' : 'Masuk: ' + escHtml(r.jamMasukAktual || r.jamMasukRencana)}</div>
+          </td>
+          <td class="py-2.5 px-3">
+            <div class="font-semibold text-slate-800">${escHtml(r.kategori)}</div>
+            <div class="text-[10.5px] text-slate-500">${escHtml(r.alasan)} • Penjemput: ${escHtml(r.penjemput)}</div>
+          </td>
+          <td class="py-2.5 px-3 text-[11px]">
+            ${r.approvedBy ? `<div class="font-bold text-emerald-700">${escHtml(r.approvedBy)}</div><div class="text-[10px] text-slate-400">${escHtml(r.approvedAt || '')}</div>` : '<span class="text-slate-400 italic">Belum di-ACC</span>'}
+          </td>
+          <td class="py-2.5 px-3 text-center">${statusBadge(r.status)}</td>
+          <td class="py-2.5 px-3 text-right space-x-1 whitespace-nowrap">
+            ${r.status === 'pending' ? `<button type="button" onclick="approveIzin('${r.id}')" class="px-2 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[10px]">✓ ACC</button><button type="button" onclick="rejectIzin('${r.id}')" class="px-2 py-1 rounded-lg bg-rose-50 text-rose-700 font-bold text-[10px]">Tolak</button>` : ''}
+            ${r.status === 'approved' || r.status === 'out' ? `<button type="button" onclick="sendWaSecurity('${r.id}')" class="px-2 py-1 rounded-lg bg-amber-100 text-amber-900 font-bold text-[10px]" title="Kirim WA ke Pos Security">WA Satpam</button>` : ''}
+            ${r.status === 'out' ? `<button type="button" onclick="markGateReturn('${r.id}')" class="px-2 py-1 rounded-lg bg-sky-600 text-white font-bold text-[10px]">✓ Kembali</button>` : ''}
+            <button type="button" onclick="printSuratIzin('${r.id}')" class="px-2 py-1 rounded-lg bg-slate-900 text-white font-bold text-[10px]">Cetak</button>
+            <button type="button" onclick="sendWaOrtu('${r.id}')" class="px-2 py-1 rounded-lg bg-emerald-50 text-emerald-700 font-bold text-[10px]">WA Ortu</button>
+            <button type="button" onclick="deleteIzin('${r.id}')" class="px-2 py-1 rounded-lg bg-rose-50 text-rose-600 font-bold text-[10px]">Hapus</button>
+          </td>
+        </tr>
+      `).join('') || '<tr><td colspan="7" class="py-8 text-center text-slate-400">Belum ada data surat izin keluar.</td></tr>';
+
+      // Panel Security (Tab 3)
+      const secReady = izinState.records.filter(r => r.status === 'approved');
+      const secOut = izinState.records.filter(r => r.status === 'out');
+      document.getElementById('secReadyCount').textContent = secReady.length;
+      document.getElementById('secOutCount').textContent = secOut.length;
+
+      document.getElementById('secReadyList').innerHTML = secReady.map(r => `
+        <div class="p-3.5 rounded-2xl border border-emerald-200 bg-emerald-50/50 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <div class="text-sm font-black text-slate-900">${escHtml(r.nama)} <span class="text-indigo-700">(${escHtml(r.kelas)})</span></div>
+              <div class="text-[11px] font-mono text-slate-500">${escHtml(r.nomor)} • Rencana Keluar: <strong>${escHtml(r.jamKeluar)}</strong></div>
+            </div>
+            <span class="px-2 py-0.5 rounded-lg bg-emerald-600 text-white font-extrabold text-[10px]">RESMI DI-ACC</span>
+          </div>
+          <div class="text-xs text-slate-700"><strong>Alasan:</strong> ${escHtml(r.kategori)} — ${escHtml(r.alasan)} • <strong>Penjemput:</strong> ${escHtml(r.penjemput)}</div>
+          <div class="text-[11px] text-emerald-800 font-bold">Disetujui oleh: ${escHtml(r.approvedBy)} (${escHtml(r.approvedAt)})</div>
+          <div class="flex flex-wrap gap-2 pt-1">
+            <button type="button" onclick="markGateOut('${r.id}')" class="flex-1 py-2 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-xs">
+              Konfirmasi Siswa Keluar Gerbang Sekarang
+            </button>
+            <button type="button" onclick="printSuratIzin('${r.id}')" class="py-2 px-3 rounded-xl bg-white border border-slate-300 font-bold text-slate-700">Cetak</button>
+          </div>
+        </div>
+      `).join('') || '<div class="py-8 text-center text-slate-400">Tidak ada siswa yang menunggu keluar gerbang.</div>';
+
+      document.getElementById('secOutList').innerHTML = secOut.map(r => `
+        <div class="p-3.5 rounded-2xl border border-rose-200 bg-rose-50/50 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <div class="text-sm font-black text-slate-900">${escHtml(r.nama)} <span class="text-rose-700">(${escHtml(r.kelas)})</span></div>
+              <div class="text-[11px] font-mono text-slate-600">Keluar Gerbang: <strong>${escHtml(r.jamKeluarAktual || r.jamKeluar)}</strong> • Rencana Kembali: <strong>${escHtml(r.jamMasukRencana)}</strong></div>
+            </div>
+            <span class="px-2 py-0.5 rounded-lg bg-rose-600 text-white font-extrabold text-[10px]">DI LUAR</span>
+          </div>
+          <div class="text-xs text-slate-700">${escHtml(r.kategori)} — ${escHtml(r.alasan)}</div>
+          <button type="button" onclick="markGateReturn('${r.id}')" class="w-full py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs">
+            ✓ Konfirmasi Siswa Sudah Masuk Kembali ke Sekolah
+          </button>
+        </div>
+      `).join('') || '<div class="py-8 text-center text-slate-400">Semua siswa yang izin sementara sudah kembali.</div>';
+
+      if (typeof lucide !== 'undefined') lucide.createIcons();
+    }
+
+    function printSuratIzin(id) {
+      const r = izinState.records.find(x => x.id === id);
+      if (!r) return;
+      document.getElementById('printIzinArea').innerHTML = `
+        <div style="font-family:Arial,sans-serif;font-size:11px;color:#0f172a;border:2px solid #0f172a;padding:12px;">
+          <div style="display:flex;align-items:center;gap:12px;border-bottom:2px solid #0f172a;padding-bottom:8px;margin-bottom:10px;">
+            <img src="../kesiswaan-app/logo-smk.png" style="width:46px;height:46px;object-fit:contain;" onerror="this.style.display='none'">
+            <div style="flex:1;text-align:center;">
+              <div style="font-size:14px;font-weight:900;">SMK MUHAMMADIYAH DENPASAR</div>
+              <div style="font-size:12px;font-weight:bold;margin-top:2px;">SURAT IZIN MENINGGALKAN SEKOLAH</div>
+              <div style="font-size:10px;">Nomor: ${escHtml(r.nomor)}</div>
+            </div>
+          </div>
+          <table style="width:100%;font-size:11px;line-height:1.55;">
+            <tr><td style="width:135px;">Nama Siswa</td><td>: <strong>${escHtml(r.nama)}</strong> (NIS: ${escHtml(r.nis || '-')})</td></tr>
+            <tr><td>Kelas</td><td>: <strong>${escHtml(r.kelas)}</strong></td></tr>
+            <tr><td>Tanggal / Jam Keluar</td><td>: ${escHtml(r.tanggal)} &bull; Pukul <strong>${escHtml(r.jamKeluarAktual || r.jamKeluar)} WITA</strong></td></tr>
+            <tr><td>Jenis / Jam Kembali</td><td>: ${r.jenis === 'Pulang' ? '<strong>Pulang Lebih Awal</strong>' : 'Kembali ke Sekolah (Pukul ' + escHtml(r.jamMasukAktual || r.jamMasukRencana) + ' WITA)'}</td></tr>
+            <tr><td>Alasan Keluar</td><td>: ${escHtml(r.kategori)} — ${escHtml(r.alasan)}</td></tr>
+            <tr><td>Penjemput / Kontak</td><td>: ${escHtml(r.penjemput)} ${r.hpOrtu ? '(' + escHtml(r.hpOrtu) + ')' : ''}</td></tr>
+            <tr><td>Status Persetujuan</td><td>: <strong>${r.approvedBy ? 'DISETUJUI oleh ' + escHtml(r.approvedBy) + ' (' + escHtml(r.approvedAt || '') + ')' : 'MENUNGGU PERSETUJUAN'}</strong></td></tr>
+          </table>
+          <div style="display:flex;justify-content:space-between;margin-top:22px;text-align:center;font-size:10.5px;">
+            <div style="width:32%;">Siswa / Penjemput,<br><br><br>______________________</div>
+            <div style="width:32%;">Menyetujui (TU/Piket/Kesiswaan),<br><br><br><strong>${escHtml(r.approvedBy || '______________________')}</strong></div>
+            <div style="width:32%;">Diketahui Pos Security,<br><br><br>______________________</div>
+          </div>
+        </div>
+      `;
+      window.print();
+    }
+
+    function exportIzinExcel() {
+      if (typeof XLSX === 'undefined') { alert('Library Excel belum termuat.'); return; }
+      const rows = izinState.records.map((r, i) => ({
+        No: i + 1,
+        Nomor_Surat: r.nomor,
+        Tanggal: r.tanggal,
+        Nama_Siswa: r.nama,
+        Kelas: r.kelas,
+        NIS: r.nis,
+        Jenis_Izin: r.jenis,
+        Jam_Keluar: r.jamKeluarAktual || r.jamKeluar,
+        Jam_Masuk: r.jamMasukAktual || r.jamMasukRencana,
+        Kategori: r.kategori,
+        Alasan: r.alasan,
+        Penjemput: r.penjemput,
+        HP_Ortu: r.hpOrtu,
+        Dibuat_Oleh: r.dibuatOleh,
+        Disetujui_Oleh: r.approvedBy,
+        Status: r.status
+      }));
+      const ws = XLSX.utils.json_to_sheet(rows);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, 'Izin_Keluar_Siswa');
+      XLSX.writeFile(wb, `REKAP_IZIN_KELUAR_SISWA_${todayStr()}.xlsx`);
+    }
+
+    window.addEventListener('DOMContentLoaded', async () => {
+      const sess = getPortalSession();
+      const badge = document.getElementById('activePetugasBadge');
+      const pill = document.getElementById('formRolePill');
+      const directBox = document.getElementById('directApproveBox');
+      if (sess) {
+        if (badge) badge.textContent = `${sess.nama} (${sess.jabatan || sess.username})`;
+        if (pill) {
+          pill.textContent = `Login Petugas: ${sess.nama}`;
+          pill.className = 'px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-emerald-100 text-emerald-800';
+        }
+        if (directBox) directBox.classList.remove('hidden');
+        const byEl = document.getElementById('directApproveBy');
+        if (byEl) byEl.textContent = `ACC oleh: ${sess.nama}`;
+      }
+
+      loadIzinState();
+      populateSiswaDropdown();
+      resetFormDefaults();
+
+      const hash = (window.location.hash || '').replace('#', '').toLowerCase();
+      if (hash === 'security') switchIzinTab('security');
+      else if (hash === 'approval') switchIzinTab('approval');
+      else switchIzinTab('ajukan');
+
+      await syncCloudNow(true);
+      // Auto-refresh setiap 15 detik untuk layar Pos Security & Approval
+      setInterval(() => {
+        if (activeTab === 'security' || activeTab === 'approval') syncCloudNow(true);
+      }, 15000);
+    });
+  </script>
+</body>
+</html>

@@ -398,9 +398,12 @@
       </form>
 
       <div class="pt-3 border-t border-slate-100 text-[11px] text-slate-500 space-y-1.5">
-        <div class="font-bold text-slate-700">Akses Khusus Siswa (Tanpa Login Portal):</div>
+        <div class="font-bold text-slate-700">Akses Khusus Siswa &amp; Pos Security (Tanpa Login Portal):</div>
         <div class="flex flex-wrap gap-2">
           <a href="./siswa/index.html" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white font-bold hover:bg-emerald-700">Portal Lab Siswa (3 Prodi) →</a>
+          <a href="./ijin-keluar-app/index.html#ajukan" class="px-2.5 py-1 rounded-lg bg-amber-500 text-white font-bold hover:bg-amber-600">Ajukan Izin Keluar (Siswa) →</a>
+          <a href="./ijin-keluar-app/index.html#security" class="px-2.5 py-1 rounded-lg bg-rose-600 text-white font-bold hover:bg-rose-700">Monitor Pos Security →</a>
+          <a href="./pinjam-alat-app/index.html" class="px-2.5 py-1 rounded-lg bg-violet-600 text-white font-bold hover:bg-violet-700">Pinjam Alat Lab (3 Prodi) →</a>
           <a href="./media-ajar-interaktif/index.html" class="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 font-bold hover:bg-indigo-100">Media Ajar &amp; LKPD →</a>
           <a href="./perpustakaan-app/index.html" class="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-800 font-bold hover:bg-amber-100">Perpustakaan Digital →</a>
         </div>
@@ -462,7 +465,8 @@
           { id: 'kesiswaan', title: 'Kaur Kesiswaan', desc: 'Database siswa, Merit System 1.000 poin, ekskul, pantauan alpha, & raport karakter.', href: './kesiswaan-app/index.html', icon: 'shield-check', color: 'bg-rose-50 text-rose-700 border-rose-200', badge: 'Kaur' },
           { id: 'sarpras', title: 'Kaur Sarpras', desc: 'Inventaris aset sekolah, kondisi ruang & lab praktik, pemeliharaan, & peminjaman.', href: './sarpras-app/index.html', icon: 'wrench', color: 'bg-orange-50 text-orange-700 border-orange-200', badge: 'Kaur' },
           { id: 'humas', title: 'Kaur Humas', desc: 'Mitra DUDIKA & MoU, PKL, Link & Match, BKK & Tracer Alumni (BMW), publikasi.', href: './humas-app/index.html', icon: 'handshake', color: 'bg-sky-50 text-sky-700 border-sky-200', badge: 'Kaur' },
-          { id: 'kaprodi', title: 'Kaprodi & Dana Praktik', desc: 'DKV, Kuliner & Perhotelan: pagu uang praktik tahun ajaran baru & rincian RAB.', href: './kaprodi-app/index.html', icon: 'layers', color: 'bg-violet-50 text-violet-700 border-violet-200', badge: '3 Prodi' }
+          { id: 'kaprodi', title: 'Kaprodi & Dana Praktik', desc: 'DKV, Kuliner & Perhotelan: pagu uang praktik tahun ajaran baru & rincian RAB.', href: './kaprodi-app/index.html', icon: 'layers', color: 'bg-violet-50 text-violet-700 border-violet-200', badge: '3 Prodi' },
+          { id: 'pinjam_alat', title: 'Peminjaman Alat Lab (3 Prodi)', desc: 'Form pinjam alat DKV, Kuliner & Hotel (Siswa/Guru), ACC Kaprodi, & cek stok.', href: './pinjam-alat-app/index.html', icon: 'package-check', color: 'bg-indigo-50 text-indigo-700 border-indigo-200', badge: 'ACC Kaprodi' }
         ]
       },
       {
@@ -498,6 +502,7 @@
         groupTitle: 'Tata Usaha, Perpustakaan & Tools Pendukung',
         items: [
           { id: 'simtu', title: 'SIM Tata Usaha (SIM-TU)', desc: 'Persuratan, agenda masuk/keluar, kepegawaian, & papan informasi sekolah.', href: './sim-tu-muhammadiyah/index.html', icon: 'folder-kanban', color: 'bg-teal-50 text-teal-700 border-teal-200', badge: 'TU' },
+          { id: 'ijin_keluar', title: 'Surat Izin Siswa Keluar', desc: 'Izin keluar jam sekolah (Siswa/TU), ACC TU/Piket/Kesiswaan, & Monitor Pos Security.', href: './ijin-keluar-app/index.html', icon: 'door-open', color: 'bg-rose-50 text-rose-700 border-rose-200', badge: 'Semua User' },
           { id: 'rapat', title: 'Resume & Notulen Rapat', desc: 'Agenda, daftar hadir, keputusan rapat, tindak lanjut, & cetak notulen resmi.', href: './resume-rapat-app/index.html', icon: 'clipboard-list', color: 'bg-sky-50 text-sky-700 border-sky-200', badge: 'Rapat' },
           { id: 'perpustakaan', title: 'Perpustakaan Digital', desc: 'Katalog OPAC buku fisik & E-Book PDF SMK (SIBI), peminjaman, & denda otomatis.', href: './perpustakaan-app/index.html', icon: 'library', color: 'bg-amber-50 text-amber-700 border-amber-200', badge: 'Perpus' },
           { id: 'sertifikat', title: 'Cetak Sertifikat Juara', desc: 'Pembuatan dan pencetakan sertifikat penghargaan lomba & prestasi siswa.', href: './sertifikat-juara-smk/index.html', icon: 'award', color: 'bg-amber-50 text-amber-700 border-amber-200', badge: 'Tools' },

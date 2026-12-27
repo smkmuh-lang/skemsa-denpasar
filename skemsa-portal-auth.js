@@ -11,8 +11,8 @@ const PORTAL_SESSION_KEY = "smkm_portal_active_session_v1";
 const ALL_APP_IDS = [
   "spmb", "spp", "tutup_buku", "rab_spmb", "komite", "operasional", "koperasi", "kegiatan_sekolah",
   "kesiswaan", "bk", "seragam",
-  "humas", "simtu", "absensi_kegiatan", "rapat", "sarpras",
-  "kurikulum", "kaprodi", "buku_guru", "media_ajar", "perpustakaan", "siswa_hub", "erapor", "guru_ajar", "penilaian_ai", "sertifikat",
+  "humas", "simtu", "ijin_keluar", "absensi_kegiatan", "rapat", "sarpras",
+  "kurikulum", "kaprodi", "pinjam_alat", "buku_guru", "media_ajar", "perpustakaan", "siswa_hub", "erapor", "guru_ajar", "penilaian_ai", "sertifikat",
   "doc_panduan", "doc_teknis"
 ];
 
@@ -242,7 +242,7 @@ window.SkemsaAuth = {
   canAccessApp(user, appId) {
     if (!user) return false;
     if (user.isAdmin) return true;
-    if (appId === "doc_panduan") return true;
+    if (appId === "doc_panduan" || appId === "ijin_keluar" || appId === "pinjam_alat") return true;
     return Array.isArray(user.allowedApps) && user.allowedApps.includes(appId);
   }
 };
