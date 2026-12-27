@@ -181,11 +181,12 @@ const KUR_TITLES = {
   tugas: 'Pembagian Tugas Mengajar Guru & Beban JP (SK)',
   jadwal: 'Penyusunan Jadwal Pelajaran 1 Semester (Anti-Bentrok)',
   kalpendik: 'Kalender Pendidikan & Perhitungan Pekan Efektif',
-  supervisi: 'Monitoring Perangkat Ajar & Kesiapan Akreditasi Guru'
+  supervisi: 'Monitoring Perangkat Ajar & Kesiapan Akreditasi Guru',
+  dapodik: 'Data Lengkap Siswa & Operator Dapodik (Terpadu Kesiswaan)'
 };
 
 function switchKurTab(tab) {
-  const tabs = ['dashboard', 'jam', 'tugas', 'jadwal', 'kalpendik', 'supervisi'];
+  const tabs = ['dashboard', 'jam', 'tugas', 'jadwal', 'kalpendik', 'supervisi', 'dapodik'];
   const inactiveCls = 'w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100/80 hover:text-slate-900 transition text-left';
   const activeCls = 'w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-bold bg-indigo-50 text-indigo-700 ring-1 ring-indigo-200/70 shadow-2xs transition text-left';
   tabs.forEach(t => {
@@ -337,6 +338,7 @@ function renderAll() {
   renderJadwalView();
   renderKalpendikView();
   renderSupervisiView();
+  renderDapodikView();
   if (typeof lucide !== 'undefined') lucide.createIcons();
 }
 
@@ -1016,6 +1018,268 @@ function renderSupervisiView() {
       <td class="py-2.5 px-3 text-[11px] text-slate-600">${r.supervisi}</td>
     </tr>
   `).join('');
+}
+
+// =========================================================================
+// 7. DATA LENGKAP SISWA & OPERATOR DAPODIK (TERPADU SIM KESISWAAN)
+// =========================================================================
+function getMasterStudentsForDapodik() {
+  try {
+    const raw = localStorage.getItem('kesiswaan_master_students');
+    let list = raw ? JSON.parse(raw) : [];
+    if ((!Array.isArray(list) || list.length === 0) && typeof masterStudents !== 'undefined' && Array.isArray(masterStudents)) {
+      list = JSON.parse(JSON.stringify(masterStudents));
+    }
+    return Array.isArray(list) ? list : [];
+  } catch (_) {
+    return [];
+  }
+}
+
+function saveMasterStudentsFromDapodik(list) {
+  try {
+    localStorage.setItem('kesiswaan_master_students', JSON.stringify(list));
+  } catch (e) {
+    alert('Gagal menyimpan data siswa: ' + e.message);
+  }
+}
+
+function isDapodikMutasi(st) {
+  return ['pindah', 'mengundurkan_diri', 'dikeluarkan', 'keluar', 'berhenti'].includes(String(st || '').toLowerCase());
+}
+
+function isDapodikStudentComplete(s) {
+  const hasNisn = String(s.nisn || '').trim().length >= 8;
+  const hasNik = String(s.nik || '').trim().length >= 12;
+  const hasKk = !!(s.berkasKk || (s.linkKk && String(s.linkKk).trim()) || String(s.noKk || '').trim().length >= 12);
+  const hasIjazah = !!(s.berkasIjazahSmp || (s.linkIjazahSmp && String(s.linkIjazahSmp).trim()) || String(s.smpIjazah || '').trim().length >= 4);
+  return hasNisn && hasNik && hasKk && hasIjazah;
+}
+
+function renderDapodikView() {
+  const tbody = document.getElementById('dapodikTableBody');
+  if (!tbody) return;
+  const list = getMasterStudentsForDapodik();
+  const fKelas = document.getElementById('dapFilterKelas')?.value || 'AKTIF';
+  const fLengkap = document.getElementById('dapFilterKelengkapan')?.value || 'ALL';
+  const q = (document.getElementById('dapSearchInput')?.value || '').trim().toLowerCase();
+
+  let cntAktif = 0, cntLengkap = 0, cntKurang = 0, cntMutasi = 0;
+  list.forEach(s => {
+    const isAl = String(s.status || '').toLowerCase() === 'alumni' || String(s.kelas || '').toLowerCase() === 'alumni';
+    const isMut = isDapodikMutasi(s.status);
+    if (isAl || isMut) {
+      cntMutasi++;
+    } else {
+      cntAktif++;
+      if (isDapodikStudentComplete(s)) cntLengkap++;
+      else cntKurang++;
+    }
+  });
+
+  const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+  setTxt('dapKpiAktif', cntAktif);
+  setTxt('dapKpiLengkap', cntLengkap);
+  setTxt('dapKpiKurang', cntKurang);
+  setTxt('dapKpiMutasi', cntMutasi);
+
+  const filtered = list.filter(s => {
+    const isAl = String(s.status || '').toLowerCase() === 'alumni' || String(s.kelas || '').toLowerCase() === 'alumni';
+    const isMut = isDapodikMutasi(s.status);
+    const kls = String(s.kelas || '').replace(/\s+/g, '').toUpperCase();
+    if (fKelas === 'AKTIF' && (isAl || isMut)) return false;
+    else if (fKelas === 'MUTASI' && !isMut) return false;
+    else if (fKelas === 'ALUMNI' && !isAl) return false;
+    else if (!['AKTIF', 'MUTASI', 'ALUMNI'].includes(fKelas) && (isAl || isMut || kls !== fKelas)) return false;
+
+    const comp = isDapodikStudentComplete(s);
+    if (fLengkap === 'LENGKAP' && !comp) return false;
+    if (fLengkap === 'KURANG' && comp) return false;
+
+    if (q) {
+      const hay = `${s.nama || ''} ${s.nis || ''} ${s.nisn || ''} ${s.nik || ''} ${s.kelas || ''}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+
+  if (filtered.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="7" class="py-8 text-center text-slate-400">Tidak ada data siswa yang cocok dengan filter ini.</td></tr>';
+    return;
+  }
+
+  const badgeDoc = (ok, label, url) => {
+    const cls = ok ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-slate-100 text-slate-400 border-slate-200';
+    if (url && /^https?:\/\//i.test(url)) {
+      return `<a href="${url}" target="_blank" class="px-1.5 py-0.5 rounded border text-[9.5px] font-bold ${cls} hover:underline" title="Buka scan ${label}">${label} ✓</a>`;
+    }
+    return `<span class="px-1.5 py-0.5 rounded border text-[9.5px] font-bold ${cls}">${label}${ok ? ' ✓' : ''}</span>`;
+  };
+
+  tbody.innerHTML = filtered.map(s => {
+    const st = String(s.status || 'aktif').toLowerCase();
+    let stBadge = '<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold">Aktif</span>';
+    if (st === 'pindah') stBadge = '<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 text-[10px] font-bold">Pindah</span>';
+    else if (st === 'mengundurkan_diri') stBadge = '<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 text-[10px] font-bold">Mundur</span>';
+    else if (st === 'dikeluarkan') stBadge = '<span class="px-2 py-0.5 rounded-full bg-rose-200 text-rose-900 text-[10px] font-bold">DO</span>';
+    else if (st === 'alumni') stBadge = '<span class="px-2 py-0.5 rounded-full bg-purple-100 text-purple-800 text-[10px] font-bold">Alumni</span>';
+
+    const okKk = !!(s.berkasKk || s.linkKk || (s.noKk && String(s.noKk).length >= 12));
+    const okAkte = !!(s.berkasAkte || s.linkAkte);
+    const okSmp = !!(s.berkasIjazahSmp || s.linkIjazahSmp || s.smpIjazah);
+    const okSd = !!(s.berkasIjazahSd || s.linkIjazahSd || s.sdIjazah);
+
+    return `
+      <tr class="hover:bg-slate-50">
+        <td class="py-2.5 px-3 font-mono">
+          <div class="font-bold text-slate-800">${s.nis || '-'}</div>
+          <div class="text-[10px] ${s.nisn ? 'text-teal-700' : 'text-amber-600'}">${s.nisn || 'NISN kosong'}</div>
+        </td>
+        <td class="py-2.5 px-3">
+          <div class="font-bold text-slate-900">${s.nama || '-'}</div>
+          <div class="text-[10px] text-slate-500">Kelas <strong>${s.kelas || '-'}</strong> &bull; ${s.prodi || '-'}</div>
+        </td>
+        <td class="py-2.5 px-3 font-mono text-[10.5px]">
+          <div class="${s.nik ? 'text-slate-700' : 'text-amber-600'}">NIK: ${s.nik || '-'}</div>
+          <div class="text-slate-400">KK: ${s.noKk || '-'}</div>
+        </td>
+        <td class="py-2.5 px-3 text-[10.5px]">
+          <div class="text-slate-800 font-semibold">${s.namaAyah || s.namaIbu || '-'}</div>
+          <div class="font-mono text-slate-500">${s.telpAyah || s.telpIbu || s.telp || '-'}</div>
+        </td>
+        <td class="py-2.5 px-3 text-center">
+          <div class="inline-flex flex-wrap justify-center gap-1">
+            ${badgeDoc(okKk, 'KK', s.linkKk)}
+            ${badgeDoc(okAkte, 'Akta', s.linkAkte)}
+            ${badgeDoc(okSmp, 'Ijz SMP', s.linkIjazahSmp)}
+            ${badgeDoc(okSd, 'Ijz SD', s.linkIjazahSd)}
+          </div>
+        </td>
+        <td class="py-2.5 px-3 text-center">
+          ${stBadge}
+          ${s.tglKeluar ? `<div class="text-[9.5px] font-mono text-rose-600 mt-0.5">${s.tglKeluar}</div>` : ''}
+        </td>
+        <td class="py-2.5 px-3 text-center">
+          <button type="button" onclick="openDapodikStudentModal('${s.nis}')" class="px-2.5 py-1 rounded-lg bg-teal-50 hover:bg-teal-100 text-teal-700 border border-teal-200 text-[11px] font-bold">Lengkapi</button>
+        </td>
+      </tr>
+    `;
+  }).join('');
+}
+
+function openDapodikStudentModal(nis) {
+  const list = getMasterStudentsForDapodik();
+  const s = list.find(x => String(x.nis) === String(nis));
+  if (!s) return;
+  const setV = (id, v) => { const el = document.getElementById(id); if (el) el.value = v || ''; };
+  const setC = (id, v) => { const el = document.getElementById(id); if (el) el.checked = !!v; };
+
+  document.getElementById('dapModalTitle').textContent = `Data Dapodik: ${s.nama} (NIS ${s.nis})`;
+  setV('dapOrigNis', s.nis);
+  setV('dapNis', s.nis);
+  setV('dapNisn', s.nisn);
+  setV('dapNik', s.nik);
+  setV('dapNoKk', s.noKk);
+  setV('dapNama', s.nama);
+  setV('dapGender', s.gender || 'Laki-laki');
+  setV('dapTempatLahir', s.tempatLahir);
+  setV('dapTanggalLahir', s.tanggalLahir);
+  setV('dapKelas', s.kelas || 'XA');
+  setV('dapProdi', s.prodi || 'DKV');
+  setV('dapAlamat', s.alamat);
+  setV('dapTelp', s.telp);
+  setV('dapSmpAsal', s.smpAsal);
+  setV('dapSmpIjazah', s.smpIjazah);
+  setV('dapSdNama', s.sdNama);
+  setV('dapSdIjazah', s.sdIjazah);
+  setV('dapNamaAyah', s.namaAyah);
+  setV('dapNikAyah', s.nikAyah);
+  setV('dapTelpAyah', s.telpAyah);
+  setV('dapNamaIbu', s.namaIbu);
+  setV('dapNikIbu', s.nikIbu);
+  setV('dapTelpIbu', s.telpIbu);
+  setC('dapChkKk', s.berkasKk || !!s.linkKk);
+  setC('dapChkAkte', s.berkasAkte || !!s.linkAkte);
+  setC('dapChkIjazahSmp', s.berkasIjazahSmp || !!s.linkIjazahSmp);
+  setC('dapChkIjazahSd', s.berkasIjazahSd || !!s.linkIjazahSd);
+  setC('dapChkKtp', s.berkasKtp || !!s.linkKtpAyah);
+  setV('dapLinkKk', s.linkKk);
+  setV('dapLinkAkte', s.linkAkte);
+  setV('dapLinkIjazahSmp', s.linkIjazahSmp);
+  setV('dapLinkIjazahSd', s.linkIjazahSd);
+  setV('dapStatus', s.status || 'aktif');
+  setV('dapTglKeluar', s.tglKeluar);
+  setV('dapAlasanKeluar', s.alasanKeluar);
+
+  openModal('modalDapodikStudent');
+}
+
+function saveDapodikStudentForm(e) {
+  e.preventDefault();
+  const origNis = document.getElementById('dapOrigNis').value;
+  const list = getMasterStudentsForDapodik();
+  const s = list.find(x => String(x.nis) === String(origNis));
+  if (!s) return;
+  const getV = (id) => (document.getElementById(id)?.value || '').trim();
+  const getC = (id) => !!document.getElementById(id)?.checked;
+
+  s.nisn = getV('dapNisn');
+  s.nik = getV('dapNik');
+  s.noKk = getV('dapNoKk');
+  s.nama = getV('dapNama') || s.nama;
+  s.gender = getV('dapGender') || s.gender;
+  s.tempatLahir = getV('dapTempatLahir');
+  s.tanggalLahir = getV('dapTanggalLahir');
+  s.kelas = getV('dapKelas') || s.kelas;
+  s.prodi = getV('dapProdi') || s.prodi;
+  s.alamat = getV('dapAlamat');
+  s.telp = getV('dapTelp');
+  s.smpAsal = getV('dapSmpAsal');
+  s.smpIjazah = getV('dapSmpIjazah');
+  s.sdNama = getV('dapSdNama');
+  s.sdIjazah = getV('dapSdIjazah');
+  s.namaAyah = getV('dapNamaAyah');
+  s.nikAyah = getV('dapNikAyah');
+  s.telpAyah = getV('dapTelpAyah');
+  s.namaIbu = getV('dapNamaIbu');
+  s.nikIbu = getV('dapNikIbu');
+  s.telpIbu = getV('dapTelpIbu');
+  s.berkasKk = getC('dapChkKk');
+  s.berkasAkte = getC('dapChkAkte');
+  s.berkasIjazahSmp = getC('dapChkIjazahSmp');
+  s.berkasIjazahSd = getC('dapChkIjazahSd');
+  s.berkasKtp = getC('dapChkKtp');
+  s.linkKk = getV('dapLinkKk');
+  s.linkAkte = getV('dapLinkAkte');
+  s.linkIjazahSmp = getV('dapLinkIjazahSmp');
+  s.linkIjazahSd = getV('dapLinkIjazahSd');
+  s.status = getV('dapStatus') || 'aktif';
+  s.tglKeluar = isDapodikMutasi(s.status) ? (getV('dapTglKeluar') || new Date().toISOString().split('T')[0]) : '';
+  s.alasanKeluar = isDapodikMutasi(s.status) ? getV('dapAlasanKeluar') : '';
+
+  saveMasterStudentsFromDapodik(list);
+  closeModal('modalDapodikStudent');
+  renderDapodikView();
+  alert(`Data Dapodik "${s.nama}" tersimpan ke Master Database Siswa & otomatis tersinkron ke SIM Kesiswaan!`);
+}
+
+function exportDapodikCsv() {
+  const list = getMasterStudentsForDapodik();
+  if (list.length === 0) { alert('Belum ada data siswa.'); return; }
+  const headers = ['NIS', 'NISN', 'NIK', 'No_KK', 'Nama_Siswa', 'JK', 'Kelas', 'Prodi', 'Tempat_Lahir', 'Tanggal_Lahir', 'Alamat', 'HP_Siswa', 'Asal_SMP', 'No_Ijazah_SMP', 'Asal_SD', 'No_Ijazah_SD', 'Nama_Ayah', 'NIK_Ayah', 'HP_Ayah', 'Nama_Ibu', 'NIK_Ibu', 'HP_Ibu', 'Status', 'Tanggal_Mutasi', 'Alasan_Mutasi'];
+  const escCsv = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+  const rows = list.map(s => [
+    s.nis, s.nisn, s.nik, s.noKk, s.nama, s.gender, s.kelas, s.prodi,
+    s.tempatLahir, s.tanggalLahir, s.alamat, s.telp, s.smpAsal, s.smpIjazah,
+    s.sdNama, s.sdIjazah, s.namaAyah, s.nikAyah, s.telpAyah, s.namaIbu, s.nikIbu, s.telpIbu,
+    s.status || 'aktif', s.tglKeluar || '', s.alasanKeluar || ''
+  ].map(escCsv).join(','));
+  const csv = '\uFEFF' + headers.join(',') + '\r\n' + rows.join('\r\n');
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `DATA_SISWA_DAPODIK_SMKM_${new Date().toISOString().split('T')[0]}.csv`;
+  a.click();
 }
 
 // =========================================================================

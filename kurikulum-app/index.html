@@ -76,6 +76,9 @@
           <button type="button" onclick="switchKurTab('supervisi')" id="tab-btn-supervisi" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100/80 hover:text-slate-900 transition text-left">
             <i data-lucide="award" class="w-4 h-4 text-violet-600 shrink-0"></i> <span class="truncate">Supervisi &amp; Akreditasi</span>
           </button>
+          <button type="button" onclick="switchKurTab('dapodik')" id="tab-btn-dapodik" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100/80 hover:text-slate-900 transition text-left">
+            <i data-lucide="database" class="w-4 h-4 text-teal-600 shrink-0"></i> <span class="truncate">Data Siswa &amp; Dapodik</span>
+          </button>
         </div>
       </div>
 
@@ -388,6 +391,83 @@
         </div>
       </section>
 
+      <!-- VIEW 7: DATA LENGKAP SISWA & OPERATOR DAPODIK -->
+      <section id="view-dapodik" class="hidden space-y-5">
+        <div class="bg-gradient-to-r from-teal-950 via-slate-900 to-indigo-950 text-white p-6 rounded-3xl shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <span class="bg-teal-500/20 text-teal-200 border border-teal-400/30 text-[10px] font-bold px-2.5 py-0.5 rounded-full uppercase">Terhubung 1 Database Master dengan SIM Kesiswaan</span>
+            <h2 class="text-lg sm:text-xl font-black mt-1">DATA LENGKAP SISWA &amp; OPERATOR DAPODIK</h2>
+            <p class="text-xs text-slate-300 mt-0.5">Kelola NISN, NIK, KK, Akta, Ijazah SD/SMP, Data Orang Tua, dan Status Mutasi Keluar untuk sinkronisasi Dapodik.</p>
+          </div>
+          <div class="flex flex-wrap gap-2 shrink-0">
+            <button type="button" onclick="exportDapodikCsv()" class="px-3.5 py-2 bg-emerald-500 hover:bg-emerald-600 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-xs">
+              <i data-lucide="file-spreadsheet" class="w-4 h-4"></i> Ekspor Data Dapodik (.CSV/Excel)
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
+            <span class="text-[10.5px] font-bold uppercase text-slate-500 block">Siswa Aktif (Dapodik)</span>
+            <div id="dapKpiAktif" class="text-2xl font-black text-slate-900 font-mono-num mt-1">0</div>
+            <div class="text-[10.5px] text-slate-400 mt-0.5">Kelas X, XI, XII aktif</div>
+          </div>
+          <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
+            <span class="text-[10.5px] font-bold uppercase text-emerald-600 block">Berkas &amp; NIK Lengkap</span>
+            <div id="dapKpiLengkap" class="text-2xl font-black text-emerald-700 font-mono-num mt-1">0</div>
+            <div class="text-[10.5px] text-slate-400 mt-0.5">NISN, NIK, KK &amp; Ijazah SMP terisi</div>
+          </div>
+          <button type="button" onclick="document.getElementById('dapFilterKelengkapan').value='KURANG'; renderDapodikView();" class="text-left bg-white p-4 rounded-2xl border border-amber-200 hover:border-amber-400 shadow-xs transition">
+            <span class="text-[10.5px] font-bold uppercase text-amber-600 block">Perlu Dilengkapi</span>
+            <div id="dapKpiKurang" class="text-2xl font-black text-amber-700 font-mono-num mt-1">0</div>
+            <div class="text-[10.5px] text-amber-600 mt-0.5">Klik untuk filter siswa &rarr;</div>
+          </button>
+          <button type="button" onclick="document.getElementById('dapFilterKelas').value='MUTASI'; renderDapodikView();" class="text-left bg-white p-4 rounded-2xl border border-rose-200 hover:border-rose-400 shadow-xs transition">
+            <span class="text-[10.5px] font-bold uppercase text-rose-600 block">Mutasi Keluar / Alumni</span>
+            <div id="dapKpiMutasi" class="text-2xl font-black text-rose-700 font-mono-num mt-1">0</div>
+            <div class="text-[10.5px] text-rose-600 mt-0.5">Pindah / Mundur / DO / Alumni</div>
+          </button>
+        </div>
+
+        <div class="bg-white p-4 rounded-3xl border border-slate-200 shadow-xs flex flex-wrap items-center justify-between gap-2.5 text-xs">
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="dapFilterKelas" onchange="renderDapodikView()" class="px-3 py-1.5 border border-slate-300 rounded-xl font-bold bg-white">
+              <option value="AKTIF">Semua Siswa Aktif (X–XII)</option>
+              <option value="XA">Kelas XA</option><option value="XB">Kelas XB</option>
+              <option value="XIA">Kelas XIA</option><option value="XIB">Kelas XIB</option>
+              <option value="XIIA">Kelas XIIA</option><option value="XIIB">Kelas XIIB</option>
+              <option value="MUTASI">Arsip Mutasi / Keluar</option>
+              <option value="ALUMNI">Arsip Alumni</option>
+            </select>
+            <select id="dapFilterKelengkapan" onchange="renderDapodikView()" class="px-3 py-1.5 border border-slate-300 rounded-xl font-bold bg-white">
+              <option value="ALL">Semua Kelengkapan</option>
+              <option value="LENGKAP">Lengkap Dapodik</option>
+              <option value="KURANG">Belum Lengkap Berkas</option>
+            </select>
+          </div>
+          <input type="text" id="dapSearchInput" oninput="renderDapodikView()" placeholder="Cari Nama / NIS / NISN / NIK..." class="px-3 py-1.5 border border-slate-300 rounded-xl w-full sm:w-64">
+        </div>
+
+        <div class="bg-white rounded-3xl border border-slate-200 shadow-xs overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-50 text-slate-600 border-b border-slate-200 text-[10px] uppercase">
+                  <th class="py-2.5 px-3">NIS / NISN</th>
+                  <th class="py-2.5 px-3">Nama Siswa &amp; Kelas</th>
+                  <th class="py-2.5 px-3">NIK / No. KK</th>
+                  <th class="py-2.5 px-3">Orang Tua &amp; WA</th>
+                  <th class="py-2.5 px-3 text-center">Berkas Dapodik (KK/Akta/Ijazah)</th>
+                  <th class="py-2.5 px-3 text-center">Status</th>
+                  <th class="py-2.5 px-3 text-center">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="dapodikTableBody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
     </main>
   </div>
 
@@ -524,12 +604,111 @@
     </div>
   </div>
 
+  <!-- MODAL LENGKAPI DATA SISWA & DAPODIK -->
+  <div id="modalDapodikStudent" class="fixed inset-0 bg-slate-900/50 backdrop-blur-[2px] z-50 hidden flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-3xl max-w-3xl w-full max-h-[90vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden my-auto">
+      <div class="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between bg-slate-50 shrink-0">
+        <div>
+          <h3 class="text-sm font-black text-slate-900" id="dapModalTitle">Lengkapi Data Dapodik Siswa</h3>
+          <p class="text-[11px] text-slate-500">Perubahan langsung tersimpan ke Master Database Siswa (SIM Kesiswaan &amp; Cloud Supabase).</p>
+        </div>
+        <button type="button" onclick="closeModal('modalDapodikStudent')" class="p-1 text-slate-400 hover:text-slate-700"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <form onsubmit="saveDapodikStudentForm(event)" class="p-5 overflow-y-auto flex-1 space-y-4 text-xs">
+        <input type="hidden" id="dapOrigNis">
+
+        <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5">
+          <div class="font-extrabold text-slate-800 uppercase text-[11px]">1. Identitas Utama &amp; Dapodik</div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+            <div><label class="block font-bold mb-1">NIS *</label><input type="text" id="dapNis" readonly class="w-full px-2.5 py-1.5 border border-slate-200 bg-slate-100 rounded-xl font-mono font-bold"></div>
+            <div><label class="block font-bold mb-1">NISN (10 Digit)</label><input type="text" id="dapNisn" placeholder="00xxxxxxxx" class="w-full px-2.5 py-1.5 border border-slate-300 bg-white rounded-xl font-mono"></div>
+            <div><label class="block font-bold mb-1">NIK Siswa (16 Digit)</label><input type="text" id="dapNik" placeholder="5171xxxxxxxxxxxx" class="w-full px-2.5 py-1.5 border border-slate-300 bg-white rounded-xl font-mono"></div>
+            <div><label class="block font-bold mb-1">Nomor KK</label><input type="text" id="dapNoKk" placeholder="5171xxxxxxxxxxxx" class="w-full px-2.5 py-1.5 border border-slate-300 bg-white rounded-xl font-mono"></div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <div class="sm:col-span-2"><label class="block font-bold mb-1">Nama Lengkap (Sesuai Ijazah/Akta) *</label><input type="text" id="dapNama" required class="w-full px-2.5 py-1.5 border border-slate-300 bg-white rounded-xl font-bold"></div>
+            <div><label class="block font-bold mb-1">Jenis Kelamin</label><select id="dapGender" class="w-full px-2.5 py-1.5 border border-slate-300 bg-white rounded-xl font-bold"><option value="Laki-laki">Laki-laki</option><option value="Perempuan">Perempuan</option></select></div>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+            <div><label class="block font-bold mb-1">Tempat Lahir</label><input type="text" id="dapTempatLahir" class="w-full px-2.5 py-1.5 border border-slate-300 bg-white rounded-xl"></div>
+            <div><label class="block font-bold mb-1">Tanggal Lahir</label><input type="date" id="dapTanggalLahir" class="w-full px-2.5 py-1.5 border border-slate-300 bg-white rounded-xl font-mono"></div>
+            <div><label class="block font-bold mb-1">Kelas</label><select id="dapKelas" class="w-full px-2.5 py-1.5 border border-slate-300 bg-white rounded-xl font-bold"><option value="XA">XA</option><option value="XB">XB</option><option value="XIA">XIA</option><option value="XIB">XIB</option><option value="XIIA">XIIA</option><option value="XIIB">XIIB</option><option value="Alumni">Alumni</option></select></div>
+            <div><label class="block font-bold mb-1">Prodi</label><select id="dapProdi" class="w-full px-2.5 py-1.5 border border-slate-300 bg-white rounded-xl font-bold"><option value="DKV">DKV</option><option value="KUL">KUL</option><option value="HTL">HTL</option></select></div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <div class="sm:col-span-2"><label class="block font-bold mb-1">Alamat Domisili</label><input type="text" id="dapAlamat" class="w-full px-2.5 py-1.5 border border-slate-300 bg-white rounded-xl"></div>
+            <div><label class="block font-bold mb-1">No. HP / WA Siswa</label><input type="text" id="dapTelp" class="w-full px-2.5 py-1.5 border border-slate-300 bg-white rounded-xl font-mono"></div>
+          </div>
+        </div>
+
+        <div class="p-3.5 rounded-2xl bg-indigo-50/40 border border-indigo-200/80 space-y-2.5">
+          <div class="font-extrabold text-indigo-900 uppercase text-[11px]">2. Data Ijazah &amp; Orang Tua</div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div><label class="block font-bold mb-1">Asal Sekolah (SMP / MTs)</label><input type="text" id="dapSmpAsal" class="w-full px-2.5 py-1.5 border border-slate-300 bg-white rounded-xl"></div>
+            <div><label class="block font-bold mb-1">No. Seri Ijazah SMP / MTs</label><input type="text" id="dapSmpIjazah" placeholder="DN-xx/D-SMP/..." class="w-full px-2.5 py-1.5 border border-slate-300 bg-white rounded-xl font-mono"></div>
+            <div><label class="block font-bold mb-1">Asal SD / MI</label><input type="text" id="dapSdNama" class="w-full px-2.5 py-1.5 border border-slate-300 bg-white rounded-xl"></div>
+            <div><label class="block font-bold mb-1">No. Seri Ijazah SD / MI</label><input type="text" id="dapSdIjazah" class="w-full px-2.5 py-1.5 border border-slate-300 bg-white rounded-xl font-mono"></div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <div><label class="block font-bold mb-1">Nama Ayah</label><input type="text" id="dapNamaAyah" class="w-full px-2.5 py-1.5 border border-slate-300 bg-white rounded-xl"></div>
+            <div><label class="block font-bold mb-1">NIK Ayah</label><input type="text" id="dapNikAyah" class="w-full px-2.5 py-1.5 border border-slate-300 bg-white rounded-xl font-mono"></div>
+            <div><label class="block font-bold mb-1">No. WA Ayah</label><input type="text" id="dapTelpAyah" class="w-full px-2.5 py-1.5 border border-slate-300 bg-white rounded-xl font-mono"></div>
+            <div><label class="block font-bold mb-1">Nama Ibu Kandung</label><input type="text" id="dapNamaIbu" class="w-full px-2.5 py-1.5 border border-slate-300 bg-white rounded-xl"></div>
+            <div><label class="block font-bold mb-1">NIK Ibu</label><input type="text" id="dapNikIbu" class="w-full px-2.5 py-1.5 border border-slate-300 bg-white rounded-xl font-mono"></div>
+            <div><label class="block font-bold mb-1">No. WA Ibu</label><input type="text" id="dapTelpIbu" class="w-full px-2.5 py-1.5 border border-slate-300 bg-white rounded-xl font-mono"></div>
+          </div>
+        </div>
+
+        <div class="p-3.5 rounded-2xl bg-teal-50/40 border border-teal-200/80 space-y-2.5">
+          <div class="font-extrabold text-teal-900 uppercase text-[11px]">3. Verifikasi Berkas Fisik &amp; Tautan Scan (Google Drive)</div>
+          <div class="flex flex-wrap gap-3 text-[11px] font-bold text-slate-800">
+            <label class="inline-flex items-center gap-1.5 cursor-pointer"><input type="checkbox" id="dapChkKk" class="rounded text-teal-600"> FC Kartu Keluarga (KK)</label>
+            <label class="inline-flex items-center gap-1.5 cursor-pointer"><input type="checkbox" id="dapChkAkte" class="rounded text-teal-600"> FC Akta Lahir</label>
+            <label class="inline-flex items-center gap-1.5 cursor-pointer"><input type="checkbox" id="dapChkIjazahSmp" class="rounded text-teal-600"> Ijazah SMP/MTs</label>
+            <label class="inline-flex items-center gap-1.5 cursor-pointer"><input type="checkbox" id="dapChkIjazahSd" class="rounded text-teal-600"> Ijazah SD/MI</label>
+            <label class="inline-flex items-center gap-1.5 cursor-pointer"><input type="checkbox" id="dapChkKtp" class="rounded text-teal-600"> FC KTP Ortu</label>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div><label class="block font-bold mb-1">Link Scan KK (Google Drive)</label><input type="text" id="dapLinkKk" placeholder="https://drive.google.com/..." class="w-full px-2.5 py-1.5 border border-slate-300 bg-white rounded-xl"></div>
+            <div><label class="block font-bold mb-1">Link Scan Akta Lahir</label><input type="text" id="dapLinkAkte" placeholder="https://drive.google.com/..." class="w-full px-2.5 py-1.5 border border-slate-300 bg-white rounded-xl"></div>
+            <div><label class="block font-bold mb-1">Link Scan Ijazah SMP/MTs</label><input type="text" id="dapLinkIjazahSmp" placeholder="https://drive.google.com/..." class="w-full px-2.5 py-1.5 border border-slate-300 bg-white rounded-xl"></div>
+            <div><label class="block font-bold mb-1">Link Scan Ijazah SD/MI</label><input type="text" id="dapLinkIjazahSd" placeholder="https://drive.google.com/..." class="w-full px-2.5 py-1.5 border border-slate-300 bg-white rounded-xl"></div>
+          </div>
+        </div>
+
+        <div class="p-3.5 rounded-2xl bg-rose-50/40 border border-rose-200/80 space-y-2.5">
+          <div class="font-extrabold text-rose-900 uppercase text-[11px]">4. Status Keaktifan &amp; Mutasi Keluar (Dapodik)</div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <div>
+              <label class="block font-bold mb-1">Status Keaktifan</label>
+              <select id="dapStatus" class="w-full px-2.5 py-1.5 border border-slate-300 bg-white rounded-xl font-bold">
+                <option value="aktif">Aktif</option>
+                <option value="pindah">Pindah Sekolah</option>
+                <option value="mengundurkan_diri">Mengundurkan Diri</option>
+                <option value="dikeluarkan">Dikeluarkan (DO)</option>
+                <option value="alumni">Alumni Lulus</option>
+              </select>
+            </div>
+            <div><label class="block font-bold mb-1">Tanggal Mutasi / Keluar</label><input type="date" id="dapTglKeluar" class="w-full px-2.5 py-1.5 border border-slate-300 bg-white rounded-xl font-mono"></div>
+            <div><label class="block font-bold mb-1">Alasan / No. Surat Pindah</label><input type="text" id="dapAlasanKeluar" placeholder="Catatan mutasi Dapodik..." class="w-full px-2.5 py-1.5 border border-slate-300 bg-white rounded-xl"></div>
+          </div>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
+          <button type="button" onclick="closeModal('modalDapodikStudent')" class="px-4 py-2 rounded-xl bg-slate-100 font-bold text-slate-600">Batal</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold">Simpan Data Dapodik</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- AREA CETAK A4 -->
   <div id="printKurikulumArea" class="hidden"></div>
 
-  <script src="../skemsa-cloud-sync.js?v=20261227auto"></script>
-  <script src="../skemsa-portal-auth.js?v=20261227h"></script>
-  <script src="./kurikulum-seed-skemsa.js?v=20261227"></script>
-  <script src="./kurikulum-app.js?v=20261227b"></script>
+  <script src="../kesiswaan-app/kesiswaan-data.js"></script>
+  <script src="../skemsa-cloud-sync.js?v=20261228d"></script>
+  <script src="../skemsa-portal-auth.js?v=20261228d"></script>
+  <script src="./kurikulum-seed-skemsa.js?v=20261228d"></script>
+  <script src="./kurikulum-app.js?v=20261228d"></script>
 </body>
 </html>

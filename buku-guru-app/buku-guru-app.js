@@ -132,16 +132,28 @@ function syncAssignmentsFromKurikulum(silent = false) {
     const tugasList = Array.isArray(kur?.tugas) ? kur.tugas : [];
     if (tugasList.length === 0) return;
 
-    const activeUser = typeof getBgActivePortalUser === 'function' ? getBgActivePortalUser() : null;
-    const activeKey = typeof getBgActiveStorageKey === 'function' ? getBgActiveStorageKey() : '';
+    const activeKey = typeof getActiveBgStorageKey === 'function' ? getActiveBgStorageKey() : BG_STORAGE_KEY;
     const isPerTeacherKey = activeKey.startsWith('smkm_buku_guru_user_');
     const targetUsername = isPerTeacherKey ? activeKey.replace('smkm_buku_guru_user_', '').toLowerCase() : '';
-    const targetNama = (activeUser && isPerTeacherKey) ? String(activeUser.nama || '').trim().toLowerCase() : '';
+    let targetNama = '';
+    if (isPerTeacherKey) {
+      try {
+        const portalUsers = JSON.parse(localStorage.getItem('smkm_portal_users_v1') || '[]');
+        const matchedUser = Array.isArray(portalUsers)
+          ? portalUsers.find(u => String(u.username || '').toLowerCase().replace(/[^a-z0-9_]+/g, '_') === targetUsername)
+          : null;
+        if (matchedUser && matchedUser.nama) targetNama = String(matchedUser.nama).trim().toLowerCase();
+      } catch (_) {}
+      if (!targetNama) {
+        const activeUser = typeof getPortalActiveUser === 'function' ? getPortalActiveUser() : null;
+        if (activeUser && !activeUser.isAdmin) targetNama = String(activeUser.nama || '').trim().toLowerCase();
+      }
+    }
 
     // Filter sesuai akun guru yang sedang dibuka (jika Admin Data Utama -> tampilkan semua dari Kurikulum)
     const scopedTugas = isPerTeacherKey
       ? tugasList.filter(t =>
-          (t.username && String(t.username).toLowerCase() === targetUsername) ||
+          (t.username && String(t.username).toLowerCase().replace(/[^a-z0-9_]+/g, '_') === targetUsername) ||
           (targetNama && String(t.guru || '').trim().toLowerCase() === targetNama)
         )
       : tugasList;
@@ -184,12 +196,19 @@ function syncAssignmentsFromKurikulum(silent = false) {
     });
 
     // Pertahankan mapel manual khusus yang BUKAN dummy default & BUKAN duplikat Kurikulum
+    // (Serta lindungi 100% mapel yang sudah punya riwayat absensi / nilai agar tidak pernah hilang)
+    const hasRecordedData = (asgId) =>
+      Object.keys((bgState.absensi && bgState.absensi[asgId]) || {}).length > 0 ||
+      Object.keys((bgState.nilai && bgState.nilai[asgId]) || {}).length > 0;
+
     (bgState.assignments || []).forEach(a => {
-      if (!a || a.id === 'ASG-1' || String(a.id || '').startsWith('KUR-')) return;
+      if (!a) return;
+      const recorded = hasRecordedData(a.id);
+      if (!recorded && (a.id === 'ASG-1' || String(a.id || '').startsWith('KUR-'))) return;
       const sig = normSig(a.guru, a.mapel, a.kelas);
       if (seenSigs.has(sig)) return;
-      // Jika sudah ada kelas gabungan dari Kurikulum (misal XIA+XIB DKV), hindari duplikat XIA / XIB lama dengan guru & mapel sama
-      const isCoveredByGabung = scopedTugas.some(t =>
+      // Jika sudah ada kelas gabungan dari Kurikulum (misal XIA+XIB DKV), hindari duplikat XIA / XIB lama jika belum punya data
+      const isCoveredByGabung = !recorded && scopedTugas.some(t =>
         String(t.kelas || '').includes('+') &&
         String(t.kelas || '').split('+').includes(String(a.kelas || '').replace(/\s+/g, '').toUpperCase()) &&
         String(t.guru || '').trim().toLowerCase() === String(a.guru || '').trim().toLowerCase() &&
@@ -216,6 +235,8 @@ function syncAssignmentsFromKurikulum(silent = false) {
 
 let bgCloudPushTimer = null;
 let bgPendingCloudPush = false;
+let bgPendingCloudKey = null;
+let bgDirtyLocal = false;
 
 function setBgCloudPill(state, text) {
   const pill = document.getElementById('bgCloudStatusPill');
@@ -229,9 +250,41 @@ function setBgCloudPill(state, text) {
   else pill.className = `${base} bg-slate-100 hover:bg-slate-200 text-slate-600 border-slate-200`;
 }
 
+function flashAbsenAutoSaveBadge() {
+  const el = document.getElementById('absenAutoSaveBadge');
+  if (!el) return;
+  const hms = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  el.textContent = `✓ Tersimpan otomatis (${hms})`;
+  el.className = 'inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-bold transition';
+}
+
+function flushBgCloudPush(targetKey) {
+  const key = targetKey || bgPendingCloudKey || getActiveBgStorageKey();
+  if (bgCloudPushTimer) {
+    clearTimeout(bgCloudPushTimer);
+    bgCloudPushTimer = null;
+  }
+  if (!window.SkemsaCloud || !window.SkemsaCloud.isConfigured() || !navigator.onLine) return;
+  const raw = localStorage.getItem(key);
+  if (!raw) return;
+  window.SkemsaCloud.pushSingleKey(key, raw).then(() => {
+    if (bgPendingCloudKey === key) bgPendingCloudKey = null;
+    bgPendingCloudPush = false;
+    const hm = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+    setBgCloudPill('ok', `Auto-Cloud ${hm}`);
+  }).catch(() => {
+    bgPendingCloudPush = true;
+    bgPendingCloudKey = key;
+    setBgCloudPill('warn', 'Gagal Sync (Klik)');
+  });
+}
+
 function scheduleBgCloudPush() {
+  const targetKey = getActiveBgStorageKey();
+  bgPendingCloudKey = targetKey;
+  bgDirtyLocal = true;
   if (!window.SkemsaCloud || !window.SkemsaCloud.isConfigured()) {
-    setBgCloudPill('idle', 'Lokal');
+    setBgCloudPill('idle', 'Lokal (Auto-Save)');
     return;
   }
   if (!navigator.onLine) {
@@ -242,10 +295,12 @@ function scheduleBgCloudPush() {
   setBgCloudPill('syncing', 'Menyimpan...');
   if (bgCloudPushTimer) clearTimeout(bgCloudPushTimer);
   bgCloudPushTimer = setTimeout(async () => {
+    bgCloudPushTimer = null;
     try {
-      const key = getActiveBgStorageKey();
-      const raw = localStorage.getItem(key) || JSON.stringify(bgState);
-      await window.SkemsaCloud.pushSingleKey(key, raw);
+      const raw = localStorage.getItem(targetKey);
+      if (!raw) return;
+      await window.SkemsaCloud.pushSingleKey(targetKey, raw);
+      if (bgPendingCloudKey === targetKey) bgPendingCloudKey = null;
       bgPendingCloudPush = false;
       const hm = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
       setBgCloudPill('ok', `Auto-Cloud ${hm}`);
@@ -253,12 +308,12 @@ function scheduleBgCloudPush() {
       bgPendingCloudPush = true;
       setBgCloudPill('warn', 'Gagal Sync (Klik)');
     }
-  }, 2500);
+  }, 1500);
 }
 
 async function autoPullBgFromCloud() {
   if (!window.SkemsaCloud || !window.SkemsaCloud.isConfigured()) {
-    setBgCloudPill('idle', 'Lokal');
+    setBgCloudPill('idle', 'Lokal (Auto-Save)');
     return;
   }
   if (!navigator.onLine) {
@@ -268,8 +323,13 @@ async function autoPullBgFromCloud() {
   try {
     setBgCloudPill('syncing', 'Tarik Cloud...');
     const key = getActiveBgStorageKey();
+    // Jangan timpa jika guru sudah mulai menginput data lokal sebelum pull selesai
+    if (bgDirtyLocal || bgPendingCloudPush || bgCloudPushTimer) {
+      flushBgCloudPush(key);
+      return;
+    }
     const pulled = await window.SkemsaCloud.pullSingleKey(key);
-    if (pulled) {
+    if (pulled && !bgDirtyLocal && getActiveBgStorageKey() === key) {
       loadBgState();
       renderAll();
     }
@@ -349,6 +409,14 @@ function updateBgCloudUserUI() {
 }
 
 function onAdminSwitchTeacherBucket(key) {
+  // 1. Pastikan data guru yang sedang aktif tersimpan sinkron di localStorage & langsung dikirim ke Cloud sebelum ganti guru
+  const prevKey = getActiveBgStorageKey();
+  saveBgState(true);
+  if (bgCloudPushTimer || bgPendingCloudPush || bgDirtyLocal) {
+    flushBgCloudPush(prevKey);
+  }
+  // 2. Ganti ke bucket guru tujuan
+  bgDirtyLocal = false;
   bgAdminSelectedKey = key === BG_STORAGE_KEY ? null : key;
   loadBgState();
   if (typeof renderAll === 'function') renderAll();
@@ -501,7 +569,8 @@ function syncStudentsFromKesiswaan(silent = false) {
     const grouped = {};
     let total = 0;
     list.forEach(s => {
-      if (s.status === 'alumni' || String(s.kelas || '').toLowerCase() === 'alumni') return;
+      const stLower = String(s.status || 'aktif').toLowerCase();
+      if (['alumni', 'pindah', 'mengundurkan_diri', 'dikeluarkan', 'keluar', 'berhenti'].includes(stLower) || String(s.kelas || '').toLowerCase() === 'alumni') return;
       const kls = String(s.kelas || 'XA').replace(/\s+/g, '').toUpperCase();
       if (!grouped[kls]) grouped[kls] = [];
       grouped[kls].push({ nis: String(s.nis), nama: s.nama, kelas: kls, prodi: normProdi(s.prodi) });
@@ -757,45 +826,61 @@ function renderAbsensiView() {
   }).join('');
 }
 
+function ensureAbsensiDayInitialized(asgId, tgl) {
+  if (!bgState.absensi[asgId]) bgState.absensi[asgId] = {};
+  if (!bgState.absensi[asgId][tgl]) bgState.absensi[asgId][tgl] = { materi: '', records: {}, notes: {} };
+  if (!bgState.absensi[asgId][tgl].records) bgState.absensi[asgId][tgl].records = {};
+  if (!bgState.absensi[asgId][tgl].notes) bgState.absensi[asgId][tgl].notes = {};
+  // Pastikan seluruh siswa kelas aktif yang tampak "Hadir" di layar langsung tercatat eksplisit 'H' bila belum ada status
+  const recs = bgState.absensi[asgId][tgl].records;
+  getStudentsForActiveClass().forEach(st => {
+    if (!recs[st.nis]) recs[st.nis] = 'H';
+  });
+  return bgState.absensi[asgId][tgl];
+}
+
 function setStudentAbsenNote(nis, note) {
   const asg = getActiveAssignment();
+  if (!asg) return;
   const tgl = document.getElementById('absenDateInput')?.value || new Date().toISOString().split('T')[0];
-  if (!bgState.absensi[asg.id]) bgState.absensi[asg.id] = {};
-  if (!bgState.absensi[asg.id][tgl]) bgState.absensi[asg.id][tgl] = { materi: '', records: {}, notes: {} };
-  if (!bgState.absensi[asg.id][tgl].notes) bgState.absensi[asg.id][tgl].notes = {};
-  bgState.absensi[asg.id][tgl].notes[nis] = note;
+  const dayObj = ensureAbsensiDayInitialized(asg.id, tgl);
+  dayObj.notes[nis] = note;
   saveBgState();
+  flashAbsenAutoSaveBadge();
 }
 
 function setStudentAbsen(nis, code) {
   const asg = getActiveAssignment();
+  if (!asg) return;
   const tgl = document.getElementById('absenDateInput')?.value || new Date().toISOString().split('T')[0];
-  if (!bgState.absensi[asg.id]) bgState.absensi[asg.id] = {};
-  if (!bgState.absensi[asg.id][tgl]) bgState.absensi[asg.id][tgl] = { materi: '', records: {} };
-  bgState.absensi[asg.id][tgl].records[nis] = code;
+  const dayObj = ensureAbsensiDayInitialized(asg.id, tgl);
+  dayObj.records[nis] = code;
   saveBgState();
+  flashAbsenAutoSaveBadge();
   renderAbsensiView();
   renderDashboardView();
 }
 
 function markAllHadir() {
   const asg = getActiveAssignment();
+  if (!asg) return;
   const tgl = document.getElementById('absenDateInput')?.value || new Date().toISOString().split('T')[0];
-  if (!bgState.absensi[asg.id]) bgState.absensi[asg.id] = {};
-  if (!bgState.absensi[asg.id][tgl]) bgState.absensi[asg.id][tgl] = { materi: '', records: {} };
-  getStudentsForActiveClass().forEach(st => { bgState.absensi[asg.id][tgl].records[st.nis] = 'H'; });
+  const dayObj = ensureAbsensiDayInitialized(asg.id, tgl);
+  getStudentsForActiveClass().forEach(st => { dayObj.records[st.nis] = 'H'; });
   saveBgState();
+  flashAbsenAutoSaveBadge();
   renderAbsensiView();
   renderDashboardView();
 }
 
 function saveAbsenMateri() {
   const asg = getActiveAssignment();
+  if (!asg) return;
   const tgl = document.getElementById('absenDateInput')?.value || new Date().toISOString().split('T')[0];
-  if (!bgState.absensi[asg.id]) bgState.absensi[asg.id] = {};
-  if (!bgState.absensi[asg.id][tgl]) bgState.absensi[asg.id][tgl] = { materi: '', records: {} };
-  bgState.absensi[asg.id][tgl].materi = document.getElementById('absenMateriInput').value;
+  const dayObj = ensureAbsensiDayInitialized(asg.id, tgl);
+  dayObj.materi = document.getElementById('absenMateriInput').value;
   saveBgState();
+  flashAbsenAutoSaveBadge();
 }
 
 // =========================================================================
@@ -919,7 +1004,7 @@ function printBlankAbsensi() {
     let hCnt = 0, sCnt = 0, iCnt = 0, aCnt = 0;
     const cells = Array.from({ length: colCount }, (_, cIdx) => {
       const dt = recordedDates[cIdx];
-      const rec = dt && datesObj[dt] && datesObj[dt].records ? datesObj[dt].records[st.nis] : '';
+      const rec = dt && datesObj[dt] && datesObj[dt].records ? (datesObj[dt].records[st.nis] || 'H') : '';
       const code = String(rec || '').toUpperCase();
       let color = '#0f172a';
       if (code === 'H') { hCnt++; color = '#047857'; }
@@ -1587,7 +1672,19 @@ window.addEventListener('storage', (e) => {
 });
 
 window.addEventListener('online', () => {
-  if (bgPendingCloudPush) scheduleBgCloudPush();
+  if (bgPendingCloudPush) flushBgCloudPush();
+});
+
+window.addEventListener('beforeunload', () => {
+  saveBgState(true);
+  if (bgCloudPushTimer || bgPendingCloudPush) flushBgCloudPush();
+});
+
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden' && (bgCloudPushTimer || bgPendingCloudPush)) {
+    saveBgState(true);
+    flushBgCloudPush();
+  }
 });
 
 window.addEventListener('DOMContentLoaded', () => {

@@ -614,6 +614,7 @@
           <button onclick="filterDatabaseCategory('XI')" id="filter-btn-XI" class="px-3 py-1.5 bg-white text-slate-700 border border-slate-200 rounded-xl text-xs font-bold transition">Kelas XI</button>
           <button onclick="filterDatabaseCategory('XII')" id="filter-btn-XII" class="px-3 py-1.5 bg-white text-slate-700 border border-slate-200 rounded-xl text-xs font-bold transition">Kelas XII</button>
           <button onclick="filterDatabaseCategory('ALUMNI')" id="filter-btn-ALUMNI" class="px-3 py-1.5 bg-white text-slate-700 border border-slate-200 rounded-xl text-xs font-bold transition">Alumni</button>
+          <button onclick="filterDatabaseCategory('MUTASI')" id="filter-btn-MUTASI" class="px-3 py-1.5 bg-white text-rose-700 border border-rose-200 rounded-xl text-xs font-bold transition">Mutasi / Keluar</button>
         </div>
 
         <!-- Filter Status Poin & Jurusan & Search -->
@@ -1605,11 +1606,28 @@
           </div>
           <div>
             <label class="block font-medium text-slate-700 mb-1">Status Keaktifan</label>
-            <select id="studentFormStatus" class="w-full px-3 py-2 border border-slate-300 rounded-xl font-bold">
+            <select id="studentFormStatus" onchange="toggleStudentMutasiFields()" class="w-full px-3 py-2 border border-slate-300 rounded-xl font-bold">
               <option value="aktif">Aktif</option>
-              <option value="alumni">Alumni</option>
-              <option value="pindah">Pindah / Keluar</option>
+              <option value="pindah">Pindah Sekolah (Mutasi Keluar)</option>
+              <option value="mengundurkan_diri">Mengundurkan Diri</option>
+              <option value="dikeluarkan">Dikeluarkan (DO)</option>
+              <option value="alumni">Alumni Lulus</option>
             </select>
+          </div>
+        </div>
+
+        <div id="studentMutasiBox" class="hidden p-3 rounded-2xl bg-rose-50/70 border border-rose-200 space-y-2">
+          <div class="text-[11px] font-extrabold text-rose-800">Arsip Mutasi Keluar (Dapodik &amp; Buku Induk)</div>
+          <p class="text-[10.5px] text-rose-700">Siswa otomatis hilang dari absensi Buku Guru, hitungan siswa aktif, &amp; login HP Siswa tanpa menghapus riwayat SPP/SP.</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div>
+              <label class="block font-bold text-rose-900 mb-1">Tanggal Keluar / Mutasi</label>
+              <input type="date" id="studentFormTglKeluar" class="w-full px-2.5 py-1.5 border border-rose-300 bg-white rounded-xl font-mono text-xs">
+            </div>
+            <div>
+              <label class="block font-bold text-rose-900 mb-1">Alasan / No. Surat Pindah</label>
+              <input type="text" id="studentFormAlasanKeluar" placeholder="Misal: Pindah ikut ortu / SK DO No..." class="w-full px-2.5 py-1.5 border border-rose-300 bg-white rounded-xl text-xs">
+            </div>
           </div>
         </div>
 
@@ -1626,7 +1644,7 @@
 
         <div class="flex justify-between items-center gap-2 pt-3 border-t border-slate-100">
           <button type="button" id="btnHapusSiswaKesiswaan" onclick="deleteCurrentStudentFromForm()" class="px-3.5 py-2 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 rounded-xl text-xs font-bold transition flex items-center gap-1">
-            <i data-lucide="trash-2" class="w-4 h-4"></i> Hapus Siswa
+            <i data-lucide="trash-2" class="w-4 h-4"></i> Hapus Permanen
           </button>
           <div class="flex items-center gap-2">
             <button type="button" onclick="closeModal('modalEditStudent')" class="px-4 py-2 border border-slate-300 text-slate-600 rounded-xl hover:bg-slate-50 font-medium">Batal</button>

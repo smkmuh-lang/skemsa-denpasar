@@ -463,7 +463,11 @@
         const raw = localStorage.getItem('kesiswaan_master_students_v3') || localStorage.getItem('kesiswaan_master_students');
         let list = raw ? JSON.parse(raw) : [];
         if ((!Array.isArray(list) || list.length === 0) && typeof masterStudents !== 'undefined') list = masterStudents;
-        return (Array.isArray(list) ? list : []).filter(s => s && s.status !== 'alumni' && String(s.kelas || '').toLowerCase() !== 'alumni');
+        return (Array.isArray(list) ? list : []).filter(s => {
+          if (!s) return false;
+          const st = String(s.status || 'aktif').toLowerCase();
+          return !['alumni', 'pindah', 'mengundurkan_diri', 'dikeluarkan', 'keluar', 'berhenti'].includes(st) && String(s.kelas || '').toLowerCase() !== 'alumni';
+        });
       } catch (_) { return []; }
     }
 

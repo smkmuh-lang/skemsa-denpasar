@@ -1687,13 +1687,43 @@ let prodiText = s.prodi;
     // ------------------------------------------
     // 8. RENDER VIEW 2: DATABASE SISWA
     // ------------------------------------------
+    function isStudentMutasiStatus(st) {
+      const v = String(st || '').toLowerCase();
+      return ['pindah', 'mengundurkan_diri', 'dikeluarkan', 'keluar', 'berhenti'].includes(v);
+    }
+
+    function getMutasiLabel(st) {
+      const v = String(st || '').toLowerCase();
+      if (v === 'pindah') return 'Pindah Sekolah';
+      if (v === 'mengundurkan_diri') return 'Mengundurkan Diri';
+      if (v === 'dikeluarkan') return 'Dikeluarkan (DO)';
+      if (v === 'keluar' || v === 'berhenti') return 'Berhenti / Keluar';
+      return 'Aktif';
+    }
+
+    function toggleStudentMutasiFields() {
+      const sel = document.getElementById('studentFormStatus');
+      const box = document.getElementById('studentMutasiBox');
+      if (!sel || !box) return;
+      const show = isStudentMutasiStatus(sel.value);
+      box.classList.toggle('hidden', !show);
+      if (show) {
+        const tgl = document.getElementById('studentFormTglKeluar');
+        if (tgl && !tgl.value) tgl.value = new Date().toISOString().split('T')[0];
+      }
+    }
+
     function filterDatabaseCategory(cat) {
       currentFilteredCategory = cat;
-      ['ALL', 'X', 'XI', 'XII', 'ALUMNI'].forEach(c => {
+      ['ALL', 'X', 'XI', 'XII', 'ALUMNI', 'MUTASI'].forEach(c => {
         const btn = document.getElementById('filter-btn-' + c);
         if (btn) {
-          if (c === cat) btn.className = "px-3 py-1.5 bg-indigo-600 text-white rounded-xl text-xs font-bold transition";
-          else btn.className = "px-3 py-1.5 bg-white text-slate-700 border border-slate-200 rounded-xl text-xs font-bold transition";
+          if (c === cat) btn.className = c === 'MUTASI'
+            ? "px-3 py-1.5 bg-rose-600 text-white rounded-xl text-xs font-bold transition"
+            : "px-3 py-1.5 bg-indigo-600 text-white rounded-xl text-xs font-bold transition";
+          else btn.className = c === 'MUTASI'
+            ? "px-3 py-1.5 bg-white text-rose-700 border border-rose-200 rounded-xl text-xs font-bold transition"
+            : "px-3 py-1.5 bg-white text-slate-700 border border-slate-200 rounded-xl text-xs font-bold transition";
         }
       });
       renderDatabaseStudents();
@@ -1711,11 +1741,14 @@ let prodiText = s.prodi;
 
       masterStudents.forEach(s => {
         const isAlumni = s.status === 'alumni' || s.kelas === 'Alumni';
+        const isMutasi = isStudentMutasiStatus(s.status);
         let matchCat = true;
-        if (currentFilteredCategory === 'X') matchCat = s.kelas.startsWith('X') && !s.kelas.startsWith('XI') && !s.kelas.startsWith('XII') && !isAlumni;
-        else if (currentFilteredCategory === 'XI') matchCat = s.kelas.startsWith('XI') && !isAlumni;
-        else if (currentFilteredCategory === 'XII') matchCat = s.kelas.startsWith('XII') && !isAlumni;
+        if (currentFilteredCategory === 'ALL') matchCat = !isAlumni && !isMutasi;
+        else if (currentFilteredCategory === 'X') matchCat = s.kelas.startsWith('X') && !s.kelas.startsWith('XI') && !s.kelas.startsWith('XII') && !isAlumni && !isMutasi;
+        else if (currentFilteredCategory === 'XI') matchCat = s.kelas.startsWith('XI') && !isAlumni && !isMutasi;
+        else if (currentFilteredCategory === 'XII') matchCat = s.kelas.startsWith('XII') && !isAlumni && !isMutasi;
         else if (currentFilteredCategory === 'ALUMNI') matchCat = isAlumni;
+        else if (currentFilteredCategory === 'MUTASI') matchCat = isMutasi;
 
         const saldo = s.saldoAwal + s.plus + s.minus;
         let matchStatus = true;
@@ -1743,7 +1776,11 @@ if (jurusan !== 'ALL') {
 
         let autoTitle = "AMAN / NAIK SEMESTER";
         let statusBadge = "bg-emerald-100 text-emerald-800 border-emerald-200";
-        if (isAlumni) { statusBadge = "bg-purple-100 text-purple-800 border-purple-200"; autoTitle = "Alumni Lulus"; }
+        if (isMutasi) {
+          statusBadge = "bg-rose-100 text-rose-800 font-bold border-rose-300";
+          autoTitle = `${getMutasiLabel(s.status)}${s.tglKeluar ? ' (' + s.tglKeluar + ')' : ''}`;
+        }
+        else if (isAlumni) { statusBadge = "bg-purple-100 text-purple-800 border-purple-200"; autoTitle = "Alumni Lulus"; }
         else if (saldo > 1000) { statusBadge = "bg-amber-100 text-amber-900 border-amber-300"; autoTitle = "Bintang Kelas / Sekolah"; }
         else if (saldo <= thSp3) { statusBadge = "bg-rose-200 text-rose-950 font-bold border-rose-400"; autoTitle = "Peringatan SP 3"; }
         else if (saldo <= thSp2) { statusBadge = "bg-orange-100 text-orange-900 font-bold border-orange-300"; autoTitle = "Peringatan SP 2"; }
@@ -1996,6 +2033,10 @@ if (jurusan !== 'ALL') {
         document.getElementById('studentFormTelp').value = s.telp || '';
         document.getElementById('studentFormSaldoAwal').value = s.saldoAwal || 1000;
         document.getElementById('studentFormStatus').value = s.status || 'aktif';
+        const elTglK = document.getElementById('studentFormTglKeluar');
+        const elAlsK = document.getElementById('studentFormAlasanKeluar');
+        if (elTglK) elTglK.value = s.tglKeluar || '';
+        if (elAlsK) elAlsK.value = s.alasanKeluar || '';
         document.getElementById('studentFormMinus').value = s.minus || 0;
         document.getElementById('studentFormPlus').value = s.plus || 0;
         document.getElementById('editStudentModalTitle').textContent = `Edit Siswa: ${s.nama}`;
@@ -2010,6 +2051,7 @@ if (jurusan !== 'ALL') {
         document.getElementById('editStudentModalTitle').textContent = 'Tambah Siswa Baru ke Database Kesiswaan';
         document.getElementById('btnHapusSiswaKesiswaan').classList.add('hidden');
       }
+      toggleStudentMutasiFields();
       openModal('modalEditStudent');
     }
 
@@ -2023,6 +2065,8 @@ if (jurusan !== 'ALL') {
       const telp = document.getElementById('studentFormTelp').value.trim();
       const saldoAwal = parseInt(document.getElementById('studentFormSaldoAwal').value) || 1000;
       const status = document.getElementById('studentFormStatus').value;
+      const tglKeluar = isStudentMutasiStatus(status) ? (document.getElementById('studentFormTglKeluar')?.value || new Date().toISOString().split('T')[0]) : '';
+      const alasanKeluar = isStudentMutasiStatus(status) ? (document.getElementById('studentFormAlasanKeluar')?.value || '').trim() : '';
 
       if (origNis) {
         const s = masterStudents.find(x => x.nis.toString() === origNis.toString());
@@ -2034,6 +2078,8 @@ if (jurusan !== 'ALL') {
           s.telp = telp;
           s.saldoAwal = saldoAwal;
           s.status = status;
+          s.tglKeluar = tglKeluar;
+          s.alasanKeluar = alasanKeluar;
           const fMinus = parseInt(document.getElementById('studentFormMinus')?.value) || 0;
           const fPlus = parseInt(document.getElementById('studentFormPlus')?.value) || 0;
           s.minus = fMinus > 0 ? -fMinus : fMinus;
@@ -2063,7 +2109,7 @@ if (jurusan !== 'ALL') {
       const nis = parseInt(origNis);
       const s = masterStudents.find(x => x.nis === nis);
       if (!s) return;
-      if (!confirm(`Hapus siswa "${s.nama}" (NIS: ${s.nis}) secara permanen?`)) return;
+      if (!confirm(`⚠️ HAPUS PERMANEN siswa "${s.nama}" (NIS: ${s.nis})?\n\nSaran: Jika siswa berhenti / pindah / dikeluarkan, JANGAN hapus permanen — cukup ubah Status Keaktifan ke "Pindah Sekolah / Mengundurkan Diri / Dikeluarkan (DO)" agar arsip SPP, SP & Dapodik tetap utuh.\n\nLanjutkan hapus permanen (khusus data salah input/ganda)?`)) return;
       masterStudents = masterStudents.filter(x => x.nis !== nis);
       saveMasterStudentsToLocalStorage();
       closeModal('modalEditStudent');

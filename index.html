@@ -588,7 +588,10 @@
         const kesOld = JSON.parse(localStorage.getItem('kesiswaan_master_students') || '[]');
         const kesList = (Array.isArray(kesV3) && kesV3.length > 0) ? kesV3 : (Array.isArray(kesOld) ? kesOld : []);
         if (kesList.length > 0) {
-          siswaAktif = kesList.filter(s => String(s.status || '').toLowerCase() !== 'alumni').length;
+          siswaAktif = kesList.filter(s => {
+            const st = String(s.status || 'aktif').toLowerCase();
+            return !['alumni', 'pindah', 'mengundurkan_diri', 'dikeluarkan', 'keluar', 'berhenti'].includes(st) && String(s.kelas || '').toLowerCase() !== 'alumni';
+          }).length;
         } else {
           const bg = JSON.parse(localStorage.getItem('smkm_buku_guru_state_v1') || '{}');
           const bgStudents = Object.values(bg.studentsByKelas || {}).reduce((acc, arr) => acc + (Array.isArray(arr) ? arr.length : 0), 0);
