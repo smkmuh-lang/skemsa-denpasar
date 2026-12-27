@@ -455,7 +455,7 @@
   </div>
 
   <script src="./skemsa-cloud-sync.js?v=20261227auto2"></script>
-  <script src="./skemsa-portal-auth.js?v=20261227h"></script>
+  <script src="./skemsa-portal-auth.js?v=20261228a"></script>
   <script>
     const PORTAL_MODULES = [
       {
@@ -619,6 +619,8 @@
           : JSON.parse(localStorage.getItem('smkm_portal_users_v1') || '[]');
         (Array.isArray(users) ? users : []).forEach(u => {
           if (!u || systemUsernames.has(String(u.username || '').toLowerCase())) return;
+          const isGuru = window.SkemsaAuth && window.SkemsaAuth.isTeacherAccount ? window.SkemsaAuth.isTeacherAccount(u) : (u.staffCategory !== 'staf');
+          if (!isGuru) return;
           const g = String(u.nama || '').trim();
           if (g) guruSet.add(g.toLowerCase());
         });
@@ -1288,26 +1290,33 @@
           </div>
           <input type="hidden" name="id" value="${editU ? editU.id : ''}">
 
-          <div class="grid grid-cols-1 sm:grid-cols-5 gap-2.5">
+          <div class="grid grid-cols-1 sm:grid-cols-6 gap-2.5">
             <div>
               <label class="block text-[10px] font-bold text-slate-600 mb-1">Username *</label>
               <input name="username" required value="${editU ? editU.username : ''}" ${editU && editU.username === 'admin' ? 'readonly' : ''} placeholder="misal: pak_ronny" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 bg-white text-xs font-mono-num">
             </div>
             <div>
               <label class="block text-[10px] font-bold text-slate-600 mb-1">Password / PIN *</label>
-              <input name="password" required value="${editU ? editU.password : ''}" placeholder="misal: guru2026" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 bg-white text-xs font-mono-num">
+              <input name="password" required value="${editU ? editU.password : ''}" placeholder="misal: skemsa2026" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 bg-white text-xs font-mono-num">
             </div>
             <div>
               <label class="block text-[10px] font-bold text-slate-600 mb-1">Nama Lengkap *</label>
               <input name="nama" required value="${editU ? editU.nama : ''}" placeholder="Nama Guru / Staf" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 bg-white text-xs">
             </div>
             <div>
-              <label class="block text-[10px] font-bold text-indigo-700 mb-1">NBM (Otomatis ke Kurikulum)</label>
-              <input name="nbm" value="${editU ? (editU.nbm || '') : ''}" placeholder="misal: 1234567" class="w-full px-2.5 py-2 rounded-xl border border-indigo-200 bg-indigo-50/40 text-xs font-mono-num font-semibold">
+              <label class="block text-[10px] font-bold text-indigo-700 mb-1">NBM (Opsional)</label>
+              <input name="nbm" value="${editU ? (editU.nbm || '') : ''}" placeholder="misal: 1.234.567" class="w-full px-2.5 py-2 rounded-xl border border-indigo-200 bg-indigo-50/40 text-xs font-mono-num font-semibold">
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold text-emerald-700 mb-1">Kategori Pegawai *</label>
+              <select name="staffCategory" class="w-full px-2 py-2 rounded-xl border border-emerald-300 bg-emerald-50/40 text-xs font-bold text-slate-800">
+                <option value="guru" ${(!editU || (window.SkemsaAuth.inferStaffCategory ? window.SkemsaAuth.inferStaffCategory(editU) : editU.staffCategory) === 'guru') ? 'selected' : ''}>Guru Pengajar (Masuk Kurikulum)</option>
+                <option value="staf" ${(editU && (window.SkemsaAuth.inferStaffCategory ? window.SkemsaAuth.inferStaffCategory(editU) : editU.staffCategory) === 'staf') ? 'selected' : ''}>Staf Non-Guru (TU/Bendahara/Kebersihan/Security)</option>
+              </select>
             </div>
             <div>
               <label class="block text-[10px] font-bold text-slate-600 mb-1">Jabatan / Peran</label>
-              <input name="jabatan" value="${editU ? editU.jabatan : 'Guru Mapel'}" placeholder="misal: Guru & Kaprodi DKV" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 bg-white text-xs">
+              <input name="jabatan" value="${editU ? editU.jabatan : 'Guru Mapel'}" placeholder="misal: Staf TU / Security" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 bg-white text-xs">
             </div>
           </div>
 
@@ -1358,7 +1367,7 @@
             ${users.map(u => `
               <div class="p-3 bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <div>
-                  <div class="font-bold text-slate-900">${u.nama} <span class="font-mono-num text-indigo-600">(@${u.username})</span> ${u.isAdmin ? '<span class="px-1.5 py-0.5 rounded bg-rose-100 text-rose-700 text-[9px] font-extrabold">ADMIN</span>' : ''}</div>
+                  <div class="font-bold text-slate-900">${u.nama} <span class="font-mono-num text-indigo-600">(@${u.username})</span> ${u.isAdmin ? '<span class="px-1.5 py-0.5 rounded bg-rose-100 text-rose-700 text-[9px] font-extrabold">ADMIN</span>' : ''} ${((window.SkemsaAuth.inferStaffCategory ? window.SkemsaAuth.inferStaffCategory(u) : u.staffCategory) === 'staf') ? '<span class="px-1.5 py-0.5 rounded bg-slate-200 text-slate-700 text-[9px] font-extrabold">STAF NON-GURU</span>' : '<span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700 text-[9px] font-extrabold">GURU</span>'}</div>
                   <div class="text-[11px] text-slate-500">${u.jabatan} ${u.nbm ? `• NBM: <strong class="font-mono-num text-slate-700">${u.nbm}</strong>` : ''} • Password: <code class="bg-slate-100 px-1 rounded">${u.password}</code> • Akses: <strong>${u.isAdmin ? 'Semua Menu' : (u.allowedApps || []).length + ' Aplikasi'}</strong></div>
                 </div>
                 <div class="flex gap-1.5 shrink-0">
@@ -1382,6 +1391,7 @@
         password: String(fd.get('password') || '').trim(),
         nama: String(fd.get('nama') || '').trim(),
         nbm: String(fd.get('nbm') || '').trim(),
+        staffCategory: fd.get('staffCategory') === 'staf' ? 'staf' : 'guru',
         jabatan: String(fd.get('jabatan') || 'Guru Mapel').trim(),
         isAdmin: fd.get('isAdmin') === 'on',
         allowedApps

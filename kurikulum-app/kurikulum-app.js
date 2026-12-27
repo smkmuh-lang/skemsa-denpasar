@@ -555,8 +555,20 @@ function toggleSabtuAktif(checked) {
 // =========================================================================
 function getPortalUsersList() {
   try {
-    const arr = JSON.parse(localStorage.getItem('smkm_portal_users_v1') || '[]');
-    return Array.isArray(arr) ? arr : [];
+    const arr = (window.SkemsaAuth && typeof window.SkemsaAuth.getUsers === 'function')
+      ? window.SkemsaAuth.getUsers()
+      : JSON.parse(localStorage.getItem('smkm_portal_users_v1') || '[]');
+    if (!Array.isArray(arr)) return [];
+    const nonGuruNames = new Set(['admin', 'bendahara', 'bendahara_ops', 'koperasi', 'tu', 'guru', 'kaprodi_dkv', 'kaprodi_kul', 'kaprodi_htl', 'security', 'satpam', 'kebersihan', 'ob']);
+    return arr.filter(u => {
+      if (!u) return false;
+      const un = String(u.username || '').toLowerCase();
+      if (nonGuruNames.has(un)) return false;
+      if (window.SkemsaAuth && typeof window.SkemsaAuth.isTeacherAccount === 'function') {
+        return window.SkemsaAuth.isTeacherAccount(u);
+      }
+      return u.staffCategory !== 'staf';
+    });
   } catch (_) { return []; }
 }
 

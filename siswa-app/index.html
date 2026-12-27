@@ -553,8 +553,11 @@
       // Dari akun portal
       try {
         const users = JSON.parse(localStorage.getItem('smkm_portal_users_v1') || '[]');
+        const nonGuruUn = new Set(['admin', 'bendahara', 'bendahara_ops', 'koperasi', 'tu', 'guru', 'kaprodi_dkv', 'kaprodi_kul', 'kaprodi_htl', 'security', 'satpam', 'kebersihan', 'ob']);
         (Array.isArray(users) ? users : []).forEach(u => {
-          if (!u || u.username === 'admin') return;
+          if (!u || nonGuruUn.has(String(u.username || '').toLowerCase())) return;
+          const isGuru = window.SkemsaAuth && window.SkemsaAuth.isTeacherAccount ? window.SkemsaAuth.isTeacherAccount(u) : (u.staffCategory !== 'staf');
+          if (!isGuru) return;
           const k = String(u.nama || '').trim().toLowerCase();
           if (k) teachersMap[k] = { nama: u.nama, jabatan: u.jabatan || 'Guru', busyKelas: '', busyMapel: '' };
         });
