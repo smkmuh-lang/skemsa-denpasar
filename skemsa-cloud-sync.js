@@ -16,8 +16,17 @@ const EXCLUDED_KEYS = new Set([
   "penilaian_ai_gemini_key",
   "smkm_bendahara_session",
   "smkm_portal_active_session_v1",
-  "smkm_last_global_backup"
+  "smkm_student_mobile_session_v1",
+  "smkm_last_global_backup",
+  "smkm_active_tab"
 ]);
+
+let _isPullingFromCloud = false;
+
+function isEffectivelyEmptyJson(val) {
+  const s = String(val || "").trim();
+  return !s || s === "[]" || s === "{}" || s === "null";
+}
 
 const SYNC_MODULES = [
   { id: "all", label: "Semua Modul SKeMSA (Gabungan)", prefixes: ["smkm_", "smk_muh_", "kesiswaan_", "smk_muhammadiyah_", "sarpras_", "simtu_", "rapat_", "erapor_"] },
@@ -236,22 +245,38 @@ window.SkemsaCloud = {
 
     const hashes = loadSavedHashes();
     let applied = 0;
-    rows.forEach((r) => {
-      if (keyMatchesModule(r.storage_key, moduleId) && typeof r.storage_value === "string") {
-        localStorage.setItem(r.storage_key, r.storage_value);
-        hashes[r.storage_key] = quickHash(r.storage_value);
-        applied++;
-      }
-    });
-    saveHashes(hashes);
+    let skippedEmpty = 0;
+    _isPullingFromCloud = true;
+    try {
+      rows.forEach((r) => {
+        if (keyMatchesModule(r.storage_key, moduleId) && typeof r.storage_value === "string") {
+          const existingLocal = localStorage.getItem(r.storage_key);
+          // PENGAMAN ANTI-TIMPA DATA KOSONG: jangan timpa data lokal yang sudah berisi dengan data kosong dari cloud
+          if (isEffectivelyEmptyJson(r.storage_value) && !isEffectivelyEmptyJson(existingLocal)) {
+            skippedEmpty++;
+            return;
+          }
+          localStorage.setItem(r.storage_key, r.storage_value);
+          hashes[r.storage_key] = quickHash(r.storage_value);
+          applied++;
+        }
+      });
+      saveHashes(hashes);
+    } finally {
+      _isPullingFromCloud = false;
+    }
 
     const nowLabel = new Date().toLocaleString("id-ID");
-    localStorage.setItem(SKEMSA_CLOUD_CFG_KEY, JSON.stringify({ ...cfg, lastSync: `Tarik (${mod.label}): ${nowLabel}` }));
+    _isPullingFromCloud = true;
+    try { localStorage.setItem(SKEMSA_CLOUD_CFG_KEY, JSON.stringify({ ...cfg, lastSync: `Tarik (${mod.label}): ${nowLabel}` })); } finally { _isPullingFromCloud = false; }
     return {
       count: applied,
+      skippedEmpty,
       moduleLabel: mod.label,
       lastSync: nowLabel,
-      message: applied === 0 ? `Belum ada data Cloud untuk "${mod.label}".` : ""
+      message: applied === 0
+        ? (skippedEmpty > 0 ? `Data lokal dilindungi (${skippedEmpty} kunci kosong di Cloud tidak menimpa data lokal).` : `Belum ada data Cloud untuk "${mod.label}".`)
+        : (skippedEmpty > 0 ? `${applied} kunci ditarik (${skippedEmpty} data lokal dilindungi dari timpa kosong).` : "")
     };
   },
 
@@ -282,10 +307,19 @@ window.SkemsaCloud = {
     if (!Array.isArray(rows) || rows.length === 0) return null;
     const val = rows[0].storage_value;
     if (typeof val === "string") {
-      localStorage.setItem(storageKey, val);
-      const hashes = loadSavedHashes();
-      hashes[storageKey] = quickHash(val);
-      saveHashes(hashes);
+      const existingLocal = localStorage.getItem(storageKey);
+      if (isEffectivelyEmptyJson(val) && !isEffectivelyEmptyJson(existingLocal)) {
+        return existingLocal;
+      }
+      _isPullingFromCloud = true;
+      try {
+        localStorage.setItem(storageKey, val);
+        const hashes = loadSavedHashes();
+        hashes[storageKey] = quickHash(val);
+        saveHashes(hashes);
+      } finally {
+        _isPullingFromCloud = false;
+      }
       return val;
     }
     return null;
@@ -299,14 +333,21 @@ window.SkemsaCloud = {
     if (!Array.isArray(rows) || rows.length === 0) return 0;
     const hashes = loadSavedHashes();
     let applied = 0;
-    rows.forEach((r) => {
-      if (r.storage_key && typeof r.storage_value === "string" && !EXCLUDED_KEYS.has(r.storage_key)) {
-        localStorage.setItem(r.storage_key, r.storage_value);
-        hashes[r.storage_key] = quickHash(r.storage_value);
-        applied++;
-      }
-    });
-    saveHashes(hashes);
+    _isPullingFromCloud = true;
+    try {
+      rows.forEach((r) => {
+        if (r.storage_key && typeof r.storage_value === "string" && !EXCLUDED_KEYS.has(r.storage_key)) {
+          const existingLocal = localStorage.getItem(r.storage_key);
+          if (isEffectivelyEmptyJson(r.storage_value) && !isEffectivelyEmptyJson(existingLocal)) return;
+          localStorage.setItem(r.storage_key, r.storage_value);
+          hashes[r.storage_key] = quickHash(r.storage_value);
+          applied++;
+        }
+      });
+      saveHashes(hashes);
+    } finally {
+      _isPullingFromCloud = false;
+    }
     return applied;
   },
 
@@ -314,3 +355,127 @@ window.SkemsaCloud = {
   async pushAllToCloud() { return this.pushToCloud({ moduleId: "all", onlyChanged: false }); },
   async pullAllFromCloud() { return this.pullFromCloud({ moduleId: "all" }); }
 };
+
+// ============================================================================
+// UNIVERSAL AUTO-PUSH SUPABASE (DEBOUNCE 2 DETIK + FLOATING STATUS PILL)
+// Otomatis mengirim perubahan data dari HP/PC ke Supabase tanpa perlu klik manual!
+// ============================================================================
+(function initSkemsaUniversalAutoPush() {
+  if (typeof window === "undefined" || window.__skemsaAutoPushInstalled) return;
+  window.__skemsaAutoPushInstalled = true;
+
+  const pendingKeys = new Set();
+  let debounceTimer = null;
+  let toastHideTimer = null;
+  let warnedUnconfigured = false;
+
+  function showAutoSyncToast(text, tone = "ok") {
+    if (typeof document === "undefined" || !document.body) return;
+    let el = document.getElementById("skemsaAutoSyncToast");
+    if (!el) {
+      el = document.createElement("div");
+      el.id = "skemsaAutoSyncToast";
+      el.className = "no-print";
+      el.style.cssText = "position:fixed;right:14px;bottom:14px;z-index:9999;padding:8px 13px;border-radius:999px;font-family:system-ui,-apple-system,sans-serif;font-size:11.5px;font-weight:700;box-shadow:0 8px 24px rgba(15,23,42,.22);transition:opacity .25s ease;pointer-events:none;";
+      document.body.appendChild(el);
+    }
+    if (tone === "ok") {
+      el.style.background = "#065f46";
+      el.style.color = "#ecfdf5";
+    } else if (tone === "warn") {
+      el.style.background = "#92400e";
+      el.style.color = "#fef3c7";
+    } else if (tone === "syncing") {
+      el.style.background = "#1e293b";
+      el.style.color = "#e2e8f0";
+    } else {
+      el.style.background = "#9f1239";
+      el.style.color = "#ffe4e6";
+    }
+    el.textContent = text;
+    el.style.opacity = "1";
+    clearTimeout(toastHideTimer);
+    toastHideTimer = setTimeout(() => {
+      if (el) el.style.opacity = "0";
+    }, tone === "warn" ? 4500 : 2600);
+  }
+
+  async function flushPendingAutoPush() {
+    if (pendingKeys.size === 0) return;
+    if (!window.SkemsaCloud || !window.SkemsaCloud.isConfigured()) return;
+    if (typeof navigator !== "undefined" && !navigator.onLine) {
+      showAutoSyncToast("Offline — data tersimpan lokal, akan otomatis terkirim saat online", "warn");
+      return;
+    }
+
+    const keysToPush = Array.from(pendingKeys);
+    pendingKeys.clear();
+
+    const cfg = window.SkemsaCloud.getConfig();
+    const hashes = loadSavedHashes();
+    const rows = [];
+    keysToPush.forEach((k) => {
+      const val = localStorage.getItem(k);
+      if (val === null) return;
+      const h = quickHash(val);
+      if (hashes[k] === h) return;
+      rows.push({
+        storage_key: k,
+        storage_value: val,
+        updated_by: cfg.operatorName,
+        updated_at: new Date().toISOString()
+      });
+    });
+
+    if (rows.length === 0) return;
+    showAutoSyncToast("Menyimpan otomatis ke Cloud...", "syncing");
+    try {
+      await window.SkemsaCloud._fetch("/rest/v1/skemsa_cloud_store", {
+        method: "POST",
+        body: JSON.stringify(rows)
+      });
+      const freshHashes = loadSavedHashes();
+      rows.forEach((r) => { freshHashes[r.storage_key] = quickHash(r.storage_value); });
+      _isPullingFromCloud = true;
+      try {
+        saveHashes(freshHashes);
+        const nowLabel = new Date().toLocaleString("id-ID");
+        localStorage.setItem(SKEMSA_CLOUD_CFG_KEY, JSON.stringify({ ...cfg, lastSync: `Auto-Sync: ${nowLabel}` }));
+      } finally {
+        _isPullingFromCloud = false;
+      }
+      showAutoSyncToast(`☁️ Tersimpan otomatis ke Cloud (${rows.length} data)`, "ok");
+    } catch (err) {
+      keysToPush.forEach((k) => pendingKeys.add(k));
+      showAutoSyncToast("⚠️ Gagal Auto-Sync Cloud (tersimpan aman di perangkat)", "warn");
+    }
+  }
+
+  const origSetItem = Storage.prototype.setItem;
+  Storage.prototype.setItem = function (key, value) {
+    origSetItem.apply(this, arguments);
+    if (this !== window.localStorage) return;
+    if (_isPullingFromCloud) return;
+    if (!keyMatchesModule(key, "all")) return;
+
+    const strVal = String(value ?? "");
+    const prevHashes = loadSavedHashes();
+    if (prevHashes[key] === quickHash(strVal)) return;
+
+    if (!window.SkemsaCloud || !window.SkemsaCloud.isConfigured()) {
+      if (!warnedUnconfigured) {
+        warnedUnconfigured = true;
+        showAutoSyncToast("⚠️ Cloud Supabase belum diatur di perangkat ini (atur di Portal)", "warn");
+      }
+      return;
+    }
+
+    pendingKeys.add(key);
+    clearTimeout(debounceTimer);
+    debounceTimer = setTimeout(flushPendingAutoPush, 2000);
+  };
+
+  window.addEventListener("online", () => {
+    if (pendingKeys.size > 0) flushPendingAutoPush();
+  });
+})();
