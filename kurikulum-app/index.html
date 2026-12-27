@@ -450,9 +450,16 @@
           <div>
             <label class="block font-bold mb-1">Kelas *</label>
             <select id="tgsKelas" class="w-full px-2 py-2 border border-slate-300 rounded-xl font-bold bg-white">
-              <option value="XA">XA</option><option value="XB">XB</option>
-              <option value="XIA">XIA</option><option value="XIB">XIB</option>
-              <option value="XIIA">XIIA</option><option value="XIIB">XIIB</option>
+              <optgroup label="Kelas Reguler (Per Rombel)">
+                <option value="XA">XA</option><option value="XB">XB</option>
+                <option value="XIA">XIA</option><option value="XIB">XIB</option>
+                <option value="XIIA">XIIA</option><option value="XIIB">XIIB</option>
+              </optgroup>
+              <optgroup label="Kelas Gabungan Prodi (A + B = 1x JP)">
+                <option value="XA+XB">XA+XB (Gabung)</option>
+                <option value="XIA+XIB">XIA+XIB (Gabung)</option>
+                <option value="XIIA+XIIB">XIIA+XIIB (Gabung)</option>
+              </optgroup>
             </select>
           </div>
           <div>
