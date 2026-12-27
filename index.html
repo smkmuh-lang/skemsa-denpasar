@@ -603,20 +603,31 @@
       const elSiswa = document.getElementById('liveSiswaAktifCount');
       if (elSiswa) elSiswa.textContent = `${siswaAktif} Siswa`;
 
-      // 2. Jumlah Guru Aktif (unik dari Buku Guru SKeMSA + Guru Ajar jika ada)
+      // 2. Jumlah Guru Aktif (Prioritas: Kaur Kurikulum + Akun Guru Portal + Buku Guru)
       const guruSet = new Set();
       try {
-        const bg = JSON.parse(localStorage.getItem('smkm_buku_guru_state_v1') || '{}');
-        (bg.assignments || []).forEach(a => {
-          const g = String(a.guru || '').trim();
+        const kur = JSON.parse(localStorage.getItem('smkm_kurikulum_state_v1') || '{}');
+        (kur.tugas || []).forEach(t => {
+          const g = String(t.guru || '').trim();
+          if (g) guruSet.add(g.toLowerCase());
+        });
+      } catch (e) {}
+      try {
+        const systemUsernames = new Set(['admin', 'bendahara', 'bendahara_ops', 'koperasi', 'tu', 'bk', 'guru', 'kaprodi_dkv', 'kaprodi_kul', 'kaprodi_htl']);
+        const users = (window.SkemsaAuth && typeof window.SkemsaAuth.getUsers === 'function')
+          ? window.SkemsaAuth.getUsers()
+          : JSON.parse(localStorage.getItem('smkm_portal_users_v1') || '[]');
+        (Array.isArray(users) ? users : []).forEach(u => {
+          if (!u || systemUsernames.has(String(u.username || '').toLowerCase())) return;
+          const g = String(u.nama || '').trim();
           if (g) guruSet.add(g.toLowerCase());
         });
       } catch (e) {}
       if (guruSet.size === 0) {
         try {
-          const ga = JSON.parse(localStorage.getItem('smk_muhammadiyah_guru_ajar_v1') || '{}');
-          (ga.teachers || []).forEach(t => {
-            const g = String(t.nama || '').trim();
+          const bg = JSON.parse(localStorage.getItem('smkm_buku_guru_state_v1') || '{}');
+          (bg.assignments || []).forEach(a => {
+            const g = String(a.guru || '').trim();
             if (g) guruSet.add(g.toLowerCase());
           });
         } catch (e) {}
@@ -624,14 +635,25 @@
       const elGuru = document.getElementById('liveGuruAktifCount');
       if (elGuru) elGuru.textContent = `${guruSet.size} Guru`;
 
-      // 3. Jumlah Mata Pelajaran (gabungan unik dari Buku Guru SKeMSA + Media Ajar Interaktif)
+      // 3. Jumlah Mata Pelajaran (Prioritas: Kaur Kurikulum + Buku Guru + Media Ajar)
       const mapelSet = new Set();
       try {
-        const bg = JSON.parse(localStorage.getItem('smkm_buku_guru_state_v1') || '{}');
-        (bg.assignments || []).forEach(a => {
-          const m = String(a.mapel || '').trim();
+        const kur = JSON.parse(localStorage.getItem('smkm_kurikulum_state_v1') || '{}');
+        (kur.tugas || []).forEach(t => {
+          const m = String(t.mapel || '').trim();
           if (m) mapelSet.add(m.toLowerCase());
         });
+      } catch (e) {}
+      try {
+        for (let i = 0; i < localStorage.length; i++) {
+          const k = localStorage.key(i);
+          if (!k || (!k.startsWith('smkm_buku_guru_user_') && k !== 'smkm_buku_guru_state_v1')) continue;
+          const bg = JSON.parse(localStorage.getItem(k) || '{}');
+          (bg.assignments || []).forEach(a => {
+            const m = String(a.mapel || '').trim();
+            if (m) mapelSet.add(m.toLowerCase());
+          });
+        }
       } catch (e) {}
       try {
         const maMapel = JSON.parse(localStorage.getItem('smkm_media_ajar_mapel_v1') || '[]');
