@@ -900,20 +900,78 @@ function updateWeights() {
 function printBlankAbsensi() {
   const asg = getActiveAssignment();
   const students = getStudentsForActiveClass();
-  const cols = Array.from({ length: 16 }, (_, i) => `<th style="border:1px solid #334155;padding:3px;text-align:center;width:24px;">${i + 1}</th>`).join('');
-  const emptyCols = Array.from({ length: 16 }, () => `<td style="border:1px solid #94a3b8;padding:4px;"></td>`).join('');
+  const datesObj = (bgState.absensi && bgState.absensi[asg.id]) ? bgState.absensi[asg.id] : {};
+  const recordedDates = Object.keys(datesObj).sort();
+  const colCount = Math.max(16, recordedDates.length);
+
+  const fmtShortDate = (iso) => {
+    const parts = String(iso || '').split('-');
+    return parts.length === 3 ? `${parts[2]}/${parts[1]}` : iso;
+  };
+
+  const cols = Array.from({ length: colCount }, (_, i) => {
+    const dt = recordedDates[i];
+    const sub = dt ? `<div style="font-size:7.5px;font-weight:600;color:#475569;margin-top:1px;">${fmtShortDate(dt)}</div>` : '';
+    return `<th style="border:1px solid #334155;padding:3px 2px;text-align:center;min-width:24px;">${i + 1}${sub}</th>`;
+  }).join('');
+
+  const rowsHtml = students.map((st, i) => {
+    let hCnt = 0, sCnt = 0, iCnt = 0, aCnt = 0;
+    const cells = Array.from({ length: colCount }, (_, cIdx) => {
+      const dt = recordedDates[cIdx];
+      const rec = dt && datesObj[dt] && datesObj[dt].records ? datesObj[dt].records[st.nis] : '';
+      const code = String(rec || '').toUpperCase();
+      let color = '#0f172a';
+      if (code === 'H') { hCnt++; color = '#047857'; }
+      else if (code === 'S') { sCnt++; color = '#0369a1'; }
+      else if (code === 'I') { iCnt++; color = '#b45309'; }
+      else if (code === 'A') { aCnt++; color = '#be123c'; }
+      return `<td style="border:1px solid #94a3b8;padding:3px 2px;text-align:center;font-weight:${code ? '700' : '400'};color:${color};">${code}</td>`;
+    }).join('');
+    return `
+      <tr>
+        <td style="border:1px solid #94a3b8;padding:4px;text-align:center;">${i + 1}</td>
+        <td style="border:1px solid #94a3b8;padding:4px;text-align:center;font-family:monospace;">${st.nis}</td>
+        <td style="border:1px solid #94a3b8;padding:4px;font-weight:600;">${st.nama}</td>
+        ${cells}
+        <td style="border:1px solid #94a3b8;padding:3px;text-align:center;font-weight:700;color:#047857;">${hCnt}</td>
+        <td style="border:1px solid #94a3b8;padding:3px;text-align:center;font-weight:700;color:#0369a1;">${sCnt}</td>
+        <td style="border:1px solid #94a3b8;padding:3px;text-align:center;font-weight:700;color:#b45309;">${iCnt}</td>
+        <td style="border:1px solid #94a3b8;padding:3px;text-align:center;font-weight:700;color:#be123c;">${aCnt}</td>
+      </tr>
+    `;
+  }).join('');
+
+  const titleText = recordedDates.length > 0
+    ? 'REKAP &amp; LEMBAR ABSENSI GURU MAPEL — SMK MUHAMMADIYAH DENPASAR'
+    : 'LEMBAR ABSENSI MANUAL GURU MAPEL — SMK MUHAMMADIYAH DENPASAR';
+
   const area = document.getElementById('printSheetArea');
   area.innerHTML = `
     <div style="font-family:sans-serif;font-size:11px;">
       <div style="text-align:center;border-bottom:2px solid #0f172a;padding-bottom:6px;margin-bottom:10px;">
-        <div style="font-weight:900;font-size:14px;">LEMBAR ABSENSI MANUAL GURU MAPEL — SMK MUHAMMADIYAH DENPASAR</div>
+        <div style="font-weight:900;font-size:14px;">${titleText}</div>
         <div>Mapel: <strong>${asg.mapel}</strong> | Kelas: <strong>${asg.kelas}</strong> | Guru: <strong>${asg.guru}</strong> | Jadwal: ${asg.jadwal || '-'} | TA ${getGlobalTA()}</div>
       </div>
       <table style="width:100%;border-collapse:collapse;font-size:10px;">
-        <thead><tr style="background:#f1f5f9;"><th style="border:1px solid #334155;padding:4px;width:24px;">No</th><th style="border:1px solid #334155;padding:4px;width:55px;">NIS</th><th style="border:1px solid #334155;padding:4px;text-align:left;">Nama Siswa</th>${cols}<th style="border:1px solid #334155;padding:4px;width:45px;">Ket</th></tr></thead>
-        <tbody>${students.map((st, i) => `<tr><td style="border:1px solid #94a3b8;padding:4px;text-align:center;">${i + 1}</td><td style="border:1px solid #94a3b8;padding:4px;text-align:center;">${st.nis}</td><td style="border:1px solid #94a3b8;padding:4px;font-weight:600;">${st.nama}</td>${emptyCols}<td style="border:1px solid #94a3b8;"></td></tr>`).join('')}</tbody>
+        <thead>
+          <tr style="background:#f1f5f9;">
+            <th style="border:1px solid #334155;padding:4px;width:24px;">No</th>
+            <th style="border:1px solid #334155;padding:4px;width:52px;">NIS</th>
+            <th style="border:1px solid #334155;padding:4px;text-align:left;">Nama Siswa</th>
+            ${cols}
+            <th style="border:1px solid #334155;padding:3px;width:22px;color:#047857;">H</th>
+            <th style="border:1px solid #334155;padding:3px;width:22px;color:#0369a1;">S</th>
+            <th style="border:1px solid #334155;padding:3px;width:22px;color:#b45309;">I</th>
+            <th style="border:1px solid #334155;padding:3px;width:22px;color:#be123c;">A</th>
+          </tr>
+        </thead>
+        <tbody>${rowsHtml}</tbody>
       </table>
-      <div style="margin-top:10px;font-size:10px;color:#475569;">Keterangan pengisian: <b>H</b> = Hadir, <b>S</b> = Sakit, <b>I</b> = Izin, <b>A</b> = Alpa.</div>
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-top:12px;font-size:10px;color:#334155;">
+        <div>Keterangan: <b>H</b> = Hadir, <b>S</b> = Sakit, <b>I</b> = Izin, <b>A</b> = Alpa. (${recordedDates.length} pertemuan tercatat)</div>
+        <div style="text-align:center;min-width:180px;">Denpasar, ${new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })}<br>Guru Mata Pelajaran,<br><br><br><strong>${asg.guru}</strong></div>
+      </div>
     </div>
   `;
   area.classList.remove('hidden');
