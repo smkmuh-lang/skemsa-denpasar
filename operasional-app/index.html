@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kas &amp; Kegiatan Operasional Sekolah | SMK Muhammadiyah Denpasar</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <style>
+    body { font-family: 'Plus Jakarta Sans', sans-serif; }
+    .font-mono-num { font-family: 'JetBrains Mono', monospace; }
+    .hidden { display: none !important; }
+    @media print {
+      @page { size: A4 portrait; margin: 12mm; }
+      body { background: #fff !important; color: #0f172a !important; }
+      body > *:not(#printOpsArea) { display: none !important; }
+      #printOpsArea { display: block !important; position: static !important; width: 100% !important; }
+      .no-print { display: none !important; }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col antialiased">
+
+  <header class="no-print bg-white/95 backdrop-blur-md border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <a href="../index.html" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold shrink-0">&larr; Portal</a>
+        <div class="min-w-0">
+          <h1 class="font-black text-slate-900 text-xs sm:text-sm truncate">KAS &amp; KEGIATAN OPERASIONAL SEKOLAH</h1>
+          <p class="text-[10.5px] text-slate-500 truncate">Bendahara Operasional • Sinkron Otomatis 10% Laba Seragam &amp; Setoran Kegiatan</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button type="button" onclick="syncSeragamToOperasional()" class="px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-bold flex items-center gap-1" title="Tarik otomatis alokasi % operasional dari keuntungan seragam">
+          <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> <span class="hidden sm:inline">Tarik 10% Seragam</span>
+        </button>
+        <button type="button" onclick="printBukuKasOps()" class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold flex items-center gap-1">
+          <i data-lucide="printer" class="w-3.5 h-3.5"></i> <span class="hidden sm:inline">Cetak Kas</span>
+        </button>
+        <button type="button" onclick="exportOpsExcel()" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1">
+          <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i> <span class="hidden sm:inline">Excel</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="no-print max-w-7xl mx-auto px-4 sm:px-6 py-5 w-full flex-1 space-y-5">
+
+    <!-- HERO & KPI -->
+    <section class="bg-gradient-to-r from-slate-900 via-emerald-950 to-slate-900 text-white p-5 sm:p-6 rounded-3xl shadow-sm space-y-4">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div>
+          <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-200 border border-emerald-400/30 uppercase">Bendahara Operasional • TA <span id="opsTa">2026/2027</span></span>
+          <h2 class="text-lg sm:text-xl font-black mt-1">Buku Kas Pemasukan Otomatis &amp; Pengeluaran Operasional</h2>
+          <p class="text-xs text-slate-300 mt-0.5">Menerima setoran otomatis dari Laba Seragam (10% atau editable) &amp; Panitia Kegiatan Sekolah, serta pencatatan pengeluaran harian.</p>
+        </div>
+        <div class="flex flex-wrap gap-2 shrink-0 text-xs">
+          <button type="button" onclick="openOpsModal('masuk')" class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-bold">+ Pemasukan Manual</button>
+          <button type="button" onclick="openOpsModal('keluar')" class="px-3.5 py-2 rounded-xl bg-rose-500 hover:bg-rose-600 text-white font-bold">+ Catat Pengeluaran</button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div class="bg-white/10 border border-white/10 rounded-2xl p-3.5">
+          <div class="text-[10px] uppercase text-emerald-200 font-bold">Total Pemasukan</div>
+          <div id="kpiOpsMasuk" class="text-lg sm:text-xl font-black font-mono-num text-emerald-300 mt-0.5">Rp 0</div>
+          <div id="kpiOpsAutoInfo" class="text-[10px] text-slate-300 mt-0.5">0 setoran otomatis</div>
+        </div>
+        <div class="bg-white/10 border border-white/10 rounded-2xl p-3.5">
+          <div class="text-[10px] uppercase text-rose-200 font-bold">Total Pengeluaran</div>
+          <div id="kpiOpsKeluar" class="text-lg sm:text-xl font-black font-mono-num text-rose-300 mt-0.5">Rp 0</div>
+          <div id="kpiOpsKeluarCnt" class="text-[10px] text-slate-300 mt-0.5">0 transaksi</div>
+        </div>
+        <div class="bg-white/10 border border-white/10 rounded-2xl p-3.5">
+          <div class="text-[10px] uppercase text-sky-200 font-bold">Saldo Kas Operasional</div>
+          <div id="kpiOpsSaldo" class="text-lg sm:text-xl font-black font-mono-num text-white mt-0.5">Rp 0</div>
+          <div class="text-[10px] text-slate-300 mt-0.5">Saldo riil siap pakai</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FILTER & TABEL BUKU KAS -->
+    <section class="bg-white rounded-3xl border border-slate-200 shadow-xs overflow-hidden">
+      <div class="p-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div class="flex items-center gap-2">
+          <select id="opsFilterTipe" onchange="renderOpsTable()" class="px-3 py-1.5 border border-slate-300 rounded-xl bg-white font-bold">
+            <option value="ALL">Semua Transaksi</option>
+            <option value="masuk">Pemasukan Saja</option>
+            <option value="keluar">Pengeluaran Saja</option>
+          </select>
+          <input type="text" id="opsSearch" oninput="renderOpsTable()" placeholder="Cari keterangan / kategori..." class="px-3 py-1.5 border border-slate-300 rounded-xl w-56">
+        </div>
+        <span class="text-[11px] text-slate-500">Semua pengeluaran &amp; pemasukan manual dapat diedit langsung.</span>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-xs text-left border-collapse">
+          <thead>
+            <tr class="bg-slate-50 text-slate-600 border-b border-slate-200 text-[10px] uppercase">
+              <th class="py-2.5 px-3 w-28">Tanggal</th>
+              <th class="py-2.5 px-3 w-36">Kategori / Sumber</th>
+              <th class="py-2.5 px-3">Uraian Kegiatan / Transaksi</th>
+              <th class="py-2.5 px-3 text-right w-32">Masuk (Rp)</th>
+              <th class="py-2.5 px-3 text-right w-32">Keluar (Rp)</th>
+              <th class="py-2.5 px-3 text-right w-28">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="opsTableBody" class="divide-y divide-slate-100"></tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- MODAL TAMBAH / EDIT TRANSAKSI -->
+  <div id="modalOps" class="fixed inset-0 bg-slate-900/50 z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-5 space-y-4 shadow-2xl">
+      <div class="flex justify-between items-center border-b border-slate-100 pb-2.5">
+        <h3 id="modalOpsTitle" class="text-sm font-black text-slate-900">Catat Transaksi Kas Operasional</h3>
+        <button type="button" onclick="document.getElementById('modalOps').classList.add('hidden')" class="text-slate-400">&times;</button>
+      </div>
+      <form onsubmit="submitOpsTx(event)" class="space-y-3 text-xs">
+        <input type="hidden" id="txId">
+        <input type="hidden" id="txTipe">
+        <div class="grid grid-cols-2 gap-2">
+          <div><label class="block font-bold mb-1">Tanggal *</label><input type="date" id="txTgl" required class="w-full px-2.5 py-2 border border-slate-300 rounded-xl font-mono"></div>
+          <div><label class="block font-bold mb-1">Nominal (Rp) *</label><input type="number" id="txNominal" min="0" step="1000" required class="w-full px-2.5 py-2 border border-slate-300 rounded-xl font-mono font-bold"></div>
+        </div>
+        <div>
+          <label class="block font-bold mb-1">Kategori *</label>
+          <select id="txKategori" class="w-full px-2.5 py-2 border border-slate-300 rounded-xl bg-white font-bold">
+            <option value="Listrik, Air & Internet">Listrik, Air &amp; Internet</option>
+            <option value="ATK & Fotokopi">ATK &amp; Fotokopi</option>
+            <option value="Konsumsi & Rapat">Konsumsi &amp; Rapat</option>
+            <option value="Pemeliharaan & Kebersihan">Pemeliharaan &amp; Kebersihan</option>
+            <option value="Transport & Dinas">Transport &amp; Dinas</option>
+            <option value="Honor Operasional">Honor Operasional</option>
+            <option value="Dana Masuk Operasional">Dana Masuk Operasional / Lainnya</option>
+          </select>
+        </div>
+        <div><label class="block font-bold mb-1">Uraian / Keterangan *</label><input type="text" id="txKet" required placeholder="Contoh: Pembelian kertas A4 & tinta printer TU" class="w-full px-3 py-2 border border-slate-300 rounded-xl"></div>
+        <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
+          <button type="button" onclick="document.getElementById('modalOps').classList.add('hidden')" class="px-4 py-2 rounded-xl bg-slate-100 font-bold">Batal</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-slate-900 text-white font-bold">Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="printOpsArea" class="hidden"></div>
+
+  <script src="../skemsa-cloud-sync.js"></script>
+  <script>
+    const OPS_KEY = 'smkm_kas_operasional_v1';
+    let opsState = { seragamPct: 10, transactions: [] };
+
+    function formatRp(n) { return 'Rp ' + (Number(n) || 0).toLocaleString('id-ID'); }
+    function getGlobalTA() { try { return (localStorage.getItem('smkm_global_tahun_ajaran') || '2026/2027').trim(); } catch (_) { return '2026/2027'; } }
+
+    function loadOpsState() {
+      try {
+        const raw = localStorage.getItem(OPS_KEY);
+        if (raw) {
+          const p = JSON.parse(raw);
+          if (p && typeof p === 'object') {
+            opsState = {
+              seragamPct: p.seragamPct !== undefined ? Number(p.seragamPct) : 10,
+              transactions: Array.isArray(p.transactions) ? p.transactions : []
+            };
+          }
+        }
+      } catch (_) {}
+    }
+
+    function saveOpsState() {
+      try { localStorage.setItem(OPS_KEY, JSON.stringify(opsState)); } catch (_) {}
+      if (window.SkemsaCloud && window.SkemsaCloud.isConfigured() && navigator.onLine) {
+        window.SkemsaCloud.pushSingleKey(OPS_KEY, JSON.stringify(opsState)).catch(() => {});
+      }
+    }
+
+    function saveOpsSettings() {
+      opsState.seragamPct = Math.max(0, Math.min(100, Number(document.getElementById('opsSeragamPct').value) || 0));
+      saveOpsState();
+      syncSeragamToOperasional(true);
+    }
+
+    // Tarik otomatis 10% (atau % editable) dari Keuntungan Bersih Seragam
+    function syncSeragamToOperasional(silent = false) {
+      let labaSeragam = 0;
+      try {
+        // Baca dari data seragam / SPMB yang tersimpan
+        const ser = JSON.parse(localStorage.getItem('smkm_seragam_state_v1') || '{}');
+        if (Number(ser.labaBersih) > 0) labaSeragam = Number(ser.labaBersih);
+        else {
+          const spmbStudents = JSON.parse(localStorage.getItem('smkm_spmb_students_data') || '[]');
+          const aktif = Array.isArray(spmbStudents) ? spmbStudents.filter(s => !String(s.statusSiswa || '').toLowerCase().includes('mundur')) : [];
+          let bayarSeragam = 0;
+          aktif.forEach(s => { bayarSeragam += Number(s.bayarSeragam || 0); });
+          const hppPerSiswa = 1305500;
+          if (bayarSeragam > 0) labaSeragam = Math.max(0, bayarSeragam - (aktif.length * hppPerSiswa));
+        }
+      } catch (_) {}
+
+      const pct = Number(opsState.seragamPct) || 10;
+      const alokasi = Math.round(labaSeragam * (pct / 100));
+      const autoId = 'AUTO-SERAGAM-OPS';
+      const idx = opsState.transactions.findIndex(t => t.sourceId === autoId);
+
+      if (alokasi > 0) {
+        const entry = {
+          id: idx >= 0 ? opsState.transactions[idx].id : ('OPS-SER-' + Date.now()),
+          sourceId: autoId,
+          auto: true,
+          tipe: 'masuk',
+          tanggal: new Date().toISOString().split('T')[0],
+          kategori: `Otomatis ${pct}% Laba Seragam`,
+          ket: `Alokasi otomatis ${pct}% operasional dari Laba Bersih Seragam (${formatRp(labaSeragam)})`,
+          nominal: alokasi
+        };
+        if (idx >= 0) opsState.transactions[idx] = entry;
+        else opsState.transactions.unshift(entry);
+        saveOpsState();
+        renderAll();
+        if (!silent) alert(`Berhasil menarik alokasi ${pct}% Laba Seragam sebesar ${formatRp(alokasi)} ke Kas Operasional!`);
+      } else if (!silent) {
+        const manualLaba = prompt('Laba bersih seragam otomatis masih Rp 0. Masukkan nominal Laba Bersih Seragam (Rp) jika ingin menghitung alokasi ' + pct + '% sekarang:', '0');
+        const num = Number(manualLaba) || 0;
+        if (num > 0) {
+          const nom = Math.round(num * (pct / 100));
+          const entry = {
+            id: idx >= 0 ? opsState.transactions[idx].id : ('OPS-SER-' + Date.now()),
+            sourceId: autoId,
+            auto: true,
+            tipe: 'masuk',
+            tanggal: new Date().toISOString().split('T')[0],
+            kategori: `Otomatis ${pct}% Laba Seragam`,
+            ket: `Alokasi ${pct}% operasional dari Laba Seragam (${formatRp(num)})`,
+            nominal: nom
+          };
+          if (idx >= 0) opsState.transactions[idx] = entry;
+          else opsState.transactions.unshift(entry);
+          saveOpsState();
+          renderAll();
+        }
+      }
+    }
+
+    function renderAll() {
+      document.getElementById('opsTa').textContent = getGlobalTA();
+      let masuk = 0, keluar = 0, autoCnt = 0, keluarCnt = 0;
+      (opsState.transactions || []).forEach(t => {
+        if (t.tipe === 'masuk') { masuk += Number(t.nominal) || 0; if (t.auto) autoCnt++; }
+        else { keluar += Number(t.nominal) || 0; keluarCnt++; }
+      });
+      document.getElementById('kpiOpsMasuk').textContent = formatRp(masuk);
+      document.getElementById('kpiOpsAutoInfo').textContent = `${autoCnt} setoran otomatis terhubung`;
+      document.getElementById('kpiOpsKeluar').textContent = formatRp(keluar);
+      document.getElementById('kpiOpsKeluarCnt').textContent = `${keluarCnt} pengeluaran tercatat`;
+      document.getElementById('kpiOpsSaldo').textContent = formatRp(masuk - keluar);
+      renderOpsTable();
+      if (typeof lucide !== 'undefined') lucide.createIcons();
+    }
+
+    function renderOpsTable() {
+      const ft = document.getElementById('opsFilterTipe')?.value || 'ALL';
+      const q = (document.getElementById('opsSearch')?.value || '').trim().toLowerCase();
+      const list = (opsState.transactions || []).filter(t => {
+        if (ft !== 'ALL' && t.tipe !== ft) return false;
+        if (q && !(`${t.kategori} ${t.ket} ${t.tanggal}`).toLowerCase().includes(q)) return false;
+        return true;
+      });
+      const tbody = document.getElementById('opsTableBody');
+      if (list.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" class="py-8 text-center text-slate-400">Belum ada transaksi Kas Operasional.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = list.map(t => `
+        <tr class="hover:bg-slate-50">
+          <td class="py-2.5 px-3 font-mono text-slate-600">${t.tanggal}</td>
+          <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${t.auto ? 'bg-indigo-50 text-indigo-700 border border-indigo-200' : (t.tipe === 'masuk' ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700')}">${t.kategori}</span></td>
+          <td class="py-2.5 px-3 font-semibold text-slate-800">${t.ket}</td>
+          <td class="py-2.5 px-3 text-right font-mono font-bold text-emerald-700">${t.tipe === 'masuk' ? formatRp(t.nominal) : '-'}</td>
+          <td class="py-2.5 px-3 text-right font-mono font-bold text-rose-700">${t.tipe === 'keluar' ? formatRp(t.nominal) : '-'}</td>
+          <td class="py-2.5 px-3 text-right space-x-1">
+            <button type="button" onclick="openOpsModal('${t.tipe}','${t.id}')" class="px-2 py-1 rounded-lg bg-slate-100 text-slate-700 font-bold text-[10px]">Edit</button>
+            <button type="button" onclick="deleteOpsTx('${t.id}')" class="px-2 py-1 rounded-lg bg-rose-50 text-rose-700 font-bold text-[10px]">Hapus</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function openOpsModal(tipe, id) {
+      const it = id ? opsState.transactions.find(x => x.id === id) : null;
+      document.getElementById('txId').value = it ? it.id : '';
+      document.getElementById('txTipe').value = it ? it.tipe : tipe;
+      document.getElementById('modalOpsTitle').textContent = (it ? 'Edit ' : 'Catat ') + ((it ? it.tipe : tipe) === 'masuk' ? 'Pemasukan Operasional' : 'Pengeluaran Operasional');
+      document.getElementById('txTgl').value = it ? it.tanggal : new Date().toISOString().split('T')[0];
+      document.getElementById('txNominal').value = it ? it.nominal : '';
+      document.getElementById('txKategori').value = it ? it.kategori : (tipe === 'masuk' ? 'Dana Masuk Operasional' : 'ATK & Fotokopi');
+      document.getElementById('txKet').value = it ? it.ket : '';
+      document.getElementById('modalOps').classList.remove('hidden');
+    }
+
+    function submitOpsTx(e) {
+      e.preventDefault();
+      const id = document.getElementById('txId').value;
+      const obj = {
+        id: id || ('OPS-' + Date.now()),
+        tipe: document.getElementById('txTipe').value,
+        tanggal: document.getElementById('txTgl').value,
+        kategori: document.getElementById('txKategori').value,
+        ket: document.getElementById('txKet').value.trim(),
+        nominal: Number(document.getElementById('txNominal').value) || 0,
+        auto: false
+      };
+      if (id) {
+        const idx = opsState.transactions.findIndex(x => x.id === id);
+        if (idx >= 0) opsState.transactions[idx] = { ...opsState.transactions[idx], ...obj };
+      } else {
+        opsState.transactions.unshift(obj);
+      }
+      saveOpsState();
+      document.getElementById('modalOps').classList.add('hidden');
+      renderAll();
+    }
+
+    function deleteOpsTx(id) {
+      if (!confirm('Hapus transaksi ini?')) return;
+      opsState.transactions = opsState.transactions.filter(x => x.id !== id);
+      saveOpsState();
+      renderAll();
+    }
+
+    function printBukuKasOps() {
+      let totM = 0, totK = 0;
+      const rows = (opsState.transactions || []).map((t, i) => {
+        if (t.tipe === 'masuk') totM += Number(t.nominal) || 0; else totK += Number(t.nominal) || 0;
+        return `<tr><td style="border:1px solid #475569;padding:4px;text-align:center;">${i + 1}</td><td style="border:1px solid #475569;padding:4px;">${t.tanggal}</td><td style="border:1px solid #475569;padding:4px;">${t.kategori}</td><td style="border:1px solid #475569;padding:4px;">${t.ket}</td><td style="border:1px solid #475569;padding:4px;text-align:right;">${t.tipe === 'masuk' ? formatRp(t.nominal) : '-'}</td><td style="border:1px solid #475569;padding:4px;text-align:right;">${t.tipe === 'keluar' ? formatRp(t.nominal) : '-'}</td></tr>`;
+      }).join('');
+      document.getElementById('printOpsArea').innerHTML = `<div style="font-family:Arial,sans-serif;font-size:11px;"><div style="text-align:center;border-bottom:2px solid #0f172a;padding-bottom:6px;margin-bottom:10px;"><div style="font-size:14px;font-weight:900;">BUKU KAS KEGIATAN OPERASIONAL SEKOLAH</div><div>SMK MUHAMMADIYAH DENPASAR • TA ${getGlobalTA()}</div></div><table style="width:100%;border-collapse:collapse;"><thead><tr style="background:#e2e8f0;"><th style="border:1px solid #475569;padding:4px;">No</th><th style="border:1px solid #475569;padding:4px;">Tanggal</th><th style="border:1px solid #475569;padding:4px;">Kategori</th><th style="border:1px solid #475569;padding:4px;text-align:left;">Uraian</th><th style="border:1px solid #475569;padding:4px;text-align:right;">Masuk</th><th style="border:1px solid #475569;padding:4px;text-align:right;">Keluar</th></tr></thead><tbody>${rows}<tr style="background:#f1f5f9;font-weight:bold;"><td colspan="4" style="border:1px solid #475569;padding:5px;text-align:right;">TOTAL / SALDO AKHIR: ${formatRp(totM - totK)}</td><td style="border:1px solid #475569;padding:5px;text-align:right;">${formatRp(totM)}</td><td style="border:1px solid #475569;padding:5px;text-align:right;">${formatRp(totK)}</td></tr></tbody></table></div>`;
+      window.print();
+    }
+
+    function exportOpsExcel() {
+      if (typeof XLSX === 'undefined') return;
+      const rows = (opsState.transactions || []).map((t, i) => ({ No: i + 1, Tanggal: t.tanggal, Tipe: t.tipe, Kategori: t.kategori, Uraian: t.ket, Masuk: t.tipe === 'masuk' ? t.nominal : 0, Keluar: t.tipe === 'keluar' ? t.nominal : 0 }));
+      const ws = XLSX.utils.json_to_sheet(rows);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, 'Kas_Operasional');
+      XLSX.writeFile(wb, `KAS_OPERASIONAL_SMKM_${new Date().toISOString().split('T')[0]}.xlsx`);
+    }
+
+    window.addEventListener('storage', () => { loadOpsState(); renderAll(); });
+    window.addEventListener('DOMContentLoaded', () => { loadOpsState(); renderAll(); });
+  </script>
+</body>
+</html>

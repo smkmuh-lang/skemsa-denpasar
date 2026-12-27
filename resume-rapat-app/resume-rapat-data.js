@@ -7,16 +7,20 @@
 
 const RAPAT_MASTER_BIDANG = [
   "Kaur Kurikulum",
-  "Kaur Sarpras",
   "Kaur Kesiswaan",
-  "Kaprodi Perhotelan",
-  "Kaprodi Kuliner",
+  "Kaur Sarpras",
+  "Kaur Humas",
   "Kaprodi DKV",
+  "Kaprodi Kuliner",
+  "Kaprodi Perhotelan",
   "Bendahara",
   "Tata Usaha (TU)",
+  "BK & Konseling",
+  "Perpustakaan",
+  "Komite Sekolah",
+  "Guru / Wali Kelas",
   "Kebersihan",
-  "Keamanan",
-  "Guru / Wali Kelas"
+  "Keamanan"
 ];
 
 const RAPAT_MASTER_SIFAT = [

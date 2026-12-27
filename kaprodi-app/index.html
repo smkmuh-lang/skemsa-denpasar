@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SIM Kaprodi &amp; RAB Dana Praktik (DKV • Kuliner • Perhotelan) | SMK Muhammadiyah Denpasar</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <style>
+    body { font-family: 'Plus Jakarta Sans', sans-serif; }
+    .font-mono-num { font-family: 'JetBrains Mono', monospace; }
+    .hidden { display: none !important; }
+    @media print {
+      @page { size: A4 landscape; margin: 10mm; }
+      body { background: #fff !important; color: #0f172a !important; }
+      body > *:not(#printKaprodiArea) { display: none !important; }
+      #printKaprodiArea { display: block !important; position: static !important; width: 100% !important; }
+      .no-print { display: none !important; }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col antialiased">
+
+  <!-- TOP HEADER -->
+  <header class="no-print bg-white/95 backdrop-blur-md border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <a href="../index.html" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold shrink-0">&larr; Portal</a>
+        <div class="min-w-0">
+          <h1 class="font-black text-slate-900 text-xs sm:text-sm truncate">SIM KAPRODI &amp; RAB DANA PRAKTIK</h1>
+          <p class="text-[10.5px] text-slate-500 truncate">DKV • Kuliner • Perhotelan &bull; TA <span id="hdrTa" class="font-mono font-bold">2026/2027</span></p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <span id="kaprodiRoleBadge" class="hidden sm:inline-flex items-center px-2.5 py-1 rounded-xl bg-indigo-50 text-indigo-700 border border-indigo-200 text-[11px] font-bold">Mode Admin (3 Prodi)</span>
+        <button type="button" onclick="printRabProdi()" class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold flex items-center gap-1">
+          <i data-lucide="printer" class="w-3.5 h-3.5"></i> <span class="hidden sm:inline">Cetak RAB &amp; LPJ</span>
+        </button>
+        <button type="button" onclick="exportRabExcel()" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1">
+          <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i> <span class="hidden sm:inline">Excel</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="no-print max-w-7xl mx-auto px-4 sm:px-6 py-5 w-full flex-1 space-y-5">
+
+    <!-- TAB PILIH KAPRODI (DKV / KULINER / PERHOTELAN / REKAP 3 PRODI) -->
+    <div id="prodiTabBar" class="flex items-center gap-2 overflow-x-auto pb-1 flex-nowrap">
+      <button type="button" onclick="switchProdi('DKV')" id="tab-DKV" class="px-4 py-2 rounded-2xl text-xs font-bold bg-indigo-600 text-white shadow-2xs shrink-0 transition">Kaprodi DKV</button>
+      <button type="button" onclick="switchProdi('KUL')" id="tab-KUL" class="px-4 py-2 rounded-2xl text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-100 shrink-0 transition">Kaprodi Kuliner</button>
+      <button type="button" onclick="switchProdi('HTL')" id="tab-HTL" class="px-4 py-2 rounded-2xl text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-100 shrink-0 transition">Kaprodi Perhotelan</button>
+      <button type="button" onclick="switchProdi('ALL')" id="tab-ALL" class="px-4 py-2 rounded-2xl text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-100 shrink-0 transition">Rekap 3 Prodi (Kepsek/Bendahara)</button>
+    </div>
+
+    <!-- HERO & 4 KPI DANA PRAKTIK -->
+    <section class="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white p-5 sm:p-6 rounded-3xl shadow-sm space-y-4">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div>
+          <span id="heroProdiBadge" class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-indigo-500/20 text-indigo-200 border border-indigo-400/30 uppercase">Konsentrasi Keahlian DKV</span>
+          <h2 id="heroProdiTitle" class="text-lg sm:text-xl font-black mt-1">Pagu Dana Praktik &amp; Rencana Anggaran (RAB) Prodi DKV</h2>
+          <p id="heroProdiSub" class="text-xs text-slate-300 mt-0.5">Jumlah siswa aktif ditarik otomatis dari SIM Kesiswaan untuk menghitung estimasi dana praktik tahun ajaran baru.</p>
+        </div>
+        <button type="button" id="btnAddRabItem" onclick="openRabModal()" class="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-bold flex items-center gap-1.5 shrink-0">
+          <i data-lucide="plus" class="w-4 h-4"></i> Tambah Kegiatan RAB
+        </button>
+      </div>
+
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <div class="bg-white/10 border border-white/10 rounded-2xl p-3.5">
+          <div class="text-[10px] uppercase tracking-wider text-slate-300 font-bold">Total Dana Praktik Masuk</div>
+          <div id="kpiDanaMasuk" class="text-lg sm:text-xl font-black font-mono-num text-emerald-300 mt-0.5">Rp 0</div>
+          <div id="kpiSiswaInfo" class="text-[10px] text-slate-300 mt-0.5">0 Siswa Aktif</div>
+        </div>
+        <div class="bg-white/10 border border-white/10 rounded-2xl p-3.5">
+          <div class="text-[10px] uppercase tracking-wider text-slate-300 font-bold">Total Rencana RAB</div>
+          <div id="kpiTotalRab" class="text-lg sm:text-xl font-black font-mono-num text-amber-300 mt-0.5">Rp 0</div>
+          <div id="kpiItemCount" class="text-[10px] text-slate-300 mt-0.5">0 kegiatan direncanakan</div>
+        </div>
+        <div class="bg-white/10 border border-white/10 rounded-2xl p-3.5">
+          <div class="text-[10px] uppercase tracking-wider text-slate-300 font-bold">Total Realisasi Belanja</div>
+          <div id="kpiTotalReal" class="text-lg sm:text-xl font-black font-mono-num text-sky-300 mt-0.5">Rp 0</div>
+          <div id="kpiAccCount" class="text-[10px] text-slate-300 mt-0.5">0 kegiatan disetujui</div>
+        </div>
+        <div class="bg-white/10 border border-white/10 rounded-2xl p-3.5">
+          <div class="text-[10px] uppercase tracking-wider text-slate-300 font-bold">Sisa Saldo Dana Praktik</div>
+          <div id="kpiSisaSaldo" class="text-lg sm:text-xl font-black font-mono-num text-white mt-0.5">Rp 0</div>
+          <div id="kpiSaldoStatus" class="text-[10px] text-emerald-300 mt-0.5">Anggaran aman</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PENGATURAN PAGU DANA PRAKTIK MASUK PER PRODI (2 OPSI: TA BARU & SISA TA LALU) -->
+    <section id="paguConfigPanel" class="bg-white p-4 sm:p-5 rounded-3xl border border-slate-200 shadow-xs space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
+        <div>
+          <h3 class="text-sm font-black text-slate-900">Perhitungan Pagu Dana Praktik (2 Opsi Sumber Dana)</h3>
+          <p class="text-xs text-slate-500">Pilih apakah pagu hanya dari <strong>Tahun Ajaran Baru</strong> atau <strong>Gabungan (TA Baru + Sisa Dana TA Lalu / SiLPA)</strong>.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" onclick="syncSiswaCountFromKesiswaan()" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold flex items-center gap-1">
+            <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Tarik Siswa Kesiswaan
+          </button>
+          <button type="button" onclick="carryOverToNextTA()" class="px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-bold flex items-center gap-1" title="Pindahkan sisa saldo tahun ini menjadi Sisa Dana TA Lalu untuk tahun ajaran baru">
+            <i data-lucide="archive" class="w-3.5 h-3.5"></i> Tutup Tahun &amp; Bawa Sisa
+          </button>
+        </div>
+      </div>
+
+      <!-- 2 Opsi Mode Pagu -->
+      <div class="flex flex-wrap items-center gap-2 text-xs">
+        <span class="font-bold text-slate-600">Mode Pagu Dana:</span>
+        <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 cursor-pointer font-bold text-slate-700">
+          <input type="radio" name="modePaguProdi" value="ta_baru" onchange="saveProdiConfig()" class="text-indigo-600">
+          Opsi 1: Hanya Dana TA Baru (Otomatis)
+        </label>
+        <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-emerald-200 bg-emerald-50/70 cursor-pointer font-bold text-emerald-800">
+          <input type="radio" name="modePaguProdi" value="gabungan" onchange="saveProdiConfig()" checked class="text-emerald-600">
+          Opsi 2: Gabungan (Dana TA Baru + Sisa Dana TA Lalu)
+        </label>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 text-xs">
+        <div>
+          <label class="block font-bold text-slate-600 mb-1">Nama Kaprodi</label>
+          <input type="text" id="cfgKaprodiNama" oninput="saveProdiConfig()" placeholder="Nama Kaprodi..." class="w-full px-3 py-2 border border-slate-300 rounded-xl font-semibold">
+        </div>
+        <div>
+          <label class="block font-bold text-slate-600 mb-1">Siswa Aktif Prodi</label>
+          <input type="number" id="cfgSiswaCount" min="0" oninput="saveProdiConfig()" class="w-full px-3 py-2 border border-slate-300 rounded-xl font-mono-num font-bold">
+        </div>
+        <div>
+          <label class="block font-bold text-slate-600 mb-1">Tarif Praktik/Siswa (Rp)</label>
+          <input type="number" id="cfgTarifPraktik" min="0" step="50000" oninput="saveProdiConfig()" class="w-full px-3 py-2 border border-emerald-300 bg-emerald-50/40 rounded-xl font-mono-num font-bold text-emerald-800">
+        </div>
+        <div>
+          <label class="block font-bold text-amber-800 mb-1">Sisa Dana TA Lalu / SiLPA (Rp)</label>
+          <input type="number" id="cfgSisaLalu" min="0" step="50000" oninput="saveProdiConfig()" class="w-full px-3 py-2 border border-amber-300 bg-amber-50/50 rounded-xl font-mono-num font-bold text-amber-900">
+        </div>
+        <div>
+          <label class="block font-bold text-slate-600 mb-1">Penyesuaian Bendahara (Rp)</label>
+          <input type="number" id="cfgDanaTambahan" step="50000" oninput="saveProdiConfig()" class="w-full px-3 py-2 border border-slate-300 rounded-xl font-mono-num font-bold">
+        </div>
+      </div>
+    </section>
+
+    <!-- REKAP GABUNGAN 3 PRODI (KHUSUS TAB ALL) -->
+    <section id="rekapAllPanel" class="hidden bg-white p-5 rounded-3xl border border-slate-200 shadow-xs space-y-3">
+      <h3 class="text-sm font-black text-slate-900 border-b border-slate-100 pb-2.5">Ringkasan Dana Praktik &amp; RAB Seluruh Program Keahlian</h3>
+      <div id="rekapAllGrid" class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs"></div>
+    </section>
+
+    <!-- TABEL RINCIAN KEGIATAN & RAB UANG PRAKTIK -->
+    <section class="bg-white rounded-3xl border border-slate-200 shadow-xs overflow-hidden">
+      <div class="p-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h3 class="text-sm font-black text-slate-900">Rincian Kegiatan &amp; RAB Penggunaan Uang Praktik</h3>
+          <p class="text-xs text-slate-500">Susun rencana belanja bahan praktik, alat habis pakai, &amp; UKK sesuai pagu dana praktik prodi.</p>
+        </div>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-xs text-left border-collapse">
+          <thead>
+            <tr class="bg-slate-50 text-slate-600 border-b border-slate-200 text-[10px] uppercase">
+              <th class="py-2.5 px-3 w-10 text-center">No</th>
+              <th class="py-2.5 px-3">Kegiatan &amp; Rincian Bahan</th>
+              <th class="py-2.5 px-3 w-24">Jadwal</th>
+              <th class="py-2.5 px-3 text-center w-24">Vol</th>
+              <th class="py-2.5 px-3 text-right w-28">Harga Satuan</th>
+              <th class="py-2.5 px-3 text-right w-32">Total RAB</th>
+              <th class="py-2.5 px-3 text-right w-32">Realisasi</th>
+              <th class="py-2.5 px-3 text-center w-28">Status</th>
+              <th class="py-2.5 px-3 text-right w-32">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="rabTableBody" class="divide-y divide-slate-100"></tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- MODAL TAMBAH / EDIT ITEM RAB -->
+  <div id="modalRab" class="fixed inset-0 bg-slate-900/50 backdrop-blur-[2px] z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full shadow-2xl border border-slate-200 p-5 space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 class="text-sm font-black text-slate-900">Tambah / Edit Rincian Kegiatan RAB Praktik</h3>
+        <button type="button" onclick="document.getElementById('modalRab').classList.add('hidden')" class="p-1 text-slate-400 hover:text-slate-700">&times;</button>
+      </div>
+      <form onsubmit="submitRabItem(event)" class="space-y-3 text-xs">
+        <input type="hidden" id="rabId">
+        <div class="grid grid-cols-3 gap-2">
+          <div class="col-span-2"><label class="block font-bold mb-1">Nama Kegiatan Praktik *</label><input type="text" id="rabKegiatan" required placeholder="Contoh: Praktik Sablon DTF / Market Order Boga / Amenities Hotel" class="w-full px-3 py-2 border border-slate-300 rounded-xl"></div>
+          <div>
+            <label class="block font-bold mb-1">Prodi *</label>
+            <select id="rabProdi" class="w-full px-2.5 py-2 border border-slate-300 rounded-xl bg-white font-bold">
+              <option value="DKV">DKV</option>
+              <option value="KUL">Kuliner</option>
+              <option value="HTL">Perhotelan</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div><label class="block font-bold mb-1">Bulan / Semester Pelaksanaan</label><input type="text" id="rabJadwal" placeholder="Contoh: Agustus 2026 / Sem. Ganjil" class="w-full px-3 py-2 border border-slate-300 rounded-xl"></div>
+          <div>
+            <label class="block font-bold mb-1">Kategori Belanja</label>
+            <select id="rabKategori" class="w-full px-2.5 py-2 border border-slate-300 rounded-xl bg-white font-bold">
+              <option value="Bahan Habis Pakai">Bahan Praktik Habis Pakai</option>
+              <option value="Alat & Perawatan Lab">Alat &amp; Perawatan Lab</option>
+              <option value="Ujian Praktik / UKK">Ujian Praktik / UKK</option>
+              <option value="Pameran / Kunjungan">Pameran Karya / Kunjungan Industri</option>
+            </select>
+          </div>
+        </div>
+        <div><label class="block font-bold mb-1">Rincian Item / Spesifikasi Bahan</label><input type="text" id="rabRincian" placeholder="Tepung, butter, art paper A3+, tinta, amenities, dll..." class="w-full px-3 py-2 border border-slate-300 rounded-xl"></div>
+        <div class="grid grid-cols-4 gap-2">
+          <div><label class="block font-bold mb-1">Qty *</label><input type="number" id="rabQty" min="1" value="1" required class="w-full px-2 py-2 border border-slate-300 rounded-xl font-mono font-bold text-center"></div>
+          <div><label class="block font-bold mb-1">Satuan</label><input type="text" id="rabSatuan" value="Paket" class="w-full px-2 py-2 border border-slate-300 rounded-xl"></div>
+          <div><label class="block font-bold mb-1">Harga Satuan (Rp) *</label><input type="number" id="rabHarga" min="0" step="5000" required class="w-full px-2 py-2 border border-slate-300 rounded-xl font-mono font-bold"></div>
+          <div><label class="block font-bold mb-1">Realisasi (Rp)</label><input type="number" id="rabRealisasi" min="0" step="5000" value="0" class="w-full px-2 py-2 border border-emerald-300 bg-emerald-50/40 rounded-xl font-mono font-bold"></div>
+        </div>
+        <div>
+          <label class="block font-bold mb-1">Status Pengajuan</label>
+          <select id="rabStatus" class="w-full px-2.5 py-2 border border-slate-300 rounded-xl bg-white font-bold">
+            <option value="Draft">Draft Kaprodi</option>
+            <option value="Diajukan">Diajukan ke Kepsek / Bendahara</option>
+            <option value="Disetujui">Disetujui (ACC)</option>
+            <option value="Selesai">Cair &amp; Selesai (LPJ)</option>
+          </select>
+        </div>
+        <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
+          <button type="button" onclick="document.getElementById('modalRab').classList.add('hidden')" class="px-4 py-2 rounded-xl bg-slate-100 font-bold text-slate-600">Batal</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 text-white font-bold">Simpan RAB</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- AREA CETAK A4 -->
+  <div id="printKaprodiArea" class="hidden"></div>
+
+  <script src="../kesiswaan-app/kesiswaan-data.js"></script>
+  <script src="../skemsa-portal-auth.js"></script>
+  <script src="../skemsa-cloud-sync.js"></script>
+  <script>
+    const KAPRODI_KEY = 'smkm_kaprodi_state_v1';
+    const PRODI_META = {
+      DKV: { label: 'Desain Komunikasi Visual (DKV)', short: 'DKV', color: 'text-indigo-700 bg-indigo-50 border-indigo-200' },
+      KUL: { label: 'Kuliner (Tata Boga)', short: 'Kuliner', color: 'text-amber-700 bg-amber-50 border-amber-200' },
+      HTL: { label: 'Perhotelan', short: 'Perhotelan', color: 'text-sky-700 bg-sky-50 border-sky-200' }
+    };
+
+    let lockedProdi = null; // null = Admin/Kepsek/Bendahara bebas lihat 3 prodi; 'DKV'|'KUL'|'HTL' = terkunci per akun Kaprodi
+    let activeProdi = 'DKV';
+
+    let kpState = {
+      config: {
+        DKV: { kaprodi: 'Kaprodi DKV', siswaCount: 0, tarif: 500000, sisaLalu: 0, tambahan: 0, modePagu: 'gabungan' },
+        KUL: { kaprodi: 'Kaprodi Kuliner', siswaCount: 0, tarif: 750000, sisaLalu: 0, tambahan: 0, modePagu: 'gabungan' },
+        HTL: { kaprodi: 'Kaprodi Perhotelan', siswaCount: 0, tarif: 600000, sisaLalu: 0, tambahan: 0, modePagu: 'gabungan' }
+      },
+      items: [
+        { id: 'RAB-DKV-1', prodi: 'DKV', kegiatan: 'Bahan Cetak & Media Praktik DKV (Art Paper, Tinta, Vinyl)', jadwal: 'Semester Ganjil', kategori: 'Bahan Habis Pakai', rincian: 'Kertas Art Paper A3+, tinta printer, stiker vinyl & bahan sablon DTF', qty: 2, satuan: 'Paket', harga: 1500000, realisasi: 0, status: 'Draft' },
+        { id: 'RAB-DKV-2', prodi: 'DKV', kegiatan: 'Perawatan Studio Foto & Bahan Uji Kompetensi (UKK DKV)', jadwal: 'Semester Genap', kategori: 'Ujian Praktik / UKK', rincian: 'Baterai kamera, SD Card, backdrop, & cetak portofolio UKK', qty: 1, satuan: 'Paket', harga: 2000000, realisasi: 0, status: 'Draft' },
+        { id: 'RAB-KUL-1', prodi: 'KUL', kegiatan: 'Belanja Bahan Praktik Harian (Market Order Boga & Pastry)', jadwal: 'Semester Ganjil', kategori: 'Bahan Habis Pakai', rincian: 'Tepung, butter, telur, daging, sayuran, cokelat, & kemasan box', qty: 4, satuan: 'Bulan', harga: 1250000, realisasi: 0, status: 'Draft' },
+        { id: 'RAB-KUL-2', prodi: 'KUL', kegiatan: 'Gas LPG, Perlengkapan Habis Pakai & Bahan UKK Kuliner', jadwal: 'Semester Genap', kategori: 'Ujian Praktik / UKK', rincian: 'Refill LPG 12kg, baking paper, plastik wrap, & bahan menu UKK', qty: 1, satuan: 'Paket', harga: 2500000, realisasi: 0, status: 'Draft' },
+        { id: 'RAB-HTL-1', prodi: 'HTL', kegiatan: 'Perlengkapan Praktik Housekeeping, Amenities & Laundry', jadwal: 'Semester Ganjil', kategori: 'Bahan Habis Pakai', rincian: 'Chemical pembersih, guest amenities (sabun/sikat/teh), deterjen laundry', qty: 2, satuan: 'Paket', harga: 1200000, realisasi: 0, status: 'Draft' },
+        { id: 'RAB-HTL-2', prodi: 'HTL', kegiatan: 'Praktik F&B Service / Table Manner & Bahan UKK Perhotelan', jadwal: 'Semester Genap', kategori: 'Ujian Praktik / UKK', rincian: 'Bahan mocktail/kopi, formulir Front Office, & bahan evaluasi UKK', qty: 1, satuan: 'Paket', harga: 2000000, realisasi: 0, status: 'Draft' }
+      ]
+    };
+
+    function formatRp(n) { return 'Rp ' + (Number(n) || 0).toLocaleString('id-ID'); }
+    function getGlobalTA() { try { return (localStorage.getItem('smkm_global_tahun_ajaran') || '2026/2027').trim(); } catch (_) { return '2026/2027'; } }
+
+    function normProdi(v) {
+      const s = String(v || '').toUpperCase().trim();
+      if (s.includes('KUL') || s.includes('BOGA')) return 'KUL';
+      if (s.includes('HTL') || s.includes('HOTEL') || s === 'PH') return 'HTL';
+      if (s.includes('DKV')) return 'DKV';
+      return 'DKV';
+    }
+
+    function detectLockedProdiFromSession() {
+      try {
+        const sess = window.SkemsaAuth ? window.SkemsaAuth.getSession() : null;
+        if (!sess || sess.isAdmin) return null;
+        const u = String(sess.username || '').toLowerCase();
+        if (u.includes('dkv')) return 'DKV';
+        if (u.includes('kul')) return 'KUL';
+        if (u.includes('htl') || u.includes('hotel')) return 'HTL';
+      } catch (_) {}
+      return null;
+    }
+
+    function syncSiswaCountFromKesiswaan(silent = false) {
+      try {
+        const raw = localStorage.getItem('kesiswaan_master_students_v3') || localStorage.getItem('kesiswaan_master_students');
+        let list = raw ? JSON.parse(raw) : [];
+        if ((!Array.isArray(list) || list.length === 0) && typeof masterStudents !== 'undefined') list = masterStudents;
+        const counts = { DKV: 0, KUL: 0, HTL: 0 };
+        (Array.isArray(list) ? list : []).forEach(s => {
+          if (s.status === 'alumni' || String(s.kelas || '').toLowerCase() === 'alumni') return;
+          const p = normProdi(s.prodi);
+          if (counts[p] !== undefined) counts[p]++;
+        });
+        ['DKV', 'KUL', 'HTL'].forEach(p => { kpState.config[p].siswaCount = counts[p]; });
+        saveState();
+        renderAll();
+        if (!silent) alert(`Jumlah siswa aktif berhasil ditarik dari SIM Kesiswaan!\nDKV: ${counts.DKV} • Kuliner: ${counts.KUL} • Perhotelan: ${counts.HTL}`);
+      } catch (_) {}
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(KAPRODI_KEY);
+        if (raw) {
+          const p = JSON.parse(raw);
+          if (p && p.config && Array.isArray(p.items)) kpState = p;
+        }
+      } catch (_) {}
+      const totalSiswa = (kpState.config.DKV?.siswaCount || 0) + (kpState.config.KUL?.siswaCount || 0) + (kpState.config.HTL?.siswaCount || 0);
+      if (totalSiswa === 0) syncSiswaCountFromKesiswaan(true);
+    }
+
+    function saveState() {
+      try { localStorage.setItem(KAPRODI_KEY, JSON.stringify(kpState)); } catch (_) {}
+      if (window.SkemsaCloud && window.SkemsaCloud.isConfigured() && navigator.onLine) {
+        window.SkemsaCloud.pushSingleKey(KAPRODI_KEY, JSON.stringify(kpState)).catch(() => {});
+      }
+    }
+
+    function getProdiSummary(prodi) {
+      const cfg = kpState.config[prodi] || { siswaCount: 0, tarif: 0, sisaLalu: 0, tambahan: 0, kaprodi: '', modePagu: 'gabungan' };
+      const mode = cfg.modePagu || 'gabungan';
+      const danaTaBaru = (Number(cfg.siswaCount) || 0) * (Number(cfg.tarif) || 0) + (Number(cfg.tambahan) || 0);
+      const sisaLaluAktif = mode === 'gabungan' ? (Number(cfg.sisaLalu) || 0) : 0;
+      const danaMasuk = danaTaBaru + sisaLaluAktif;
+      const items = (kpState.items || []).filter(it => it.prodi === prodi);
+      let totalRab = 0, totalReal = 0, accCount = 0;
+      items.forEach(it => {
+        totalRab += (Number(it.qty) || 0) * (Number(it.harga) || 0);
+        totalReal += Number(it.realisasi) || 0;
+        if (it.status === 'Disetujui' || it.status === 'Selesai') accCount++;
+      });
+      return { cfg, mode, danaTaBaru, sisaLaluAktif, danaMasuk, totalRab, totalReal, sisa: danaMasuk - totalRab, sisaRiil: danaMasuk - totalReal, itemCount: items.length, accCount };
+    }
+
+    function switchProdi(p) {
+      if (lockedProdi && p !== lockedProdi) return;
+      activeProdi = p;
+      renderAll();
+    }
+
+    function renderAll() {
+      document.getElementById('hdrTa').textContent = getGlobalTA();
+      const badge = document.getElementById('kaprodiRoleBadge');
+      if (lockedProdi) {
+        badge.textContent = `Akun Kaprodi ${PRODI_META[lockedProdi].short}`;
+        ['DKV', 'KUL', 'HTL', 'ALL'].forEach(k => {
+          document.getElementById('tab-' + k)?.classList.toggle('hidden', k !== lockedProdi);
+        });
+      } else {
+        badge.textContent = 'Admin / Kepsek (3 Prodi)';
+      }
+
+      ['DKV', 'KUL', 'HTL', 'ALL'].forEach(k => {
+        const b = document.getElementById('tab-' + k);
+        if (!b) return;
+        b.className = (k === activeProdi)
+          ? 'px-4 py-2 rounded-2xl text-xs font-bold bg-indigo-600 text-white shadow-2xs shrink-0 transition'
+          : 'px-4 py-2 rounded-2xl text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-100 shrink-0 transition';
+        if (lockedProdi && k !== lockedProdi) b.classList.add('hidden');
+      });
+
+      const isAll = activeProdi === 'ALL';
+      document.getElementById('paguConfigPanel').classList.toggle('hidden', isAll);
+      document.getElementById('rekapAllPanel').classList.toggle('hidden', !isAll);
+
+      let danaMasuk = 0, totalRab = 0, totalReal = 0, itemCount = 0, accCount = 0, siswaTotal = 0;
+      if (isAll) {
+        document.getElementById('heroProdiBadge').textContent = 'REKAP GABUNGAN 3 PROGRAM KEAHLIAN';
+        document.getElementById('heroProdiTitle').textContent = 'Monitoring Dana Praktik & RAB (DKV • Kuliner • Perhotelan)';
+        const grid = document.getElementById('rekapAllGrid');
+        grid.innerHTML = ['DKV', 'KUL', 'HTL'].map(p => {
+          const s = getProdiSummary(p);
+          danaMasuk += s.danaMasuk; totalRab += s.totalRab; totalReal += s.totalReal; itemCount += s.itemCount; accCount += s.accCount; siswaTotal += Number(s.cfg.siswaCount) || 0;
+          return `
+            <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50/70 space-y-2">
+              <div class="flex items-center justify-between">
+                <strong class="text-slate-900 text-sm">${PRODI_META[p].label}</strong>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border ${PRODI_META[p].color}">${s.cfg.siswaCount} Siswa</span>
+              </div>
+              <div class="text-[11px] text-slate-500">Kaprodi: ${s.cfg.kaprodi || '-'}</div>
+              <div class="space-y-1 pt-2 border-t border-slate-200 font-mono text-[11px]">
+                <div class="flex justify-between"><span>Dana Masuk:</span><strong class="text-emerald-700">${formatRp(s.danaMasuk)}</strong></div>
+                <div class="flex justify-between"><span>Total RAB:</span><strong class="text-amber-700">${formatRp(s.totalRab)}</strong></div>
+                <div class="flex justify-between"><span>Sisa Saldo:</span><strong class="${s.sisa < 0 ? 'text-rose-700' : 'text-slate-900'}">${formatRp(s.sisa)}</strong></div>
+              </div>
+              <button type="button" onclick="switchProdi('${p}')" class="w-full mt-1 py-1.5 rounded-xl bg-white border border-slate-300 hover:border-indigo-400 font-bold text-indigo-700">Buka Detail ${PRODI_META[p].short} &rarr;</button>
+            </div>
+          `;
+        }).join('');
+      } else {
+        const s = getProdiSummary(activeProdi);
+        danaMasuk = s.danaMasuk; totalRab = s.totalRab; totalReal = s.totalReal; itemCount = s.itemCount; accCount = s.accCount; siswaTotal = Number(s.cfg.siswaCount) || 0;
+        document.getElementById('heroProdiBadge').textContent = `KONSENTRASI KEAHLIAN ${PRODI_META[activeProdi].short.toUpperCase()}`;
+        document.getElementById('heroProdiTitle').textContent = `Dana Praktik & RAB Prodi ${PRODI_META[activeProdi].label}`;
+        document.getElementById('cfgKaprodiNama').value = s.cfg.kaprodi || '';
+        document.getElementById('cfgSiswaCount').value = s.cfg.siswaCount || 0;
+        document.getElementById('cfgTarifPraktik').value = s.cfg.tarif || 0;
+        document.getElementById('cfgSisaLalu').value = s.cfg.sisaLalu || 0;
+        document.getElementById('cfgSisaLalu').disabled = s.mode === 'ta_baru';
+        document.getElementById('cfgDanaTambahan').value = s.cfg.tambahan || 0;
+        document.querySelectorAll('input[name="modePaguProdi"]').forEach(r => { r.checked = (r.value === s.mode); });
+      }
+
+      const sisa = danaMasuk - totalRab;
+      document.getElementById('kpiDanaMasuk').textContent = formatRp(danaMasuk);
+      if (!isAll) {
+        const s = getProdiSummary(activeProdi);
+        document.getElementById('kpiSiswaInfo').textContent = s.mode === 'gabungan'
+          ? `TA Baru: ${formatRp(s.danaTaBaru)} + Sisa Lalu: ${formatRp(s.sisaLaluAktif)}`
+          : `${siswaTotal} Siswa • Hanya Dana TA Baru`;
+      } else {
+        document.getElementById('kpiSiswaInfo').textContent = `${siswaTotal} Siswa Aktif (3 Prodi)`;
+      }
+      document.getElementById('kpiTotalRab').textContent = formatRp(totalRab);
+      document.getElementById('kpiItemCount').textContent = `${itemCount} kegiatan direncanakan`;
+      document.getElementById('kpiTotalReal').textContent = formatRp(totalReal);
+      document.getElementById('kpiAccCount').textContent = `${accCount} kegiatan disetujui`;
+      document.getElementById('kpiSisaSaldo').textContent = formatRp(sisa);
+      const stEl = document.getElementById('kpiSaldoStatus');
+      stEl.textContent = sisa < 0 ? '⚠️ RAB melebihi pagu dana masuk!' : 'Anggaran dalam batas aman';
+      stEl.className = `text-[10px] mt-0.5 ${sisa < 0 ? 'text-rose-300 font-bold' : 'text-emerald-300'}`;
+
+      renderRabTable();
+      if (typeof lucide !== 'undefined') lucide.createIcons();
+    }
+
+    function saveProdiConfig() {
+      if (activeProdi === 'ALL') return;
+      const checkedMode = document.querySelector('input[name="modePaguProdi"]:checked')?.value || 'gabungan';
+      kpState.config[activeProdi] = {
+        kaprodi: document.getElementById('cfgKaprodiNama').value,
+        siswaCount: Number(document.getElementById('cfgSiswaCount').value) || 0,
+        tarif: Number(document.getElementById('cfgTarifPraktik').value) || 0,
+        sisaLalu: Number(document.getElementById('cfgSisaLalu').value) || 0,
+        tambahan: Number(document.getElementById('cfgDanaTambahan').value) || 0,
+        modePagu: checkedMode
+      };
+      saveState();
+      renderAll();
+    }
+
+    function carryOverToNextTA() {
+      if (activeProdi === 'ALL') return;
+      const s = getProdiSummary(activeProdi);
+      const sisaBawa = Math.max(0, s.sisaRiil);
+      const ok = confirm(`Tutup Tahun Ajaran untuk Prodi ${PRODI_META[activeProdi].short}?\n\nSisa Dana Riil (Dana Masuk - Realisasi Belanja): ${formatRp(sisaBawa)}\n\nAngka ini akan otomatis dipindahkan ke kolom "Sisa Dana TA Lalu (SiLPA)" dan daftar RAB lama akan dibersihkan untuk memulai Tahun Ajaran baru. Lanjutkan?`);
+      if (!ok) return;
+      kpState.config[activeProdi].sisaLalu = sisaBawa;
+      kpState.config[activeProdi].modePagu = 'gabungan';
+      kpState.items = kpState.items.filter(it => it.prodi !== activeProdi);
+      saveState();
+      renderAll();
+      alert(`Selesai! Sisa dana ${formatRp(sisaBawa)} telah dipindahkan ke Sisa Dana TA Lalu (SiLPA) untuk Prodi ${PRODI_META[activeProdi].short}.`);
+    }
+
+    function renderRabTable() {
+      const list = (kpState.items || []).filter(it => activeProdi === 'ALL' || it.prodi === activeProdi);
+      const tbody = document.getElementById('rabTableBody');
+      if (list.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="9" class="py-8 text-center text-slate-400">Belum ada rencana kegiatan RAB untuk prodi ini.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = list.map((it, i) => {
+        const tot = (Number(it.qty) || 0) * (Number(it.harga) || 0);
+        const cls = it.status === 'Selesai' ? 'bg-emerald-100 text-emerald-800'
+          : it.status === 'Disetujui' ? 'bg-indigo-100 text-indigo-800'
+          : it.status === 'Diajukan' ? 'bg-amber-100 text-amber-800'
+          : 'bg-slate-100 text-slate-600';
+        const accBtn = (!lockedProdi && it.status !== 'Disetujui' && it.status !== 'Selesai')
+          ? `<button type="button" onclick="quickAccRab('${it.id}')" class="px-2 py-1 rounded-lg bg-emerald-50 text-emerald-700 font-bold text-[10px]">ACC</button>` : '';
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="py-2.5 px-3 text-center font-mono text-slate-400">${i + 1}</td>
+            <td class="py-2.5 px-3">
+              <div class="font-bold text-slate-900">${it.kegiatan} ${activeProdi === 'ALL' ? `<span class="ml-1 px-1.5 py-0.2 rounded text-[9.5px] border ${PRODI_META[it.prodi]?.color || ''}">${it.prodi}</span>` : ''}</div>
+              <div class="text-[10.5px] text-slate-500">${it.kategori} &bull; ${it.rincian || '-'}</div>
+            </td>
+            <td class="py-2.5 px-3 text-slate-600">${it.jadwal || '-'}</td>
+            <td class="py-2.5 px-3 text-center font-mono">${it.qty} ${it.satuan}</td>
+            <td class="py-2.5 px-3 text-right font-mono">${formatRp(it.harga)}</td>
+            <td class="py-2.5 px-3 text-right font-mono font-bold text-slate-900">${formatRp(tot)}</td>
+            <td class="py-2.5 px-3 text-right font-mono font-bold text-emerald-700">${formatRp(it.realisasi)}</td>
+            <td class="py-2.5 px-3 text-center"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${cls}">${it.status}</span></td>
+            <td class="py-2.5 px-3 text-right space-x-1">${accBtn}<button type="button" onclick="openRabModal('${it.id}')" class="px-2 py-1 rounded-lg bg-slate-100 text-slate-700 font-bold text-[10px]">Edit</button><button type="button" onclick="deleteRab('${it.id}')" class="px-2 py-1 rounded-lg bg-rose-50 text-rose-700 font-bold text-[10px]">Hapus</button></td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function openRabModal(id) {
+      const it = id ? kpState.items.find(x => x.id === id) : null;
+      document.getElementById('rabId').value = it ? it.id : '';
+      document.getElementById('rabKegiatan').value = it ? it.kegiatan : '';
+      const prSel = document.getElementById('rabProdi');
+      prSel.value = it ? it.prodi : (lockedProdi || (activeProdi === 'ALL' ? 'DKV' : activeProdi));
+      prSel.disabled = !!lockedProdi;
+      document.getElementById('rabJadwal').value = it ? it.jadwal : '';
+      document.getElementById('rabKategori').value = it ? it.kategori : 'Bahan Habis Pakai';
+      document.getElementById('rabRincian').value = it ? it.rincian : '';
+      document.getElementById('rabQty').value = it ? it.qty : 1;
+      document.getElementById('rabSatuan').value = it ? it.satuan : 'Paket';
+      document.getElementById('rabHarga').value = it ? it.harga : 0;
+      document.getElementById('rabRealisasi').value = it ? (it.realisasi || 0) : 0;
+      document.getElementById('rabStatus').value = it ? it.status : 'Draft';
+      document.getElementById('modalRab').classList.remove('hidden');
+    }
+
+    function submitRabItem(e) {
+      e.preventDefault();
+      const id = document.getElementById('rabId').value;
+      const obj = {
+        id: id || ('RAB-' + Date.now()),
+        prodi: lockedProdi || document.getElementById('rabProdi').value,
+        kegiatan: document.getElementById('rabKegiatan').value.trim(),
+        jadwal: document.getElementById('rabJadwal').value.trim(),
+        kategori: document.getElementById('rabKategori').value,
+        rincian: document.getElementById('rabRincian').value.trim(),
+        qty: Number(document.getElementById('rabQty').value) || 1,
+        satuan: document.getElementById('rabSatuan').value.trim() || 'Paket',
+        harga: Number(document.getElementById('rabHarga').value) || 0,
+        realisasi: Number(document.getElementById('rabRealisasi').value) || 0,
+        status: document.getElementById('rabStatus').value
+      };
+      if (id) {
+        const idx = kpState.items.findIndex(x => x.id === id);
+        if (idx >= 0) kpState.items[idx] = obj;
+      } else {
+        kpState.items.push(obj);
+      }
+      saveState();
+      document.getElementById('modalRab').classList.add('hidden');
+      renderAll();
+    }
+
+    function quickAccRab(id) {
+      const it = kpState.items.find(x => x.id === id);
+      if (it) { it.status = 'Disetujui'; saveState(); renderAll(); }
+    }
+
+    function deleteRab(id) {
+      if (!confirm('Hapus item RAB ini?')) return;
+      kpState.items = kpState.items.filter(x => x.id !== id);
+      saveState();
+      renderAll();
+    }
+
+    function printRabProdi() {
+      const pLabel = activeProdi === 'ALL' ? 'SEMUA PRODI (DKV • KULINER • PERHOTELAN)' : PRODI_META[activeProdi].label.toUpperCase();
+      const list = (kpState.items || []).filter(it => activeProdi === 'ALL' || it.prodi === activeProdi);
+      let totRab = 0, totReal = 0;
+      const rows = list.map((it, i) => {
+        const t = (Number(it.qty) || 0) * (Number(it.harga) || 0);
+        totRab += t; totReal += Number(it.realisasi) || 0;
+        return `<tr><td style="border:1px solid #475569;padding:4px;text-align:center;">${i + 1}</td><td style="border:1px solid #475569;padding:4px;"><strong>${it.kegiatan}</strong><br><span style="font-size:9px;">${it.rincian || '-'}</span></td><td style="border:1px solid #475569;padding:4px;text-align:center;">${it.prodi}</td><td style="border:1px solid #475569;padding:4px;">${it.jadwal || '-'}</td><td style="border:1px solid #475569;padding:4px;text-align:center;">${it.qty} ${it.satuan}</td><td style="border:1px solid #475569;padding:4px;text-align:right;">${formatRp(it.harga)}</td><td style="border:1px solid #475569;padding:4px;text-align:right;font-weight:bold;">${formatRp(t)}</td><td style="border:1px solid #475569;padding:4px;text-align:right;">${formatRp(it.realisasi)}</td><td style="border:1px solid #475569;padding:4px;text-align:center;">${it.status}</td></tr>`;
+      }).join('');
+      document.getElementById('printKaprodiArea').innerHTML = `
+        <div style="font-family:Arial,sans-serif;font-size:10.5px;">
+          <div style="text-align:center;border-bottom:2px solid #0f172a;padding-bottom:6px;margin-bottom:10px;">
+            <div style="font-size:14px;font-weight:900;">RENCANA ANGGARAN BIAYA (RAB) &amp; REALISASI DANA PRAKTIK</div>
+            <div style="font-size:11px;font-weight:bold;">SMK MUHAMMADIYAH DENPASAR &bull; ${pLabel} &bull; TA ${getGlobalTA()}</div>
+          </div>
+          <table style="width:100%;border-collapse:collapse;">
+            <thead><tr style="background:#e2e8f0;"><th style="border:1px solid #475569;padding:4px;">No</th><th style="border:1px solid #475569;padding:4px;text-align:left;">Kegiatan &amp; Rincian</th><th style="border:1px solid #475569;padding:4px;">Prodi</th><th style="border:1px solid #475569;padding:4px;">Jadwal</th><th style="border:1px solid #475569;padding:4px;">Vol</th><th style="border:1px solid #475569;padding:4px;text-align:right;">Harga</th><th style="border:1px solid #475569;padding:4px;text-align:right;">Total RAB</th><th style="border:1px solid #475569;padding:4px;text-align:right;">Realisasi</th><th style="border:1px solid #475569;padding:4px;">Status</th></tr></thead>
+            <tbody>${rows}<tr style="background:#f1f5f9;font-weight:bold;"><td colspan="6" style="border:1px solid #475569;padding:5px;text-align:right;">TOTAL</td><td style="border:1px solid #475569;padding:5px;text-align:right;">${formatRp(totRab)}</td><td style="border:1px solid #475569;padding:5px;text-align:right;">${formatRp(totReal)}</td><td style="border:1px solid #475569;padding:5px;"></td></tr></tbody>
+          </table>
+          <div style="display:flex;justify-content:space-between;margin-top:22px;padding:0 24px;">
+            <div style="text-align:center;">Menyetujui,<br>Kepala SMK Muhammadiyah Denpasar<br><br><br><br>___________________________</div>
+            <div style="text-align:center;">Mengetahui,<br>Bendahara Sekolah<br><br><br><br>___________________________</div>
+            <div style="text-align:center;">Denpasar, ${new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })}<br>Ketua Program Keahlian,<br><br><br><br>___________________________</div>
+          </div>
+        </div>
+      `;
+      window.print();
+    }
+
+    function exportRabExcel() {
+      if (typeof XLSX === 'undefined') { alert('Library Excel belum termuat.'); return; }
+      const list = (kpState.items || []).filter(it => activeProdi === 'ALL' || it.prodi === activeProdi);
+      const rows = list.map((it, i) => ({ No: i + 1, Prodi: it.prodi, Kegiatan: it.kegiatan, Kategori: it.kategori, Jadwal: it.jadwal, Rincian: it.rincian, Qty: it.qty, Satuan: it.satuan, Harga_Satuan: it.harga, Total_RAB: (Number(it.qty) || 0) * (Number(it.harga) || 0), Realisasi: it.realisasi, Status: it.status }));
+      const ws = XLSX.utils.json_to_sheet(rows);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, 'RAB_Kaprodi');
+      XLSX.writeFile(wb, `RAB_DANA_PRAKTIK_${activeProdi}_${new Date().toISOString().split('T')[0]}.xlsx`);
+    }
+
+    window.addEventListener('DOMContentLoaded', async () => {
+      lockedProdi = detectLockedProdiFromSession();
+      if (lockedProdi) activeProdi = lockedProdi;
+      loadState();
+      renderAll();
+      if (window.SkemsaCloud && window.SkemsaCloud.isConfigured() && navigator.onLine) {
+        try {
+          const pulled = await window.SkemsaCloud.pullSingleKey(KAPRODI_KEY);
+          if (pulled) { loadState(); renderAll(); }
+        } catch (_) {}
+      }
+    });
+  </script>
+</body>
+</html>

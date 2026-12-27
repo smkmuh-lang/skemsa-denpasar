@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SIM Komite Sekolah (Permendikbud 75/2016) | SMK Muhammadiyah Denpasar</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <style>
+    body { font-family: 'Plus Jakarta Sans', sans-serif; }
+    .font-mono-num { font-family: 'JetBrains Mono', monospace; }
+    .hidden { display: none !important; }
+    @media print {
+      @page { size: A4 portrait; margin: 12mm; }
+      body { background: #fff !important; color: #0f172a !important; }
+      body > *:not(#printKomiteArea) { display: none !important; }
+      #printKomiteArea { display: block !important; position: static !important; width: 100% !important; }
+      .no-print { display: none !important; }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col antialiased">
+
+  <!-- LAYAR LOGIN KHUSUS KOMITE SEKOLAH (AMAN UNTUK USER LUAR SEKOLAH) -->
+  <div id="komiteLoginScreen" class="no-print fixed inset-0 z-50 bg-slate-900/95 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-7 shadow-2xl space-y-5">
+      <div class="text-center space-y-2">
+        <div class="w-14 h-14 mx-auto rounded-2xl bg-slate-900 p-1.5 flex items-center justify-center shadow-sm">
+          <img src="../kesiswaan-app/logo-smk.png" alt="Logo SMK" class="w-full h-full object-contain">
+        </div>
+        <span class="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 uppercase">Permendikbud No. 75 Tahun 2016</span>
+        <h1 class="text-lg font-black text-slate-900">KOMITE SEKOLAH SKeMSA</h1>
+        <p class="text-xs text-slate-500">Login Khusus Pengurus Komite, Perwakilan Orang Tua &amp; Kepala Sekolah — SMK Muhammadiyah Denpasar</p>
+      </div>
+
+      <form onsubmit="handleKomiteLogin(event)" class="space-y-3 text-xs">
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Username Komite</label>
+          <input type="text" id="kmLoginUser" required placeholder="Contoh: ketua_komite / ortu_pantau" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl font-semibold focus:ring-2 focus:ring-emerald-500">
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Password</label>
+          <input type="password" id="kmLoginPass" required placeholder="Masukkan password..." class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-500">
+        </div>
+        <div id="kmLoginError" class="hidden p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 font-bold text-center"></div>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold shadow-xs transition">Masuk ke Portal Komite</button>
+      </form>
+
+      <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200 text-[10.5px] text-slate-500 space-y-1">
+        <div class="font-bold text-slate-700">Akun Bawaan (Dapat diubah di menu Pengurus):</div>
+        <div>• Pengurus Inti: <code>ketua_komite</code> / <code>komite123</code></div>
+        <div>• Pengawas Kepsek: <code>kepsek</code> / <code>kepsek123</code></div>
+        <div>• Transparansi Ortu (Lihat Saja): <code>ortu_pantau</code> / <code>pantau123</code></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- HEADER UTAMA -->
+  <header class="no-print bg-white/95 backdrop-blur-md border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <a id="btnBackPortal" href="../index.html" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold shrink-0">&larr; Portal</a>
+        <div class="min-w-0">
+          <h1 class="font-black text-slate-900 text-xs sm:text-sm truncate">SIM KOMITE SEKOLAH &amp; TRANSPARANSI DANA</h1>
+          <p class="text-[10.5px] text-slate-500 truncate">Permendikbud No. 75 Tahun 2016 • SMK Muhammadiyah Denpasar</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <span id="kmActiveUserBadge" class="hidden sm:inline-flex items-center px-2.5 py-1 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-bold">Pengurus Komite</span>
+        <button type="button" onclick="printLpjKomite()" class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold flex items-center gap-1">
+          <i data-lucide="printer" class="w-3.5 h-3.5"></i> <span class="hidden sm:inline">Cetak LPJ (A4)</span>
+        </button>
+        <button type="button" onclick="handleKomiteLogout()" class="px-2.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold">Keluar</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="no-print max-w-7xl mx-auto px-4 sm:px-6 py-5 w-full flex-1 space-y-5">
+
+    <!-- NAVIGASI TAB KOMITE -->
+    <div class="flex items-center gap-1.5 overflow-x-auto pb-1 flex-nowrap">
+      <button type="button" onclick="switchKmTab('dashboard')" id="km-tab-dashboard" class="km-tab-btn shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-600 text-white shadow-2xs">Dashboard &amp; Rekening Bersama</button>
+      <button type="button" onclick="switchKmTab('sumbangan')" id="km-tab-sumbangan" class="km-tab-btn shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold bg-white text-slate-600 border border-slate-200">Sumbangan &amp; Bantuan Masuk</button>
+      <button type="button" onclick="switchKmTab('rab')" id="km-tab-rab" class="km-tab-btn shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold bg-white text-slate-600 border border-slate-200">RAB 4 Pos &amp; Realisasi</button>
+      <button type="button" onclick="switchKmTab('users')" id="km-tab-users" class="km-tab-btn shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold bg-white text-slate-600 border border-slate-200">Pengurus &amp; Akun Komite</button>
+    </div>
+
+    <!-- BANNER KEPATUHAN PERMENDIKBUD 75/2016 -->
+    <div class="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs flex flex-wrap items-center justify-between gap-2">
+      <div><strong>Kepatuhan Permendikbud No. 75 Tahun 2016 (Pasal 10):</strong> Seluruh dana Komite bersumber dari <u>Sumbangan Sukarela &amp; Bantuan</u> (bukan pungutan mengikat), dibukukan pada <u>Rekening Bersama</u>, dan dipertanggungjawabkan secara transparan.</div>
+    </div>
+
+    <!-- VIEW 1: DASHBOARD & REKENING BERSAMA -->
+    <section id="km-view-dashboard" class="space-y-5">
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
+          <span class="text-[10px] font-bold uppercase text-emerald-600 block">Total Sumbangan &amp; Bantuan</span>
+          <div id="kmKpiMasuk" class="text-xl font-black font-mono-num text-emerald-700 mt-1">Rp 0</div>
+          <div id="kmKpiDonatur" class="text-[10.5px] text-slate-400 mt-0.5">0 transaksi tercatat</div>
+        </div>
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
+          <span class="text-[10px] font-bold uppercase text-amber-600 block">Total Rencana RAB (4 Pos)</span>
+          <div id="kmKpiRab" class="text-xl font-black font-mono-num text-amber-700 mt-1">Rp 0</div>
+          <div id="kmKpiRabCount" class="text-[10.5px] text-slate-400 mt-0.5">0 program kerja</div>
+        </div>
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
+          <span class="text-[10px] font-bold uppercase text-rose-600 block">Total Realisasi Pengeluaran</span>
+          <div id="kmKpiKeluar" class="text-xl font-black font-mono-num text-rose-700 mt-1">Rp 0</div>
+          <div class="text-[10.5px] text-slate-400 mt-0.5">Sesuai persetujuan musyawarah</div>
+        </div>
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
+          <span class="text-[10px] font-bold uppercase text-indigo-600 block">Saldo Rekening Bersama</span>
+          <div id="kmKpiSaldo" class="text-xl font-black font-mono-num text-indigo-800 mt-1">Rp 0</div>
+          <div class="text-[10.5px] text-slate-400 mt-0.5">Posisi kas transparan saat ini</div>
+        </div>
+      </div>
+
+      <!-- Identitas Rekening Bersama (Joint Account) -->
+      <div class="bg-white p-5 rounded-3xl border border-slate-200 shadow-xs space-y-3">
+        <h3 class="text-sm font-black text-slate-900 border-b border-slate-100 pb-2">Identitas Rekening Bersama (Joint Account Komite &amp; Sekolah)</h3>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+          <div><label class="block font-bold text-slate-600 mb-1">Nama Bank</label><input type="text" id="kmBank" oninput="saveKomiteProfile()" class="km-edit-only w-full px-3 py-2 border border-slate-300 rounded-xl font-semibold"></div>
+          <div><label class="block font-bold text-slate-600 mb-1">Nomor Rekening Bersama</label><input type="text" id="kmNoRek" oninput="saveKomiteProfile()" class="km-edit-only w-full px-3 py-2 border border-slate-300 rounded-xl font-mono font-bold"></div>
+          <div><label class="block font-bold text-slate-600 mb-1">Atas Nama Rekening</label><input type="text" id="kmAtasNama" oninput="saveKomiteProfile()" class="km-edit-only w-full px-3 py-2 border border-slate-300 rounded-xl font-semibold"></div>
+          <div><label class="block font-bold text-slate-600 mb-1">Ketua &amp; Bendahara Komite</label><input type="text" id="kmKetuaBendahara" oninput="saveKomiteProfile()" placeholder="Nama Ketua / Bendahara" class="km-edit-only w-full px-3 py-2 border border-slate-300 rounded-xl"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 2: SUMBANGAN & BANTUAN MASUK -->
+    <section id="km-view-sumbangan" class="hidden space-y-4">
+      <div class="bg-white p-4 rounded-3xl border border-slate-200 shadow-xs flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h3 class="text-sm font-black text-slate-900">Pencatatan Sumbangan Sukarela &amp; Bantuan Pendidikan</h3>
+          <p class="text-xs text-slate-500">Tanpa paksaan nominal/waktu (Pasal 10 Permendikbud 75/2016). Cetak tanda terima resmi untuk donatur/orang tua.</p>
+        </div>
+        <button type="button" onclick="openSumbanganModal()" class="km-write-btn px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">+ Catat Sumbangan / Bantuan</button>
+      </div>
+      <div class="bg-white rounded-3xl border border-slate-200 shadow-xs overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-50 text-slate-600 border-b border-slate-200 text-[10px] uppercase">
+                <th class="py-2.5 px-3 w-28">Tanggal</th>
+                <th class="py-2.5 px-3">Nama Pemberi / Donatur</th>
+                <th class="py-2.5 px-3">Jenis Dana (Permendikbud)</th>
+                <th class="py-2.5 px-3 text-right">Nominal</th>
+                <th class="py-2.5 px-3">Keterangan / Bukti</th>
+                <th class="py-2.5 px-3 text-right">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="kmSumbanganBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: RAB 4 POS PERMENDIKBUD & REALISASI -->
+    <section id="km-view-rab" class="hidden space-y-4">
+      <div class="bg-white p-4 rounded-3xl border border-slate-200 shadow-xs flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h3 class="text-sm font-black text-slate-900">Proposal RAB (4 Pos Resmi Permendikbud 75/2016) &amp; Realisasi</h3>
+          <p class="text-xs text-slate-500">Setiap RAB melalui persetujuan 2 pihak: <strong>Diketahui Kepala Sekolah</strong> &amp; <strong>Disetujui Musyawarah Komite</strong>.</p>
+        </div>
+        <button type="button" onclick="openKmRabModal()" class="km-write-btn px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">+ Tambah Program RAB</button>
+      </div>
+      <div class="bg-white rounded-3xl border border-slate-200 shadow-xs overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-50 text-slate-600 border-b border-slate-200 text-[10px] uppercase">
+                <th class="py-2.5 px-3">Pos Resmi Permendikbud</th>
+                <th class="py-2.5 px-3">Program / Kegiatan RAB</th>
+                <th class="py-2.5 px-3 text-right">Anggaran RAB</th>
+                <th class="py-2.5 px-3 text-right">Realisasi</th>
+                <th class="py-2.5 px-3 text-center">Status Persetujuan</th>
+                <th class="py-2.5 px-3 text-right">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="kmRabBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 4: PENGURUS & MANAJEMEN AKUN USER LUAR SEKOLAH -->
+    <section id="km-view-users" class="hidden space-y-4">
+      <div class="bg-white p-4 rounded-3xl border border-slate-200 shadow-xs flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h3 class="text-sm font-black text-slate-900">Manajemen Pengurus &amp; Akun Login Komite (User Luar Sekolah)</h3>
+          <p class="text-xs text-slate-500">Tambahkan akun pengurus Komite atau perwakilan orang tua. Bagikan link <code>.../komite-app/index.html</code> agar mereka login langsung tanpa masuk ke data internal sekolah.</p>
+        </div>
+        <button type="button" onclick="openKmUserModal()" class="km-write-btn px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold">+ Tambah Akun User Komite</button>
+      </div>
+      <div class="bg-white rounded-3xl border border-slate-200 shadow-xs overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-50 text-slate-600 border-b border-slate-200 text-[10px] uppercase">
+                <th class="py-2.5 px-3">Nama Lengkap</th>
+                <th class="py-2.5 px-3">Unsur / Jabatan</th>
+                <th class="py-2.5 px-3">Username &amp; Password</th>
+                <th class="py-2.5 px-3 text-center">Hak Akses</th>
+                <th class="py-2.5 px-3 text-right">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="kmUsersBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- MODAL SUMBANGAN -->
+  <div id="modalSumbangan" class="fixed inset-0 bg-slate-900/50 z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-5 space-y-4 shadow-2xl">
+      <div class="flex justify-between items-center border-b border-slate-100 pb-2.5">
+        <h3 class="text-sm font-black text-slate-900">Catat Sumbangan / Bantuan Masuk</h3>
+        <button type="button" onclick="document.getElementById('modalSumbangan').classList.add('hidden')" class="text-slate-400">&times;</button>
+      </div>
+      <form onsubmit="submitSumbangan(event)" class="space-y-3 text-xs">
+        <div class="grid grid-cols-2 gap-2">
+          <div><label class="block font-bold mb-1">Tanggal *</label><input type="date" id="sbTgl" required class="w-full px-2.5 py-2 border border-slate-300 rounded-xl font-mono"></div>
+          <div><label class="block font-bold mb-1">Nominal (Rp) *</label><input type="number" id="sbNominal" min="1000" step="10000" required class="w-full px-2.5 py-2 border border-slate-300 rounded-xl font-mono font-bold"></div>
+        </div>
+        <div><label class="block font-bold mb-1">Nama Pemberi / Donatur / Orang Tua *</label><input type="text" id="sbNama" required placeholder="Nama atau Hamba Allah" class="w-full px-3 py-2 border border-slate-300 rounded-xl"></div>
+        <div>
+          <label class="block font-bold mb-1">Kategori Resmi (Permendikbud 75/2016)</label>
+          <select id="sbJenis" class="w-full px-2.5 py-2 border border-slate-300 rounded-xl bg-white font-bold">
+            <option value="Sumbangan Sukarela Orang Tua">Sumbangan Sukarela Orang Tua</option>
+            <option value="Bantuan Masyarakat / Donatur">Bantuan Masyarakat / Donatur</option>
+            <option value="Bantuan CSR / Instansi / Alumni">Bantuan CSR / Instansi / Alumni</option>
+            <option value="Hibah Pendidikan">Hibah Pendidikan</option>
+          </select>
+        </div>
+        <div><label class="block font-bold mb-1">Keterangan / Metode Transfer</label><input type="text" id="sbKet" placeholder="Transfer ke Rekening Bersama / Tunai" class="w-full px-3 py-2 border border-slate-300 rounded-xl"></div>
+        <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
+          <button type="button" onclick="document.getElementById('modalSumbangan').classList.add('hidden')" class="px-4 py-2 rounded-xl bg-slate-100 font-bold">Batal</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-600 text-white font-bold">Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL RAB KOMITE -->
+  <div id="modalKmRab" class="fixed inset-0 bg-slate-900/50 z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-5 space-y-4 shadow-2xl">
+      <div class="flex justify-between items-center border-b border-slate-100 pb-2.5">
+        <h3 class="text-sm font-black text-slate-900">Tambah / Edit Program RAB Komite</h3>
+        <button type="button" onclick="document.getElementById('modalKmRab').classList.add('hidden')" class="text-slate-400">&times;</button>
+      </div>
+      <form onsubmit="submitKmRab(event)" class="space-y-3 text-xs">
+        <input type="hidden" id="krId">
+        <div>
+          <label class="block font-bold mb-1">4 Pos Resmi Permendikbud 75/2016 *</label>
+          <select id="krPos" class="w-full px-2.5 py-2 border border-slate-300 rounded-xl bg-white font-bold">
+            <option value="Pos 1: Kekurangan Biaya Satuan Pendidikan">Pos 1: Kekurangan Biaya Satuan Pendidikan</option>
+            <option value="Pos 2: Peningkatan Mutu Sekolah (Non-BOS)">Pos 2: Peningkatan Mutu Sekolah (Non-BOS)</option>
+            <option value="Pos 3: Pengembangan Sarana & Prasarana">Pos 3: Pengembangan Sarana &amp; Prasarana</option>
+            <option value="Pos 4: Operasional Komite Sekolah (Wajar)">Pos 4: Operasional Komite Sekolah (Wajar)</option>
+          </select>
+        </div>
+        <div><label class="block font-bold mb-1">Nama Program / Kegiatan *</label><input type="text" id="krProgram" required class="w-full px-3 py-2 border border-slate-300 rounded-xl"></div>
+        <div class="grid grid-cols-2 gap-2">
+          <div><label class="block font-bold mb-1">Anggaran RAB (Rp) *</label><input type="number" id="krAnggaran" min="0" step="50000" required class="w-full px-2.5 py-2 border border-slate-300 rounded-xl font-mono font-bold"></div>
+          <div><label class="block font-bold mb-1">Realisasi (Rp)</label><input type="number" id="krRealisasi" min="0" step="50000" value="0" class="w-full px-2.5 py-2 border border-emerald-300 bg-emerald-50/40 rounded-xl font-mono font-bold"></div>
+        </div>
+        <div>
+          <label class="block font-bold mb-1">Status Persetujuan</label>
+          <select id="krStatus" class="w-full px-2.5 py-2 border border-slate-300 rounded-xl bg-white font-bold">
+            <option value="Draft">Draft Proposal</option>
+            <option value="Diketahui Kepsek">Diketahui Kepala Sekolah</option>
+            <option value="Disetujui Komite">Disetujui Musyawarah Komite</option>
+            <option value="Realisasi">Terealisasi (LPJ)</option>
+          </select>
+        </div>
+        <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
+          <button type="button" onclick="document.getElementById('modalKmRab').classList.add('hidden')" class="px-4 py-2 rounded-xl bg-slate-100 font-bold">Batal</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 text-white font-bold">Simpan RAB</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL USER KOMITE -->
+  <div id="modalKmUser" class="fixed inset-0 bg-slate-900/50 z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-5 space-y-4 shadow-2xl">
+      <div class="flex justify-between items-center border-b border-slate-100 pb-2.5">
+        <h3 class="text-sm font-black text-slate-900">Tambah Akun User Komite (Luar Sekolah)</h3>
+        <button type="button" onclick="document.getElementById('modalKmUser').classList.add('hidden')" class="text-slate-400">&times;</button>
+      </div>
+      <form onsubmit="submitKmUser(event)" class="space-y-3 text-xs">
+        <div><label class="block font-bold mb-1">Nama Lengkap *</label><input type="text" id="kuNama" required class="w-full px-3 py-2 border border-slate-300 rounded-xl"></div>
+        <div><label class="block font-bold mb-1">Unsur / Jabatan *</label><input type="text" id="kuJabatan" required placeholder="Perwakilan Orang Tua / Tokoh Masyarakat / Ketua Komite" class="w-full px-3 py-2 border border-slate-300 rounded-xl"></div>
+        <div class="grid grid-cols-2 gap-2">
+          <div><label class="block font-bold mb-1">Username *</label><input type="text" id="kuUser" required class="w-full px-3 py-2 border border-slate-300 rounded-xl font-mono"></div>
+          <div><label class="block font-bold mb-1">Password *</label><input type="text" id="kuPass" required class="w-full px-3 py-2 border border-slate-300 rounded-xl font-mono"></div>
+        </div>
+        <div>
+          <label class="block font-bold mb-1">Level Hak Akses *</label>
+          <select id="kuRole" class="w-full px-2.5 py-2 border border-slate-300 rounded-xl bg-white font-bold">
+            <option value="anggota">Anggota / Orang Tua (Hanya Lihat — Transparansi)</option>
+            <option value="pengurus">Pengurus Inti (Ketua / Bendahara — Kelola Penuh)</option>
+            <option value="kepsek">Kepala Sekolah / Pengawas (ACC Diketahui)</option>
+          </select>
+        </div>
+        <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
+          <button type="button" onclick="document.getElementById('modalKmUser').classList.add('hidden')" class="px-4 py-2 rounded-xl bg-slate-100 font-bold">Batal</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-slate-900 text-white font-bold">Simpan Akun</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- AREA CETAK A4 -->
+  <div id="printKomiteArea" class="hidden"></div>
+
+  <script src="../skemsa-portal-auth.js"></script>
+  <script src="../skemsa-cloud-sync.js"></script>
+  <script>
+    const KM_STATE_KEY = 'smkm_komite_state_v1';
+    const KM_SESSION_KEY = 'smkm_komite_active_session_v1';
+
+    let kmState = {
+      profile: {
+        bank: 'Bank Muamalat Indonesia',
+        noRek: 'Diisi No. Rekening Bersama Komite–Sekolah',
+        atasNama: 'Komite SMK Muhammadiyah Denpasar',
+        ketuaBendahara: 'Ketua & Bendahara Komite Sekolah'
+      },
+      users: [
+        { id: 'KU-1', nama: 'Ketua Komite Sekolah', jabatan: 'Ketua Komite (Unsur Masyarakat)', username: 'ketua_komite', password: 'komite123', role: 'pengurus' },
+        { id: 'KU-2', nama: 'Bendahara Komite Sekolah', jabatan: 'Bendahara Komite (Unsur Orang Tua)', username: 'bendahara_komite', password: 'komite123', role: 'pengurus' },
+        { id: 'KU-3', nama: 'Kepala SMK Muhammadiyah Denpasar', jabatan: 'Kepala Sekolah / Pengawas', username: 'kepsek', password: 'kepsek123', role: 'kepsek' },
+        { id: 'KU-4', nama: 'Perwakilan Orang Tua Wali Murid', jabatan: 'Anggota Komite (Pantauan)', username: 'ortu_pantau', password: 'pantau123', role: 'anggota' }
+      ],
+      sumbangan: [],
+      rab: []
+    };
+
+    let activeKmUser = null;
+
+    function formatRp(n) { return 'Rp ' + (Number(n) || 0).toLocaleString('id-ID'); }
+    function getGlobalTA() { try { return (localStorage.getItem('smkm_global_tahun_ajaran') || '2026/2027').trim(); } catch (_) { return '2026/2027'; } }
+
+    function loadKmState() {
+      try {
+        const raw = localStorage.getItem(KM_STATE_KEY);
+        if (raw) {
+          const p = JSON.parse(raw);
+          if (p && typeof p === 'object') {
+            kmState = {
+              profile: p.profile || kmState.profile,
+              users: Array.isArray(p.users) && p.users.length > 0 ? p.users : kmState.users,
+              sumbangan: Array.isArray(p.sumbangan) ? p.sumbangan : [],
+              rab: Array.isArray(p.rab) ? p.rab : []
+            };
+          }
+        }
+      } catch (_) {}
+    }
+
+    function saveKmState() {
+      try { localStorage.setItem(KM_STATE_KEY, JSON.stringify(kmState)); } catch (_) {}
+      if (window.SkemsaCloud && window.SkemsaCloud.isConfigured() && navigator.onLine) {
+        window.SkemsaCloud.pushSingleKey(KM_STATE_KEY, JSON.stringify(kmState)).catch(() => {});
+      }
+    }
+
+    function checkSessionOnLoad() {
+      try {
+        // Jika sudah login di Portal sebagai Admin Utama, otomatis masuk sebagai Pengawas/Admin
+        const portalSess = window.SkemsaAuth ? window.SkemsaAuth.getSession() : null;
+        if (portalSess && portalSess.isAdmin) {
+          activeKmUser = { nama: portalSess.nama || 'Admin Sekolah', role: 'pengurus', fromPortalAdmin: true };
+          document.getElementById('komiteLoginScreen').classList.add('hidden');
+          applyRoleRestrictions();
+          return;
+        }
+        const raw = sessionStorage.getItem(KM_SESSION_KEY);
+        if (raw) {
+          activeKmUser = JSON.parse(raw);
+          document.getElementById('komiteLoginScreen').classList.add('hidden');
+          applyRoleRestrictions();
+        }
+      } catch (_) {}
+    }
+
+    function handleKomiteLogin(e) {
+      e.preventDefault();
+      const u = document.getElementById('kmLoginUser').value.trim().toLowerCase();
+      const p = document.getElementById('kmLoginPass').value;
+      const found = (kmState.users || []).find(x => String(x.username || '').toLowerCase() === u && x.password === p);
+      const err = document.getElementById('kmLoginError');
+      if (!found) {
+        err.textContent = 'Username atau password Komite salah.';
+        err.classList.remove('hidden');
+        return;
+      }
+      err.classList.add('hidden');
+      activeKmUser = found;
+      sessionStorage.setItem(KM_SESSION_KEY, JSON.stringify(found));
+      document.getElementById('komiteLoginScreen').classList.add('hidden');
+      applyRoleRestrictions();
+      renderAll();
+    }
+
+    function handleKomiteLogout() {
+      activeKmUser = null;
+      sessionStorage.removeItem(KM_SESSION_KEY);
+      document.getElementById('komiteLoginScreen').classList.remove('hidden');
+      document.getElementById('kmLoginPass').value = '';
+    }
+
+    function applyRoleRestrictions() {
+      const role = activeKmUser?.role || 'anggota';
+      const canWrite = role === 'pengurus';
+      const badge = document.getElementById('kmActiveUserBadge');
+      if (badge && activeKmUser) {
+        const rLbl = role === 'pengurus' ? 'Pengurus Inti' : (role === 'kepsek' ? 'Kepala Sekolah' : 'Transparansi (Lihat Saja)');
+        badge.textContent = `${activeKmUser.nama} (${rLbl})`;
+      }
+      // Sembunyikan tombol kembali ke Portal internal bagi user luar sekolah
+      const backBtn = document.getElementById('btnBackPortal');
+      if (backBtn) backBtn.classList.toggle('hidden', !(activeKmUser && activeKmUser.fromPortalAdmin));
+
+      document.querySelectorAll('.km-write-btn').forEach(el => el.classList.toggle('hidden', !canWrite));
+      document.querySelectorAll('.km-edit-only').forEach(el => { el.readOnly = !canWrite; });
+    }
+
+    function switchKmTab(tab) {
+      ['dashboard', 'sumbangan', 'rab', 'users'].forEach(t => {
+        document.getElementById('km-view-' + t)?.classList.toggle('hidden', t !== tab);
+        const b = document.getElementById('km-tab-' + t);
+        if (b) b.className = (t === tab)
+          ? 'km-tab-btn shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-600 text-white shadow-2xs'
+          : 'km-tab-btn shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold bg-white text-slate-600 border border-slate-200';
+      });
+      renderAll();
+    }
+
+    function saveKomiteProfile() {
+      if (activeKmUser?.role !== 'pengurus') return;
+      kmState.profile = {
+        bank: document.getElementById('kmBank').value,
+        noRek: document.getElementById('kmNoRek').value,
+        atasNama: document.getElementById('kmAtasNama').value,
+        ketuaBendahara: document.getElementById('kmKetuaBendahara').value
+      };
+      saveKmState();
+    }
+
+    function renderAll() {
+      document.getElementById('kmBank').value = kmState.profile.bank || '';
+      document.getElementById('kmNoRek').value = kmState.profile.noRek || '';
+      document.getElementById('kmAtasNama').value = kmState.profile.atasNama || '';
+      document.getElementById('kmKetuaBendahara').value = kmState.profile.ketuaBendahara || '';
+
+      const totMasuk = (kmState.sumbangan || []).reduce((a, b) => a + (Number(b.nominal) || 0), 0);
+      const totRab = (kmState.rab || []).reduce((a, b) => a + (Number(b.anggaran) || 0), 0);
+      const totKeluar = (kmState.rab || []).reduce((a, b) => a + (Number(b.realisasi) || 0), 0);
+      document.getElementById('kmKpiMasuk').textContent = formatRp(totMasuk);
+      document.getElementById('kmKpiDonatur').textContent = `${(kmState.sumbangan || []).length} transaksi tercatat`;
+      document.getElementById('kmKpiRab').textContent = formatRp(totRab);
+      document.getElementById('kmKpiRabCount').textContent = `${(kmState.rab || []).length} program kerja`;
+      document.getElementById('kmKpiKeluar').textContent = formatRp(totKeluar);
+      document.getElementById('kmKpiSaldo').textContent = formatRp(totMasuk - totKeluar);
+
+      const canWrite = activeKmUser?.role === 'pengurus';
+      const isKepsek = activeKmUser?.role === 'kepsek' || activeKmUser?.fromPortalAdmin;
+
+      // Sumbangan table
+      const sbBody = document.getElementById('kmSumbanganBody');
+      sbBody.innerHTML = (kmState.sumbangan || []).length === 0
+        ? '<tr><td colspan="6" class="py-8 text-center text-slate-400">Belum ada catatan sumbangan / bantuan masuk.</td></tr>'
+        : kmState.sumbangan.map(s => `
+          <tr class="hover:bg-slate-50">
+            <td class="py-2.5 px-3 font-mono text-slate-600">${s.tanggal}</td>
+            <td class="py-2.5 px-3 font-bold text-slate-900">${s.nama}</td>
+            <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 text-[10px] font-bold">${s.jenis}</span></td>
+            <td class="py-2.5 px-3 text-right font-mono font-bold text-emerald-700">${formatRp(s.nominal)}</td>
+            <td class="py-2.5 px-3 text-slate-500">${s.ket || '-'}</td>
+            <td class="py-2.5 px-3 text-right space-x-1">
+              <button type="button" onclick="printTandaTerima('${s.id}')" class="px-2 py-1 rounded-lg bg-indigo-50 text-indigo-700 font-bold text-[10px]">Kuitansi</button>
+              ${canWrite ? `<button type="button" onclick="deleteSumbangan('${s.id}')" class="px-2 py-1 rounded-lg bg-rose-50 text-rose-700 font-bold text-[10px]">Hapus</button>` : ''}
+            </td>
+          </tr>
+        `).join('');
+
+      // RAB table
+      const rabBody = document.getElementById('kmRabBody');
+      rabBody.innerHTML = (kmState.rab || []).length === 0
+        ? '<tr><td colspan="6" class="py-8 text-center text-slate-400">Belum ada program RAB Komite.</td></tr>'
+        : kmState.rab.map(r => {
+          const cls = r.status === 'Realisasi' ? 'bg-emerald-100 text-emerald-800'
+            : r.status === 'Disetujui Komite' ? 'bg-indigo-100 text-indigo-800'
+            : r.status === 'Diketahui Kepsek' ? 'bg-amber-100 text-amber-800'
+            : 'bg-slate-100 text-slate-600';
+          const kepsekBtn = (isKepsek && r.status === 'Draft') ? `<button type="button" onclick="markRabKepsek('${r.id}')" class="px-2 py-1 rounded-lg bg-amber-50 text-amber-800 font-bold text-[10px]">Diketahui Kepsek</button>` : '';
+          return `
+            <tr class="hover:bg-slate-50">
+              <td class="py-2.5 px-3 font-semibold text-indigo-800">${r.pos}</td>
+              <td class="py-2.5 px-3 font-bold text-slate-900">${r.program}</td>
+              <td class="py-2.5 px-3 text-right font-mono font-bold">${formatRp(r.anggaran)}</td>
+              <td class="py-2.5 px-3 text-right font-mono font-bold text-emerald-700">${formatRp(r.realisasi)}</td>
+              <td class="py-2.5 px-3 text-center"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${cls}">${r.status}</span></td>
+              <td class="py-2.5 px-3 text-right space-x-1">${kepsekBtn}${canWrite ? `<button type="button" onclick="openKmRabModal('${r.id}')" class="px-2 py-1 rounded-lg bg-slate-100 text-slate-700 font-bold text-[10px]">Edit</button><button type="button" onclick="deleteKmRab('${r.id}')" class="px-2 py-1 rounded-lg bg-rose-50 text-rose-700 font-bold text-[10px]">Hapus</button>` : ''}</td>
+            </tr>
+          `;
+        }).join('');
+
+      // Users table
+      const uBody = document.getElementById('kmUsersBody');
+      uBody.innerHTML = (kmState.users || []).map(u => `
+        <tr class="hover:bg-slate-50">
+          <td class="py-2.5 px-3 font-bold text-slate-900">${u.nama}</td>
+          <td class="py-2.5 px-3 text-slate-600">${u.jabatan}</td>
+          <td class="py-2.5 px-3 font-mono text-[11px]">${u.username} ${canWrite ? `• <span class="text-slate-400">${u.password}</span>` : ''}</td>
+          <td class="py-2.5 px-3 text-center"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${u.role === 'pengurus' ? 'bg-emerald-100 text-emerald-800' : (u.role === 'kepsek' ? 'bg-indigo-100 text-indigo-800' : 'bg-slate-100 text-slate-600')}">${u.role}</span></td>
+          <td class="py-2.5 px-3 text-right">${(canWrite && kmState.users.length > 1) ? `<button type="button" onclick="deleteKmUser('${u.id}')" class="px-2 py-1 rounded-lg bg-rose-50 text-rose-700 font-bold text-[10px]">Hapus</button>` : '-'}</td>
+        </tr>
+      `).join('');
+
+      if (typeof lucide !== 'undefined') lucide.createIcons();
+    }
+
+    function openSumbanganModal() {
+      document.getElementById('sbTgl').value = new Date().toISOString().split('T')[0];
+      document.getElementById('sbNama').value = '';
+      document.getElementById('sbNominal').value = '';
+      document.getElementById('sbKet').value = '';
+      document.getElementById('modalSumbangan').classList.remove('hidden');
+    }
+
+    function submitSumbangan(e) {
+      e.preventDefault();
+      kmState.sumbangan.unshift({
+        id: 'SB-' + Date.now(),
+        tanggal: document.getElementById('sbTgl').value,
+        nama: document.getElementById('sbNama').value.trim(),
+        jenis: document.getElementById('sbJenis').value,
+        nominal: Number(document.getElementById('sbNominal').value) || 0,
+        ket: document.getElementById('sbKet').value.trim()
+      });
+      saveKmState();
+      document.getElementById('modalSumbangan').classList.add('hidden');
+      renderAll();
+    }
+
+    function deleteSumbangan(id) {
+      if (!confirm('Hapus transaksi ini?')) return;
+      kmState.sumbangan = kmState.sumbangan.filter(x => x.id !== id);
+      saveKmState();
+      renderAll();
+    }
+
+    function openKmRabModal(id) {
+      const r = id ? kmState.rab.find(x => x.id === id) : null;
+      document.getElementById('krId').value = r ? r.id : '';
+      document.getElementById('krPos').value = r ? r.pos : 'Pos 2: Peningkatan Mutu Sekolah (Non-BOS)';
+      document.getElementById('krProgram').value = r ? r.program : '';
+      document.getElementById('krAnggaran').value = r ? r.anggaran : 0;
+      document.getElementById('krRealisasi').value = r ? r.realisasi : 0;
+      document.getElementById('krStatus').value = r ? r.status : 'Draft';
+      document.getElementById('modalKmRab').classList.remove('hidden');
+    }
+
+    function submitKmRab(e) {
+      e.preventDefault();
+      const id = document.getElementById('krId').value;
+      const obj = {
+        id: id || ('KR-' + Date.now()),
+        pos: document.getElementById('krPos').value,
+        program: document.getElementById('krProgram').value.trim(),
+        anggaran: Number(document.getElementById('krAnggaran').value) || 0,
+        realisasi: Number(document.getElementById('krRealisasi').value) || 0,
+        status: document.getElementById('krStatus').value
+      };
+      if (id) {
+        const idx = kmState.rab.findIndex(x => x.id === id);
+        if (idx >= 0) kmState.rab[idx] = obj;
+      } else {
+        kmState.rab.push(obj);
+      }
+      saveKmState();
+      document.getElementById('modalKmRab').classList.add('hidden');
+      renderAll();
+    }
+
+    function markRabKepsek(id) {
+      const r = kmState.rab.find(x => x.id === id);
+      if (r) { r.status = 'Diketahui Kepsek'; saveKmState(); renderAll(); }
+    }
+
+    function deleteKmRab(id) {
+      if (!confirm('Hapus program RAB ini?')) return;
+      kmState.rab = kmState.rab.filter(x => x.id !== id);
+      saveKmState();
+      renderAll();
+    }
+
+    function openKmUserModal() {
+      document.getElementById('kuNama').value = '';
+      document.getElementById('kuJabatan').value = '';
+      document.getElementById('kuUser').value = '';
+      document.getElementById('kuPass').value = '';
+      document.getElementById('modalKmUser').classList.remove('hidden');
+    }
+
+    function submitKmUser(e) {
+      e.preventDefault();
+      kmState.users.push({
+        id: 'KU-' + Date.now(),
+        nama: document.getElementById('kuNama').value.trim(),
+        jabatan: document.getElementById('kuJabatan').value.trim(),
+        username: document.getElementById('kuUser').value.trim().toLowerCase(),
+        password: document.getElementById('kuPass').value,
+        role: document.getElementById('kuRole').value
+      });
+      saveKmState();
+      document.getElementById('modalKmUser').classList.add('hidden');
+      renderAll();
+    }
+
+    function deleteKmUser(id) {
+      if (!confirm('Hapus akun user komite ini?')) return;
+      kmState.users = kmState.users.filter(x => x.id !== id);
+      saveKmState();
+      renderAll();
+    }
+
+    function printTandaTerima(id) {
+      const s = kmState.sumbangan.find(x => x.id === id);
+      if (!s) return;
+      document.getElementById('printKomiteArea').innerHTML = `
+        <div style="font-family:Arial,sans-serif;font-size:11.5px;border:2px solid #0f172a;padding:18px;">
+          <div style="text-align:center;border-bottom:2px solid #0f172a;padding-bottom:6px;margin-bottom:12px;">
+            <div style="font-size:14px;font-weight:900;">TANDA TERIMA SUMBANGAN / BANTUAN KOMITE SEKOLAH</div>
+            <div style="font-size:10.5px;">KOMITE SMK MUHAMMADIYAH DENPASAR • REKENING BERSAMA: ${kmState.profile.bank} (${kmState.profile.noRek})</div>
+          </div>
+          <p><strong>Telah Diterima Dari:</strong> ${s.nama}</p>
+          <p><strong>Jenis Dana:</strong> ${s.jenis}</p>
+          <p><strong>Sejumlah:</strong> <span style="font-size:14px;font-weight:900;">${formatRp(s.nominal)}</span></p>
+          <p><strong>Tanggal / Keterangan:</strong> ${s.tanggal} — ${s.ket || '-'}</p>
+          <p style="font-size:9.5px;color:#475569;margin-top:12px;border-top:1px dashed #94a3b8;padding-top:6px;"><em>Catatan Kepatuhan Permendikbud No. 75 Tahun 2016: Sumbangan/Bantuan ini bersifat sukarela, tidak mengikat besaran maupun waktu, dan bukan merupakan pungutan wajib.</em></p>
+          <div style="display:flex;justify-content:flex-end;margin-top:20px;"><div style="text-align:center;">Denpasar, ${s.tanggal}<br>Bendahara Komite Sekolah,<br><br><br>___________________________</div></div>
+        </div>
+      `;
+      window.print();
+    }
+
+    function printLpjKomite() {
+      const totMasuk = (kmState.sumbangan || []).reduce((a, b) => a + (Number(b.nominal) || 0), 0);
+      const totRab = (kmState.rab || []).reduce((a, b) => a + (Number(b.anggaran) || 0), 0);
+      const totKeluar = (kmState.rab || []).reduce((a, b) => a + (Number(b.realisasi) || 0), 0);
+      const rows = (kmState.rab || []).map((r, i) => `<tr><td style="border:1px solid #475569;padding:4px;text-align:center;">${i + 1}</td><td style="border:1px solid #475569;padding:4px;">${r.pos}</td><td style="border:1px solid #475569;padding:4px;">${r.program}</td><td style="border:1px solid #475569;padding:4px;text-align:right;">${formatRp(r.anggaran)}</td><td style="border:1px solid #475569;padding:4px;text-align:right;">${formatRp(r.realisasi)}</td><td style="border:1px solid #475569;padding:4px;text-align:center;">${r.status}</td></tr>`).join('');
+      document.getElementById('printKomiteArea').innerHTML = `
+        <div style="font-family:Arial,sans-serif;font-size:11px;">
+          <div style="text-align:center;border-bottom:2px solid #0f172a;padding-bottom:6px;margin-bottom:10px;">
+            <div style="font-size:14px;font-weight:900;">LAPORAN PERTANGGUNGJAWABAN (LPJ) &amp; RAB KOMITE SEKOLAH</div>
+            <div style="font-size:10.5px;">SMK MUHAMMADIYAH DENPASAR • TA ${getGlobalTA()} • SESUAI PERMENDIKBUD NO. 75 TAHUN 2016</div>
+          </div>
+          <p><strong>Rekening Bersama:</strong> ${kmState.profile.bank} — No. Rek: ${kmState.profile.noRek} a.n. ${kmState.profile.atasNama}</p>
+          <p><strong>Total Sumbangan/Bantuan Masuk:</strong> ${formatRp(totMasuk)} | <strong>Total Realisasi:</strong> ${formatRp(totKeluar)} | <strong>Saldo Akhir:</strong> ${formatRp(totMasuk - totKeluar)}</p>
+          <table style="width:100%;border-collapse:collapse;margin-top:8px;">
+            <thead><tr style="background:#e2e8f0;"><th style="border:1px solid #475569;padding:4px;">No</th><th style="border:1px solid #475569;padding:4px;text-align:left;">Pos Permendikbud</th><th style="border:1px solid #475569;padding:4px;text-align:left;">Program RAB</th><th style="border:1px solid #475569;padding:4px;text-align:right;">Anggaran</th><th style="border:1px solid #475569;padding:4px;text-align:right;">Realisasi</th><th style="border:1px solid #475569;padding:4px;">Status</th></tr></thead>
+            <tbody>${rows || '<tr><td colspan="6" style="border:1px solid #475569;padding:6px;text-align:center;">Belum ada program RAB.</td></tr>'}</tbody>
+          </table>
+          <div style="display:flex;justify-content:space-between;margin-top:26px;padding:0 16px;">
+            <div style="text-align:center;">Mengetahui,<br>Kepala SMK Muhammadiyah Denpasar<br><br><br><br>___________________________</div>
+            <div style="text-align:center;">Ketua Komite Sekolah,<br><br><br><br><br>___________________________</div>
+            <div style="text-align:center;">Bendahara Komite Sekolah,<br><br><br><br><br>___________________________</div>
+          </div>
+        </div>
+      `;
+      window.print();
+    }
+
+    window.addEventListener('DOMContentLoaded', async () => {
+      loadKmState();
+      if (window.SkemsaCloud && window.SkemsaCloud.isConfigured() && navigator.onLine) {
+        try {
+          const pulled = await window.SkemsaCloud.pullSingleKey(KM_STATE_KEY);
+          if (pulled) loadKmState();
+        } catch (_) {}
+      }
+      checkSessionOnLoad();
+      renderAll();
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Panitia &amp; Dana Kegiatan Sekolah (UAS, UKK, Lomba) | SMK Muhammadiyah Denpasar</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    body { font-family: 'Plus Jakarta Sans', sans-serif; }
+    .font-mono-num { font-family: 'JetBrains Mono', monospace; }
+    .hidden { display: none !important; }
+    @media print {
+      @page { size: A4 portrait; margin: 12mm; }
+      body { background: #fff !important; color: #0f172a !important; }
+      body > *:not(#printKegSekArea) { display: none !important; }
+      #printKegSekArea { display: block !important; position: static !important; width: 100% !important; }
+      .no-print { display: none !important; }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col antialiased">
+
+  <header class="no-print bg-white/95 backdrop-blur-md border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <a href="../index.html" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold shrink-0">&larr; Portal</a>
+        <div class="min-w-0">
+          <h1 class="font-black text-slate-900 text-xs sm:text-sm truncate">PANITIA &amp; DANA KEGIATAN SEKOLAH</h1>
+          <p class="text-[10.5px] text-slate-500 truncate">UAS/UTS, UKK, Lomba, Wisuda • Setoran % Otomatis ke Operasional &amp; Koperasi</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button type="button" onclick="printLpjKegiatan()" class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold flex items-center gap-1"><i data-lucide="printer" class="w-3.5 h-3.5"></i> <span class="hidden sm:inline">Cetak LPJ</span></button>
+        <button type="button" onclick="openNewKegModal()" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">+ Kegiatan Baru</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="no-print max-w-7xl mx-auto px-4 sm:px-6 py-5 w-full flex-1 space-y-5">
+
+    <!-- PILIH KEGIATAN -->
+    <div class="bg-white p-4 rounded-3xl border border-slate-200 shadow-xs flex flex-wrap items-center justify-between gap-3 text-xs">
+      <div class="flex items-center gap-2 flex-wrap">
+        <label class="font-extrabold text-slate-700">Kegiatan Aktif:</label>
+        <select id="kegSelect" onchange="onKegChange(this.value)" class="px-3 py-2 border border-slate-300 rounded-xl font-bold bg-white min-w-[240px]"></select>
+        <button type="button" onclick="deleteActiveKeg()" class="px-2.5 py-2 rounded-xl bg-rose-50 text-rose-700 font-bold">Hapus</button>
+      </div>
+      <div class="flex items-center gap-2">
+        <a href="../operasional-app/index.html" target="_blank" class="px-2.5 py-1.5 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold">Cek Kas Operasional &rarr;</a>
+        <a href="../koperasi-app/index.html" target="_blank" class="px-2.5 py-1.5 rounded-xl bg-indigo-50 text-indigo-700 border border-indigo-200 font-bold">Cek Koperasi &rarr;</a>
+      </div>
+    </div>
+
+    <!-- DANA KEGIATAN & SETORAN OTOMATIS KE OPERASIONAL & KOPERASI -->
+    <section class="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white p-5 sm:p-6 rounded-3xl shadow-sm space-y-4">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div>
+          <span id="kegSumberBadge" class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-indigo-500/20 text-indigo-200 border border-indigo-400/30 uppercase">Dana Ujian Semester</span>
+          <h2 id="kegJudulHdr" class="text-lg sm:text-xl font-black mt-1">Ujian Akhir Semester (SAS) Ganjil</h2>
+          <p id="kegMetaHdr" class="text-xs text-slate-300">Tanggal: -</p>
+        </div>
+        <button type="button" onclick="syncSetoranKeOpsDanKop(false)" class="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-extrabold flex items-center gap-1.5 shrink-0 shadow-sm">
+          <i data-lucide="send" class="w-4 h-4"></i> Sinkronkan Setoran % ke Operasional &amp; Koperasi
+        </button>
+      </div>
+
+      <div class="grid grid-cols-2 lg:grid-cols-5 gap-3">
+        <div class="bg-white/10 border border-white/10 rounded-2xl p-3">
+          <div class="text-[10px] uppercase text-slate-300 font-bold">Total Dana Masuk (Rp)</div>
+          <input type="number" id="kegDanaMasuk" step="50000" oninput="updateKegDana()" class="mt-1 w-full px-2 py-1 rounded-lg bg-white/15 border border-white/25 text-emerald-300 font-mono font-black text-sm">
+        </div>
+        <div class="bg-white/10 border border-white/10 rounded-2xl p-3">
+          <div class="text-[10px] uppercase text-slate-300 font-bold">Belanja + Honor Panitia</div>
+          <div id="kegTotalBelanja" class="text-lg font-black font-mono-num text-rose-300 mt-1">Rp 0</div>
+        </div>
+        <div class="bg-white/10 border border-white/10 rounded-2xl p-3">
+          <div class="text-[10px] uppercase text-amber-200 font-bold">Sisa / Surplus Kegiatan</div>
+          <div id="kegSurplus" class="text-lg font-black font-mono-num text-amber-300 mt-1">Rp 0</div>
+        </div>
+        <div class="bg-white/10 border border-white/10 rounded-2xl p-3">
+          <div class="text-[10px] uppercase text-emerald-200 font-bold flex items-center justify-between"><span>% Operasional</span><input type="number" id="kegPctOps" min="0" max="100" oninput="updateKegDana()" class="w-12 px-1 py-0.5 rounded bg-white/20 text-white font-mono text-center text-[11px]"></div>
+          <div id="kegNomOps" class="text-base font-black font-mono-num text-emerald-300 mt-1">Rp 0</div>
+        </div>
+        <div class="bg-white/10 border border-white/10 rounded-2xl p-3">
+          <div class="text-[10px] uppercase text-sky-200 font-bold flex items-center justify-between"><span>% Koperasi</span><input type="number" id="kegPctKop" min="0" max="100" oninput="updateKegDana()" class="w-12 px-1 py-0.5 rounded bg-white/20 text-white font-mono text-center text-[11px]"></div>
+          <div id="kegNomKop" class="text-base font-black font-mono-num text-sky-300 mt-1">Rp 0</div>
+        </div>
+      </div>
+    </section>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+      <!-- SUSUNAN PANITIA GURU & HONOR -->
+      <section class="bg-white p-5 rounded-3xl border border-slate-200 shadow-xs space-y-3">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+          <div>
+            <h3 class="text-sm font-black text-slate-900">1. Susunan Panitia (Dari Guru Sendiri) &amp; Honor</h3>
+            <p class="text-xs text-slate-500">Ketua, Sekretaris, Bendahara, Pengawas, Korektor, dll.</p>
+          </div>
+          <button type="button" onclick="addPanitiaPrompt()" class="px-3 py-1.5 rounded-xl bg-slate-900 text-white text-xs font-bold">+ Tambah Panitia</button>
+        </div>
+        <div id="panitiaListBox" class="space-y-2 text-xs"></div>
+      </section>
+
+      <!-- RINCIAN PENGELUARAN KEGIATAN -->
+      <section class="bg-white p-5 rounded-3xl border border-slate-200 shadow-xs space-y-3">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+          <div>
+            <h3 class="text-sm font-black text-slate-900">2. Rincian Pengeluaran &amp; Belanja Kegiatan</h3>
+            <p class="text-xs text-slate-500">ATK soal, konsumsi pengawas, perlengkapan, spanduk, dll.</p>
+          </div>
+          <button type="button" onclick="addBelanjaPrompt()" class="px-3 py-1.5 rounded-xl bg-rose-600 text-white text-xs font-bold">+ Tambah Belanja</button>
+        </div>
+        <div id="belanjaListBox" class="space-y-2 text-xs"></div>
+      </section>
+    </div>
+
+  </main>
+
+  <!-- MODAL KEGIATAN BARU -->
+  <div id="modalNewKeg" class="fixed inset-0 bg-slate-900/50 z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-5 space-y-4 shadow-2xl">
+      <div class="flex justify-between items-center border-b border-slate-100 pb-2.5">
+        <h3 class="text-sm font-black text-slate-900">Buat Kegiatan Sekolah &amp; Kepanitiaan Baru</h3>
+        <button type="button" onclick="document.getElementById('modalNewKeg').classList.add('hidden')" class="text-slate-400">&times;</button>
+      </div>
+      <form onsubmit="submitNewKeg(event)" class="space-y-3 text-xs">
+        <div><label class="block font-bold mb-1">Nama Kegiatan *</label><input type="text" id="nkNama" required placeholder="Contoh: Ujian Akhir Semester (SAS) Genap / UKK / Wisuda" class="w-full px-3 py-2 border border-slate-300 rounded-xl"></div>
+        <div class="grid grid-cols-2 gap-2">
+          <div><label class="block font-bold mb-1">Tanggal *</label><input type="date" id="nkTgl" required class="w-full px-2.5 py-2 border border-slate-300 rounded-xl font-mono"></div>
+          <div>
+            <label class="block font-bold mb-1">Sumber Dana</label>
+            <select id="nkSumber" class="w-full px-2.5 py-2 border border-slate-300 rounded-xl bg-white font-bold">
+              <option value="Dana Ujian Semester">Dana Ujian Semester</option>
+              <option value="Dana UKK / Praktik">Dana UKK / Praktik</option>
+              <option value="Kas Sekolah / BOS">Kas Sekolah / BOS</option>
+              <option value="Dana Kegiatan Lainnya">Dana Kegiatan Lainnya</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-3 gap-2">
+          <div><label class="block font-bold mb-1">Dana Masuk (Rp)</label><input type="number" id="nkDana" value="5000000" step="100000" class="w-full px-2 py-2 border border-slate-300 rounded-xl font-mono font-bold"></div>
+          <div><label class="block font-bold mb-1">% Operasional</label><input type="number" id="nkPctOps" value="10" min="0" max="100" class="w-full px-2 py-2 border border-slate-300 rounded-xl font-mono font-bold text-center"></div>
+          <div><label class="block font-bold mb-1">% Koperasi</label><input type="number" id="nkPctKop" value="10" min="0" max="100" class="w-full px-2 py-2 border border-slate-300 rounded-xl font-mono font-bold text-center"></div>
+        </div>
+        <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
+          <button type="button" onclick="document.getElementById('modalNewKeg').classList.add('hidden')" class="px-4 py-2 rounded-xl bg-slate-100 font-bold">Batal</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 text-white font-bold">Buat Kegiatan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="printKegSekArea" class="hidden"></div>
+
+  <script src="../skemsa-cloud-sync.js"></script>
+  <script>
+    const KEG_SEK_KEY = 'smkm_kegiatan_sekolah_v1';
+    let ksState = {
+      activeId: 'KS-1',
+      events: [
+        {
+          id: 'KS-1',
+          nama: 'Panitia Ujian Akhir Semester (SAS) Ganjil',
+          tanggal: new Date().toISOString().split('T')[0],
+          sumber: 'Dana Ujian Semester',
+          danaMasuk: 6000000,
+          pctOps: 10,
+          pctKop: 10,
+          panitia: [
+            { id: 'P1', nama: 'Ketua Panitia Ujian', jabatan: 'Ketua Panitia', honor: 350000 },
+            { id: 'P2', nama: 'Sekretaris & Naskah Soal', jabatan: 'Sekretaris', honor: 250000 }
+          ],
+          belanja: [
+            { id: 'B1', uraian: 'Kertas, Fotokopi Naskah & ATK Ujian', nominal: 1200000 },
+            { id: 'B2', uraian: 'Konsumsi Pengawas & Panitia', nominal: 800000 }
+          ]
+        }
+      ]
+    };
+
+    function formatRp(n) { return 'Rp ' + (Number(n) || 0).toLocaleString('id-ID'); }
+    function getActiveKeg() { return ksState.events.find(e => e.id === ksState.activeId) || ksState.events[0]; }
+
+    function loadKs() {
+      try {
+        const raw = localStorage.getItem(KEG_SEK_KEY);
+        if (raw) {
+          const p = JSON.parse(raw);
+          if (p && Array.isArray(p.events) && p.events.length > 0) ksState = p;
+        }
+      } catch (_) {}
+    }
+
+    function saveKs() {
+      try { localStorage.setItem(KEG_SEK_KEY, JSON.stringify(ksState)); } catch (_) {}
+      if (window.SkemsaCloud && window.SkemsaCloud.isConfigured() && navigator.onLine) {
+        window.SkemsaCloud.pushSingleKey(KEG_SEK_KEY, JSON.stringify(ksState)).catch(() => {});
+      }
+      // Otomatis update angka setoran di Kas Operasional & Koperasi jika sudah pernah disetor
+      syncSetoranKeOpsDanKop(true);
+    }
+
+    function calcKeg(ev) {
+      const honor = (ev.panitia || []).reduce((a, b) => a + (Number(b.honor) || 0), 0);
+      const belanja = (ev.belanja || []).reduce((a, b) => a + (Number(b.nominal) || 0), 0);
+      const totalKeluar = honor + belanja;
+      const surplus = Math.max(0, (Number(ev.danaMasuk) || 0) - totalKeluar);
+      const nomOps = Math.round(surplus * ((Number(ev.pctOps) || 0) / 100));
+      const nomKop = Math.round(surplus * ((Number(ev.pctKop) || 0) / 100));
+      return { honor, belanja, totalKeluar, surplus, nomOps, nomKop };
+    }
+
+    function syncSetoranKeOpsDanKop(onlyIfAlreadySynced = false) {
+      const ev = getActiveKeg();
+      if (!ev) return;
+      const c = calcKeg(ev);
+      const srcId = 'AUTO-KEG-' + ev.id;
+
+      // 1. Update Kas Operasional (smkm_kas_operasional_v1)
+      let ops = { seragamPct: 10, transactions: [] };
+      try { const r = localStorage.getItem('smkm_kas_operasional_v1'); if (r) ops = JSON.parse(r); } catch (_) {}
+      if (!Array.isArray(ops.transactions)) ops.transactions = [];
+      const idxOps = ops.transactions.findIndex(t => t.sourceId === srcId);
+      if (!onlyIfAlreadySynced || idxOps >= 0) {
+        if (c.nomOps > 0) {
+          const entryOps = { id: idxOps >= 0 ? ops.transactions[idxOps].id : ('OPS-KEG-' + Date.now()), sourceId: srcId, auto: true, tipe: 'masuk', tanggal: ev.tanggal, kategori: `Setoran ${ev.pctOps}% Kegiatan`, ket: `Setoran otomatis ${ev.pctOps}% dari ${ev.nama} (Surplus ${formatRp(c.surplus)})`, nominal: c.nomOps };
+          if (idxOps >= 0) ops.transactions[idxOps] = entryOps; else ops.transactions.unshift(entryOps);
+        } else if (idxOps >= 0) {
+          ops.transactions.splice(idxOps, 1);
+        }
+        localStorage.setItem('smkm_kas_operasional_v1', JSON.stringify(ops));
+      }
+
+      // 2. Update Koperasi Sekolah (smkm_koperasi_state_v1)
+      let kop = { anggota: [], pinjaman: [], barang: [], setoran: [] };
+      try { const r = localStorage.getItem('smkm_koperasi_state_v1'); if (r) kop = JSON.parse(r); } catch (_) {}
+      if (!Array.isArray(kop.setoran)) kop.setoran = [];
+      const idxKop = kop.setoran.findIndex(s => s.sourceId === srcId);
+      if (!onlyIfAlreadySynced || idxKop >= 0) {
+        if (c.nomKop > 0) {
+          const entryKop = { id: idxKop >= 0 ? kop.setoran[idxKop].id : ('KOP-KEG-' + Date.now()), sourceId: srcId, auto: true, tanggal: ev.tanggal, sumber: `Setoran ${ev.pctKop}% dari ${ev.nama} (Surplus ${formatRp(c.surplus)})`, nominal: c.nomKop };
+          if (idxKop >= 0) kop.setoran[idxKop] = entryKop; else kop.setoran.unshift(entryKop);
+        } else if (idxKop >= 0) {
+          kop.setoran.splice(idxKop, 1);
+        }
+        localStorage.setItem('smkm_koperasi_state_v1', JSON.stringify(kop));
+      }
+
+      if (!onlyIfAlreadySynced) {
+        alert(`Sinkronisasi Berhasil!\n• Setoran ke Kas Operasional (${ev.pctOps}%): ${formatRp(c.nomOps)}\n• Setoran ke Koperasi Sekolah (${ev.pctKop}%): ${formatRp(c.nomKop)}\n\nSetiap perubahan persentase atau belanja ke depan akan otomatis memperbarui kedua kas tersebut.`);
+      }
+    }
+
+    function renderAll() {
+      const sel = document.getElementById('kegSelect');
+      sel.innerHTML = ksState.events.map(e => `<option value="${e.id}">${e.tanggal} — ${e.nama}</option>`).join('');
+      sel.value = ksState.activeId;
+
+      const ev = getActiveKeg();
+      const c = calcKeg(ev);
+      document.getElementById('kegSumberBadge').textContent = ev.sumber;
+      document.getElementById('kegJudulHdr').textContent = ev.nama;
+      document.getElementById('kegMetaHdr').textContent = `Tanggal: ${ev.tanggal} • Sisa Bersih Setelah Setoran: ${formatRp(Math.max(0, c.surplus - c.nomOps - c.nomKop))}`;
+      document.getElementById('kegDanaMasuk').value = ev.danaMasuk || 0;
+      document.getElementById('kegTotalBelanja').textContent = formatRp(c.totalKeluar);
+      document.getElementById('kegSurplus').textContent = formatRp(c.surplus);
+      document.getElementById('kegPctOps').value = ev.pctOps || 0;
+      document.getElementById('kegPctKop').value = ev.pctKop || 0;
+      document.getElementById('kegNomOps').textContent = formatRp(c.nomOps);
+      document.getElementById('kegNomKop').textContent = formatRp(c.nomKop);
+
+      document.getElementById('panitiaListBox').innerHTML = (ev.panitia || []).map(p => `
+        <div class="p-3 rounded-2xl border border-slate-200 bg-slate-50/70 flex items-center justify-between gap-2">
+          <div><div class="font-bold text-slate-900">${p.nama}</div><div class="text-[10.5px] text-slate-500">${p.jabatan}</div></div>
+          <div class="flex items-center gap-2"><strong class="font-mono text-indigo-700">${formatRp(p.honor)}</strong><button type="button" onclick="delPanitia('${p.id}')" class="text-[10px] font-bold text-rose-600">Hapus</button></div>
+        </div>
+      `).join('') || '<div class="py-5 text-center text-slate-400">Belum ada panitia guru.</div>';
+
+      document.getElementById('belanjaListBox').innerHTML = (ev.belanja || []).map(b => `
+        <div class="p-3 rounded-2xl border border-slate-200 bg-slate-50/70 flex items-center justify-between gap-2">
+          <div class="font-semibold text-slate-800">${b.uraian}</div>
+          <div class="flex items-center gap-2"><strong class="font-mono text-rose-700">${formatRp(b.nominal)}</strong><button type="button" onclick="delBelanja('${b.id}')" class="text-[10px] font-bold text-rose-600">Hapus</button></div>
+        </div>
+      `).join('') || '<div class="py-5 text-center text-slate-400">Belum ada rincian belanja.</div>';
+
+      if (typeof lucide !== 'undefined') lucide.createIcons();
+    }
+
+    function updateKegDana() {
+      const ev = getActiveKeg();
+      ev.danaMasuk = Number(document.getElementById('kegDanaMasuk').value) || 0;
+      ev.pctOps = Math.max(0, Math.min(100, Number(document.getElementById('kegPctOps').value) || 0));
+      ev.pctKop = Math.max(0, Math.min(100, Number(document.getElementById('kegPctKop').value) || 0));
+      saveKs();
+      renderAll();
+    }
+
+    function onKegChange(id) { ksState.activeId = id; saveKs(); renderAll(); }
+    function openNewKegModal() { document.getElementById('nkTgl').value = new Date().toISOString().split('T')[0]; document.getElementById('nkNama').value = ''; document.getElementById('modalNewKeg').classList.remove('hidden'); }
+    function submitNewKeg(e) {
+      e.preventDefault();
+      const ev = { id: 'KS-' + Date.now(), nama: document.getElementById('nkNama').value.trim(), tanggal: document.getElementById('nkTgl').value, sumber: document.getElementById('nkSumber').value, danaMasuk: Number(document.getElementById('nkDana').value) || 0, pctOps: Number(document.getElementById('nkPctOps').value) || 0, pctKop: Number(document.getElementById('nkPctKop').value) || 0, panitia: [], belanja: [] };
+      ksState.events.unshift(ev); ksState.activeId = ev.id;
+      saveKs(); document.getElementById('modalNewKeg').classList.add('hidden'); renderAll();
+    }
+    function deleteActiveKeg() {
+      if (ksState.events.length <= 1) return;
+      if (!confirm('Hapus kegiatan ini?')) return;
+      ksState.events = ksState.events.filter(e => e.id !== ksState.activeId);
+      ksState.activeId = ksState.events[0].id;
+      saveKs(); renderAll();
+    }
+    function addPanitiaPrompt() {
+      const nama = prompt('Nama Guru Panitia:');
+      if (!nama || !nama.trim()) return;
+      const jabatan = prompt('Jabatan Panitia (Ketua/Sekretaris/Pengawas/dll):', 'Anggota Panitia') || 'Panitia';
+      const honor = Number(prompt('Honor Panitia (Rp):', '150000')) || 0;
+      getActiveKeg().panitia.push({ id: 'P-' + Date.now(), nama: nama.trim(), jabatan, honor });
+      saveKs(); renderAll();
+    }
+    function delPanitia(id) { getActiveKeg().panitia = getActiveKeg().panitia.filter(x => x.id !== id); saveKs(); renderAll(); }
+    function addBelanjaPrompt() {
+      const uraian = prompt('Uraian Belanja Kegiatan:');
+      if (!uraian || !uraian.trim()) return;
+      const nominal = Number(prompt('Nominal Belanja (Rp):', '250000')) || 0;
+      getActiveKeg().belanja.push({ id: 'B-' + Date.now(), uraian: uraian.trim(), nominal });
+      saveKs(); renderAll();
+    }
+    function delBelanja(id) { getActiveKeg().belanja = getActiveKeg().belanja.filter(x => x.id !== id); saveKs(); renderAll(); }
+
+    function printLpjKegiatan() {
+      const ev = getActiveKeg();
+      const c = calcKeg(ev);
+      document.getElementById('printKegSekArea').innerHTML = `<div style="font-family:Arial,sans-serif;font-size:11px;"><h3 style="text-align:center;">LPJ PANITIA &amp; DANA KEGIATAN: ${ev.nama.toUpperCase()}</h3><p>Tanggal: ${ev.tanggal} | Sumber Dana: ${ev.sumber}</p><p>Dana Masuk: <strong>${formatRp(ev.danaMasuk)}</strong> | Total Belanja &amp; Honor: <strong>${formatRp(c.totalKeluar)}</strong> | Surplus: <strong>${formatRp(c.surplus)}</strong></p><p>Setoran Otomatis ke Kas Operasional (${ev.pctOps}%): <strong>${formatRp(c.nomOps)}</strong> | Setoran ke Koperasi (${ev.pctKop}%): <strong>${formatRp(c.nomKop)}</strong></p><p>Sisa Bersih Kegiatan: <strong>${formatRp(Math.max(0, c.surplus - c.nomOps - c.nomKop))}</strong></p></div>`;
+      window.print();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => { loadKs(); renderAll(); });
+  </script>
+</body>
+</html>

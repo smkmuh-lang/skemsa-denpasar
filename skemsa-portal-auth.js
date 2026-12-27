@@ -9,10 +9,10 @@ const PORTAL_USERS_KEY = "smkm_portal_users_v1";
 const PORTAL_SESSION_KEY = "smkm_portal_active_session_v1";
 
 const ALL_APP_IDS = [
-  "spmb", "spp", "tutup_buku", "rab_spmb",
+  "spmb", "spp", "tutup_buku", "rab_spmb", "komite", "operasional", "koperasi", "kegiatan_sekolah",
   "kesiswaan", "bk", "seragam",
   "humas", "simtu", "absensi_kegiatan", "rapat", "sarpras",
-  "kurikulum", "buku_guru", "media_ajar", "perpustakaan", "siswa_hub", "erapor", "guru_ajar", "penilaian_ai", "sertifikat",
+  "kurikulum", "kaprodi", "buku_guru", "media_ajar", "perpustakaan", "siswa_hub", "erapor", "guru_ajar", "penilaian_ai", "sertifikat",
   "doc_panduan", "doc_teknis"
 ];
 
@@ -61,6 +61,51 @@ const DEFAULT_PORTAL_USERS = [
     jabatan: "Tata Usaha & Perpus",
     isAdmin: false,
     allowedApps: ["perpustakaan", "simtu", "rapat", "sarpras"]
+  },
+  {
+    id: "usr-kaprodi-dkv",
+    username: "kaprodi_dkv",
+    password: "dkv123",
+    nama: "Kaprodi DKV",
+    jabatan: "Ketua Program Keahlian DKV",
+    isAdmin: false,
+    allowedApps: ["kaprodi", "buku_guru", "media_ajar", "siswa_hub", "erapor"]
+  },
+  {
+    id: "usr-kaprodi-kul",
+    username: "kaprodi_kul",
+    password: "kul123",
+    nama: "Kaprodi Kuliner",
+    jabatan: "Ketua Program Keahlian Kuliner",
+    isAdmin: false,
+    allowedApps: ["kaprodi", "buku_guru", "media_ajar", "siswa_hub", "erapor"]
+  },
+  {
+    id: "usr-kaprodi-htl",
+    username: "kaprodi_htl",
+    password: "htl123",
+    nama: "Kaprodi Perhotelan",
+    jabatan: "Ketua Program Keahlian Perhotelan",
+    isAdmin: false,
+    allowedApps: ["kaprodi", "buku_guru", "media_ajar", "siswa_hub", "erapor"]
+  },
+  {
+    id: "usr-bendahara-ops",
+    username: "bendahara_ops",
+    password: "ops123",
+    nama: "Bendahara Operasional",
+    jabatan: "Bendahara Kas Operasional",
+    isAdmin: false,
+    allowedApps: ["operasional", "kegiatan_sekolah", "seragam"]
+  },
+  {
+    id: "usr-koperasi",
+    username: "koperasi",
+    password: "kop123",
+    nama: "Pengurus Koperasi Sekolah",
+    jabatan: "Koperasi SKeMSA",
+    isAdmin: false,
+    allowedApps: ["koperasi", "seragam"]
   }
 ];
 

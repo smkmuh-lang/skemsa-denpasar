@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Koperasi Sekolah SKeMSA (Simpan Pinjam &amp; Usaha Barang) | SMK Muhammadiyah Denpasar</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <style>
+    body { font-family: 'Plus Jakarta Sans', sans-serif; }
+    .font-mono-num { font-family: 'JetBrains Mono', monospace; }
+    .hidden { display: none !important; }
+    @media print {
+      @page { size: A4 portrait; margin: 12mm; }
+      body { background: #fff !important; color: #0f172a !important; }
+      body > *:not(#printKopArea) { display: none !important; }
+      #printKopArea { display: block !important; position: static !important; width: 100% !important; }
+      .no-print { display: none !important; }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col antialiased">
+
+  <header class="no-print bg-white/95 backdrop-blur-md border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <a href="../index.html" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold shrink-0">&larr; Portal</a>
+        <div class="min-w-0">
+          <h1 class="font-black text-slate-900 text-xs sm:text-sm truncate">KOPERASI SEKOLAH SKeMSA</h1>
+          <p class="text-[10.5px] text-slate-500 truncate">Standar Usaha Sekolah • Simpan Pinjam, Unit Barang/ATK &amp; Setoran Otomatis Kegiatan</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button type="button" onclick="printLaporanKoperasi()" class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold flex items-center gap-1">
+          <i data-lucide="printer" class="w-3.5 h-3.5"></i> <span class="hidden sm:inline">Cetak Laporan</span>
+        </button>
+        <button type="button" onclick="exportKopExcel()" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1">
+          <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i> <span class="hidden sm:inline">Excel</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="no-print max-w-7xl mx-auto px-4 sm:px-6 py-5 w-full flex-1 space-y-5">
+
+    <!-- 4 KPI KOPERASI -->
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+      <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
+        <span class="text-[10px] font-bold uppercase text-emerald-600 block">Total Simpanan &amp; Setoran</span>
+        <div id="kopKpiModal" class="text-xl font-black font-mono-num text-emerald-700 mt-1">Rp 0</div>
+        <div id="kopKpiSetoranSub" class="text-[10.5px] text-slate-400 mt-0.5">Termasuk setoran kegiatan</div>
+      </div>
+      <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
+        <span class="text-[10px] font-bold uppercase text-amber-600 block">Piutang Pinjaman Aktif</span>
+        <div id="kopKpiPiutang" class="text-xl font-black font-mono-num text-amber-700 mt-1">Rp 0</div>
+        <div id="kopKpiPinjamCnt" class="text-[10.5px] text-slate-400 mt-0.5">0 pinjaman berjalan</div>
+      </div>
+      <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
+        <span class="text-[10px] font-bold uppercase text-indigo-600 block">Omzet &amp; Laba Unit Barang</span>
+        <div id="kopKpiLabaBarang" class="text-xl font-black font-mono-num text-indigo-700 mt-1">Rp 0</div>
+        <div id="kopKpiBarangCnt" class="text-[10.5px] text-slate-400 mt-0.5">0 jenis barang stok</div>
+      </div>
+      <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
+        <span class="text-[10px] font-bold uppercase text-slate-600 block">Estimasi Kas &amp; SHU</span>
+        <div id="kopKpiKas" class="text-xl font-black font-mono-num text-slate-900 mt-1">Rp 0</div>
+        <div class="text-[10.5px] text-slate-400 mt-0.5">Saldo kas koperasi riil</div>
+      </div>
+    </div>
+
+    <!-- TAB UNIT KOPERASI -->
+    <div class="flex items-center gap-1.5 overflow-x-auto pb-1 flex-nowrap">
+      <button type="button" onclick="switchKopTab('simpanan')" id="ktab-simpanan" class="shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white">1. Anggota &amp; Simpanan</button>
+      <button type="button" onclick="switchKopTab('pinjaman')" id="ktab-pinjaman" class="shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold bg-white text-slate-600 border border-slate-200">2. Pinjaman &amp; Angsuran</button>
+      <button type="button" onclick="switchKopTab('barang')" id="ktab-barang" class="shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold bg-white text-slate-600 border border-slate-200">3. Unit Barang / Toko Sekolah</button>
+      <button type="button" onclick="switchKopTab('setoran')" id="ktab-setoran" class="shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold bg-white text-slate-600 border border-slate-200">4. Setoran Otomatis &amp; Kas</button>
+    </div>
+
+    <!-- VIEW 1: ANGGOTA & SIMPANAN -->
+    <section id="kview-simpanan" class="bg-white rounded-3xl border border-slate-200 shadow-xs overflow-hidden">
+      <div class="p-4 border-b border-slate-100 flex flex-wrap justify-between items-center gap-2">
+        <div>
+          <h3 class="text-sm font-black text-slate-900">Data Anggota &amp; Simpanan (Pokok, Wajib, Sukarela)</h3>
+          <p class="text-xs text-slate-500">Kelola simpanan guru, staf, maupun siswa anggota Koperasi SKeMSA.</p>
+        </div>
+        <button type="button" onclick="addAnggotaPrompt()" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">+ Tambah Anggota / Simpanan</button>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-xs text-left border-collapse">
+          <thead>
+            <tr class="bg-slate-50 text-slate-600 border-b border-slate-200 text-[10px] uppercase">
+              <th class="py-2.5 px-3">Nama Anggota &amp; Status</th>
+              <th class="py-2.5 px-3 text-right">Simp. Pokok</th>
+              <th class="py-2.5 px-3 text-right">Simp. Wajib</th>
+              <th class="py-2.5 px-3 text-right">Simp. Sukarela</th>
+              <th class="py-2.5 px-3 text-right">Total Simpanan</th>
+              <th class="py-2.5 px-3 text-right">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="kopAnggotaBody" class="divide-y divide-slate-100"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- VIEW 2: PINJAMAN & ANGSURAN -->
+    <section id="kview-pinjaman" class="hidden bg-white rounded-3xl border border-slate-200 shadow-xs overflow-hidden">
+      <div class="p-4 border-b border-slate-100 flex flex-wrap justify-between items-center gap-2">
+        <div>
+          <h3 class="text-sm font-black text-slate-900">Unit Pinjaman &amp; Angsuran Anggota</h3>
+          <p class="text-xs text-slate-500">Catat pinjaman uang/barang dan pelunasan angsuran anggota.</p>
+        </div>
+        <button type="button" onclick="addPinjamanPrompt()" class="px-3.5 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold">+ Catat Pinjaman Baru</button>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-xs text-left border-collapse">
+          <thead>
+            <tr class="bg-slate-50 text-slate-600 border-b border-slate-200 text-[10px] uppercase">
+              <th class="py-2.5 px-3">Tanggal &amp; Peminjam</th>
+              <th class="py-2.5 px-3">Keperluan / Jenis</th>
+              <th class="py-2.5 px-3 text-right">Total Pinjaman</th>
+              <th class="py-2.5 px-3 text-right">Sudah Dibayar</th>
+              <th class="py-2.5 px-3 text-right">Sisa Piutang</th>
+              <th class="py-2.5 px-3 text-right">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="kopPinjamanBody" class="divide-y divide-slate-100"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- VIEW 3: UNIT BARANG / TOKO SEKOLAH -->
+    <section id="kview-barang" class="hidden bg-white rounded-3xl border border-slate-200 shadow-xs overflow-hidden">
+      <div class="p-4 border-b border-slate-100 flex flex-wrap justify-between items-center gap-2">
+        <div>
+          <h3 class="text-sm font-black text-slate-900">Unit Usaha Barang / Toko Sekolah (ATK, Atribut, dll.)</h3>
+          <p class="text-xs text-slate-500">Stok barang otomatis berkurang saat klik <strong>Jual 1</strong> dan laba otomatis tercatat.</p>
+        </div>
+        <button type="button" onclick="addBarangPrompt()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">+ Tambah Barang</button>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-xs text-left border-collapse">
+          <thead>
+            <tr class="bg-slate-50 text-slate-600 border-b border-slate-200 text-[10px] uppercase">
+              <th class="py-2.5 px-3">Nama Barang</th>
+              <th class="py-2.5 px-3 text-center">Stok</th>
+              <th class="py-2.5 px-3 text-right">Harga Modal</th>
+              <th class="py-2.5 px-3 text-right">Harga Jual</th>
+              <th class="py-2.5 px-3 text-center">Terjual</th>
+              <th class="py-2.5 px-3 text-right">Laba Bersih</th>
+              <th class="py-2.5 px-3 text-right">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="kopBarangBody" class="divide-y divide-slate-100"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- VIEW 4: SETORAN OTOMATIS KEGIATAN & KAS -->
+    <section id="kview-setoran" class="hidden bg-white rounded-3xl border border-slate-200 shadow-xs overflow-hidden">
+      <div class="p-4 border-b border-slate-100 flex flex-wrap justify-between items-center gap-2">
+        <div>
+          <h3 class="text-sm font-black text-slate-900">Setoran Persentase Otomatis (Kegiatan Sekolah / Laba Seragam)</h3>
+          <p class="text-xs text-slate-500">Setiap kali panitia kegiatan (Ujian Semester, Lomba, dll.) menyetor % ke Koperasi, nominal otomatis tampil &amp; terupdate di sini.</p>
+        </div>
+        <button type="button" onclick="addSetoranManualPrompt()" class="px-3.5 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold">+ Tambah Pemasukan Lain</button>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-xs text-left border-collapse">
+          <thead>
+            <tr class="bg-slate-50 text-slate-600 border-b border-slate-200 text-[10px] uppercase">
+              <th class="py-2.5 px-3 w-28">Tanggal</th>
+              <th class="py-2.5 px-3">Sumber Setoran</th>
+              <th class="py-2.5 px-3 text-right">Nominal (Rp)</th>
+              <th class="py-2.5 px-3 text-right">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="kopSetoranBody" class="divide-y divide-slate-100"></tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <div id="printKopArea" class="hidden"></div>
+
+  <script src="../skemsa-cloud-sync.js"></script>
+  <script>
+    const KOP_KEY = 'smkm_koperasi_state_v1';
+    let kopState = {
+      anggota: [
+        { id: 'ANG-1', nama: 'Guru & Staf SMK Muhammadiyah Denpasar', status: 'Guru/Staf', pokok: 100000, wajib: 50000, sukarela: 0 }
+      ],
+      pinjaman: [],
+      barang: [
+        { id: 'BRG-1', nama: 'Buku Tulis SKeMSA (Isi 58)', stok: 50, modal: 3500, jual: 5000, terjual: 0 },
+        { id: 'BRG-2', nama: 'Dasi / Atribut Seragam SMK', stok: 30, modal: 12000, jual: 18000, terjual: 0 }
+      ],
+      setoran: [] // { id, sourceId, tanggal, sumber, nominal, auto }
+    };
+
+    function formatRp(n) { return 'Rp ' + (Number(n) || 0).toLocaleString('id-ID'); }
+    function loadKop() {
+      try {
+        const raw = localStorage.getItem(KOP_KEY);
+        if (raw) {
+          const p = JSON.parse(raw);
+          if (p && typeof p === 'object') {
+            kopState = {
+              anggota: Array.isArray(p.anggota) ? p.anggota : kopState.anggota,
+              pinjaman: Array.isArray(p.pinjaman) ? p.pinjaman : [],
+              barang: Array.isArray(p.barang) ? p.barang : kopState.barang,
+              setoran: Array.isArray(p.setoran) ? p.setoran : []
+            };
+          }
+        }
+      } catch (_) {}
+    }
+    function saveKop() {
+      try { localStorage.setItem(KOP_KEY, JSON.stringify(kopState)); } catch (_) {}
+      if (window.SkemsaCloud && window.SkemsaCloud.isConfigured() && navigator.onLine) {
+        window.SkemsaCloud.pushSingleKey(KOP_KEY, JSON.stringify(kopState)).catch(() => {});
+      }
+    }
+
+    function switchKopTab(tab) {
+      ['simpanan', 'pinjaman', 'barang', 'setoran'].forEach(t => {
+        document.getElementById('kview-' + t)?.classList.toggle('hidden', t !== tab);
+        const b = document.getElementById('ktab-' + t);
+        if (b) b.className = t === tab ? 'shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white' : 'shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold bg-white text-slate-600 border border-slate-200';
+      });
+      renderAll();
+    }
+
+    function renderAll() {
+      const totSimp = (kopState.anggota || []).reduce((a, b) => a + (Number(b.pokok) || 0) + (Number(b.wajib) || 0) + (Number(b.sukarela) || 0), 0);
+      const totSetoran = (kopState.setoran || []).reduce((a, b) => a + (Number(b.nominal) || 0), 0);
+      let totPiutang = 0, activePinjam = 0;
+      (kopState.pinjaman || []).forEach(p => {
+        const sisa = Math.max(0, (Number(p.total) || 0) - (Number(p.dibayar) || 0));
+        totPiutang += sisa;
+        if (sisa > 0) activePinjam++;
+      });
+      const totLabaBarang = (kopState.barang || []).reduce((a, b) => a + ((Number(b.jual) - Number(b.modal)) * (Number(b.terjual) || 0)), 0);
+
+      document.getElementById('kopKpiModal').textContent = formatRp(totSimp + totSetoran);
+      document.getElementById('kopKpiSetoranSub').textContent = `Simpanan ${formatRp(totSimp)} + Setoran ${formatRp(totSetoran)}`;
+      document.getElementById('kopKpiPiutang').textContent = formatRp(totPiutang);
+      document.getElementById('kopKpiPinjamCnt').textContent = `${activePinjam} pinjaman berjalan`;
+      document.getElementById('kopKpiLabaBarang').textContent = formatRp(totLabaBarang);
+      document.getElementById('kopKpiBarangCnt').textContent = `${(kopState.barang || []).length} jenis barang`;
+      document.getElementById('kopKpiKas').textContent = formatRp(totSimp + totSetoran + totLabaBarang - totPiutang);
+
+      document.getElementById('kopAnggotaBody').innerHTML = (kopState.anggota || []).map(a => {
+        const tot = (Number(a.pokok) || 0) + (Number(a.wajib) || 0) + (Number(a.sukarela) || 0);
+        return `<tr class="hover:bg-slate-50"><td class="py-2.5 px-3"><div class="font-bold text-slate-900">${a.nama}</div><div class="text-[10px] text-slate-400">${a.status}</div></td><td class="py-2.5 px-3 text-right font-mono">${formatRp(a.pokok)}</td><td class="py-2.5 px-3 text-right font-mono">${formatRp(a.wajib)}</td><td class="py-2.5 px-3 text-right font-mono">${formatRp(a.sukarela)}</td><td class="py-2.5 px-3 text-right font-mono font-bold text-emerald-700">${formatRp(tot)}</td><td class="py-2.5 px-3 text-right space-x-1"><button type="button" onclick="tambahSimpWajib('${a.id}')" class="px-2 py-1 rounded-lg bg-emerald-50 text-emerald-700 font-bold text-[10px]">+ Setor</button><button type="button" onclick="delKop('anggota','${a.id}')" class="px-2 py-1 rounded-lg bg-rose-50 text-rose-700 font-bold text-[10px]">Hapus</button></td></tr>`;
+      }).join('') || '<tr><td colspan="6" class="py-6 text-center text-slate-400">Belum ada anggota.</td></tr>';
+
+      document.getElementById('kopPinjamanBody').innerHTML = (kopState.pinjaman || []).map(p => {
+        const sisa = Math.max(0, (Number(p.total) || 0) - (Number(p.dibayar) || 0));
+        return `<tr class="hover:bg-slate-50"><td class="py-2.5 px-3"><div class="font-bold text-slate-900">${p.nama}</div><div class="text-[10px] font-mono text-slate-400">${p.tanggal}</div></td><td class="py-2.5 px-3">${p.ket}</td><td class="py-2.5 px-3 text-right font-mono font-bold">${formatRp(p.total)}</td><td class="py-2.5 px-3 text-right font-mono text-emerald-700">${formatRp(p.dibayar)}</td><td class="py-2.5 px-3 text-right font-mono font-bold ${sisa > 0 ? 'text-amber-700' : 'text-emerald-700'}">${sisa > 0 ? formatRp(sisa) : 'LUNAS'}</td><td class="py-2.5 px-3 text-right space-x-1">${sisa > 0 ? `<button type="button" onclick="bayarAngsuran('${p.id}')" class="px-2 py-1 rounded-lg bg-indigo-50 text-indigo-700 font-bold text-[10px]">Angsur</button>` : ''}<button type="button" onclick="delKop('pinjaman','${p.id}')" class="px-2 py-1 rounded-lg bg-rose-50 text-rose-700 font-bold text-[10px]">Hapus</button></td></tr>`;
+      }).join('') || '<tr><td colspan="6" class="py-6 text-center text-slate-400">Belum ada pinjaman aktif.</td></tr>';
+
+      document.getElementById('kopBarangBody').innerHTML = (kopState.barang || []).map(b => {
+        const laba = (Number(b.jual) - Number(b.modal)) * (Number(b.terjual) || 0);
+        return `<tr class="hover:bg-slate-50"><td class="py-2.5 px-3 font-bold text-slate-900">${b.nama}</td><td class="py-2.5 px-3 text-center font-mono font-bold ${b.stok <= 5 ? 'text-rose-600' : 'text-slate-800'}">${b.stok}</td><td class="py-2.5 px-3 text-right font-mono">${formatRp(b.modal)}</td><td class="py-2.5 px-3 text-right font-mono font-bold">${formatRp(b.jual)}</td><td class="py-2.5 px-3 text-center font-mono">${b.terjual}</td><td class="py-2.5 px-3 text-right font-mono font-bold text-emerald-700">${formatRp(laba)}</td><td class="py-2.5 px-3 text-right space-x-1"><button type="button" onclick="jualBarang('${b.id}')" class="px-2 py-1 rounded-lg bg-emerald-600 text-white font-bold text-[10px]">Jual 1</button><button type="button" onclick="restokBarang('${b.id}')" class="px-2 py-1 rounded-lg bg-slate-100 text-slate-700 font-bold text-[10px]">+Stok</button><button type="button" onclick="delKop('barang','${b.id}')" class="px-2 py-1 rounded-lg bg-rose-50 text-rose-700 font-bold text-[10px]">Hapus</button></td></tr>`;
+      }).join('');
+
+      document.getElementById('kopSetoranBody').innerHTML = (kopState.setoran || []).map(s => `
+        <tr class="hover:bg-slate-50"><td class="py-2.5 px-3 font-mono text-slate-600">${s.tanggal}</td><td class="py-2.5 px-3 font-bold text-slate-900">${s.sumber} ${s.auto ? '<span class="ml-1 px-1.5 py-0.2 rounded bg-indigo-50 text-indigo-700 text-[9.5px]">Otomatis</span>' : ''}</td><td class="py-2.5 px-3 text-right font-mono font-bold text-emerald-700">${formatRp(s.nominal)}</td><td class="py-2.5 px-3 text-right"><button type="button" onclick="delKop('setoran','${s.id}')" class="px-2 py-1 rounded-lg bg-rose-50 text-rose-700 font-bold text-[10px]">Hapus</button></td></tr>
+      `).join('') || '<tr><td colspan="4" class="py-6 text-center text-slate-400">Belum ada setoran persentase kegiatan / seragam masuk.</td></tr>';
+
+      if (typeof lucide !== 'undefined') lucide.createIcons();
+    }
+
+    function addAnggotaPrompt() {
+      const nama = prompt('Nama Anggota Koperasi (Guru/Staf/Siswa):');
+      if (!nama || !nama.trim()) return;
+      const status = prompt('Status (Guru/Staf/Siswa):', 'Guru/Staf') || 'Guru/Staf';
+      const pokok = Number(prompt('Simpanan Pokok (Rp):', '100000')) || 0;
+      const wajib = Number(prompt('Simpanan Wajib Awal (Rp):', '50000')) || 0;
+      kopState.anggota.push({ id: 'ANG-' + Date.now(), nama: nama.trim(), status, pokok, wajib, sukarela: 0 });
+      saveKop(); renderAll();
+    }
+    function tambahSimpWajib(id) {
+      const a = kopState.anggota.find(x => x.id === id);
+      if (!a) return;
+      const nom = Number(prompt(`Tambah setoran simpanan wajib untuk ${a.nama} (Rp):`, '50000')) || 0;
+      if (nom > 0) { a.wajib = (Number(a.wajib) || 0) + nom; saveKop(); renderAll(); }
+    }
+    function addPinjamanPrompt() {
+      const nama = prompt('Nama Peminjam (Anggota):');
+      if (!nama || !nama.trim()) return;
+      const ket = prompt('Jenis / Keperluan Pinjaman (Uang / Barang):', 'Pinjaman Uang') || 'Pinjaman';
+      const total = Number(prompt('Total Pinjaman (Rp):', '500000')) || 0;
+      if (total <= 0) return;
+      kopState.pinjaman.unshift({ id: 'PNJ-' + Date.now(), tanggal: new Date().toISOString().split('T')[0], nama: nama.trim(), ket, total, dibayar: 0 });
+      saveKop(); renderAll();
+    }
+    function bayarAngsuran(id) {
+      const p = kopState.pinjaman.find(x => x.id === id);
+      if (!p) return;
+      const nom = Number(prompt(`Nominal angsuran dari ${p.nama} (Sisa ${formatRp(p.total - p.dibayar)}):`, String(p.total - p.dibayar))) || 0;
+      if (nom > 0) { p.dibayar = Math.min(p.total, (Number(p.dibayar) || 0) + nom); saveKop(); renderAll(); }
+    }
+    function addBarangPrompt() {
+      const nama = prompt('Nama Barang Toko Sekolah:');
+      if (!nama || !nama.trim()) return;
+      const stok = Number(prompt('Stok Awal:', '20')) || 0;
+      const modal = Number(prompt('Harga Modal (Rp):', '5000')) || 0;
+      const jual = Number(prompt('Harga Jual (Rp):', '7000')) || 0;
+      kopState.barang.push({ id: 'BRG-' + Date.now(), nama: nama.trim(), stok, modal, jual, terjual: 0 });
+      saveKop(); renderAll();
+    }
+    function jualBarang(id) {
+      const b = kopState.barang.find(x => x.id === id);
+      if (!b || b.stok <= 0) { alert('Stok habis!'); return; }
+      b.stok--; b.terjual = (Number(b.terjual) || 0) + 1;
+      saveKop(); renderAll();
+    }
+    function restokBarang(id) {
+      const b = kopState.barang.find(x => x.id === id);
+      if (!b) return;
+      const add = Number(prompt(`Tambah stok untuk ${b.nama}:`, '10')) || 0;
+      if (add > 0) { b.stok += add; saveKop(); renderAll(); }
+    }
+    function addSetoranManualPrompt() {
+      const sumber = prompt('Keterangan Pemasukan / Setoran:');
+      if (!sumber || !sumber.trim()) return;
+      const nominal = Number(prompt('Nominal (Rp):', '100000')) || 0;
+      if (nominal <= 0) return;
+      kopState.setoran.unshift({ id: 'SET-' + Date.now(), tanggal: new Date().toISOString().split('T')[0], sumber: sumber.trim(), nominal, auto: false });
+      saveKop(); renderAll();
+    }
+    function delKop(arrKey, id) {
+      if (!confirm('Hapus data ini?')) return;
+      kopState[arrKey] = (kopState[arrKey] || []).filter(x => x.id !== id);
+      saveKop(); renderAll();
+    }
+    function printLaporanKoperasi() {
+      document.getElementById('printKopArea').innerHTML = `<div style="font-family:Arial,sans-serif;font-size:11px;"><h3 style="text-align:center;">LAPORAN USAHA KOPERASI SEKOLAH SKeMSA</h3><p>Total Modal Simpanan &amp; Setoran: <strong>${document.getElementById('kopKpiModal').textContent}</strong></p><p>Piutang Pinjaman Aktif: <strong>${document.getElementById('kopKpiPiutang').textContent}</strong></p><p>Laba Bersih Unit Barang: <strong>${document.getElementById('kopKpiLabaBarang').textContent}</strong></p><p>Estimasi Saldo Kas Koperasi: <strong>${document.getElementById('kopKpiKas').textContent}</strong></p></div>`;
+      window.print();
+    }
+    function exportKopExcel() {
+      if (typeof XLSX === 'undefined') return;
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(kopState.anggota || []), 'Simpanan');
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(kopState.pinjaman || []), 'Pinjaman');
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(kopState.barang || []), 'Unit_Barang');
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(kopState.setoran || []), 'Setoran_Kegiatan');
+      XLSX.writeFile(wb, `KOPERASI_SKEMSA_${new Date().toISOString().split('T')[0]}.xlsx`);
+    }
+
+    window.addEventListener('storage', () => { loadKop(); renderAll(); });
+    window.addEventListener('DOMContentLoaded', () => { loadKop(); renderAll(); });
+  </script>
+</body>
+</html>
