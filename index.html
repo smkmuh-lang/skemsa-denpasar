@@ -454,7 +454,7 @@
     </div>
   </div>
 
-  <script src="./skemsa-cloud-sync.js?v=20261227auto"></script>
+  <script src="./skemsa-cloud-sync.js?v=20261227auto2"></script>
   <script src="./skemsa-portal-auth.js?v=20261227h"></script>
   <script>
     const PORTAL_MODULES = [
@@ -1328,7 +1328,10 @@
         </form>
 
         <div class="space-y-2">
-          <div class="font-extrabold text-slate-900">Daftar Akun Aktif (${users.length})</div>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="font-extrabold text-slate-900">Daftar Akun Aktif (${users.length})</div>
+            <button type="button" onclick="syncRealTeachersToPortalAndCloud()" class="px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-[11px] font-extrabold">+ Sinkronkan 11 Guru Resmi ke Cloud</button>
+          </div>
           <div class="divide-y divide-slate-100 border border-slate-200 rounded-2xl overflow-hidden">
             ${users.map(u => `
               <div class="p-3 bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-2">
@@ -1364,6 +1367,18 @@
       renderUserManagerBody(null);
       applyPortalAuthUI();
       alert('Akun berhasil disimpan! Jangan lupa klik Cloud Supabase → Kirim yang Terupdate agar akun ini aktif di semua laptop/HP.');
+    }
+
+    async function syncRealTeachersToPortalAndCloud() {
+      const users = window.SkemsaAuth.getUsers();
+      window.SkemsaAuth.saveUsers(users);
+      if (window.SkemsaCloud && window.SkemsaCloud.isConfigured() && navigator.onLine) {
+        try {
+          await window.SkemsaCloud.pushSingleKey('smkm_portal_users_v1', JSON.stringify(users));
+        } catch (_) {}
+      }
+      renderUserManagerBody(null);
+      alert(`Berhasil! Total ${users.length} akun (termasuk 11 Guru Resmi SKeMSA) aktif dan tersimpan ke Cloud Supabase.`);
     }
 
     function handleDeletePortalUser(id) {

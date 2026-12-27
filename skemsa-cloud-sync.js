@@ -371,6 +371,7 @@ window.SkemsaCloud = {
   let warnedUnconfigured = false;
 
   const MERGEABLE_ARRAY_KEYS = new Set([
+    "smkm_portal_users_v1",
     "smkm_spmb_students_data",
     "smkm_spmb_students",
     "smkm_calon_siswa_2027",
@@ -656,11 +657,19 @@ window.SkemsaCloud = {
           if (!keyMatchesModule(r.storage_key, modId) || typeof r.storage_value !== "string") return;
           const existingLocal = localStorage.getItem(r.storage_key);
           if (isEffectivelyEmptyJson(r.storage_value) && !isEffectivelyEmptyJson(existingLocal)) return;
-          const newHash = quickHash(r.storage_value);
+          let finalVal = r.storage_value;
+          // Jika kunci array penting (seperti smkm_portal_users_v1 atau siswa/kuitansi), gabungkan agar data baru lokal tidak tertimpa versi lama cloud!
+          if ((MERGEABLE_ARRAY_KEYS.has(r.storage_key) || MERGEABLE_WRAPPER_KEYS[r.storage_key]) && existingLocal) {
+            const mergedRes = smartMergeKeyValue(r.storage_key, existingLocal, r.storage_value);
+            if (mergedRes && mergedRes.finalRaw) finalVal = mergedRes.finalRaw;
+          }
+          const newHash = quickHash(finalVal);
           const curHash = existingLocal !== null ? quickHash(existingLocal) : "";
           if (newHash !== curHash) {
-            localStorage.setItem(r.storage_key, r.storage_value);
+            localStorage.setItem(r.storage_key, finalVal);
             hashes[r.storage_key] = newHash;
+            const nextUid = extractUidSetFromRaw(r.storage_key, finalVal);
+            if (nextUid) baseIdsByKey[r.storage_key] = nextUid;
             changedCount++;
           }
         });
