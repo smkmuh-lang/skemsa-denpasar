@@ -365,9 +365,107 @@ window.SkemsaCloud = {
   window.__skemsaAutoPushInstalled = true;
 
   const pendingKeys = new Set();
+  const baseIdsByKey = {}; // Snapshot UID sebelum diedit agar bisa membedakan "ditambah kasir lain" vs "dihapus lokal"
   let debounceTimer = null;
   let toastHideTimer = null;
   let warnedUnconfigured = false;
+
+  const MERGEABLE_ARRAY_KEYS = new Set([
+    "smkm_spmb_students_data",
+    "smkm_spmb_students",
+    "smkm_calon_siswa_2027",
+    "spmbStudents",
+    "smkm_kuitansi_list",
+    "smkm_spmb_pengeluaran",
+    "smkm_spmb_pemasukan_lain",
+    "smkm_bast_kas_list",
+    "smkm_request_orders",
+    "kesiswaan_poin_history",
+    "kesiswaan_master_students_v3",
+    "kesiswaan_master_students"
+  ]);
+
+  const MERGEABLE_WRAPPER_KEYS = {
+    "smkm_ijin_keluar_siswa_v1": "records",
+    "smkm_pinjam_alat_state_v1": "records",
+    "smkm_kas_operasional_v1": "transactions"
+  };
+
+  function getItemUid(item) {
+    if (!item || typeof item !== "object") return null;
+    if (item.id !== undefined && item.id !== null && String(item.id).trim() !== "") return "id:" + String(item.id).trim();
+    if (item.noKuitansi) return "kuit:" + String(item.noKuitansi).trim();
+    if (item.nomor) return "no:" + String(item.nomor).trim();
+    if (item.kode) return "kd:" + String(item.kode).trim();
+    if (item.nis) return "nis:" + String(item.nis).trim();
+    if (item.nama) return "nm:" + String(item.nama).trim().toLowerCase() + "|" + String(item.prodi || item.kelas || "").trim().toLowerCase();
+    return null;
+  }
+
+  function extractUidSetFromRaw(key, rawVal) {
+    try {
+      const parsed = JSON.parse(rawVal);
+      let arr = null;
+      if (MERGEABLE_ARRAY_KEYS.has(key) && Array.isArray(parsed)) arr = parsed;
+      else if (MERGEABLE_WRAPPER_KEYS[key] && parsed && Array.isArray(parsed[MERGEABLE_WRAPPER_KEYS[key]])) arr = parsed[MERGEABLE_WRAPPER_KEYS[key]];
+      if (!arr) return null;
+      const s = new Set();
+      arr.forEach((it) => { const u = getItemUid(it); if (u) s.add(u); });
+      return s;
+    } catch (_) { return null; }
+  }
+
+  function smartMergeArrays(localArr, cloudArr, baseUidSet) {
+    const localUids = new Set();
+    const merged = localArr.map((it) => {
+      const u = getItemUid(it);
+      if (u) localUids.add(u);
+      return it;
+    });
+    let addedFromOtherUser = 0;
+    cloudArr.forEach((cItem) => {
+      const u = getItemUid(cItem);
+      if (!u || localUids.has(u)) return;
+      // Jika UID ini TIDAK ada di snapshot lokal sebelumnya, artinya BARU ditambahkan oleh kasir/user lain!
+      if (!baseUidSet || !baseUidSet.has(u)) {
+        merged.push(cItem);
+        localUids.add(u);
+        addedFromOtherUser++;
+      }
+    });
+    return { merged, addedFromOtherUser };
+  }
+
+  function smartMergeKeyValue(key, localRaw, cloudRaw) {
+    if (!cloudRaw || typeof cloudRaw !== "string") return { finalRaw: localRaw, mergedFromCloud: 0 };
+    try {
+      const localObj = JSON.parse(localRaw);
+      const cloudObj = JSON.parse(cloudRaw);
+      const baseSet = baseIdsByKey[key] || null;
+      if (MERGEABLE_ARRAY_KEYS.has(key) && Array.isArray(localObj) && Array.isArray(cloudObj)) {
+        const res = smartMergeArrays(localObj, cloudObj, baseSet);
+        return { finalRaw: JSON.stringify(res.merged), mergedFromCloud: res.addedFromOtherUser };
+      }
+      const wrapProp = MERGEABLE_WRAPPER_KEYS[key];
+      if (wrapProp && localObj && cloudObj && Array.isArray(localObj[wrapProp]) && Array.isArray(cloudObj[wrapProp])) {
+        const res = smartMergeArrays(localObj[wrapProp], cloudObj[wrapProp], baseSet);
+        const combined = { ...cloudObj, ...localObj, [wrapProp]: res.merged };
+        return { finalRaw: JSON.stringify(combined), mergedFromCloud: res.addedFromOtherUser };
+      }
+    } catch (_) {}
+    return { finalRaw: localRaw, mergedFromCloud: 0 };
+  }
+
+  // Rekam snapshot UID awal saat halaman dibuka untuk semua kunci array penting
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (MERGEABLE_ARRAY_KEYS.has(k) || MERGEABLE_WRAPPER_KEYS[k]) {
+        const s = extractUidSetFromRaw(k, localStorage.getItem(k));
+        if (s) baseIdsByKey[k] = s;
+      }
+    }
+  } catch (_) {}
 
   function showAutoSyncToast(text, tone = "ok") {
     if (typeof document === "undefined" || !document.body) return;
@@ -413,22 +511,50 @@ window.SkemsaCloud = {
 
     const cfg = window.SkemsaCloud.getConfig();
     const hashes = loadSavedHashes();
-    const rows = [];
-    keysToPush.forEach((k) => {
+    const candidateKeys = keysToPush.filter((k) => {
       const val = localStorage.getItem(k);
-      if (val === null) return;
-      const h = quickHash(val);
-      if (hashes[k] === h) return;
+      return val !== null && hashes[k] !== quickHash(val);
+    });
+    if (candidateKeys.length === 0) return;
+
+    showAutoSyncToast("Menyimpan & menggabungkan data Cloud...", "syncing");
+
+    // 1. FETCH LATEST CLOUD FOR MERGEABLE KEYS (ANTI-TIMPA MULTI-KASIR BERSAMAAN!)
+    const cloudMap = {};
+    const mergeKeys = candidateKeys.filter((k) => MERGEABLE_ARRAY_KEYS.has(k) || MERGEABLE_WRAPPER_KEYS[k]);
+    if (mergeKeys.length > 0) {
+      try {
+        const inList = mergeKeys.map((k) => encodeURIComponent(k)).join(",");
+        const cloudRows = await window.SkemsaCloud._fetch(`/rest/v1/skemsa_cloud_store?storage_key=in.(${inList})&select=storage_key,storage_value`, { method: "GET" });
+        if (Array.isArray(cloudRows)) {
+          cloudRows.forEach((cr) => { if (cr && cr.storage_key) cloudMap[cr.storage_key] = cr.storage_value; });
+        }
+      } catch (_) {}
+    }
+
+    // 2. SMART MERGE LOCAL + CLOUD
+    let totalMergedFromOthers = 0;
+    const rows = [];
+    candidateKeys.forEach((k) => {
+      const localVal = localStorage.getItem(k);
+      if (localVal === null) return;
+      const { finalRaw, mergedFromCloud } = smartMergeKeyValue(k, localVal, cloudMap[k]);
+      totalMergedFromOthers += mergedFromCloud;
+      if (mergedFromCloud > 0) {
+        _isPullingFromCloud = true;
+        try { localStorage.setItem(k, finalRaw); } finally { _isPullingFromCloud = false; }
+      }
+      const nextUidSet = extractUidSetFromRaw(k, finalRaw);
+      if (nextUidSet) baseIdsByKey[k] = nextUidSet;
       rows.push({
         storage_key: k,
-        storage_value: val,
+        storage_value: finalRaw,
         updated_by: cfg.operatorName,
         updated_at: new Date().toISOString()
       });
     });
 
     if (rows.length === 0) return;
-    showAutoSyncToast("Menyimpan otomatis ke Cloud...", "syncing");
     try {
       await window.SkemsaCloud._fetch("/rest/v1/skemsa_cloud_store", {
         method: "POST",
@@ -444,7 +570,12 @@ window.SkemsaCloud = {
       } finally {
         _isPullingFromCloud = false;
       }
-      showAutoSyncToast(`☁️ Tersimpan otomatis ke Cloud (${rows.length} data)`, "ok");
+      showAutoSyncToast(
+        totalMergedFromOthers > 0
+          ? `☁️ Tersimpan & tergabung otomatis (+${totalMergedFromOthers} data user lain)`
+          : `☁️ Tersimpan otomatis ke Cloud (${rows.length} data)`,
+        "ok"
+      );
     } catch (err) {
       keysToPush.forEach((k) => pendingKeys.add(k));
       showAutoSyncToast("⚠️ Gagal Auto-Sync Cloud (tersimpan aman di perangkat)", "warn");
@@ -478,4 +609,77 @@ window.SkemsaCloud = {
   window.addEventListener("online", () => {
     if (pendingKeys.size > 0) flushPendingAutoPush();
   });
+
+  // ==========================================================================
+  // UNIVERSAL AUTO-PULL ON LOAD (2-ARAH OTOMATIS SAAT BROWSER DIBUKA/REFRESH)
+  // Jika browser lain baru saja input data (Auto-Push), saat browser ini
+  // dibuka atau di-refresh, data terbaru otomatis ditarik & langsung tampil!
+  // ==========================================================================
+  function detectCurrentModuleId() {
+    const p = String(window.location.pathname || "").toLowerCase();
+    if (p.includes("buku-guru-app") || p.includes("ijin-keluar-app") || p.includes("siswa-app") || p.includes("pinjam-alat-app")) {
+      return null; // Aplikasi ini sudah punya Auto-Pull internal sendiri
+    }
+    if (p.includes("excel-to-web-app")) return "spmb";
+    if (p.includes("kesiswaan-app")) return "kesiswaan";
+    if (p.includes("spp-app")) return "spp";
+    if (p.includes("sistem-seragam")) return "seragam";
+    if (p.includes("humas-app")) return "humas";
+    if (p.includes("kurikulum-app")) return "kurikulum";
+    if (p.includes("kaprodi-app")) return "kaprodi";
+    if (p.includes("komite-app")) return "komite";
+    if (p.includes("operasional-app") || p.includes("koperasi-app") || p.includes("kegiatan-sekolah-app")) return "keuangan_ops";
+    if (p.includes("e-rapor-smk")) return "erapor";
+    if (p.includes("sim-tu-muhammadiyah") || p.includes("sarpras-app") || p.includes("resume-rapat-app") || p.includes("absensi-kegiatan-app")) return "manajemen";
+    return "all";
+  }
+
+  async function runAutoPullOnLoad() {
+    const modId = detectCurrentModuleId();
+    if (!modId) return;
+    if (!window.SkemsaCloud || !window.SkemsaCloud.isConfigured()) return;
+    if (typeof navigator !== "undefined" && !navigator.onLine) return;
+
+    // Cegah loop reload jika baru saja reload dalam 8 detik terakhir
+    const lastReload = Number(sessionStorage.getItem("smkm_autopull_reloaded_at") || "0");
+    if (Date.now() - lastReload < 8000) return;
+
+    try {
+      const rows = await window.SkemsaCloud._fetch("/rest/v1/skemsa_cloud_store?select=storage_key,storage_value", { method: "GET" });
+      if (!Array.isArray(rows) || rows.length === 0) return;
+
+      const hashes = loadSavedHashes();
+      let changedCount = 0;
+      _isPullingFromCloud = true;
+      try {
+        rows.forEach((r) => {
+          if (!keyMatchesModule(r.storage_key, modId) || typeof r.storage_value !== "string") return;
+          const existingLocal = localStorage.getItem(r.storage_key);
+          if (isEffectivelyEmptyJson(r.storage_value) && !isEffectivelyEmptyJson(existingLocal)) return;
+          const newHash = quickHash(r.storage_value);
+          const curHash = existingLocal !== null ? quickHash(existingLocal) : "";
+          if (newHash !== curHash) {
+            localStorage.setItem(r.storage_key, r.storage_value);
+            hashes[r.storage_key] = newHash;
+            changedCount++;
+          }
+        });
+        if (changedCount > 0) saveHashes(hashes);
+      } finally {
+        _isPullingFromCloud = false;
+      }
+
+      if (changedCount > 0) {
+        sessionStorage.setItem("smkm_autopull_reloaded_at", String(Date.now()));
+        showAutoSyncToast(`☁️ Data terbaru ditemukan (${changedCount}) — memuat ulang...`, "ok");
+        setTimeout(() => { window.location.reload(); }, 350);
+      }
+    } catch (_) {}
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", () => { setTimeout(runAutoPullOnLoad, 400); });
+  } else {
+    setTimeout(runAutoPullOnLoad, 400);
+  }
 })();
