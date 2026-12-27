@@ -379,20 +379,20 @@
           <img src="./kesiswaan-app/logo-smk.png" alt="Logo SMK" class="w-full h-full object-contain" onerror="this.style.display='none';">
         </div>
         <h2 class="text-lg font-black text-slate-900">Login Portal SKeMSA</h2>
-        <p class="text-xs text-slate-500">SMK Muhammadiyah Denpasar • Masuk sesuai akun Guru / Staf Anda</p>
+        <p id="loginGateSubtitle" class="text-xs text-slate-500">SMK Muhammadiyah Denpasar • 1 Akun untuk Guru, Kaprodi, Kaur, &amp; Staf</p>
       </div>
 
       <form onsubmit="handlePortalLoginSubmit(event)" class="space-y-3.5">
         <div>
           <label class="block text-[11px] font-bold text-slate-600 mb-1">Username</label>
-          <input type="text" id="loginUsername" required autocomplete="off" placeholder="Contoh: admin / guru / bendahara / bk" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-semibold focus:ring-2 focus:ring-indigo-500 outline-none">
+          <input type="text" id="loginUsername" required autocomplete="off" placeholder="Masukkan username akun Anda..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-semibold focus:ring-2 focus:ring-indigo-500 outline-none">
         </div>
         <div>
           <label class="block text-[11px] font-bold text-slate-600 mb-1">Password / PIN</label>
           <input type="password" id="loginPassword" required autocomplete="current-password" placeholder="Masukkan password Anda..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-semibold focus:ring-2 focus:ring-indigo-500 outline-none">
         </div>
         <div id="loginErrorMsg" class="hidden p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-xs font-semibold text-rose-700"></div>
-        <button type="submit" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold shadow-xs transition">
+        <button type="submit" id="loginSubmitBtn" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold shadow-xs transition">
           Masuk ke Portal SKeMSA
         </button>
       </form>
@@ -451,7 +451,7 @@
   </div>
 
   <script src="./skemsa-cloud-sync.js?v=20261224c"></script>
-  <script src="./skemsa-portal-auth.js?v=20261224e"></script>
+  <script src="./skemsa-portal-auth.js?v=20261227g"></script>
   <script>
     const PORTAL_MODULES = [
       {
@@ -1212,7 +1212,7 @@
     }
 
     function openUserManagerModal() {
-      renderUserManagerBody();
+      renderUserManagerBody(null);
       document.getElementById('modalUserManager')?.classList.remove('hidden');
       if (typeof lucide !== 'undefined') lucide.createIcons();
     }
@@ -1221,18 +1221,45 @@
       document.getElementById('modalUserManager')?.classList.add('hidden');
     }
 
+    function applyUserRolePreset(preset) {
+      const form = document.getElementById('portalUserForm');
+      if (!form) return;
+      const checkboxes = form.querySelectorAll('input[name="allowedApps"]');
+      if (preset === 'clear') {
+        checkboxes.forEach(cb => { cb.checked = false; });
+        return;
+      }
+      const presetMap = {
+        guru: ['buku_guru', 'erapor', 'media_ajar', 'guru_ajar', 'perpustakaan', 'siswa_hub', 'penilaian_ai', 'sertifikat', 'doc_panduan'],
+        kaprodi: ['kaprodi'],
+        kaur: ['kurikulum', 'kesiswaan', 'sarpras', 'humas'],
+        bendahara: ['spmb', 'spp', 'tutup_buku', 'rab_spmb', 'absensi_kegiatan', 'operasional', 'koperasi', 'kegiatan_sekolah'],
+        tu: ['simtu', 'rapat', 'perpustakaan', 'sarpras'],
+        bk: ['bk', 'kesiswaan']
+      };
+      const addList = presetMap[preset] || [];
+      checkboxes.forEach(cb => {
+        if (addList.includes(cb.value)) cb.checked = true;
+      });
+    }
+
     function renderUserManagerBody(editUserId = null) {
       const box = document.getElementById('userManagerBody');
       if (!box) return;
       const users = window.SkemsaAuth.getUsers();
       const editU = editUserId ? users.find(u => u.id === editUserId) : null;
       const allItems = PORTAL_MODULES.flatMap(g => g.items);
+      const guruDefaultApps = window.SkemsaAuth.GURU_DEFAULT_APP_IDS || ['buku_guru', 'erapor', 'media_ajar', 'guru_ajar', 'perpustakaan', 'siswa_hub', 'penilaian_ai', 'sertifikat'];
 
       box.innerHTML = `
-        <form onsubmit="handleSavePortalUser(event)" class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
-          <div class="font-extrabold text-slate-900">${editU ? 'Edit Akun: ' + editU.nama : 'Tambah Akun Guru / Staf Baru'}</div>
+        <form id="portalUserForm" onsubmit="handleSavePortalUser(event)" class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="font-extrabold text-slate-900">${editU ? 'Edit Akun: ' + editU.nama : 'Tambah Akun Guru / Pejabat / Staf Baru'}</div>
+            <span class="text-[10.5px] text-slate-500">1 Orang = 1 Login (bisa rangkap Guru + Kaprodi / Kaur)</span>
+          </div>
           <input type="hidden" name="id" value="${editU ? editU.id : ''}">
-          <div class="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
+
+          <div class="grid grid-cols-1 sm:grid-cols-5 gap-2.5">
             <div>
               <label class="block text-[10px] font-bold text-slate-600 mb-1">Username *</label>
               <input name="username" required value="${editU ? editU.username : ''}" ${editU && editU.username === 'admin' ? 'readonly' : ''} placeholder="misal: pak_ronny" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 bg-white text-xs font-mono-num">
@@ -1246,16 +1273,31 @@
               <input name="nama" required value="${editU ? editU.nama : ''}" placeholder="Nama Guru / Staf" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 bg-white text-xs">
             </div>
             <div>
+              <label class="block text-[10px] font-bold text-indigo-700 mb-1">NBM (Otomatis ke Kurikulum)</label>
+              <input name="nbm" value="${editU ? (editU.nbm || '') : ''}" placeholder="misal: 1234567" class="w-full px-2.5 py-2 rounded-xl border border-indigo-200 bg-indigo-50/40 text-xs font-mono-num font-semibold">
+            </div>
+            <div>
               <label class="block text-[10px] font-bold text-slate-600 mb-1">Jabatan / Peran</label>
-              <input name="jabatan" value="${editU ? editU.jabatan : 'Guru Mapel'}" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 bg-white text-xs">
+              <input name="jabatan" value="${editU ? editU.jabatan : 'Guru Mapel'}" placeholder="misal: Guru & Kaprodi DKV" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 bg-white text-xs">
             </div>
           </div>
 
-          <div class="space-y-1.5">
-            <div class="text-[10px] font-bold uppercase text-slate-500">Centang Menu Aplikasi yang Boleh Diakses:</div>
+          <div class="space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-1.5">
+              <div class="text-[10px] font-bold uppercase text-slate-500">Preset Cepat (Klik untuk Menambahkan Centang Jabatan Rangkap):</div>
+              <div class="flex flex-wrap gap-1">
+                <button type="button" onclick="applyUserRolePreset('guru')" class="px-2 py-1 rounded-lg bg-emerald-100 hover:bg-emerald-200 text-emerald-800 text-[10px] font-bold">+ Tugas Guru</button>
+                <button type="button" onclick="applyUserRolePreset('kaprodi')" class="px-2 py-1 rounded-lg bg-violet-100 hover:bg-violet-200 text-violet-800 text-[10px] font-bold">+ Kaprodi</button>
+                <button type="button" onclick="applyUserRolePreset('kaur')" class="px-2 py-1 rounded-lg bg-indigo-100 hover:bg-indigo-200 text-indigo-800 text-[10px] font-bold">+ 4 Kaur</button>
+                <button type="button" onclick="applyUserRolePreset('bendahara')" class="px-2 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-800 text-[10px] font-bold">+ Bendahara/SPMB</button>
+                <button type="button" onclick="applyUserRolePreset('tu')" class="px-2 py-1 rounded-lg bg-sky-100 hover:bg-sky-200 text-sky-800 text-[10px] font-bold">+ TU &amp; Rapat</button>
+                <button type="button" onclick="applyUserRolePreset('bk')" class="px-2 py-1 rounded-lg bg-pink-100 hover:bg-pink-200 text-pink-800 text-[10px] font-bold">+ BK</button>
+                <button type="button" onclick="applyUserRolePreset('clear')" class="px-2 py-1 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 text-[10px] font-bold">Kosongkan</button>
+              </div>
+            </div>
             <div class="grid grid-cols-2 sm:grid-cols-3 gap-1.5">
               ${allItems.map(it => {
-                const checked = editU ? (editU.isAdmin || (editU.allowedApps || []).includes(it.id)) : ['buku_guru', 'media_ajar', 'perpustakaan'].includes(it.id);
+                const checked = editU ? (editU.isAdmin || (editU.allowedApps || []).includes(it.id)) : guruDefaultApps.includes(it.id);
                 return `
                   <label class="flex items-center gap-2 p-2 rounded-xl bg-white border border-slate-200 cursor-pointer hover:border-indigo-400">
                     <input type="checkbox" name="allowedApps" value="${it.id}" ${checked ? 'checked' : ''} class="accent-indigo-600">
@@ -1266,7 +1308,7 @@
             </div>
           </div>
 
-          <div class="flex items-center justify-between pt-2">
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-2">
             <label class="inline-flex items-center gap-2 font-bold text-slate-700 cursor-pointer">
               <input type="checkbox" name="isAdmin" ${editU?.isAdmin ? 'checked' : ''} class="accent-rose-600">
               <span>Jadikan Admin Penuh (Bisa kelola akun &amp; lihat semua menu)</span>
@@ -1285,7 +1327,7 @@
               <div class="p-3 bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <div>
                   <div class="font-bold text-slate-900">${u.nama} <span class="font-mono-num text-indigo-600">(@${u.username})</span> ${u.isAdmin ? '<span class="px-1.5 py-0.5 rounded bg-rose-100 text-rose-700 text-[9px] font-extrabold">ADMIN</span>' : ''}</div>
-                  <div class="text-[11px] text-slate-500">${u.jabatan} • Password: <code class="bg-slate-100 px-1 rounded">${u.password}</code> • Akses: <strong>${u.isAdmin ? 'Semua Menu' : (u.allowedApps || []).length + ' Aplikasi'}</strong></div>
+                  <div class="text-[11px] text-slate-500">${u.jabatan} ${u.nbm ? `• NBM: <strong class="font-mono-num text-slate-700">${u.nbm}</strong>` : ''} • Password: <code class="bg-slate-100 px-1 rounded">${u.password}</code> • Akses: <strong>${u.isAdmin ? 'Semua Menu' : (u.allowedApps || []).length + ' Aplikasi'}</strong></div>
                 </div>
                 <div class="flex gap-1.5 shrink-0">
                   <button type="button" onclick="renderUserManagerBody('${u.id}')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold">Edit</button>
@@ -1307,13 +1349,14 @@
         username: String(fd.get('username') || '').trim(),
         password: String(fd.get('password') || '').trim(),
         nama: String(fd.get('nama') || '').trim(),
+        nbm: String(fd.get('nbm') || '').trim(),
         jabatan: String(fd.get('jabatan') || 'Guru Mapel').trim(),
         isAdmin: fd.get('isAdmin') === 'on',
         allowedApps
       });
       renderUserManagerBody(null);
       applyPortalAuthUI();
-      alert('Akun guru berhasil disimpan! Jangan lupa klik Cloud Supabase → Kirim yang Terupdate agar akun ini aktif di semua laptop/HP.');
+      alert('Akun berhasil disimpan! Jangan lupa klik Cloud Supabase → Kirim yang Terupdate agar akun ini aktif di semua laptop/HP.');
     }
 
     function handleDeletePortalUser(id) {

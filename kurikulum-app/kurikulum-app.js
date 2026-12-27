@@ -460,9 +460,71 @@ function toggleSabtuAktif(checked) {
 }
 
 // =========================================================================
-// 3. PEMBAGIAN TUGAS MENGAJAR (SK)
+// 3. PEMBAGIAN TUGAS MENGAJAR (SK) + DIREKTORI GURU PORTAL (NBM)
 // =========================================================================
+function getPortalUsersList() {
+  try {
+    const arr = JSON.parse(localStorage.getItem('smkm_portal_users_v1') || '[]');
+    return Array.isArray(arr) ? arr : [];
+  } catch (_) { return []; }
+}
+
+function getGuruNbmResolved(tugasItem) {
+  if (!tugasItem) return '';
+  const users = getPortalUsersList();
+  const byUser = tugasItem.username
+    ? users.find(u => String(u.username || '').toLowerCase() === String(tugasItem.username).toLowerCase())
+    : null;
+  const byName = !byUser && tugasItem.guru
+    ? users.find(u => String(u.nama || '').trim().toLowerCase() === String(tugasItem.guru).trim().toLowerCase())
+    : null;
+  return (byUser && byUser.nbm) || (byName && byName.nbm) || tugasItem.nbm || '';
+}
+
+function renderPortalGuruDirectory() {
+  const grid = document.getElementById('kurPortalGuruGrid');
+  const badge = document.getElementById('kurPortalGuruBadge');
+  if (!grid) return;
+  const users = getPortalUsersList().filter(u => u && u.username !== 'admin');
+  if (badge) badge.textContent = `${users.length} Guru / Staf Portal`;
+  if (users.length === 0) {
+    grid.innerHTML = '<div class="col-span-full py-4 text-center text-slate-400">Belum ada akun guru di Portal SKeMSA. Buat akun di Portal → Kelola Akun.</div>';
+    return;
+  }
+  const list = kurState.tugas || [];
+  grid.innerHTML = users.map(u => {
+    const jpTarget = list
+      .filter(t => (t.username && u.username && t.username.toLowerCase() === u.username.toLowerCase()) || String(t.guru || '').trim().toLowerCase() === String(u.nama || '').trim().toLowerCase())
+      .reduce((a, b) => a + (Number(b.jp) || 0), 0);
+    return `
+      <div class="p-3 rounded-2xl border border-slate-200 bg-slate-50/70 flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <div class="font-bold text-slate-900 truncate">${u.nama || u.username}</div>
+          <div class="text-[10.5px] text-slate-500 truncate">${u.jabatan || 'Guru'} &bull; NBM: <strong class="font-mono text-indigo-700">${u.nbm || '-'}</strong></div>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <span class="px-2 py-0.5 rounded-lg bg-white border border-slate-200 font-mono font-bold text-[10px] text-slate-700">${jpTarget} JP</span>
+          <button type="button" onclick="openTugasModalForGuru('${String(u.username || '').replace(/'/g, '')}')" class="px-2 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-bold">+ Tugas</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function openTugasModalForGuru(username) {
+  openTugasModal();
+  const users = getPortalUsersList();
+  const u = users.find(x => String(x.username || '').toLowerCase() === String(username || '').toLowerCase());
+  if (u) {
+    document.getElementById('tgsGuruUsername').value = u.username || '';
+    document.getElementById('tgsGuruNama').value = u.nama || u.username || '';
+    const nbmEl = document.getElementById('tgsGuruNbm');
+    if (nbmEl) nbmEl.value = u.nbm || '';
+  }
+}
+
 function renderTugasView() {
+  renderPortalGuruDirectory();
   const jpCounts = countScheduledJpByTugas();
   const tbody = document.getElementById('tugasTableBody');
   const list = kurState.tugas || [];
@@ -473,10 +535,11 @@ function renderTugasView() {
   tbody.innerHTML = list.map(t => {
     const sch = jpCounts[t.id] || 0;
     const tgt = Number(t.jp) || 0;
+    const nbm = getGuruNbmResolved(t);
     const cls = sch === tgt ? 'bg-emerald-100 text-emerald-800' : (sch > tgt ? 'bg-rose-100 text-rose-800' : 'bg-amber-100 text-amber-800');
     return `
       <tr class="hover:bg-slate-50">
-        <td class="py-2.5 px-3"><div class="font-bold text-slate-900">${t.guru}</div><div class="text-[10px] font-mono text-slate-400">${t.username ? '@' + t.username : 'Manual'}</div></td>
+        <td class="py-2.5 px-3"><div class="font-bold text-slate-900">${t.guru}</div><div class="text-[10px] font-mono text-slate-500">${nbm ? 'NBM: ' + nbm + ' • ' : ''}${t.username ? '@' + t.username : 'Manual'}</div></td>
         <td class="py-2.5 px-3 font-semibold text-slate-800">${t.mapel}</td>
         <td class="py-2.5 px-3 text-center"><span class="px-2 py-0.5 rounded bg-indigo-50 text-indigo-800 font-bold text-[10.5px]">${t.kelas}</span> <span class="text-[10px] text-slate-500">${t.prodi}</span></td>
         <td class="py-2.5 px-3 text-slate-600">${t.ruang || 'Ruang Kelas'}</td>
@@ -491,15 +554,17 @@ function renderTugasView() {
 }
 
 function openTugasModal(id) {
-  const users = JSON.parse(localStorage.getItem('smkm_portal_users_v1') || '[]');
+  const users = getPortalUsersList();
   const gSel = document.getElementById('tgsGuruSelect');
   gSel.innerHTML = '<option value="">-- Pilih Akun Guru Portal --</option>' +
-    (Array.isArray(users) ? users.map(u => `<option value="${u.username}|${u.nama}">${u.nama} (@${u.username})</option>`).join('') : '');
+    users.map(u => `<option value="${u.username}|${u.nama}|${u.nbm || ''}">${u.nama}${u.nbm ? ' (NBM: ' + u.nbm + ')' : ''} (@${u.username})</option>`).join('');
 
   const item = id ? kurState.tugas.find(t => t.id === id) : null;
   document.getElementById('tgsId').value = item ? item.id : '';
   document.getElementById('tgsGuruNama').value = item ? item.guru : '';
   document.getElementById('tgsGuruUsername').value = item ? (item.username || '') : '';
+  const nbmEl = document.getElementById('tgsGuruNbm');
+  if (nbmEl) nbmEl.value = item ? getGuruNbmResolved(item) : '';
   document.getElementById('tgsMapelSelect').value = '';
   document.getElementById('tgsMapelNama').value = item ? item.mapel : '';
   document.getElementById('tgsKelas').value = item ? item.kelas : 'XA';
@@ -511,9 +576,11 @@ function openTugasModal(id) {
 
 function onSelectPortalGuru(val) {
   if (!val) return;
-  const [uname, nama] = val.split('|');
+  const [uname, nama, nbm] = val.split('|');
   document.getElementById('tgsGuruUsername').value = uname || '';
   document.getElementById('tgsGuruNama').value = nama || uname || '';
+  const nbmEl = document.getElementById('tgsGuruNbm');
+  if (nbmEl) nbmEl.value = nbm || '';
 }
 
 function submitTugas(e) {
@@ -523,6 +590,7 @@ function submitTugas(e) {
     id: id || ('TGS-' + Date.now()),
     guru: document.getElementById('tgsGuruNama').value.trim(),
     username: document.getElementById('tgsGuruUsername').value.trim(),
+    nbm: (document.getElementById('tgsGuruNbm')?.value || '').trim(),
     mapel: document.getElementById('tgsMapelNama').value.trim(),
     kelas: document.getElementById('tgsKelas').value,
     prodi: document.getElementById('tgsProdi').value,
@@ -884,17 +952,21 @@ function openPrintPerGuruModal() {
 
 function printSkPembagianTugas() {
   const jpCounts = countScheduledJpByTugas();
-  const rows = (kurState.tugas || []).map((t, i) => `
+  const rows = (kurState.tugas || []).map((t, i) => {
+    const nbm = getGuruNbmResolved(t);
+    return `
     <tr>
       <td style="border:1px solid #475569;padding:4px;text-align:center;">${i + 1}</td>
       <td style="border:1px solid #475569;padding:4px;">${t.guru}</td>
+      <td style="border:1px solid #475569;padding:4px;text-align:center;font-family:monospace;">${nbm || '-'}</td>
       <td style="border:1px solid #475569;padding:4px;">${t.mapel}</td>
       <td style="border:1px solid #475569;padding:4px;text-align:center;">${t.kelas} (${t.prodi})</td>
       <td style="border:1px solid #475569;padding:4px;">${t.ruang}</td>
       <td style="border:1px solid #475569;padding:4px;text-align:center;">${t.jp} JP</td>
       <td style="border:1px solid #475569;padding:4px;text-align:center;">${jpCounts[t.id] || 0} JP</td>
     </tr>
-  `).join('');
+  `;
+  }).join('');
   document.getElementById('printKurikulumArea').innerHTML = `
     <div style="font-family:Arial,sans-serif;font-size:11px;color:#0f172a;">
       <div style="text-align:center;border-bottom:2px solid #0f172a;padding-bottom:6px;margin-bottom:10px;">
@@ -902,7 +974,7 @@ function printSkPembagianTugas() {
         <div style="font-size:11px;font-weight:bold;">SMK MUHAMMADIYAH DENPASAR &bull; SEMESTER ${kurState.semester.toUpperCase()} TA ${getGlobalTA()}</div>
       </div>
       <table style="width:100%;border-collapse:collapse;">
-        <thead><tr style="background:#e2e8f0;"><th style="border:1px solid #475569;padding:4px;">No</th><th style="border:1px solid #475569;padding:4px;">Nama Guru</th><th style="border:1px solid #475569;padding:4px;">Mata Pelajaran</th><th style="border:1px solid #475569;padding:4px;">Kelas</th><th style="border:1px solid #475569;padding:4px;">Ruang/Lab</th><th style="border:1px solid #475569;padding:4px;">Beban</th><th style="border:1px solid #475569;padding:4px;">Terjadwal</th></tr></thead>
+        <thead><tr style="background:#e2e8f0;"><th style="border:1px solid #475569;padding:4px;">No</th><th style="border:1px solid #475569;padding:4px;">Nama Guru</th><th style="border:1px solid #475569;padding:4px;">NBM</th><th style="border:1px solid #475569;padding:4px;">Mata Pelajaran</th><th style="border:1px solid #475569;padding:4px;">Kelas</th><th style="border:1px solid #475569;padding:4px;">Ruang/Lab</th><th style="border:1px solid #475569;padding:4px;">Beban</th><th style="border:1px solid #475569;padding:4px;">Terjadwal</th></tr></thead>
         <tbody>${rows}</tbody>
       </table>
       <div style="display:flex;justify-content:space-between;margin-top:24px;padding:0 20px;">

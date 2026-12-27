@@ -16,6 +16,10 @@ const ALL_APP_IDS = [
   "doc_panduan", "doc_teknis"
 ];
 
+const GURU_DEFAULT_APP_IDS = [
+  "buku_guru", "erapor", "media_ajar", "guru_ajar", "perpustakaan", "siswa_hub", "penilaian_ai", "sertifikat", "doc_panduan"
+];
+
 const DEFAULT_PORTAL_USERS = [
   {
     id: "usr-admin",
@@ -23,6 +27,7 @@ const DEFAULT_PORTAL_USERS = [
     password: "skemsa2026",
     nama: "Administrator / Kepala Sekolah",
     jabatan: "Admin Utama",
+    accountType: "admin",
     isAdmin: true,
     allowedApps: [...ALL_APP_IDS]
   },
@@ -32,6 +37,7 @@ const DEFAULT_PORTAL_USERS = [
     password: "bendahara123",
     nama: "Bendahara Sekolah",
     jabatan: "Keuangan & SPMB",
+    accountType: "admin",
     isAdmin: false,
     allowedApps: ["spmb", "spp", "tutup_buku", "rab_spmb"]
   },
@@ -41,6 +47,7 @@ const DEFAULT_PORTAL_USERS = [
     password: "bk123",
     nama: "Guru BK & Kesiswaan",
     jabatan: "Kesiswaan & BK",
+    accountType: "admin",
     isAdmin: false,
     allowedApps: ["kesiswaan", "bk", "seragam"]
   },
@@ -50,8 +57,9 @@ const DEFAULT_PORTAL_USERS = [
     password: "guru123",
     nama: "Guru Mapel SKeMSA",
     jabatan: "Guru Pengajar",
+    accountType: "guru",
     isAdmin: false,
-    allowedApps: ["buku_guru", "media_ajar", "perpustakaan", "siswa_hub", "erapor", "penilaian_ai", "sertifikat"]
+    allowedApps: [...GURU_DEFAULT_APP_IDS]
   },
   {
     id: "usr-tu",
@@ -59,6 +67,7 @@ const DEFAULT_PORTAL_USERS = [
     password: "tu123",
     nama: "Staf TU & Perpustakaan",
     jabatan: "Tata Usaha & Perpus",
+    accountType: "admin",
     isAdmin: false,
     allowedApps: ["perpustakaan", "simtu", "rapat", "sarpras"]
   },
@@ -68,6 +77,7 @@ const DEFAULT_PORTAL_USERS = [
     password: "dkv123",
     nama: "Kaprodi DKV",
     jabatan: "Ketua Program Keahlian DKV",
+    accountType: "admin",
     isAdmin: false,
     allowedApps: ["kaprodi", "buku_guru", "media_ajar", "siswa_hub", "erapor"]
   },
@@ -77,6 +87,7 @@ const DEFAULT_PORTAL_USERS = [
     password: "kul123",
     nama: "Kaprodi Kuliner",
     jabatan: "Ketua Program Keahlian Kuliner",
+    accountType: "admin",
     isAdmin: false,
     allowedApps: ["kaprodi", "buku_guru", "media_ajar", "siswa_hub", "erapor"]
   },
@@ -86,6 +97,7 @@ const DEFAULT_PORTAL_USERS = [
     password: "htl123",
     nama: "Kaprodi Perhotelan",
     jabatan: "Ketua Program Keahlian Perhotelan",
+    accountType: "admin",
     isAdmin: false,
     allowedApps: ["kaprodi", "buku_guru", "media_ajar", "siswa_hub", "erapor"]
   },
@@ -95,6 +107,7 @@ const DEFAULT_PORTAL_USERS = [
     password: "ops123",
     nama: "Bendahara Operasional",
     jabatan: "Bendahara Kas Operasional",
+    accountType: "admin",
     isAdmin: false,
     allowedApps: ["operasional", "kegiatan_sekolah", "seragam"]
   },
@@ -104,23 +117,45 @@ const DEFAULT_PORTAL_USERS = [
     password: "kop123",
     nama: "Pengurus Koperasi Sekolah",
     jabatan: "Koperasi SKeMSA",
+    accountType: "admin",
     isAdmin: false,
     allowedApps: ["koperasi", "seragam"]
   }
 ];
 
+function inferAccountType(u) {
+  if (!u) return "admin";
+  if (u.accountType === "guru" || u.accountType === "admin") return u.accountType;
+  if (u.isAdmin) return "admin";
+  const uname = String(u.username || "").toLowerCase();
+  const jab = String(u.jabatan || "").toLowerCase();
+  const isAdminRole = /admin|kepsek|kepala|bendahara|kaur|kaprodi|koperasi|komite|tu\b|tata usaha|bk\b|kesiswaan|humas|sarpras|kurikulum/.test(uname + " " + jab);
+  if (isAdminRole) return "admin";
+  if (uname === "guru" || uname.startsWith("guru") || /guru|pengajar|mapel/.test(jab)) return "guru";
+  return "admin";
+}
+
 window.SkemsaAuth = {
+  GURU_DEFAULT_APP_IDS,
+  inferAccountType,
+
   getUsers() {
     try {
       const saved = JSON.parse(localStorage.getItem(PORTAL_USERS_KEY) || "null");
       if (Array.isArray(saved) && saved.length > 0) {
         let repaired = false;
         const clean = saved.map((u, i) => {
-          if (!u.id) {
+          const next = { ...u };
+          if (!next.id) {
             repaired = true;
-            return { ...u, id: `usr-fix-${i}-${Date.now().toString(36)}` };
+            next.id = `usr-fix-${i}-${Date.now().toString(36)}`;
           }
-          return u;
+          const inferred = inferAccountType(next);
+          if (next.accountType !== inferred) {
+            repaired = true;
+            next.accountType = inferred;
+          }
+          return next;
         });
         if (repaired) this.saveUsers(clean);
         return clean;
@@ -152,10 +187,18 @@ window.SkemsaAuth = {
       (acc) => acc.username.toLowerCase() === u && acc.password === p
     );
     if (!found) return null;
-    const token = { username: found.username, loginAt: new Date().toISOString() };
+    const token = { username: found.username, accountType: inferAccountType(found), loginAt: new Date().toISOString() };
     sessionStorage.setItem(PORTAL_SESSION_KEY, JSON.stringify(token));
     localStorage.setItem(PORTAL_SESSION_KEY, JSON.stringify(token));
     return found;
+  },
+
+  loginWithType(username, password) {
+    const user = this.login(username, password);
+    if (!user) {
+      return { ok: false, user: null, error: "Username atau password salah. Hubungi Admin Sekolah." };
+    }
+    return { ok: true, user, error: "" };
   },
 
   logout() {
