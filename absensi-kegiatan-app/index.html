@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Absensi Kegiatan &amp; Fee Piket SPMB | SMK Muhammadiyah Denpasar</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <style>
+    body { font-family: 'Plus Jakarta Sans', sans-serif; }
+    .font-mono-num { font-family: 'JetBrains Mono', monospace; }
+    .hidden { display: none !important; }
+    @media print {
+      @page { size: A4 portrait; margin: 12mm; }
+      body { background: #fff !important; color: #0f172a !important; }
+      body > *:not(#printKegiatanArea) { display: none !important; }
+      #printKegiatanArea { display: block !important; position: static !important; width: 100% !important; }
+      .no-print { display: none !important; }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col antialiased">
+
+  <!-- TOP HEADER -->
+  <header class="no-print bg-white/95 backdrop-blur-md border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <a href="../index.html" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold shrink-0">&larr; Portal</a>
+        <div class="min-w-0">
+          <h1 class="font-black text-slate-900 text-xs sm:text-sm truncate">TEMPLATE ABSENSI KEGIATAN &amp; FEE PIKET SPMB</h1>
+          <p class="text-[10.5px] text-slate-500 truncate">Upacara • Penerimaan Rapor • Gerak Jalan • Piket SPMB (Terintegrasi Kas SPMB &amp; Kesiswaan)</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <a href="../excel-to-web-app/index.html" target="_blank" class="hidden sm:inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 text-xs font-bold">Kas SPMB &rarr;</a>
+        <button type="button" onclick="openNewEventModal()" class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold flex items-center gap-1">
+          <i data-lucide="plus" class="w-3.5 h-3.5"></i> <span>Kegiatan Baru</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="no-print max-w-7xl mx-auto px-4 sm:px-6 py-5 w-full flex-1 space-y-5">
+
+    <!-- PILIH TEMPLATE & KEGIATAN AKTIF -->
+    <div class="bg-white p-4 rounded-3xl border border-slate-200 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-3">
+      <div class="flex items-center gap-2 flex-wrap">
+        <button type="button" onclick="switchTemplate('guru')" id="btnTplGuru" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white shadow-2xs transition">1. Absensi Guru &amp; Fee Piket</button>
+        <button type="button" onclick="switchTemplate('siswa')" id="btnTplSiswa" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">2. Absensi Kegiatan Siswa</button>
+      </div>
+      <div class="flex items-center gap-2 flex-wrap">
+        <select id="activeEventSelect" onchange="onEventChange(this.value)" class="px-3 py-2 border border-slate-300 rounded-xl text-xs font-bold bg-white min-w-[220px]"></select>
+        <button type="button" onclick="deleteActiveEvent()" class="px-2.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold" title="Hapus Kegiatan Ini">Hapus</button>
+      </div>
+    </div>
+
+    <!-- INFO KEGIATAN & AKSI CEPAT -->
+    <div class="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white p-5 rounded-3xl shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div class="space-y-1">
+        <div class="flex items-center gap-2 flex-wrap">
+          <span id="evBadgeJenis" class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-indigo-500/20 text-indigo-200 border border-indigo-400/30 uppercase">Piket SPMB</span>
+          <span id="evBadgeSpmb" class="hidden px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-200 border border-emerald-400/30 uppercase">Tercatat di Kas SPMB</span>
+        </div>
+        <h2 id="evTitle" class="text-lg sm:text-xl font-black">Piket Penerimaan Murid Baru (SPMB)</h2>
+        <p id="evMeta" class="text-xs text-slate-300">Tanggal: - • Lokasi: SMK Muhammadiyah Denpasar</p>
+      </div>
+      <div class="flex flex-wrap gap-2 shrink-0 text-xs">
+        <button type="button" onclick="printTemplateBlank()" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/20 font-bold flex items-center gap-1.5">
+          <i data-lucide="printer" class="w-3.5 h-3.5"></i> Cetak Kosong (TTD Manual)
+        </button>
+        <button type="button" onclick="printTemplateRekap()" class="px-3 py-2 rounded-xl bg-indigo-500 hover:bg-indigo-600 text-white font-bold flex items-center gap-1.5">
+          <i data-lucide="file-check" class="w-3.5 h-3.5"></i> Cetak Rekap &amp; Tanda Terima
+        </button>
+        <button type="button" onclick="exportEventExcel()" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold flex items-center gap-1.5">
+          <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i> Excel
+        </button>
+      </div>
+    </div>
+
+    <!-- TEMPLATE 1: ABSENSI GURU & FEE PIKET SPMB -->
+    <section id="view-guru" class="space-y-4">
+      <div class="bg-white p-4 rounded-3xl border border-slate-200 shadow-xs flex flex-wrap items-center justify-between gap-3 text-xs">
+        <div class="flex flex-wrap items-center gap-3">
+          <div>
+            <label class="block text-[10px] font-bold text-slate-500 uppercase">Tarif Fee / Honor per Hadir (Rp)</label>
+            <input type="number" id="guruFeeInput" min="0" step="5000" oninput="updateEventFee(this.value)" class="mt-0.5 px-3 py-1.5 border border-emerald-300 bg-emerald-50/40 rounded-xl font-mono-num font-black text-emerald-800 w-40">
+          </div>
+          <div class="px-3.5 py-2 rounded-2xl bg-slate-50 border border-slate-200">
+            <span class="text-[10px] font-bold text-slate-500 block uppercase">Hadir / Total Fee</span>
+            <strong id="guruFeeSummary" class="font-mono-num text-sm text-slate-900">0 Guru • Rp 0</strong>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" onclick="pullGurusFromPortal()" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold">Tarik Daftar Guru</button>
+          <button type="button" onclick="addManualGuruPrompt()" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold">+ Tambah Guru</button>
+          <button type="button" onclick="postFeeToKasSpmb()" id="btnPostSpmb" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold flex items-center gap-1.5">
+            <i data-lucide="wallet" class="w-3.5 h-3.5"></i> Catat Fee ke Kas SPMB
+          </button>
+          <button type="button" onclick="unpostFeeFromKasSpmb()" id="btnUnpostSpmb" class="hidden px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold">Batalkan di Kas SPMB</button>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-3xl border border-slate-200 shadow-xs overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-50 text-slate-600 border-b border-slate-200 text-[10px] uppercase">
+                <th class="py-2.5 px-3 w-10 text-center">No</th>
+                <th class="py-2.5 px-3">Nama Guru / Staf</th>
+                <th class="py-2.5 px-3">Jabatan / Tugas</th>
+                <th class="py-2.5 px-3 text-center">Kehadiran (1 Klik)</th>
+                <th class="py-2.5 px-3 text-right">Fee Diterima</th>
+                <th class="py-2.5 px-3">Keterangan</th>
+              </tr>
+            </thead>
+            <tbody id="guruAbsenBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TEMPLATE 2: ABSENSI KEGIATAN SISWA -->
+    <section id="view-siswa" class="hidden space-y-4">
+      <div class="bg-white p-4 rounded-3xl border border-slate-200 shadow-xs flex flex-wrap items-center justify-between gap-3 text-xs">
+        <div class="flex flex-wrap items-center gap-2">
+          <label class="font-bold text-slate-700">Filter Kelas:</label>
+          <select id="siswaFilterKelas" onchange="renderSiswaTable()" class="px-3 py-1.5 border border-indigo-200 bg-indigo-50 rounded-xl font-bold text-indigo-800">
+            <option value="ALL">Semua Kelas</option>
+            <option value="XA">XA</option><option value="XB">XB</option>
+            <option value="XIA">XIA</option><option value="XIB">XIB</option>
+            <option value="XIIA">XIIA</option><option value="XIIB">XIIB</option>
+          </select>
+          <span id="siswaRekapPill" class="px-3 py-1.5 rounded-xl bg-slate-100 font-mono font-bold text-slate-700">H:0 S:0 I:0 A:0</span>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" onclick="markAllSiswaHadir()" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold">Semua Hadir (H)</button>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-3xl border border-slate-200 shadow-xs overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-50 text-slate-600 border-b border-slate-200 text-[10px] uppercase">
+                <th class="py-2.5 px-3 w-10 text-center">No</th>
+                <th class="py-2.5 px-3 w-20">NIS</th>
+                <th class="py-2.5 px-3">Nama Siswa</th>
+                <th class="py-2.5 px-3 w-20 text-center">Kelas</th>
+                <th class="py-2.5 px-3 text-center">Status Kehadiran</th>
+              </tr>
+            </thead>
+            <tbody id="siswaAbsenBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- MODAL KEGIATAN BARU -->
+  <div id="modalNewEvent" class="fixed inset-0 bg-slate-900/50 backdrop-blur-[2px] z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full shadow-2xl border border-slate-200 p-5 space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 class="text-sm font-black text-slate-900">Buat Kegiatan Absensi Baru</h3>
+        <button type="button" onclick="document.getElementById('modalNewEvent').classList.add('hidden')" class="p-1 text-slate-400 hover:text-slate-700">&times;</button>
+      </div>
+      <form onsubmit="submitNewEvent(event)" class="space-y-3 text-xs">
+        <div>
+          <label class="block font-bold mb-1">Jenis Kegiatan *</label>
+          <select id="newEvJenis" onchange="onNewJenisChange(this.value)" class="w-full px-3 py-2 border border-slate-300 rounded-xl bg-white font-bold">
+            <option value="Piket SPMB">Piket SPMB (Ada Fee dari Kas SPMB)</option>
+            <option value="Upacara Bendera">Upacara Bendera</option>
+            <option value="Penerimaan Rapor">Penerimaan / Pembagian Rapor</option>
+            <option value="Gerak Jalan / Lomba">Gerak Jalan / Lomba / Pawai</option>
+            <option value="Rapat / Kegiatan Sekolah">Rapat / Kegiatan Sekolah Lainnya</option>
+          </select>
+        </div>
+        <div><label class="block font-bold mb-1">Nama Kegiatan *</label><input type="text" id="newEvNama" required placeholder="Contoh: Piket SPMB Gelombang 1 — Senin" class="w-full px-3 py-2 border border-slate-300 rounded-xl"></div>
+        <div class="grid grid-cols-2 gap-2">
+          <div><label class="block font-bold mb-1">Tanggal *</label><input type="date" id="newEvTgl" required class="w-full px-2.5 py-2 border border-slate-300 rounded-xl font-mono"></div>
+          <div><label class="block font-bold mb-1">Tarif Fee Guru (Rp)</label><input type="number" id="newEvFee" min="0" step="5000" value="50000" class="w-full px-2.5 py-2 border border-slate-300 rounded-xl font-mono font-bold"></div>
+        </div>
+        <div><label class="block font-bold mb-1">Lokasi / Keterangan</label><input type="text" id="newEvLokasi" value="SMK Muhammadiyah Denpasar" class="w-full px-3 py-2 border border-slate-300 rounded-xl"></div>
+        <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
+          <button type="button" onclick="document.getElementById('modalNewEvent').classList.add('hidden')" class="px-4 py-2 rounded-xl bg-slate-100 font-bold text-slate-600">Batal</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-slate-900 text-white font-bold">Buat Kegiatan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- AREA CETAK A4 -->
+  <div id="printKegiatanArea" class="hidden"></div>
+
+  <script src="../kesiswaan-app/kesiswaan-data.js"></script>
+  <script src="../skemsa-cloud-sync.js"></script>
+  <script>
+    const ABS_KEG_KEY = 'smkm_absen_kegiatan_state_v1';
+    let activeTpl = 'guru';
+    let state = {
+      activeEventId: 'EV-1',
+      events: [
+        {
+          id: 'EV-1',
+          jenis: 'Piket SPMB',
+          nama: 'Piket Penerimaan Murid Baru (SPMB)',
+          tanggal: new Date().toISOString().split('T')[0],
+          lokasi: 'Ruang Pendaftaran SPMB — SMK Muhammadiyah Denpasar',
+          feePerHadir: 50000,
+          postedToSpmb: false,
+          gurus: [
+            { id: 'G1', nama: 'Siti Kurnia Ningsih', jabatan: 'Bendahara / Kasir SPMB', status: 'H', ket: '' },
+            { id: 'G2', nama: 'Operator Pendaftaran SPMB', jabatan: 'Tim Pendaftaran', status: 'H', ket: '' }
+          ],
+          siswaStatus: {} // nis -> H/S/I/A
+        }
+      ]
+    };
+
+    function formatRp(n) {
+      return 'Rp ' + (Number(n) || 0).toLocaleString('id-ID');
+    }
+
+    function getGlobalTA() {
+      try { return (localStorage.getItem('smkm_global_tahun_ajaran') || '2026/2027').trim(); } catch (_) { return '2026/2027'; }
+    }
+
+    function getActiveEvent() {
+      return state.events.find(e => e.id === state.activeEventId) || state.events[0];
+    }
+
+    function getAllStudents() {
+      try {
+        const raw = localStorage.getItem('kesiswaan_master_students_v3') || localStorage.getItem('kesiswaan_master_students');
+        const list = raw ? JSON.parse(raw) : [];
+        if (Array.isArray(list) && list.length > 0) return list.filter(s => s.status !== 'alumni' && String(s.kelas || '').toLowerCase() !== 'alumni');
+      } catch (_) {}
+      if (typeof masterStudents !== 'undefined' && Array.isArray(masterStudents)) {
+        return masterStudents.filter(s => s.status !== 'alumni' && String(s.kelas || '').toLowerCase() !== 'alumni');
+      }
+      return [];
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(ABS_KEG_KEY);
+        if (raw) {
+          const p = JSON.parse(raw);
+          if (p && Array.isArray(p.events) && p.events.length > 0) state = p;
+        }
+      } catch (_) {}
+    }
+
+    function saveState() {
+      try { localStorage.setItem(ABS_KEG_KEY, JSON.stringify(state)); } catch (_) {}
+      if (window.SkemsaCloud && window.SkemsaCloud.isConfigured() && navigator.onLine) {
+        window.SkemsaCloud.pushSingleKey(ABS_KEG_KEY, JSON.stringify(state)).catch(() => {});
+      }
+    }
+
+    function switchTemplate(tpl) {
+      activeTpl = tpl;
+      document.getElementById('view-guru').classList.toggle('hidden', tpl !== 'guru');
+      document.getElementById('view-siswa').classList.toggle('hidden', tpl !== 'siswa');
+      document.getElementById('btnTplGuru').className = tpl === 'guru' ? 'px-3.5 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white shadow-2xs transition' : 'px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition';
+      document.getElementById('btnTplSiswa').className = tpl === 'siswa' ? 'px-3.5 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white shadow-2xs transition' : 'px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition';
+      renderAll();
+    }
+
+    function renderAll() {
+      const sel = document.getElementById('activeEventSelect');
+      sel.innerHTML = state.events.map(e => `<option value="${e.id}">${e.tanggal} — ${e.nama}</option>`).join('');
+      sel.value = state.activeEventId;
+
+      const ev = getActiveEvent();
+      if (!ev) return;
+      document.getElementById('evBadgeJenis').textContent = ev.jenis;
+      document.getElementById('evTitle').textContent = ev.nama;
+      document.getElementById('evMeta').textContent = `Tanggal: ${ev.tanggal} • Lokasi: ${ev.lokasi || '-'} • TA ${getGlobalTA()}`;
+
+      // Cek apakah sudah tercatat di smkm_spmb_pengeluaran
+      const spmbExp = JSON.parse(localStorage.getItem('smkm_spmb_pengeluaran') || '[]');
+      const isPosted = Array.isArray(spmbExp) && spmbExp.some(p => p.kegiatanId === 'ABS-KEG-' + ev.id);
+      ev.postedToSpmb = isPosted;
+      document.getElementById('evBadgeSpmb').classList.toggle('hidden', !isPosted);
+      document.getElementById('btnUnpostSpmb').classList.toggle('hidden', !isPosted);
+
+      renderGuruTable();
+      renderSiswaTable();
+      if (typeof lucide !== 'undefined') lucide.createIcons();
+    }
+
+    function renderGuruTable() {
+      const ev = getActiveEvent();
+      const fee = Number(ev.feePerHadir) || 0;
+      document.getElementById('guruFeeInput').value = fee;
+      let hadir = 0;
+      const tbody = document.getElementById('guruAbsenBody');
+      if (!ev.gurus || ev.gurus.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" class="py-8 text-center text-slate-400">Belum ada daftar guru. Klik <strong>Tarik Daftar Guru</strong> atau <strong>+ Tambah Guru</strong>.</td></tr>';
+      } else {
+        tbody.innerHTML = ev.gurus.map((g, i) => {
+          const isH = g.status === 'H';
+          if (isH) hadir++;
+          const btn = (c, l, cls) => `<button type="button" onclick="setGuruStatus('${g.id}','${c}')" class="px-2 py-1 rounded-lg text-[10.5px] font-bold border ${g.status === c ? cls : 'bg-white text-slate-500 border-slate-200'}">${l}</button>`;
+          return `
+            <tr class="hover:bg-slate-50">
+              <td class="py-2 px-3 text-center font-mono text-slate-400">${i + 1}</td>
+              <td class="py-2 px-3 font-bold text-slate-900">${g.nama}</td>
+              <td class="py-2 px-3 text-slate-600">${g.jabatan || '-'}</td>
+              <td class="py-2 px-3 text-center"><div class="inline-flex gap-1">${btn('H','Hadir','bg-emerald-600 text-white border-emerald-600')}${btn('I','Izin','bg-amber-500 text-white border-amber-500')}${btn('A','Tidak','bg-rose-600 text-white border-rose-600')}</div></td>
+              <td class="py-2 px-3 text-right font-mono-num font-bold ${isH ? 'text-emerald-700' : 'text-slate-400'}">${formatRp(isH ? fee : 0)}</td>
+              <td class="py-2 px-3"><input type="text" value="${String(g.ket || '').replace(/"/g,'&quot;')}" onchange="setGuruKet('${g.id}',this.value)" placeholder="Catatan..." class="w-full px-2 py-1 border border-slate-200 rounded-lg text-[11px]"></td>
+            </tr>
+          `;
+        }).join('');
+      }
+      document.getElementById('guruFeeSummary').textContent = `${hadir} Guru Hadir • ${formatRp(hadir * fee)}`;
+    }
+
+    function setGuruStatus(gid, st) {
+      const ev = getActiveEvent();
+      const g = (ev.gurus || []).find(x => x.id === gid);
+      if (g) { g.status = st; saveState(); renderGuruTable(); }
+    }
+
+    function setGuruKet(gid, val) {
+      const ev = getActiveEvent();
+      const g = (ev.gurus || []).find(x => x.id === gid);
+      if (g) { g.ket = val; saveState(); }
+    }
+
+    function updateEventFee(val) {
+      const ev = getActiveEvent();
+      ev.feePerHadir = Math.max(0, Number(val) || 0);
+      saveState();
+      renderGuruTable();
+    }
+
+    function pullGurusFromPortal() {
+      const ev = getActiveEvent();
+      const users = JSON.parse(localStorage.getItem('smkm_portal_users_v1') || '[]');
+      const existing = new Set((ev.gurus || []).map(g => g.nama.toLowerCase()));
+      let added = 0;
+      (Array.isArray(users) ? users : []).forEach(u => {
+        if (!u.nama || existing.has(u.nama.toLowerCase())) return;
+        ev.gurus.push({ id: 'G-' + Date.now() + '-' + added, nama: u.nama, jabatan: u.jabatan || 'Guru / Staf', status: 'H', ket: '' });
+        added++;
+      });
+      saveState();
+      renderGuruTable();
+      alert(`Berhasil menarik ${added} nama guru/staf dari Portal SKeMSA.`);
+    }
+
+    function addManualGuruPrompt() {
+      const nama = prompt('Nama Guru / Staf yang bertugas:');
+      if (!nama || !nama.trim()) return;
+      const jab = prompt('Jabatan / Peran:', 'Guru Piket') || 'Guru Piket';
+      const ev = getActiveEvent();
+      ev.gurus.push({ id: 'G-' + Date.now(), nama: nama.trim(), jabatan: jab.trim(), status: 'H', ket: '' });
+      saveState();
+      renderGuruTable();
+    }
+
+    function postFeeToKasSpmb() {
+      const ev = getActiveEvent();
+      const fee = Number(ev.feePerHadir) || 0;
+      const hadirList = (ev.gurus || []).filter(g => g.status === 'H');
+      const total = hadirList.length * fee;
+      if (total <= 0) { alert('Total fee masih Rp 0. Pastikan tarif fee > 0 dan minimal ada 1 guru berstatus Hadir.'); return; }
+      if (!confirm(`Catat pengeluaran Fee Piket sebesar ${formatRp(total)} (${hadirList.length} Guru Hadir) ke Kas Pengeluaran SPMB?`)) return;
+
+      const pengeluaran = JSON.parse(localStorage.getItem('smkm_spmb_pengeluaran') || '[]');
+      const keyId = 'ABS-KEG-' + ev.id;
+      const desc = `[Absensi ${ev.jenis}] ${ev.nama} (${hadirList.length} Guru Hadir @ ${formatRp(fee)}: ${hadirList.map(g => g.nama).join(', ')})`;
+      const idx = pengeluaran.findIndex(p => p.kegiatanId === keyId);
+      if (idx >= 0) {
+        pengeluaran[idx] = { ...pengeluaran[idx], tgl: ev.tanggal, kat: 'Honor & Piket SPMB', desc, nominal: total };
+      } else {
+        const newId = pengeluaran.length > 0 ? Math.max(...pengeluaran.map(p => Number(p.id) || 0)) + 1 : 1;
+        pengeluaran.unshift({ id: newId, kegiatanId: keyId, tgl: ev.tanggal, kat: 'Honor & Piket SPMB', desc, nominal: total, verif: 'Kas Tunai Bendahara', noRo: '' });
+      }
+      localStorage.setItem('smkm_spmb_pengeluaran', JSON.stringify(pengeluaran));
+      if (window.SkemsaCloud && window.SkemsaCloud.isConfigured() && navigator.onLine) {
+        window.SkemsaCloud.pushSingleKey('smkm_spmb_pengeluaran', JSON.stringify(pengeluaran)).catch(() => {});
+      }
+      ev.postedToSpmb = true;
+      saveState();
+      renderAll();
+      alert(`Berhasil! Fee ${formatRp(total)} telah tercatat ke Kas Pengeluaran SPMB dan memotong saldo kas SPMB.`);
+    }
+
+    function unpostFeeFromKasSpmb() {
+      const ev = getActiveEvent();
+      if (!confirm('Batalkan pencatatan fee kegiatan ini dari Kas Pengeluaran SPMB?')) return;
+      let pengeluaran = JSON.parse(localStorage.getItem('smkm_spmb_pengeluaran') || '[]');
+      pengeluaran = pengeluaran.filter(p => p.kegiatanId !== 'ABS-KEG-' + ev.id);
+      localStorage.setItem('smkm_spmb_pengeluaran', JSON.stringify(pengeluaran));
+      ev.postedToSpmb = false;
+      saveState();
+      renderAll();
+    }
+
+    // --- TEMPLATE 2: SISWA ---
+    function renderSiswaTable() {
+      const ev = getActiveEvent();
+      if (!ev.siswaStatus) ev.siswaStatus = {};
+      const fk = document.getElementById('siswaFilterKelas')?.value || 'ALL';
+      const students = getAllStudents().filter(s => fk === 'ALL' || String(s.kelas || '').toUpperCase() === fk);
+      let H = 0, S = 0, I = 0, A = 0;
+      const tbody = document.getElementById('siswaAbsenBody');
+      tbody.innerHTML = students.map((st, idx) => {
+        const cur = ev.siswaStatus[st.nis] || 'H';
+        if (cur === 'S') S++; else if (cur === 'I') I++; else if (cur === 'A') A++; else H++;
+        const btn = (c, l, cls) => `<button type="button" onclick="setSiswaStatus('${st.nis}','${c}')" class="px-2 py-1 rounded-lg text-[10.5px] font-bold border ${cur === c ? cls : 'bg-white text-slate-500 border-slate-200'}">${l}</button>`;
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="py-2 px-3 text-center font-mono text-slate-400">${idx + 1}</td>
+            <td class="py-2 px-3 font-mono text-slate-600">${st.nis}</td>
+            <td class="py-2 px-3 font-bold text-slate-900">${st.nama}</td>
+            <td class="py-2 px-3 text-center"><span class="px-2 py-0.5 rounded bg-slate-100 font-bold text-[10.5px]">${st.kelas}</span></td>
+            <td class="py-2 px-3 text-center"><div class="inline-flex gap-1">${btn('H','Hadir','bg-emerald-600 text-white border-emerald-600')}${btn('S','Sakit','bg-blue-600 text-white border-blue-600')}${btn('I','Izin','bg-amber-500 text-white border-amber-500')}${btn('A','Alpa','bg-rose-600 text-white border-rose-600')}</div></td>
+          </tr>
+        `;
+      }).join('');
+      document.getElementById('siswaRekapPill').textContent = `H:${H} S:${S} I:${I} A:${A} (${students.length} Siswa)`;
+    }
+
+    function setSiswaStatus(nis, st) {
+      const ev = getActiveEvent();
+      if (!ev.siswaStatus) ev.siswaStatus = {};
+      ev.siswaStatus[nis] = st;
+      saveState();
+      renderSiswaTable();
+    }
+
+    function markAllSiswaHadir() {
+      const ev = getActiveEvent();
+      if (!ev.siswaStatus) ev.siswaStatus = {};
+      const fk = document.getElementById('siswaFilterKelas')?.value || 'ALL';
+      getAllStudents().filter(s => fk === 'ALL' || String(s.kelas || '').toUpperCase() === fk).forEach(s => { ev.siswaStatus[s.nis] = 'H'; });
+      saveState();
+      renderSiswaTable();
+    }
+
+    // --- KELOLA KEGIATAN ---
+    function onEventChange(id) { state.activeEventId = id; saveState(); renderAll(); }
+
+    function openNewEventModal() {
+      document.getElementById('newEvTgl').value = new Date().toISOString().split('T')[0];
+      document.getElementById('newEvNama').value = '';
+      document.getElementById('modalNewEvent').classList.remove('hidden');
+    }
+
+    function onNewJenisChange(j) {
+      document.getElementById('newEvFee').value = j === 'Piket SPMB' ? 50000 : 0;
+    }
+
+    function submitNewEvent(e) {
+      e.preventDefault();
+      const newEv = {
+        id: 'EV-' + Date.now(),
+        jenis: document.getElementById('newEvJenis').value,
+        nama: document.getElementById('newEvNama').value.trim(),
+        tanggal: document.getElementById('newEvTgl').value,
+        lokasi: document.getElementById('newEvLokasi').value.trim(),
+        feePerHadir: Number(document.getElementById('newEvFee').value) || 0,
+        postedToSpmb: false,
+        gurus: [],
+        siswaStatus: {}
+      };
+      state.events.unshift(newEv);
+      state.activeEventId = newEv.id;
+      saveState();
+      document.getElementById('modalNewEvent').classList.add('hidden');
+      renderAll();
+    }
+
+    function deleteActiveEvent() {
+      if (state.events.length <= 1) { alert('Minimal harus ada 1 kegiatan.'); return; }
+      if (!confirm('Hapus kegiatan ini?')) return;
+      state.events = state.events.filter(e => e.id !== state.activeEventId);
+      state.activeEventId = state.events[0].id;
+      saveState();
+      renderAll();
+    }
+
+    // --- CETAK A4 (KOSONG MANUAL & REKAP + TANDA TERIMA FEE) ---
+    function buildKop(title, sub) {
+      return `
+        <div style="text-align:center;border-bottom:2px solid #0f172a;padding-bottom:6px;margin-bottom:12px;">
+          <div style="font-size:14px;font-weight:900;">SMK MUHAMMADIYAH DENPASAR</div>
+          <div style="font-size:10.5px;">Jl. Batanta No. 80, Denpasar • NPSN: 69987343 • Terakreditasi A</div>
+          <div style="font-size:12.5px;font-weight:900;margin-top:6px;text-transform:uppercase;">${title}</div>
+          <div style="font-size:10.5px;color:#334155;">${sub}</div>
+        </div>
+      `;
+    }
+
+    function printTemplateBlank() {
+      const ev = getActiveEvent();
+      let tableHtml = '';
+      if (activeTpl === 'guru') {
+        const list = ev.gurus.length > 0 ? ev.gurus : Array.from({ length: 15 }, (_, i) => ({ nama: '', jabatan: '' }));
+        const rows = list.map((g, i) => `<tr><td style="border:1px solid #475569;padding:6px;text-align:center;">${i + 1}</td><td style="border:1px solid #475569;padding:6px;">${g.nama}</td><td style="border:1px solid #475569;padding:6px;">${g.jabatan}</td><td style="border:1px solid #475569;padding:6px;height:26px;"></td><td style="border:1px solid #475569;padding:6px;"></td></tr>`).join('');
+        tableHtml = `<table style="width:100%;border-collapse:collapse;font-size:11px;"><thead><tr style="background:#e2e8f0;"><th style="border:1px solid #475569;padding:5px;width:32px;">No</th><th style="border:1px solid #475569;padding:5px;text-align:left;">Nama Guru / Staf</th><th style="border:1px solid #475569;padding:5px;text-align:left;">Jabatan / Tugas</th><th style="border:1px solid #475569;padding:5px;width:120px;">Tanda Tangan</th><th style="border:1px solid #475569;padding:5px;width:100px;">Keterangan</th></tr></thead><tbody>${rows}</tbody></table>`;
+      } else {
+        const fk = document.getElementById('siswaFilterKelas')?.value || 'ALL';
+        const students = getAllStudents().filter(s => fk === 'ALL' || String(s.kelas || '').toUpperCase() === fk);
+        const rows = students.map((s, i) => `<tr><td style="border:1px solid #475569;padding:4px;text-align:center;">${i + 1}</td><td style="border:1px solid #475569;padding:4px;text-align:center;">${s.nis}</td><td style="border:1px solid #475569;padding:4px;">${s.nama}</td><td style="border:1px solid #475569;padding:4px;text-align:center;">${s.kelas}</td><td style="border:1px solid #475569;padding:4px;width:110px;"></td></tr>`).join('');
+        tableHtml = `<table style="width:100%;border-collapse:collapse;font-size:10.5px;"><thead><tr style="background:#e2e8f0;"><th style="border:1px solid #475569;padding:4px;width:28px;">No</th><th style="border:1px solid #475569;padding:4px;width:60px;">NIS</th><th style="border:1px solid #475569;padding:4px;text-align:left;">Nama Siswa</th><th style="border:1px solid #475569;padding:4px;width:55px;">Kelas</th><th style="border:1px solid #475569;padding:4px;">Paraf / TTD</th></tr></thead><tbody>${rows}</tbody></table>`;
+      }
+      document.getElementById('printKegiatanArea').innerHTML = `<div style="font-family:Arial,sans-serif;">${buildKop('DAFTAR HADIR ' + (activeTpl === 'guru' ? 'GURU & STAF' : 'SISWA') + ' — ' + ev.nama, `Tanggal: ${ev.tanggal} • Lokasi: ${ev.lokasi}`)}${tableHtml}<div style="display:flex;justify-content:flex-end;margin-top:24px;font-size:11px;"><div style="text-align:center;">Denpasar, ${ev.tanggal}<br>Koordinator Kegiatan,<br><br><br><br>___________________________</div></div></div>`;
+      window.print();
+    }
+
+    function printTemplateRekap() {
+      const ev = getActiveEvent();
+      let html = '';
+      if (activeTpl === 'guru') {
+        const fee = Number(ev.feePerHadir) || 0;
+        let tot = 0;
+        const rows = (ev.gurus || []).map((g, i) => {
+          const nom = g.status === 'H' ? fee : 0;
+          tot += nom;
+          return `<tr><td style="border:1px solid #475569;padding:5px;text-align:center;">${i + 1}</td><td style="border:1px solid #475569;padding:5px;">${g.nama}</td><td style="border:1px solid #475569;padding:5px;">${g.jabatan}</td><td style="border:1px solid #475569;padding:5px;text-align:center;font-weight:bold;">${g.status === 'H' ? 'Hadir' : (g.status === 'I' ? 'Izin' : 'Tidak Hadir')}</td><td style="border:1px solid #475569;padding:5px;text-align:right;font-weight:bold;">${formatRp(nom)}</td><td style="border:1px solid #475569;padding:5px;height:24px;"></td></tr>`;
+        }).join('');
+        html = `<table style="width:100%;border-collapse:collapse;font-size:11px;"><thead><tr style="background:#e2e8f0;"><th style="border:1px solid #475569;padding:5px;width:30px;">No</th><th style="border:1px solid #475569;padding:5px;text-align:left;">Nama Guru / Staf</th><th style="border:1px solid #475569;padding:5px;text-align:left;">Tugas</th><th style="border:1px solid #475569;padding:5px;width:75px;">Status</th><th style="border:1px solid #475569;padding:5px;width:95px;text-align:right;">Fee / Honor</th><th style="border:1px solid #475569;padding:5px;width:95px;">TTD Penerima</th></tr></thead><tbody>${rows}<tr style="background:#f1f5f9;font-weight:bold;"><td colspan="4" style="border:1px solid #475569;padding:5px;text-align:right;">TOTAL FEE DIBAYARKAN</td><td style="border:1px solid #475569;padding:5px;text-align:right;">${formatRp(tot)}</td><td style="border:1px solid #475569;padding:5px;"></td></tr></tbody></table>`;
+      } else {
+        const fk = document.getElementById('siswaFilterKelas')?.value || 'ALL';
+        const students = getAllStudents().filter(s => fk === 'ALL' || String(s.kelas || '').toUpperCase() === fk);
+        const rows = students.map((s, i) => `<tr><td style="border:1px solid #475569;padding:4px;text-align:center;">${i + 1}</td><td style="border:1px solid #475569;padding:4px;text-align:center;">${s.nis}</td><td style="border:1px solid #475569;padding:4px;">${s.nama}</td><td style="border:1px solid #475569;padding:4px;text-align:center;">${s.kelas}</td><td style="border:1px solid #475569;padding:4px;text-align:center;font-weight:bold;">${ev.siswaStatus?.[s.nis] || 'H'}</td></tr>`).join('');
+        html = `<table style="width:100%;border-collapse:collapse;font-size:10.5px;"><thead><tr style="background:#e2e8f0;"><th style="border:1px solid #475569;padding:4px;width:28px;">No</th><th style="border:1px solid #475569;padding:4px;width:60px;">NIS</th><th style="border:1px solid #475569;padding:4px;text-align:left;">Nama Siswa</th><th style="border:1px solid #475569;padding:4px;width:55px;">Kelas</th><th style="border:1px solid #475569;padding:4px;width:70px;">Status</th></tr></thead><tbody>${rows}</tbody></table>`;
+      }
+      document.getElementById('printKegiatanArea').innerHTML = `<div style="font-family:Arial,sans-serif;">${buildKop('REKAP KEHADIRAN & TANDA TERIMA — ' + ev.nama, `Tanggal: ${ev.tanggal} • Lokasi: ${ev.lokasi}`)}${html}<div style="display:flex;justify-content:space-between;margin-top:24px;font-size:11px;padding:0 16px;"><div style="text-align:center;">Mengetahui,<br>Kepala SMK Muhammadiyah Denpasar<br><br><br><br>___________________________</div><div style="text-align:center;">Denpasar, ${ev.tanggal}<br>Bendahara / Koordinator,<br><br><br><br>___________________________</div></div></div>`;
+      window.print();
+    }
+
+    function exportEventExcel() {
+      if (typeof XLSX === 'undefined') { alert('Library Excel belum termuat.'); return; }
+      const ev = getActiveEvent();
+      const rows = activeTpl === 'guru'
+        ? (ev.gurus || []).map((g, i) => ({ No: i + 1, Nama: g.nama, Jabatan: g.jabatan, Status: g.status, Fee_Rp: g.status === 'H' ? (Number(ev.feePerHadir) || 0) : 0, Keterangan: g.ket || '' }))
+        : getAllStudents().map((s, i) => ({ No: i + 1, NIS: s.nis, Nama: s.nama, Kelas: s.kelas, Status: ev.siswaStatus?.[s.nis] || 'H' }));
+      const ws = XLSX.utils.json_to_sheet(rows);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, activeTpl === 'guru' ? 'Absensi_Guru_Fee' : 'Absensi_Siswa');
+      XLSX.writeFile(wb, `ABSENSI_${activeTpl.toUpperCase()}_${ev.tanggal}.xlsx`);
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      renderAll();
+    });
+  </script>
+</body>
+</html>

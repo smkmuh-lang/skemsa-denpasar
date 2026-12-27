@@ -43,7 +43,7 @@ const SYNC_MODULES = [
   { id: "humas", label: "SIM Humas & Hubin (DUDIKA, PKL, BKK)", prefixes: ["smkm_humas_"] },
   { id: "kurikulum", label: "SIM Kaur Kurikulum & Jadwal Pelajaran", prefixes: ["smkm_kurikulum_"] },
   { id: "erapor", label: "E-Rapor SMK (Nilai & Rapor)", prefixes: ["smk_muh_", "erapor_"] },
-  { id: "manajemen", label: "SIM-TU, Sarpras, Rapat & E-Rapor", prefixes: ["simtu_", "sarpras_", "rapat_", "erapor_", "smk_muhammadiyah_"] }
+  { id: "manajemen", label: "SIM-TU, Sarpras, Rapat, Absen Kegiatan & E-Rapor", prefixes: ["simtu_", "sarpras_", "rapat_", "smkm_absen_kegiatan_", "erapor_", "smk_muhammadiyah_"] }
 ];
 
 function normalizeSupabaseUrl(raw) {

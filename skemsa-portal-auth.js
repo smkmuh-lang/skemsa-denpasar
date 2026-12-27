@@ -11,7 +11,7 @@ const PORTAL_SESSION_KEY = "smkm_portal_active_session_v1";
 const ALL_APP_IDS = [
   "spmb", "spp", "tutup_buku", "rab_spmb",
   "kesiswaan", "bk", "seragam",
-  "humas", "simtu", "rapat", "sarpras",
+  "humas", "simtu", "absensi_kegiatan", "rapat", "sarpras",
   "kurikulum", "buku_guru", "media_ajar", "perpustakaan", "siswa_hub", "erapor", "guru_ajar", "penilaian_ai", "sertifikat",
   "doc_panduan", "doc_teknis"
 ];
