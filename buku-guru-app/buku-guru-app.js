@@ -100,8 +100,93 @@ function loadBgState() {
   updateBgCloudUserUI();
 }
 
-function saveBgState() {
+let bgCloudPushTimer = null;
+let bgPendingCloudPush = false;
+
+function setBgCloudPill(state, text) {
+  const pill = document.getElementById('bgCloudStatusPill');
+  const lbl = document.getElementById('bgCloudStatusText');
+  if (lbl) lbl.textContent = text;
+  if (!pill) return;
+  const base = 'px-2.5 py-1.5 rounded-xl text-[11px] font-bold flex items-center gap-1.5 border transition';
+  if (state === 'ok') pill.className = `${base} bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border-emerald-200`;
+  else if (state === 'syncing') pill.className = `${base} bg-indigo-50 text-indigo-700 border-indigo-200`;
+  else if (state === 'warn') pill.className = `${base} bg-amber-50 hover:bg-amber-100 text-amber-800 border-amber-200`;
+  else pill.className = `${base} bg-slate-100 hover:bg-slate-200 text-slate-600 border-slate-200`;
+}
+
+function scheduleBgCloudPush() {
+  if (!window.SkemsaCloud || !window.SkemsaCloud.isConfigured()) {
+    setBgCloudPill('idle', 'Lokal');
+    return;
+  }
+  if (!navigator.onLine) {
+    bgPendingCloudPush = true;
+    setBgCloudPill('warn', 'Offline (Antre Cloud)');
+    return;
+  }
+  setBgCloudPill('syncing', 'Menyimpan...');
+  if (bgCloudPushTimer) clearTimeout(bgCloudPushTimer);
+  bgCloudPushTimer = setTimeout(async () => {
+    try {
+      const key = getActiveBgStorageKey();
+      const raw = localStorage.getItem(key) || JSON.stringify(bgState);
+      await window.SkemsaCloud.pushSingleKey(key, raw);
+      bgPendingCloudPush = false;
+      const hm = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+      setBgCloudPill('ok', `Auto-Cloud ${hm}`);
+    } catch (e) {
+      bgPendingCloudPush = true;
+      setBgCloudPill('warn', 'Gagal Sync (Klik)');
+    }
+  }, 2500);
+}
+
+async function autoPullBgFromCloud() {
+  if (!window.SkemsaCloud || !window.SkemsaCloud.isConfigured()) {
+    setBgCloudPill('idle', 'Lokal');
+    return;
+  }
+  if (!navigator.onLine) {
+    setBgCloudPill('warn', 'Offline Lokal');
+    return;
+  }
+  try {
+    setBgCloudPill('syncing', 'Tarik Cloud...');
+    const key = getActiveBgStorageKey();
+    const pulled = await window.SkemsaCloud.pullSingleKey(key);
+    if (pulled) {
+      loadBgState();
+      renderAll();
+    }
+    const hm = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+    setBgCloudPill('ok', `Auto-Cloud ${hm}`);
+  } catch (e) {
+    setBgCloudPill('warn', 'Cloud Offline');
+  }
+}
+
+async function manualSyncBgCloudNow() {
+  if (!window.SkemsaCloud || !window.SkemsaCloud.isConfigured()) {
+    alert('Cloud Supabase belum dikonfigurasi. Silakan atur URL & Key Supabase melalui Portal SKeMSA → tombol Cloud Supabase.');
+    return;
+  }
+  try {
+    setBgCloudPill('syncing', 'Sinkronisasi...');
+    const key = getActiveBgStorageKey();
+    await window.SkemsaCloud.pushSingleKey(key, localStorage.getItem(key) || JSON.stringify(bgState));
+    bgPendingCloudPush = false;
+    const hm = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+    setBgCloudPill('ok', `Auto-Cloud ${hm}`);
+  } catch (e) {
+    setBgCloudPill('warn', 'Gagal Sync');
+    alert('Gagal mengirim data ke Supabase: ' + e.message);
+  }
+}
+
+function saveBgState(skipCloudPush) {
   try { localStorage.setItem(getActiveBgStorageKey(), JSON.stringify(bgState)); } catch (e) {}
+  if (!skipCloudPush) scheduleBgCloudPush();
 }
 
 function updateBgCloudUserUI() {
@@ -518,7 +603,7 @@ function renderAbsensiView() {
   const tgl = document.getElementById('absenDateInput')?.value || new Date().toISOString().split('T')[0];
 
   if (!bgState.absensi[asg.id]) bgState.absensi[asg.id] = {};
-  const dayData = bgState.absensi[asg.id][tgl] || { materi: '', records: {} };
+  const dayData = bgState.absensi[asg.id][tgl] || { materi: '', records: {}, notes: {} };
   const matInp = document.getElementById('absenMateriInput');
   if (matInp) matInp.value = dayData.materi || '';
 
@@ -530,9 +615,13 @@ function renderAbsensiView() {
 
   tbody.innerHTML = students.map((st, idx) => {
     const cur = dayData.records[st.nis] || 'H';
+    const noteVal = (dayData.notes && dayData.notes[st.nis]) || '';
     const rec = getStudentAbsenRecap(asg.id, st.nis);
     const btn = (code, label, activeCls) =>
       `<button type="button" onclick="setStudentAbsen('${st.nis}', '${code}')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold border transition ${cur === code ? activeCls : 'bg-white text-slate-500 border-slate-200 hover:bg-slate-100'}">${label}</button>`;
+    const noteInputHtml = cur !== 'H'
+      ? `<input type="text" value="${String(noteVal).replace(/"/g, '&quot;')}" oninput="setStudentAbsenNote('${st.nis}', this.value)" placeholder="Keterangan/alasan ${cur === 'A' ? 'bolos/alpha' : (cur === 'S' ? 'sakit' : 'izin')}..." class="mt-1.5 w-full max-w-[260px] px-2.5 py-1 border border-rose-200 bg-rose-50/40 rounded-lg text-[11px] text-slate-700 focus:ring-1 focus:ring-rose-400">`
+      : '';
     return `
       <tr class="hover:bg-slate-50">
         <td class="py-2 px-3 text-center font-mono text-slate-400">${idx + 1}</td>
@@ -545,11 +634,22 @@ function renderAbsensiView() {
             ${btn('I', 'Izin', 'bg-amber-500 text-white border-amber-500')}
             ${btn('A', 'Alpa', 'bg-rose-600 text-white border-rose-600')}
           </div>
+          <div>${noteInputHtml}</div>
         </td>
         <td class="py-2 px-3 text-center font-mono text-[11px]">H:${rec.H} S:${rec.S} I:${rec.I} <strong class="text-rose-700">A:${rec.A}</strong> (${rec.pct}%)</td>
       </tr>
     `;
   }).join('');
+}
+
+function setStudentAbsenNote(nis, note) {
+  const asg = getActiveAssignment();
+  const tgl = document.getElementById('absenDateInput')?.value || new Date().toISOString().split('T')[0];
+  if (!bgState.absensi[asg.id]) bgState.absensi[asg.id] = {};
+  if (!bgState.absensi[asg.id][tgl]) bgState.absensi[asg.id][tgl] = { materi: '', records: {}, notes: {} };
+  if (!bgState.absensi[asg.id][tgl].notes) bgState.absensi[asg.id][tgl].notes = {};
+  bgState.absensi[asg.id][tgl].notes[nis] = note;
+  saveBgState();
 }
 
 function setStudentAbsen(nis, code) {
@@ -1313,7 +1413,12 @@ window.addEventListener('storage', (e) => {
   if (e.key === 'smkm_global_tahun_ajaran') renderAll();
 });
 
+window.addEventListener('online', () => {
+  if (bgPendingCloudPush) scheduleBgCloudPush();
+});
+
 window.addEventListener('DOMContentLoaded', () => {
   loadBgState();
   renderAll();
+  autoPullBgFromCloud();
 });

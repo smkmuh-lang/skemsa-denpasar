@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="id">
 <head>
   <meta charset="UTF-8">
@@ -1447,6 +1447,25 @@ textarea.form-control {
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
   <!-- SheetJS (Opsional saat Online - Aplikasi juga memiliki generator/parser XLSX murni bawaan untuk mode Offline) -->
   <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.mini.min.js"></script>
+  <script src="../skemsa-cloud-sync.js"></script>
+  <style>
+    /* Modern User-Friendly E-Rapor UI Polish */
+    .skemsa-quick-nav { display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin-bottom:10px; }
+    .skemsa-quick-nav a { display:inline-flex; align-items:center; gap:5px; padding:4px 10px; border-radius:999px; font-size:11px; font-weight:700; text-decoration:none; color:#e2e8f0; background:rgba(255,255,255,0.1); border:1px solid rgba(255,255,255,0.16); transition:all 0.15s; }
+    .skemsa-quick-nav a:hover { background:rgba(255,255,255,0.22); color:#fff; }
+    .action-bar { display:flex !important; flex-wrap:wrap !important; align-items:center !important; justify-content:space-between !important; gap:10px 14px !important; padding:12px 18px !important; background:#fff !important; border-bottom:1px solid #e2e8f0 !important; }
+    .action-buttons { display:flex !important; flex-wrap:wrap !important; align-items:center !important; gap:8px !important; }
+    .erapor-more-wrap { position:relative; display:inline-block; }
+    .erapor-more-menu { display:none; position:absolute; right:0; top:calc(100% + 6px); min-width:225px; background:#fff; border:1px solid #cbd5e1; border-radius:14px; box-shadow:0 14px 30px rgba(15,23,42,0.14); padding:6px; z-index:60; flex-direction:column; gap:2px; }
+    .erapor-more-menu.open { display:flex; }
+    .erapor-more-menu button { width:100%; justify-content:flex-start !important; border:none !important; background:transparent !important; color:#334155 !important; padding:8px 10px !important; border-radius:9px !important; font-size:12px !important; font-weight:600 !important; text-align:left; }
+    .erapor-more-menu button:hover { background:#f1f5f9 !important; color:#0f172a !important; }
+    .erapor-more-menu button.menu-danger { color:#dc2626 !important; }
+    .erapor-more-menu button.menu-danger:hover { background:#fef2f2 !important; }
+    .erapor-more-divider { height:1px; background:#e2e8f0; margin:4px 0; }
+    .tabs-navigation { flex-wrap:nowrap !important; overflow-x:auto !important; gap:4px !important; padding:8px 16px 0 !important; scrollbar-width:thin; }
+    .tabs-navigation .tab-btn { white-space:nowrap !important; flex-shrink:0 !important; padding:8px 13px !important; font-size:12.5px !important; border-radius:10px 10px 0 0 !important; }
+  </style>
 </head>
 <body>
 
@@ -1477,7 +1496,7 @@ textarea.form-control {
           <span>Wali Kelas:</span>
           <strong id="statWaliKelas">Ronny Irvano, S.Kom</strong>
         </div>
-        <div class="stat-pill" id="cloudStatusPill" onclick="openFirebaseConfigModal()" style="cursor: pointer; transition: all 0.2s ease;" title="Klik untuk Pengaturan Sinkronisasi Google Firebase Multi-User">
+        <div class="stat-pill" id="cloudStatusPill" style="display: none !important;">
           <span style="display: inline-flex; align-items: center; gap: 6px;">
             <span id="cloudStatusDot" style="display: inline-block; width: 9px; height: 9px; border-radius: 50%; background-color: #94a3b8;"></span>
             Cloud:
@@ -1517,57 +1536,44 @@ textarea.form-control {
     </div>
 
     <div class="action-buttons">
-      <button class="btn btn-outline" onclick="openEditStudentModal()" title="Tambah Siswa Baru">
-        <svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
-        Tambah Siswa
-      </button>
-      <button class="btn btn-outline" onclick="openEditStudentModalForActive()" title="Edit Biodata Siswa Aktif">
-        <svg class="icon" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
-        Edit Siswa Ini
-      </button>
       <button class="btn btn-outline" onclick="openEditNilaiModalForActive()" title="Edit Nilai &amp; Ekstrakurikuler Siswa Aktif">
         <svg class="icon" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
         Edit Nilai &amp; Ekstra
       </button>
-      <button class="btn btn-outline" onclick="printActive()" title="Cetak Lembar Tampilan Saat Ini">
-        <svg class="icon" viewBox="0 0 24 24"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
-        Cetak Lembar Ini
+      <button class="btn btn-outline" onclick="openMapelPortalModal()" style="border-color: #0284c7; color: #0284c7;" title="Impor Nilai dari Buku Guru / Template Excel Mapel">
+        <svg class="icon" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
+        Impor Nilai Mapel
       </button>
       <button class="btn btn-primary" onclick="printFullStudentReport()" title="Cetak 1 Set Lengkap Raport Siswa (Cover + Rapor + Karakter + P5)">
         <svg class="icon" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
         Cetak 1 Paket Raport
       </button>
-      <button class="btn btn-success" onclick="persistData()" title="Simpan Semua Perubahan Database">
+      <button class="btn btn-success" onclick="persistData()" title="Simpan Perubahan &amp; Sinkron Otomatis ke Cloud Supabase">
         <svg class="icon" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
         Simpan
       </button>
-      <button class="btn btn-outline" onclick="openMapelPortalModal()" style="border-color: #0284c7; color: #0284c7;" title="Pusat Unduh Template &amp; Impor Nilai Guru Mata Pelajaran">
-        <svg class="icon" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
-        Nilai Guru Mapel
-      </button>
-      <button class="btn btn-outline" onclick="openSemesterBackupModal()" title="Pusat Manajemen Semester & Backup Rapor">
-        <svg class="icon" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-        Kelola Semester &amp; Backup
-      </button>
-      <button class="btn btn-outline" onclick="exportSemesterBackupJSON()" title="Cadangkan Seluruh Data Semester Ini (JSON)">
-        <svg class="icon" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-        Backup JSON
-      </button>
-      <button class="btn btn-outline" onclick="triggerImportSemesterJSON()" title="Buka / Pulihkan File Backup Semester (JSON)">
-        <svg class="icon" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-        Restore JSON
-      </button>
+
+      <div class="erapor-more-wrap">
+        <button type="button" class="btn btn-outline" onclick="event.stopPropagation(); document.getElementById('eraporMoreMenu').classList.toggle('open');" title="Menu Siswa, Cetak Lembar, Excel &amp; Backup">
+          Alat &amp; Lainnya &#9662;
+        </button>
+        <div id="eraporMoreMenu" class="erapor-more-menu" onclick="this.classList.remove('open')">
+          <button type="button" class="btn" onclick="openEditStudentModal()">+ Tambah Siswa Baru</button>
+          <button type="button" class="btn" onclick="openEditStudentModalForActive()">&#9998; Edit Biodata Siswa Ini</button>
+          <button type="button" class="btn" onclick="printActive()">&#128424; Cetak Lembar Aktif Saja</button>
+          <div class="erapor-more-divider"></div>
+          <button type="button" class="btn" onclick="openSemesterBackupModal()">&#128197; Kelola Semester &amp; Arsip</button>
+          <button type="button" class="btn" onclick="exportLegerToExcel()">&#128202; Unduh Leger Excel (.xls)</button>
+          <button type="button" class="btn" onclick="exportSemesterBackupJSON()">&#11015; Backup JSON Lokal</button>
+          <button type="button" class="btn" onclick="triggerImportSemesterJSON()">&#11014; Restore JSON Lokal</button>
+          <div class="erapor-more-divider"></div>
+          <button type="button" class="btn menu-danger" onclick="resetDefaultData()">&#8634; Reset ke Data Awal</button>
+        </div>
+      </div>
+
       <input type="file" id="importFileInput" accept=".json" style="display: none;" onchange="handleImportSemesterJSON(event)">
       <input type="file" id="logoFileInput" accept="image/*" style="display: none;" onchange="handleLogoUpload(event)">
       <input type="file" id="logoTutWuriFileInput" accept="image/*" style="display: none;" onchange="handleLogoTutWuriUpload(event)">
-      <button class="btn btn-outline" onclick="exportLegerToExcel()" title="Ekspor Leger Nilai ke Spreadsheet Excel (.xls)">
-        <svg class="icon" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="9" y1="3" x2="9" y2="21"/><line x1="15" y1="3" x2="15" y2="21"/></svg>
-        Unduh Excel (.xls)
-      </button>
-      <button class="btn btn-danger" onclick="resetDefaultData()" title="Reset ke Data Awal Bawaan">
-        <svg class="icon" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><polyline points="3 3 3 8 8 8"/></svg>
-        Reset
-      </button>
     </div>
   </div>
 
@@ -1575,35 +1581,35 @@ textarea.form-control {
   <nav class="tabs-navigation no-print">
     <button class="tab-btn active" data-tab="sheet-cover" onclick="switchTab('sheet-cover')">
       <svg class="icon" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
-      Sheet 1: Cover Rapor <span class="tab-badge">Baru</span>
+      1. Cover Rapor
     </button>
     <button class="tab-btn" data-tab="sheet-induk" onclick="switchTab('sheet-induk')">
       <svg class="icon" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-      Sheet 2: Data Induk Siswa
+      2. Data Induk
     </button>
     <button class="tab-btn" data-tab="sheet-leger" onclick="switchTab('sheet-leger')">
       <svg class="icon" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="9" y1="3" x2="9" y2="21"/><line x1="15" y1="3" x2="15" y2="21"/></svg>
-      Sheet 3: Leger Nilai &amp; Rekap
+      3. Leger Nilai
     </button>
     <button class="tab-btn" data-tab="sheet-rapor" onclick="switchTab('sheet-rapor')">
       <svg class="icon" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
-      Sheet 4: Rapor Nilai Akademik
+      4. Rapor Akademik
     </button>
     <button class="tab-btn" data-tab="sheet-karakter" onclick="switchTab('sheet-karakter')">
       <svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
-      Sheet 5: Ekstrakurikuler &amp; Karakter
+      5. Ekskul &amp; Karakter
     </button>
     <button class="tab-btn" data-tab="sheet-p5" onclick="switchTab('sheet-p5')">
       <svg class="icon" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
-      Sheet 6: Rapor Projek P5
+      6. Projek P5
     </button>
     <button class="tab-btn" data-tab="sheet-pengaturan" onclick="switchTab('sheet-pengaturan')">
       <svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-      Sheet 7: Pengaturan Sekolah
+      7. Pengaturan
     </button>
     <a href="PANDUAN_DAN_MANUAL.html" target="_blank" class="tab-btn" style="text-decoration: none; color: #b45309; background: #fef3c7; margin-left: auto; font-weight: 600;" title="Buka Buku Manual &amp; Handout Penggunaan">
       <svg class="icon" viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
-      Buku Manual &amp; Panduan
+      Panduan
     </a>
   </nav>
 
@@ -3049,7 +3055,10 @@ function persistData() {
     if (isCloudConnected && typeof syncClassDataToCloud === "function") {
       syncClassDataToCloud(activeClassId);
     }
-    showToast("Data berhasil disimpan!");
+    if (window.SkemsaCloud && window.SkemsaCloud.isConfigured() && navigator.onLine) {
+      window.SkemsaCloud.pushToCloud({ moduleId: "erapor", onlyChanged: true }).catch(() => {});
+    }
+    showToast("Data berhasil disimpan & disinkronkan!");
   } catch (err) {
     console.error("Gagal menyimpan data:", err);
     showToast("Gagal menyimpan data ke penyimpanan lokal.", "danger");
@@ -3894,7 +3903,7 @@ function resetCoverTextToDefault() {
   );
 }
 
-// Sheet 2: Data Induk Siswa
+// 2. Data Induk
 function renderIndukSheet() {
   const tbody = document.getElementById("indukTableBody");
   if (!tbody) return;
@@ -7108,7 +7117,7 @@ function exportLegerToExcel() {
         .title { font-size: 13pt; font-weight: bold; text-align: center; }
         .sub-title { font-size: 10pt; text-align: center; }
       </style>
-    </head>
+</head>
     <body>
       <table>
         <tr><td colspan="${mapelList.length + 12}" class="title">LEGER NILAI HASIL BELAJAR SISWA</td></tr>
@@ -7155,7 +7164,7 @@ function exportLegerToExcel() {
           `).join('')}
         </tbody>
       </table>
-    </body>
+</body>
     </html>
   `;
 
@@ -9990,5 +9999,16 @@ function renderStudentTable() { renderAll(); }
 function recalculateClassStats() { calculateAllStats(); }
 function updateClassButtonsStudentCount() { renderClassDropdown(); }
   </script>
+<script>
+document.addEventListener("click", function() {
+  var m = document.getElementById("eraporMoreMenu");
+  if (m) m.classList.remove("open");
+});
+window.addEventListener("DOMContentLoaded", function() {
+  if (window.SkemsaCloud && window.SkemsaCloud.isConfigured() && navigator.onLine) {
+    window.SkemsaCloud.pullPrefixFromCloud("smk_muh_").catch(function(){});
+  }
+});
+</script>
 </body>
 </html>

@@ -1,0 +1,959 @@
+// =========================================================================
+// SIM KAUR KURIKULUM & JADWAL PELAJARAN 1 SEMESTER — SMK MUHAMMADIYAH DENPASAR
+// =========================================================================
+
+const KUR_STORAGE_KEY = 'smkm_kurikulum_state_v1';
+const KUR_KELAS_LIST = ['XA', 'XB', 'XIA', 'XIB', 'XIIA', 'XIIB'];
+
+function getDefaultSmkTimeSlots() {
+  return [
+    { id: 'S0', label: 'Apel / Pembiasaan', mulai: '07:00', selesai: '07:15', tipe: 'non_kbm' },
+    { id: 'S1', label: 'Jam Ke-1', mulai: '07:15', selesai: '07:55', tipe: 'kbm' },
+    { id: 'S2', label: 'Jam Ke-2', mulai: '07:55', selesai: '08:35', tipe: 'kbm' },
+    { id: 'S3', label: 'Jam Ke-3', mulai: '08:35', selesai: '09:15', tipe: 'kbm' },
+    { id: 'S4', label: 'Jam Ke-4', mulai: '09:15', selesai: '09:55', tipe: 'kbm' },
+    { id: 'SB1', label: 'Istirahat 1', mulai: '09:55', selesai: '10:15', tipe: 'non_kbm' },
+    { id: 'S5', label: 'Jam Ke-5', mulai: '10:15', selesai: '10:55', tipe: 'kbm' },
+    { id: 'S6', label: 'Jam Ke-6', mulai: '10:55', selesai: '11:35', tipe: 'kbm' },
+    { id: 'S7', label: 'Jam Ke-7', mulai: '11:35', selesai: '12:15', tipe: 'kbm' },
+    { id: 'SB2', label: 'Ishoma / Sholat Dzuhur', mulai: '12:15', selesai: '12:40', tipe: 'non_kbm' },
+    { id: 'S8', label: 'Jam Ke-8', mulai: '12:40', selesai: '13:20', tipe: 'kbm' },
+    { id: 'S9', label: 'Jam Ke-9', mulai: '13:20', selesai: '14:00', tipe: 'kbm' }
+  ];
+}
+
+function getDefaultSmkDays() {
+  return [
+    { name: 'Senin', active: true },
+    { name: 'Selasa', active: true },
+    { name: 'Rabu', active: true },
+    { name: 'Kamis', active: true },
+    { name: 'Jumat', active: true },
+    { name: 'Sabtu', active: true }
+  ];
+}
+
+let kurState = {
+  semester: 'Ganjil',
+  aktifSabtu: true,
+  days: getDefaultSmkDays(),
+  timeSlots: getDefaultSmkTimeSlots(),
+  tugas: [
+    { id: 'TGS-1', guru: 'Guru Mapel Produktif', username: '', mapel: 'Dasar-Dasar Kejuruan', kelas: 'XA', prodi: 'ALL', ruang: 'Lab DKV', jp: 4 },
+    { id: 'TGS-2', guru: 'Guru Bahasa Indonesia', username: '', mapel: 'Bahasa Indonesia', kelas: 'XA', prodi: 'ALL', ruang: 'Ruang Kelas', jp: 3 }
+  ],
+  // schedule[hari][slotId][kelas] = tugasId
+  schedule: {},
+  pekan: { total: 22, tidakEfektif: 4 },
+  kalpendik: [
+    { id: 'AG-1', mulai: '2026-07-13', selesai: '2026-07-15', judul: 'Awal Tahun Ajaran & FORTASI', kategori: 'KBM / Kurikulum' },
+    { id: 'AG-2', mulai: '2026-09-21', selesai: '2026-09-26', judul: 'Sumatif Tengah Semester (STS) Ganjil', kategori: 'Ujian / Asesmen' },
+    { id: 'AG-3', mulai: '2026-12-07', selesai: '2026-12-12', judul: 'Sumatif Akhir Semester (SAS) Ganjil', kategori: 'Ujian / Asesmen' }
+  ]
+};
+
+let activeJadwalDay = 'Senin';
+let kurPushTimer = null;
+
+function getGlobalTA() {
+  try { return (localStorage.getItem('smkm_global_tahun_ajaran') || '2026/2027').trim(); } catch (e) { return '2026/2027'; }
+}
+
+function getActiveDays() {
+  if (Array.isArray(kurState.days) && kurState.days.length > 0) {
+    const act = kurState.days.filter(d => d.active && String(d.name || '').trim()).map(d => d.name.trim());
+    if (act.length > 0) return act;
+  }
+  return ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+}
+
+function loadKurState() {
+  try {
+    const raw = localStorage.getItem(KUR_STORAGE_KEY);
+    if (raw) {
+      const p = JSON.parse(raw);
+      if (p && typeof p === 'object') {
+        kurState = {
+          semester: p.semester || 'Ganjil',
+          aktifSabtu: p.aktifSabtu !== undefined ? !!p.aktifSabtu : true,
+          days: Array.isArray(p.days) && p.days.length > 0 ? p.days : getDefaultSmkDays(),
+          timeSlots: Array.isArray(p.timeSlots) && p.timeSlots.length > 0 ? p.timeSlots : getDefaultSmkTimeSlots(),
+          tugas: Array.isArray(p.tugas) ? p.tugas : kurState.tugas,
+          schedule: p.schedule || {},
+          pekan: p.pekan || { total: 22, tidakEfektif: 4 },
+          kalpendik: Array.isArray(p.kalpendik) ? p.kalpendik : kurState.kalpendik
+        };
+      }
+    }
+  } catch (e) { console.warn(e); }
+}
+
+function saveKurState(skipCloud) {
+  try { localStorage.setItem(KUR_STORAGE_KEY, JSON.stringify(kurState)); } catch (e) {}
+  if (!skipCloud) scheduleKurCloudPush();
+}
+
+function setKurCloudPill(state, text) {
+  const pill = document.getElementById('kurCloudPill');
+  const lbl = document.getElementById('kurCloudText');
+  if (lbl) lbl.textContent = text;
+  if (!pill) return;
+  const base = 'px-2.5 py-1.5 rounded-xl text-[11px] font-bold flex items-center gap-1 border transition';
+  if (state === 'ok') pill.className = `${base} bg-emerald-50 text-emerald-700 border-emerald-200`;
+  else if (state === 'syncing') pill.className = `${base} bg-indigo-50 text-indigo-700 border-indigo-200`;
+  else pill.className = `${base} bg-slate-100 text-slate-600 border-slate-200`;
+}
+
+function scheduleKurCloudPush() {
+  if (!window.SkemsaCloud || !window.SkemsaCloud.isConfigured() || !navigator.onLine) {
+    setKurCloudPill('idle', 'Lokal');
+    return;
+  }
+  setKurCloudPill('syncing', 'Menyimpan...');
+  if (kurPushTimer) clearTimeout(kurPushTimer);
+  kurPushTimer = setTimeout(async () => {
+    try {
+      await window.SkemsaCloud.pushSingleKey(KUR_STORAGE_KEY, localStorage.getItem(KUR_STORAGE_KEY) || JSON.stringify(kurState));
+      const hm = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+      setKurCloudPill('ok', `Cloud ${hm}`);
+    } catch (_) {
+      setKurCloudPill('idle', 'Lokal');
+    }
+  }, 2500);
+}
+
+async function manualPushKurikulumCloud() {
+  if (!window.SkemsaCloud || !window.SkemsaCloud.isConfigured()) {
+    alert('Cloud Supabase belum dikonfigurasi. Atur melalui Portal SKeMSA → Cloud Supabase.');
+    return;
+  }
+  try {
+    setKurCloudPill('syncing', 'Sinkron...');
+    await window.SkemsaCloud.pushSingleKey(KUR_STORAGE_KEY, localStorage.getItem(KUR_STORAGE_KEY) || JSON.stringify(kurState));
+    const hm = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+    setKurCloudPill('ok', `Cloud ${hm}`);
+  } catch (e) { alert('Gagal sync: ' + e.message); }
+}
+
+function toggleKurSidebar(forceClose) {
+  const sb = document.getElementById('appSidebar');
+  const bd = document.getElementById('sidebarBackdrop');
+  if (!sb) return;
+  const shouldOpen = forceClose === true ? false : sb.classList.contains('-translate-x-full');
+  if (shouldOpen) {
+    sb.classList.remove('-translate-x-full');
+    if (bd) { bd.classList.remove('hidden'); bd.style.display = 'block'; }
+  } else {
+    sb.classList.add('-translate-x-full');
+    if (bd) { bd.classList.add('hidden'); bd.style.display = 'none'; }
+  }
+}
+
+const KUR_TITLES = {
+  dashboard: 'Dashboard Kaur Kurikulum & Jadwal Pelajaran',
+  jam: 'Pengaturan Slot Jam Pelajaran & Hari Aktif',
+  tugas: 'Pembagian Tugas Mengajar Guru & Beban JP (SK)',
+  jadwal: 'Penyusunan Jadwal Pelajaran 1 Semester (Anti-Bentrok)',
+  kalpendik: 'Kalender Pendidikan & Perhitungan Pekan Efektif',
+  supervisi: 'Monitoring Perangkat Ajar & Kesiapan Akreditasi Guru'
+};
+
+function switchKurTab(tab) {
+  const tabs = ['dashboard', 'jam', 'tugas', 'jadwal', 'kalpendik', 'supervisi'];
+  const inactiveCls = 'w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100/80 hover:text-slate-900 transition text-left';
+  const activeCls = 'w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-bold bg-indigo-50 text-indigo-700 ring-1 ring-indigo-200/70 shadow-2xs transition text-left';
+  tabs.forEach(t => {
+    document.getElementById('view-' + t)?.classList.toggle('hidden', t !== tab);
+    const b = document.getElementById('tab-btn-' + t);
+    if (b) b.className = (t === tab) ? activeCls : inactiveCls;
+  });
+  const el = document.getElementById('topbarTitle');
+  if (el) el.textContent = KUR_TITLES[tab] || KUR_TITLES.dashboard;
+  if (window.innerWidth < 1024) toggleKurSidebar(true);
+  renderAll();
+}
+
+function openModal(id) { document.getElementById(id)?.classList.remove('hidden'); }
+function closeModal(id) { document.getElementById(id)?.classList.add('hidden'); }
+
+function onSemesterChange(val) {
+  kurState.semester = val;
+  saveKurState();
+  renderAll();
+}
+
+// =========================================================================
+// DETEKSI BENTROK JADWAL (GURU & RUANG LAB)
+// =========================================================================
+function detectAllConflicts() {
+  const conflicts = [];
+  const tugasMap = {};
+  (kurState.tugas || []).forEach(t => { tugasMap[t.id] = t; });
+  const slotMap = {};
+  (kurState.timeSlots || []).forEach(s => { slotMap[s.id] = s; });
+
+  getActiveDays().forEach(day => {
+    const dayObj = kurState.schedule[day] || {};
+    Object.keys(dayObj).forEach(slotId => {
+      const slot = slotMap[slotId];
+      if (!slot || slot.tipe === 'non_kbm') return;
+      const kelasObj = dayObj[slotId] || {};
+      const guruUsage = {}; // guruName -> [kelas]
+      const labUsage = {};  // labName -> [kelas]
+
+      KUR_KELAS_LIST.forEach(kls => {
+        const tId = kelasObj[kls];
+        const t = tId ? tugasMap[tId] : null;
+        if (!t) return;
+        const gKey = String(t.guru || '').trim().toLowerCase();
+        if (gKey) {
+          if (!guruUsage[gKey]) guruUsage[gKey] = { guru: t.guru, kelas: [] };
+          guruUsage[gKey].kelas.push(kls);
+        }
+        const rName = String(t.ruang || 'Ruang Kelas').trim();
+        if (rName && rName !== 'Ruang Kelas') {
+          if (!labUsage[rName]) labUsage[rName] = [];
+          labUsage[rName].push(kls);
+        }
+      });
+
+      Object.values(guruUsage).forEach(u => {
+        if (u.kelas.length > 1) {
+          conflicts.push({
+            type: 'guru',
+            day,
+            slotId,
+            slotLabel: `${slot.label} (${slot.mulai})`,
+            kelasList: u.kelas,
+            msg: `Bentrok Guru: ${u.guru} terjadwal bersamaan di ${u.kelas.join(' & ')} pada ${day}, ${slot.label}`
+          });
+        }
+      });
+
+      Object.keys(labUsage).forEach(lab => {
+        if (labUsage[lab].length > 1) {
+          conflicts.push({
+            type: 'ruang',
+            day,
+            slotId,
+            slotLabel: `${slot.label} (${slot.mulai})`,
+            kelasList: labUsage[lab],
+            msg: `Bentrok Ruang: ${lab} dipakai bersamaan oleh ${labUsage[lab].join(' & ')} pada ${day}, ${slot.label}`
+          });
+        }
+      });
+    });
+  });
+
+  return conflicts;
+}
+
+function countScheduledJpByTugas() {
+  const counts = {};
+  getActiveDays().forEach(day => {
+    const dayObj = kurState.schedule[day] || {};
+    Object.keys(dayObj).forEach(slotId => {
+      const kelasObj = dayObj[slotId] || {};
+      KUR_KELAS_LIST.forEach(kls => {
+        const tId = kelasObj[kls];
+        if (tId) counts[tId] = (counts[tId] || 0) + 1;
+      });
+    });
+  });
+  return counts;
+}
+
+function renderAll() {
+  document.getElementById('sidebarTaLabel').textContent = getGlobalTA();
+  const semEl = document.getElementById('kurSemesterSelect');
+  if (semEl) semEl.value = kurState.semester || 'Ganjil';
+  renderDashboard();
+  renderTimeSlotsView();
+  renderTugasView();
+  renderJadwalView();
+  renderKalpendikView();
+  renderSupervisiView();
+  if (typeof lucide !== 'undefined') lucide.createIcons();
+}
+
+// =========================================================================
+// 1. DASHBOARD
+// =========================================================================
+function renderDashboard() {
+  const tugas = kurState.tugas || [];
+  const jpCounts = countScheduledJpByTugas();
+  const conflicts = detectAllConflicts();
+
+  const guruJp = {};
+  let totalTargetJp = 0, totalScheduledJp = 0;
+  tugas.forEach(t => {
+    const g = t.guru || 'Belum Diisi';
+    const sch = jpCounts[t.id] || 0;
+    const tgt = Number(t.jp) || 0;
+    totalTargetJp += tgt;
+    totalScheduledJp += sch;
+    if (!guruJp[g]) guruJp[g] = { target: 0, scheduled: 0, mapelCount: 0 };
+    guruJp[g].target += tgt;
+    guruJp[g].scheduled += sch;
+    guruJp[g].mapelCount++;
+  });
+
+  const guruKeys = Object.keys(guruJp).sort();
+  document.getElementById('kpiKurGuruCount').textContent = `${guruKeys.length} Guru`;
+  document.getElementById('kpiKurTugasCount').textContent = `${tugas.length} penugasan kelas-mapel`;
+  document.getElementById('kpiKurJpCount').textContent = `${totalScheduledJp} JP`;
+  document.getElementById('kpiKurJpTarget').textContent = `Target beban: ${totalTargetJp} JP/minggu`;
+
+  const elBen = document.getElementById('kpiKurBentrok');
+  elBen.textContent = `${conflicts.length} Bentrok`;
+  elBen.className = `text-2xl font-black font-mono-num mt-1 ${conflicts.length > 0 ? 'text-rose-700' : 'text-emerald-700'}`;
+
+  const ef = Math.max(0, (Number(kurState.pekan?.total) || 22) - (Number(kurState.pekan?.tidakEfektif) || 4));
+  document.getElementById('kpiKurPekanEfektif').textContent = `${ef} Pekan`;
+  document.getElementById('kpiKurAgendaCount').textContent = `${(kurState.kalpendik || []).length} agenda kalpendik`;
+
+  const bebanBox = document.getElementById('dashBebanGuruBox');
+  bebanBox.innerHTML = guruKeys.length === 0
+    ? '<div class="py-6 text-center text-slate-400">Belum ada pembagian tugas guru.</div>'
+    : guruKeys.map(g => {
+      const info = guruJp[g];
+      const ok = info.scheduled === info.target;
+      return `
+        <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2">
+          <div>
+            <div class="font-bold text-slate-900">${g}</div>
+            <div class="text-[10.5px] text-slate-500">${info.mapelCount} mapel/kelas</div>
+          </div>
+          <span class="px-2.5 py-0.5 rounded-full font-mono font-bold text-[10.5px] ${ok ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">${info.scheduled} / ${info.target} JP</span>
+        </div>
+      `;
+    }).join('');
+
+  const benBox = document.getElementById('dashBentrokListBox');
+  benBox.innerHTML = conflicts.length === 0
+    ? '<div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 font-bold text-center">Jadwal Aman — Tidak ditemukan bentrok Guru maupun Ruang Lab!</div>'
+    : conflicts.map(c => `<div class="p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 font-semibold">${c.msg}</div>`).join('');
+}
+
+// =========================================================================
+// 2. SETTING JAM PELAJARAN
+// =========================================================================
+function renderTimeSlotsView() {
+  const daysBox = document.getElementById('editableDaysContainer');
+  if (daysBox) {
+    if (!Array.isArray(kurState.days) || kurState.days.length === 0) kurState.days = getDefaultSmkDays();
+    daysBox.innerHTML = kurState.days.map((d, i) => `
+      <div class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border ${d.active ? 'bg-white border-indigo-300 shadow-2xs' : 'bg-slate-100 border-slate-200 opacity-60'}">
+        <input type="checkbox" ${d.active ? 'checked' : ''} onchange="toggleEditableDay(${i}, this.checked)" class="rounded text-indigo-600">
+        <input type="text" value="${d.name}" onchange="renameEditableDay(${i}, this.value)" class="w-20 text-xs font-bold text-slate-800 bg-transparent focus:outline-none focus:bg-indigo-50 rounded px-1">
+        ${kurState.days.length > 1 ? `<button type="button" onclick="deleteEditableDay(${i})" class="text-[10px] text-slate-400 hover:text-rose-600 font-bold" title="Hapus hari">&times;</button>` : ''}
+      </div>
+    `).join('');
+  }
+
+  const tbody = document.getElementById('timeSlotsTableBody');
+  tbody.innerHTML = (kurState.timeSlots || []).map((s, idx) => `
+    <tr class="${s.tipe === 'ekstra' ? 'bg-violet-50/50' : (s.tipe === 'non_kbm' ? 'bg-amber-50/40' : 'hover:bg-slate-50')}">
+      <td class="py-2 px-3 text-center font-mono text-slate-400">${idx + 1}</td>
+      <td class="py-2 px-3"><input type="text" value="${s.label}" onchange="updateTimeSlot(${idx},'label',this.value)" class="w-full px-2 py-1 border border-slate-300 rounded-lg font-bold text-slate-800 bg-white"></td>
+      <td class="py-2 px-3"><input type="time" value="${s.mulai}" onchange="updateTimeSlot(${idx},'mulai',this.value)" class="w-full px-2 py-1 border border-slate-300 rounded-lg font-mono bg-white"></td>
+      <td class="py-2 px-3"><input type="time" value="${s.selesai}" onchange="updateTimeSlot(${idx},'selesai',this.value)" class="w-full px-2 py-1 border border-slate-300 rounded-lg font-mono bg-white"></td>
+      <td class="py-2 px-3">
+        <select onchange="updateTimeSlot(${idx},'tipe',this.value)" class="w-full px-2 py-1 border border-slate-300 rounded-lg font-bold bg-white">
+          <option value="kbm" ${s.tipe === 'kbm' ? 'selected' : ''}>KBM Reguler</option>
+          <option value="ekstra" ${s.tipe === 'ekstra' ? 'selected' : ''}>Jam Ekstra / Tambahan</option>
+          <option value="non_kbm" ${s.tipe === 'non_kbm' ? 'selected' : ''}>Istirahat / Upacara / Sholat</option>
+        </select>
+      </td>
+      <td class="py-2 px-3 text-right"><button type="button" onclick="deleteTimeSlot(${idx})" class="px-2 py-1 bg-rose-50 text-rose-700 rounded-lg text-[10.5px] font-bold">Hapus</button></td>
+    </tr>
+  `).join('');
+}
+
+function toggleEditableDay(idx, checked) {
+  if (!kurState.days[idx]) return;
+  kurState.days[idx].active = !!checked;
+  const act = getActiveDays();
+  if (!act.includes(activeJadwalDay)) activeJadwalDay = act[0] || 'Senin';
+  saveKurState();
+  renderAll();
+}
+
+function renameEditableDay(idx, newName) {
+  const clean = String(newName || '').trim();
+  if (!clean || !kurState.days[idx]) return;
+  const oldName = kurState.days[idx].name;
+  if (oldName !== clean && kurState.schedule[oldName]) {
+    kurState.schedule[clean] = kurState.schedule[oldName];
+    delete kurState.schedule[oldName];
+  }
+  kurState.days[idx].name = clean;
+  if (activeJadwalDay === oldName) activeJadwalDay = clean;
+  saveKurState();
+  renderAll();
+}
+
+function deleteEditableDay(idx) {
+  if (kurState.days.length <= 1) return;
+  kurState.days.splice(idx, 1);
+  const act = getActiveDays();
+  if (!act.includes(activeJadwalDay)) activeJadwalDay = act[0] || 'Senin';
+  saveKurState();
+  renderAll();
+}
+
+function addCustomDayPrompt() {
+  const name = prompt('Masukkan nama hari tambahan (misal: Minggu / Blok Praktik):');
+  if (!name || !name.trim()) return;
+  kurState.days.push({ name: name.trim(), active: true });
+  saveKurState();
+  renderAll();
+}
+
+function resetDefaultSmkScheduleSlots() {
+  if (!confirm('Reset hari aktif ke Senin–Sabtu dan slot jam ke standar SMK (07:00 – 14:00)?')) return;
+  kurState.days = getDefaultSmkDays();
+  kurState.timeSlots = getDefaultSmkTimeSlots();
+  activeJadwalDay = 'Senin';
+  saveKurState();
+  renderAll();
+}
+
+function updateTimeSlot(idx, field, val) {
+  if (!kurState.timeSlots[idx]) return;
+  kurState.timeSlots[idx][field] = val;
+  saveKurState();
+  renderJadwalView();
+}
+
+function addTimeSlot(tipe = 'kbm') {
+  const last = kurState.timeSlots[kurState.timeSlots.length - 1];
+  const startTime = last && last.selesai ? last.selesai : '14:00';
+  const [hh, mm] = startTime.split(':').map(Number);
+  const totalMin = (hh || 14) * 60 + (mm || 0) + 45;
+  const endH = String(Math.min(23, Math.floor(totalMin / 60))).padStart(2, '0');
+  const endM = String(totalMin % 60).padStart(2, '0');
+  const endTime = `${endH}:${endM}`;
+  if (tipe === 'ekstra') {
+    const nEk = kurState.timeSlots.filter(s => s.tipe === 'ekstra').length + 1;
+    kurState.timeSlots.push({ id: 'EK' + Date.now(), label: `Jam Ekstra ${nEk}`, mulai: startTime, selesai: endTime, tipe: 'ekstra' });
+  } else {
+    const n = kurState.timeSlots.filter(s => s.tipe === 'kbm').length + 1;
+    kurState.timeSlots.push({ id: 'S' + Date.now(), label: `Jam Ke-${n}`, mulai: startTime, selesai: endTime, tipe: 'kbm' });
+  }
+  saveKurState();
+  renderAll();
+}
+
+function deleteTimeSlot(idx) {
+  if (kurState.timeSlots.length <= 1) return;
+  kurState.timeSlots.splice(idx, 1);
+  saveKurState();
+  renderAll();
+}
+
+function toggleSabtuAktif(checked) {
+  kurState.aktifSabtu = !!checked;
+  if (!checked && activeJadwalDay === 'Sabtu') activeJadwalDay = 'Senin';
+  saveKurState();
+  renderAll();
+}
+
+// =========================================================================
+// 3. PEMBAGIAN TUGAS MENGAJAR (SK)
+// =========================================================================
+function renderTugasView() {
+  const jpCounts = countScheduledJpByTugas();
+  const tbody = document.getElementById('tugasTableBody');
+  const list = kurState.tugas || [];
+  if (list.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="6" class="py-8 text-center text-slate-400">Belum ada pembagian tugas mengajar.</td></tr>';
+    return;
+  }
+  tbody.innerHTML = list.map(t => {
+    const sch = jpCounts[t.id] || 0;
+    const tgt = Number(t.jp) || 0;
+    const cls = sch === tgt ? 'bg-emerald-100 text-emerald-800' : (sch > tgt ? 'bg-rose-100 text-rose-800' : 'bg-amber-100 text-amber-800');
+    return `
+      <tr class="hover:bg-slate-50">
+        <td class="py-2.5 px-3"><div class="font-bold text-slate-900">${t.guru}</div><div class="text-[10px] font-mono text-slate-400">${t.username ? '@' + t.username : 'Manual'}</div></td>
+        <td class="py-2.5 px-3 font-semibold text-slate-800">${t.mapel}</td>
+        <td class="py-2.5 px-3 text-center"><span class="px-2 py-0.5 rounded bg-indigo-50 text-indigo-800 font-bold text-[10.5px]">${t.kelas}</span> <span class="text-[10px] text-slate-500">${t.prodi}</span></td>
+        <td class="py-2.5 px-3 text-slate-600">${t.ruang || 'Ruang Kelas'}</td>
+        <td class="py-2.5 px-3 text-center"><span class="px-2 py-0.5 rounded-full font-mono font-bold text-[10.5px] ${cls}">${sch} / ${tgt} JP</span></td>
+        <td class="py-2.5 px-3 text-right space-x-1">
+          <button type="button" onclick="openTugasModal('${t.id}')" class="px-2 py-1 bg-slate-100 text-slate-700 rounded-lg text-[10.5px] font-bold">Edit</button>
+          <button type="button" onclick="deleteTugas('${t.id}')" class="px-2 py-1 bg-rose-50 text-rose-700 rounded-lg text-[10.5px] font-bold">Hapus</button>
+        </td>
+      </tr>
+    `;
+  }).join('');
+}
+
+function openTugasModal(id) {
+  const users = JSON.parse(localStorage.getItem('smkm_portal_users_v1') || '[]');
+  const gSel = document.getElementById('tgsGuruSelect');
+  gSel.innerHTML = '<option value="">-- Pilih Akun Guru Portal --</option>' +
+    (Array.isArray(users) ? users.map(u => `<option value="${u.username}|${u.nama}">${u.nama} (@${u.username})</option>`).join('') : '');
+
+  const item = id ? kurState.tugas.find(t => t.id === id) : null;
+  document.getElementById('tgsId').value = item ? item.id : '';
+  document.getElementById('tgsGuruNama').value = item ? item.guru : '';
+  document.getElementById('tgsGuruUsername').value = item ? (item.username || '') : '';
+  document.getElementById('tgsMapelSelect').value = '';
+  document.getElementById('tgsMapelNama').value = item ? item.mapel : '';
+  document.getElementById('tgsKelas').value = item ? item.kelas : 'XA';
+  document.getElementById('tgsProdi').value = item ? (item.prodi || 'ALL') : 'ALL';
+  document.getElementById('tgsRuang').value = item ? (item.ruang || 'Ruang Kelas') : 'Ruang Kelas';
+  document.getElementById('tgsJp').value = item ? (item.jp || 4) : 4;
+  openModal('modalTugas');
+}
+
+function onSelectPortalGuru(val) {
+  if (!val) return;
+  const [uname, nama] = val.split('|');
+  document.getElementById('tgsGuruUsername').value = uname || '';
+  document.getElementById('tgsGuruNama').value = nama || uname || '';
+}
+
+function submitTugas(e) {
+  e.preventDefault();
+  const id = document.getElementById('tgsId').value;
+  const obj = {
+    id: id || ('TGS-' + Date.now()),
+    guru: document.getElementById('tgsGuruNama').value.trim(),
+    username: document.getElementById('tgsGuruUsername').value.trim(),
+    mapel: document.getElementById('tgsMapelNama').value.trim(),
+    kelas: document.getElementById('tgsKelas').value,
+    prodi: document.getElementById('tgsProdi').value,
+    ruang: document.getElementById('tgsRuang').value,
+    jp: Number(document.getElementById('tgsJp').value) || 2
+  };
+  if (id) {
+    const idx = kurState.tugas.findIndex(t => t.id === id);
+    if (idx >= 0) kurState.tugas[idx] = obj;
+  } else {
+    kurState.tugas.push(obj);
+  }
+  saveKurState();
+  closeModal('modalTugas');
+  renderAll();
+}
+
+function deleteTugas(id) {
+  if (!confirm('Hapus tugas mengajar ini? Slot jadwal terkait juga akan dikosongkan.')) return;
+  kurState.tugas = kurState.tugas.filter(t => t.id !== id);
+  Object.keys(kurState.schedule || {}).forEach(day => {
+    Object.keys(kurState.schedule[day] || {}).forEach(sId => {
+      KUR_KELAS_LIST.forEach(kls => {
+        if (kurState.schedule[day][sId][kls] === id) delete kurState.schedule[day][sId][kls];
+      });
+    });
+  });
+  saveKurState();
+  renderAll();
+}
+
+// =========================================================================
+// 4. JADWAL PELAJARAN 1 SEMESTER (MATRIKS ANTI-BENTROK)
+// =========================================================================
+function renderJadwalView() {
+  const days = getActiveDays();
+  const tabsEl = document.getElementById('jadwalDayTabs');
+  tabsEl.innerHTML = days.map(d => `
+    <button type="button" onclick="activeJadwalDay='${d}'; renderJadwalView();" class="px-3 py-1.5 rounded-xl text-xs font-bold transition ${activeJadwalDay === d ? 'bg-indigo-600 text-white shadow-2xs' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}">${d}</button>
+  `).join('');
+
+  const conflicts = detectAllConflicts();
+  const dayConflicts = conflicts.filter(c => c.day === activeJadwalDay);
+  const banner = document.getElementById('jadwalBentrokBanner');
+  if (dayConflicts.length > 0) {
+    banner.classList.remove('hidden');
+    banner.innerHTML = `<span>⚠️ Ditemukan ${dayConflicts.length} bentrok pada hari ${activeJadwalDay}: ${dayConflicts.map(c => c.msg).join(' | ')}</span>`;
+  } else {
+    banner.classList.add('hidden');
+  }
+
+  const conflictCellSet = new Set();
+  dayConflicts.forEach(c => {
+    c.kelasList.forEach(kls => conflictCellSet.add(`${c.slotId}|${kls}`));
+  });
+
+  const dayObj = kurState.schedule[activeJadwalDay] || {};
+  const tbody = document.getElementById('jadwalMatrixBody');
+  tbody.innerHTML = (kurState.timeSlots || []).map(slot => {
+    if (slot.tipe === 'non_kbm') {
+      return `
+        <tr class="bg-amber-50/70">
+          <td class="py-2 px-3 font-bold text-amber-900">${slot.label}<span class="block text-[10px] font-mono text-amber-700">${slot.mulai} - ${slot.selesai}</span></td>
+          <td colspan="6" class="py-2 px-3 text-center text-[11px] font-bold uppercase tracking-wider text-amber-800">${slot.label}</td>
+        </tr>
+      `;
+    }
+    const isEkstra = slot.tipe === 'ekstra';
+    const rowCells = KUR_KELAS_LIST.map(kls => {
+      const curId = (dayObj[slot.id] && dayObj[slot.id][kls]) || '';
+      const isConflict = conflictCellSet.has(`${slot.id}|${kls}`);
+      const opts = (kurState.tugas || []).filter(t => t.kelas === kls);
+      return `
+        <td class="py-1.5 px-1.5 align-top ${isConflict ? 'bg-rose-100' : (isEkstra ? 'bg-violet-50/40' : '')}">
+          <select onchange="setScheduleCell('${activeJadwalDay}','${slot.id}','${kls}',this.value)" class="w-full px-1.5 py-1.5 rounded-xl border text-[11px] font-semibold ${isConflict ? 'border-rose-500 bg-rose-50 text-rose-900 font-bold' : (curId ? (isEkstra ? 'border-violet-300 bg-violet-50 text-violet-900' : 'border-indigo-200 bg-indigo-50/50 text-slate-900') : 'border-slate-200 bg-white text-slate-400')}">
+            <option value="">— Kosong —</option>
+            ${opts.map(t => `<option value="${t.id}" ${curId === t.id ? 'selected' : ''}>${t.mapel} (${t.guru})</option>`).join('')}
+          </select>
+        </td>
+      `;
+    }).join('');
+    return `
+      <tr class="${isEkstra ? 'bg-violet-50/30' : 'hover:bg-slate-50/60'}">
+        <td class="py-2 px-3 font-bold ${isEkstra ? 'text-violet-900' : 'text-slate-800'} whitespace-nowrap">${slot.label}${isEkstra ? ' <span class="px-1.5 py-0.2 rounded bg-violet-100 text-violet-700 text-[9px] font-black uppercase">EKSTRA</span>' : ''}<span class="block text-[10px] font-mono text-slate-400">${slot.mulai} - ${slot.selesai}</span></td>
+        ${rowCells}
+      </tr>
+    `;
+  }).join('');
+}
+
+function setScheduleCell(day, slotId, kls, tugasId) {
+  if (!kurState.schedule[day]) kurState.schedule[day] = {};
+  if (!kurState.schedule[day][slotId]) kurState.schedule[day][slotId] = {};
+  if (tugasId) kurState.schedule[day][slotId][kls] = tugasId;
+  else delete kurState.schedule[day][slotId][kls];
+  saveKurState();
+  renderDashboard();
+  renderTugasView();
+  renderJadwalView();
+}
+
+// =========================================================================
+// KIRIM PEMBAGIAN MAPEL & JADWAL KE BUKU GURU (PER AKUN GURU)
+// =========================================================================
+function buildJadwalSummaryForTugas(tugasId) {
+  const parts = [];
+  const slotMap = {};
+  (kurState.timeSlots || []).forEach(s => { slotMap[s.id] = s; });
+  getActiveDays().forEach(day => {
+    const dayObj = kurState.schedule[day] || {};
+    const slotsFound = [];
+    (kurState.timeSlots || []).forEach(slot => {
+      const kObj = dayObj[slot.id] || {};
+      KUR_KELAS_LIST.forEach(kls => {
+        if (kObj[kls] === tugasId) slotsFound.push(slot.label.replace('Jam Ke-', 'J'));
+      });
+    });
+    if (slotsFound.length > 0) parts.push(`${day} (${slotsFound.join(',')})`);
+  });
+  return parts.join('; ') || 'Sesuai Jadwal Semester';
+}
+
+function syncScheduleToBukuGuru() {
+  const tugas = kurState.tugas || [];
+  if (tugas.length === 0) { alert('Belum ada pembagian tugas mengajar untuk dikirim.'); return; }
+  if (!confirm(`Salurkan ${tugas.length} penugasan mapel & jadwal ke aplikasi Buku Guru?\n(Mapel yang sudah ada tidak akan dihapus; mapel baru akan ditambahkan otomatis).`)) return;
+
+  let added = 0;
+  tugas.forEach(t => {
+    const clean = t.username ? String(t.username).toLowerCase().replace(/[^a-z0-9_]+/g, '_') : '';
+    const storageKey = clean ? `smkm_buku_guru_user_${clean}` : 'smkm_buku_guru_state_v1';
+    let bg = { activeAssignmentId: 'ASG-1', assignments: [], studentsByKelas: {}, absensi: {}, nilai: {}, perangkat: {} };
+    try {
+      const raw = localStorage.getItem(storageKey);
+      if (raw) bg = JSON.parse(raw);
+    } catch (_) {}
+    if (!Array.isArray(bg.assignments)) bg.assignments = [];
+
+    const jadwalText = buildJadwalSummaryForTugas(t.id);
+    const existing = bg.assignments.find(a => a.mapel === t.mapel && a.kelas === t.kelas);
+    if (existing) {
+      existing.guru = t.guru;
+      existing.jadwal = jadwalText;
+      existing.prodi = t.prodi || 'ALL';
+    } else {
+      const newAsg = {
+        id: 'ASG-' + t.id + '-' + Date.now(),
+        guru: t.guru,
+        mapel: t.mapel,
+        kelas: t.kelas,
+        prodi: t.prodi || 'ALL',
+        customStudentNis: null,
+        jadwal: jadwalText,
+        weights: { latihan: 15, praktik: 50, ulangan: 15, uts: 0, uas: 20, kktp: 75 }
+      };
+      bg.assignments.push(newAsg);
+      if (!bg.activeAssignmentId) bg.activeAssignmentId = newAsg.id;
+      added++;
+    }
+    const jsonStr = JSON.stringify(bg);
+    localStorage.setItem(storageKey, jsonStr);
+    if (window.SkemsaCloud && window.SkemsaCloud.isConfigured() && navigator.onLine) {
+      window.SkemsaCloud.pushSingleKey(storageKey, jsonStr).catch(() => {});
+    }
+  });
+
+  alert(`Berhasil menyalurkan jadwal & ${tugas.length} tugas mengajar (${added} mapel baru ditambahkan) ke Buku Guru!`);
+}
+
+// =========================================================================
+// 5. KALPENDIK & PEKAN EFEKTIF
+// =========================================================================
+function renderKalpendikView() {
+  document.getElementById('kpTotalPekan').value = kurState.pekan?.total ?? 22;
+  document.getElementById('kpTidakEfektif').value = kurState.pekan?.tidakEfektif ?? 4;
+  const ef = Math.max(0, (Number(kurState.pekan?.total) || 0) - (Number(kurState.pekan?.tidakEfektif) || 0));
+  document.getElementById('kpHasilEfektif').textContent = `${ef} Pekan`;
+
+  const box = document.getElementById('kalpendikListBox');
+  const list = kurState.kalpendik || [];
+  box.innerHTML = list.length === 0
+    ? '<div class="py-6 text-center text-slate-400">Belum ada agenda kalender pendidikan.</div>'
+    : list.map(a => `
+      <div class="p-3 rounded-2xl border border-slate-200 bg-slate-50/70 flex items-center justify-between gap-2">
+        <div>
+          <div class="font-bold text-slate-900">${a.judul}</div>
+          <div class="text-[11px] text-slate-500 font-mono">${a.mulai}${a.selesai ? ' s.d. ' + a.selesai : ''} &bull; <span class="font-sans font-semibold text-amber-700">${a.kategori}</span></div>
+        </div>
+        <button type="button" onclick="deleteAgenda('${a.id}')" class="text-[10.5px] font-bold text-rose-600">Hapus</button>
+      </div>
+    `).join('');
+}
+
+function savePekanEfektif() {
+  kurState.pekan = {
+    total: Number(document.getElementById('kpTotalPekan').value) || 0,
+    tidakEfektif: Number(document.getElementById('kpTidakEfektif').value) || 0
+  };
+  saveKurState();
+  renderDashboard();
+  const ef = Math.max(0, kurState.pekan.total - kurState.pekan.tidakEfektif);
+  document.getElementById('kpHasilEfektif').textContent = `${ef} Pekan`;
+}
+
+function openAgendaModal() {
+  document.getElementById('agMulai').value = new Date().toISOString().split('T')[0];
+  document.getElementById('agSelesai').value = '';
+  document.getElementById('agJudul').value = '';
+  openModal('modalAgenda');
+}
+
+function submitAgenda(e) {
+  e.preventDefault();
+  kurState.kalpendik.push({
+    id: 'AG-' + Date.now(),
+    mulai: document.getElementById('agMulai').value,
+    selesai: document.getElementById('agSelesai').value,
+    judul: document.getElementById('agJudul').value.trim(),
+    kategori: document.getElementById('agKategori').value
+  });
+  saveKurState();
+  closeModal('modalAgenda');
+  renderAll();
+}
+
+function deleteAgenda(id) {
+  kurState.kalpendik = kurState.kalpendik.filter(a => a.id !== id);
+  saveKurState();
+  renderAll();
+}
+
+// =========================================================================
+// 6. MONITORING SUPERVISI & AKREDITASI DARI SEMUA BUKU GURU
+// =========================================================================
+function renderSupervisiView() {
+  const tbody = document.getElementById('supervisiTableBody');
+  const rows = [];
+  for (let i = 0; i < localStorage.length; i++) {
+    const k = localStorage.key(i);
+    if (k && (k === 'smkm_buku_guru_state_v1' || k.startsWith('smkm_buku_guru_user_'))) {
+      try {
+        const bg = JSON.parse(localStorage.getItem(k) || '{}');
+        (bg.assignments || []).forEach(asg => {
+          const pert = Object.keys((bg.absensi && bg.absensi[asg.id]) || {}).length;
+          const pr = (bg.perangkat && bg.perangkat[asg.id]) || {};
+          const checks = pr.checks || {};
+          const files = pr.files || {};
+          let done = 0;
+          ['kalpendik', 'cp', 'atp', 'prota', 'modul', 'remedial', 'supervisi'].forEach(dk => { if (checks[dk] || files[dk]) done++; });
+          if (Number(asg.weights?.kktp) > 0) done++;
+          if (pert > 0) done++;
+          if (Object.keys((bg.nilai && bg.nilai[asg.id]) || {}).length > 0) done++;
+          rows.push({
+            guru: asg.guru || '-',
+            mapel: asg.mapel || '-',
+            kelas: asg.kelas || '-',
+            pert,
+            done,
+            pct: Math.round((done / 10) * 100),
+            supervisi: pr.supervisiTgl ? `${pr.supervisiTgl} (${pr.supervisor || '-'})` : 'Belum disupervisi'
+          });
+        });
+      } catch (_) {}
+    }
+  }
+
+  if (rows.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="5" class="py-8 text-center text-slate-400">Belum ada data Buku Guru tersinkron di browser ini.</td></tr>';
+    return;
+  }
+
+  tbody.innerHTML = rows.map(r => `
+    <tr class="hover:bg-slate-50">
+      <td class="py-2.5 px-3 font-bold text-slate-900">${r.guru}</td>
+      <td class="py-2.5 px-3"><div>${r.mapel}</div><div class="text-[10px] text-slate-400">Kelas ${r.kelas}</div></td>
+      <td class="py-2.5 px-3 text-center font-mono font-bold text-slate-700">${r.pert}x</td>
+      <td class="py-2.5 px-3 text-center"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${r.pct >= 80 ? 'bg-emerald-100 text-emerald-800' : (r.pct >= 40 ? 'bg-amber-100 text-amber-800' : 'bg-rose-100 text-rose-800')}">${r.done}/10 (${r.pct}%)</span></td>
+      <td class="py-2.5 px-3 text-[11px] text-slate-600">${r.supervisi}</td>
+    </tr>
+  `).join('');
+}
+
+// =========================================================================
+// CETAK A4 (JADWAL INDUK / PER KELAS / PER GURU / SK / LAPORAN)
+// =========================================================================
+function printJadwalMode(mode, filterVal) {
+  const tugasMap = {};
+  (kurState.tugas || []).forEach(t => { tugasMap[t.id] = t; });
+  const days = getActiveDays();
+  let html = '';
+
+  if (mode === 'induk') {
+    html = days.map(day => {
+      const dayObj = kurState.schedule[day] || {};
+      const bodyRows = (kurState.timeSlots || []).map(slot => {
+        if (slot.tipe === 'non_kbm') return `<tr style="background:#fef3c7;"><td style="border:1px solid #475569;padding:3px;"><strong>${slot.label}</strong> (${slot.mulai}-${slot.selesai})</td><td colspan="6" style="border:1px solid #475569;padding:3px;text-align:center;font-weight:bold;">${slot.label}</td></tr>`;
+        return `<tr><td style="border:1px solid #475569;padding:3px;"><strong>${slot.label}</strong><br>${slot.mulai}-${slot.selesai}</td>` +
+          KUR_KELAS_LIST.map(kls => {
+            const t = tugasMap[(dayObj[slot.id] && dayObj[slot.id][kls]) || ''];
+            return `<td style="border:1px solid #475569;padding:3px;font-size:9.5px;">${t ? `<strong>${t.mapel}</strong><br>${t.guru}` : '-'}</td>`;
+          }).join('') + `</tr>`;
+      }).join('');
+      return `<div style="margin-bottom:14px;"><div style="font-weight:bold;background:#e2e8f0;padding:4px 8px;border:1px solid #475569;">HARI ${day.toUpperCase()}</div><table style="width:100%;border-collapse:collapse;font-size:10px;"><thead><tr><th style="border:1px solid #475569;padding:3px;width:110px;">Jam</th>${KUR_KELAS_LIST.map(k => `<th style="border:1px solid #475569;padding:3px;">${k}</th>`).join('')}</tr></thead><tbody>${bodyRows}</tbody></table></div>`;
+    }).join('');
+  } else if (mode === 'kelas') {
+    const kls = filterVal || 'XA';
+    const bodyRows = (kurState.timeSlots || []).map(slot => {
+      if (slot.tipe === 'non_kbm') return `<tr style="background:#fef3c7;"><td style="border:1px solid #475569;padding:4px;"><strong>${slot.label}</strong> (${slot.mulai}-${slot.selesai})</td><td colspan="${days.length}" style="border:1px solid #475569;padding:4px;text-align:center;font-weight:bold;">${slot.label}</td></tr>`;
+      return `<tr><td style="border:1px solid #475569;padding:4px;"><strong>${slot.label}</strong><br>${slot.mulai}-${slot.selesai}</td>` +
+        days.map(d => {
+          const t = tugasMap[(kurState.schedule[d]?.[slot.id]?.[kls]) || ''];
+          return `<td style="border:1px solid #475569;padding:4px;">${t ? `<strong>${t.mapel}</strong><br><span style="font-size:9px;">${t.guru} (${t.ruang})</span>` : '-'}</td>`;
+        }).join('') + `</tr>`;
+    }).join('');
+    html = `<h3 style="text-align:center;margin-bottom:8px;">JADWAL PELAJARAN KELAS ${kls} — SEMESTER ${kurState.semester.toUpperCase()} TA ${getGlobalTA()}</h3><table style="width:100%;border-collapse:collapse;font-size:10.5px;"><thead><tr style="background:#e2e8f0;"><th style="border:1px solid #475569;padding:4px;">Jam</th>${days.map(d => `<th style="border:1px solid #475569;padding:4px;">${d}</th>`).join('')}</tr></thead><tbody>${bodyRows}</tbody></table>`;
+  } else if (mode === 'guru') {
+    const guru = filterVal || '';
+    const bodyRows = (kurState.timeSlots || []).map(slot => {
+      if (slot.tipe === 'non_kbm') return `<tr style="background:#fef3c7;"><td style="border:1px solid #475569;padding:4px;"><strong>${slot.label}</strong> (${slot.mulai}-${slot.selesai})</td><td colspan="${days.length}" style="border:1px solid #475569;padding:4px;text-align:center;font-weight:bold;">${slot.label}</td></tr>`;
+      return `<tr><td style="border:1px solid #475569;padding:4px;"><strong>${slot.label}</strong><br>${slot.mulai}-${slot.selesai}</td>` +
+        days.map(d => {
+          const matches = [];
+          KUR_KELAS_LIST.forEach(kls => {
+            const t = tugasMap[(kurState.schedule[d]?.[slot.id]?.[kls]) || ''];
+            if (t && t.guru === guru) matches.push(`<strong>${kls}</strong>: ${t.mapel}`);
+          });
+          return `<td style="border:1px solid #475569;padding:4px;">${matches.join('<br>') || '-'}</td>`;
+        }).join('') + `</tr>`;
+    }).join('');
+    html = `<h3 style="text-align:center;margin-bottom:8px;">JADWAL MENGAJAR GURU: ${guru.toUpperCase()} — SEMESTER ${kurState.semester.toUpperCase()} TA ${getGlobalTA()}</h3><table style="width:100%;border-collapse:collapse;font-size:10.5px;"><thead><tr style="background:#e2e8f0;"><th style="border:1px solid #475569;padding:4px;">Jam</th>${days.map(d => `<th style="border:1px solid #475569;padding:4px;">${d}</th>`).join('')}</tr></thead><tbody>${bodyRows}</tbody></table>`;
+  }
+
+  document.getElementById('printKurikulumArea').innerHTML = `
+    <div style="font-family:Arial,sans-serif;color:#0f172a;">
+      <div style="text-align:center;border-bottom:2px solid #0f172a;padding-bottom:6px;margin-bottom:10px;">
+        <div style="font-size:14px;font-weight:900;">SMK MUHAMMADIYAH DENPASAR &bull; JADWAL PELAJARAN SEMESTER ${kurState.semester.toUpperCase()} TA ${getGlobalTA()}</div>
+      </div>
+      ${html}
+      <div style="display:flex;justify-content:space-between;margin-top:18px;font-size:10.5px;padding:0 20px;">
+        <div style="text-align:center;">Mengetahui,<br>Kepala SMK Muhammadiyah Denpasar<br><br><br>___________________________</div>
+        <div style="text-align:center;">Denpasar, ${new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })}<br>Kaur Kurikulum,<br><br><br>___________________________</div>
+      </div>
+    </div>
+  `;
+  window.print();
+}
+
+function openPrintPerKelasModal() {
+  const kls = prompt('Masukkan Kelas yang ingin dicetak jadwalnya (XA, XB, XIA, XIB, XIIA, XIIB):', 'XA');
+  if (kls && KUR_KELAS_LIST.includes(kls.trim().toUpperCase())) printJadwalMode('kelas', kls.trim().toUpperCase());
+}
+
+function openPrintPerGuruModal() {
+  const gurus = Array.from(new Set((kurState.tugas || []).map(t => t.guru))).filter(Boolean);
+  if (gurus.length === 0) { alert('Belum ada data guru pada Pembagian Tugas.'); return; }
+  const pick = prompt(`Pilih / ketik nama guru yang ingin dicetak jadwalnya:\n\nDaftar guru:\n- ${gurus.join('\n- ')}`, gurus[0]);
+  if (pick && pick.trim()) printJadwalMode('guru', pick.trim());
+}
+
+function printSkPembagianTugas() {
+  const jpCounts = countScheduledJpByTugas();
+  const rows = (kurState.tugas || []).map((t, i) => `
+    <tr>
+      <td style="border:1px solid #475569;padding:4px;text-align:center;">${i + 1}</td>
+      <td style="border:1px solid #475569;padding:4px;">${t.guru}</td>
+      <td style="border:1px solid #475569;padding:4px;">${t.mapel}</td>
+      <td style="border:1px solid #475569;padding:4px;text-align:center;">${t.kelas} (${t.prodi})</td>
+      <td style="border:1px solid #475569;padding:4px;">${t.ruang}</td>
+      <td style="border:1px solid #475569;padding:4px;text-align:center;">${t.jp} JP</td>
+      <td style="border:1px solid #475569;padding:4px;text-align:center;">${jpCounts[t.id] || 0} JP</td>
+    </tr>
+  `).join('');
+  document.getElementById('printKurikulumArea').innerHTML = `
+    <div style="font-family:Arial,sans-serif;font-size:11px;color:#0f172a;">
+      <div style="text-align:center;border-bottom:2px solid #0f172a;padding-bottom:6px;margin-bottom:10px;">
+        <div style="font-size:14px;font-weight:900;">LAMPIRAN SK PEMBAGIAN TUGAS MENGAJAR GURU</div>
+        <div style="font-size:11px;font-weight:bold;">SMK MUHAMMADIYAH DENPASAR &bull; SEMESTER ${kurState.semester.toUpperCase()} TA ${getGlobalTA()}</div>
+      </div>
+      <table style="width:100%;border-collapse:collapse;">
+        <thead><tr style="background:#e2e8f0;"><th style="border:1px solid #475569;padding:4px;">No</th><th style="border:1px solid #475569;padding:4px;">Nama Guru</th><th style="border:1px solid #475569;padding:4px;">Mata Pelajaran</th><th style="border:1px solid #475569;padding:4px;">Kelas</th><th style="border:1px solid #475569;padding:4px;">Ruang/Lab</th><th style="border:1px solid #475569;padding:4px;">Beban</th><th style="border:1px solid #475569;padding:4px;">Terjadwal</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+      <div style="display:flex;justify-content:space-between;margin-top:24px;padding:0 20px;">
+        <div style="text-align:center;">Menetapkan,<br>Kepala SMK Muhammadiyah Denpasar<br><br><br><br>___________________________</div>
+        <div style="text-align:center;">Denpasar, ${new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })}<br>Kaur Kurikulum,<br><br><br><br>___________________________</div>
+      </div>
+    </div>
+  `;
+  window.print();
+}
+
+function printLaporanKurikulum() {
+  printSkPembagianTugas();
+}
+
+function backupKurikulumJson() {
+  const tgl = new Date().toISOString().split('T')[0];
+  const blob = new Blob([JSON.stringify(kurState, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `BACKUP_KURIKULUM_JADWAL_SMKM_${tgl}.json`;
+  a.click();
+}
+
+function restoreKurikulumJson(e) {
+  const f = e.target.files?.[0];
+  if (!f) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const p = JSON.parse(String(reader.result || '{}'));
+      if (!p || !Array.isArray(p.timeSlots)) throw new Error('Format JSON tidak valid');
+      kurState = p;
+      saveKurState();
+      renderAll();
+      alert('Restore data SIM Kaur Kurikulum berhasil!');
+    } catch (err) { alert('Gagal restore: ' + err.message); }
+  };
+  reader.readAsText(f);
+}
+
+window.addEventListener('storage', () => { loadKurState(); renderAll(); });
+window.addEventListener('DOMContentLoaded', async () => {
+  loadKurState();
+  renderAll();
+  if (window.SkemsaCloud && window.SkemsaCloud.isConfigured() && navigator.onLine) {
+    try {
+      const pulled = await window.SkemsaCloud.pullSingleKey(KUR_STORAGE_KEY);
+      if (pulled) { loadKurState(); renderAll(); }
+      const hm = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+      setKurCloudPill('ok', `Cloud ${hm}`);
+    } catch (_) {}
+  }
+});

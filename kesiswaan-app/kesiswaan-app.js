@@ -1476,6 +1476,212 @@ let prodiText = s.prodi;
       // Live Tab Kedisiplinan Badge
       const tabBadge = document.getElementById('tabKedisiplinanCountBadge');
       if (tabBadge) tabBadge.textContent = `Log Riwayat Kejadian (${(poinLogHistory || []).length} Kasus)`;
+
+      // 🚨 Top 10 Siswa Sering Alpha (Dari Absensi Buku Guru)
+      renderDashTopAlphaBukuGuru();
+    }
+
+    function collectKesBukuGuruBuckets() {
+      const buckets = [];
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (k && (k === 'smkm_buku_guru_state_v1' || k.startsWith('smkm_buku_guru_user_'))) {
+          try {
+            const parsed = JSON.parse(localStorage.getItem(k) || '{}');
+            if (parsed && typeof parsed === 'object') buckets.push({ key: k, data: parsed });
+          } catch (_) {}
+        }
+      }
+      return buckets;
+    }
+
+    function renderDashTopAlphaBukuGuru() {
+      const tbody = document.getElementById('dashTopAlphaBukuGuruBody');
+      const badge = document.getElementById('kesAlphaCountBadge');
+      if (!tbody) return;
+
+      try {
+        const buckets = collectKesBukuGuruBuckets();
+        const studentMap = {};
+        (masterStudents || []).forEach(s => {
+          studentMap[String(s.nis)] = { nis: String(s.nis), nama: s.nama, kelas: s.kelas || '-' };
+        });
+        buckets.forEach(b => {
+          Object.keys(b.data.studentsByKelas || {}).forEach(kls => {
+            (b.data.studentsByKelas[kls] || []).forEach(st => {
+              const k = String(st.nis);
+              if (!studentMap[k]) studentMap[k] = { nis: k, nama: st.nama, kelas: st.kelas || kls };
+            });
+          });
+        });
+
+        const alphaStats = {};
+        buckets.forEach(b => {
+          const absObj = b.data.absensi || {};
+          Object.keys(absObj).forEach(asgId => {
+            const datesObj = absObj[asgId] || {};
+            Object.keys(datesObj).forEach(tgl => {
+              const recs = (datesObj[tgl] && datesObj[tgl].records) || {};
+              Object.keys(recs).forEach(nis => {
+                if (recs[nis] === 'A') {
+                  const key = String(nis);
+                  if (!alphaStats[key]) alphaStats[key] = { nis: key, totalAlpha: 0, dates: new Set() };
+                  alphaStats[key].totalAlpha++;
+                  alphaStats[key].dates.add(tgl);
+                }
+              });
+            });
+          });
+        });
+
+        const ranked = Object.values(alphaStats)
+          .map(x => ({
+            nis: x.nis,
+            nama: studentMap[x.nis]?.nama || ('Siswa NIS ' + x.nis),
+            kelas: studentMap[x.nis]?.kelas || '-',
+            totalAlpha: x.totalAlpha,
+            hariAlpha: x.dates.size
+          }))
+          .sort((a, b) => (b.hariAlpha - a.hariAlpha) || (b.totalAlpha - a.totalAlpha))
+          .slice(0, 10);
+
+        if (badge) badge.textContent = `${Object.keys(alphaStats).length} Siswa Tercatat Alpha`;
+
+        if (ranked.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="7" class="py-5 text-center text-slate-400">Belum ada catatan siswa Alpha (A) dari Buku Guru SKeMSA. Kehadiran siswa terpantau tertib.</td></tr>';
+          return;
+        }
+
+        tbody.innerHTML = ranked.map((r, i) => {
+          const isKritis = r.hariAlpha >= 3 || r.totalAlpha >= 3;
+          const escNama = typeof escapeHTML === 'function' ? escapeHTML(r.nama) : r.nama;
+          return `
+            <tr class="hover:bg-rose-50/40 transition">
+              <td class="py-2 px-3 text-center font-mono font-black ${i < 3 ? 'text-rose-600' : 'text-slate-500'}">#${i + 1}</td>
+              <td class="py-2 px-3"><div class="font-bold text-slate-900">${escNama}</div><div class="text-[10px] font-mono text-slate-400">NIS ${r.nis}</div></td>
+              <td class="py-2 px-3 text-center"><span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-bold text-[10.5px]">${r.kelas}</span></td>
+              <td class="py-2 px-3 text-center font-mono font-black text-rose-700">${r.totalAlpha}x Mapel</td>
+              <td class="py-2 px-3 text-center font-mono font-bold text-slate-800">${r.hariAlpha} Hari</td>
+              <td class="py-2 px-3 text-center"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${isKritis ? 'bg-rose-100 text-rose-800' : 'bg-amber-100 text-amber-800'}">${isKritis ? 'Perlu Panggilan BK' : 'Pantauan Wali Kelas'}</span></td>
+              <td class="py-2 px-3 text-center">
+                <div class="inline-flex items-center gap-1">
+                  <button type="button" onclick="openKesDetailAlphaModal('${r.nis}')" class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-[10px] font-bold">Detail Bolos</button>
+                  <button type="button" onclick="openModalCatatanBk('${r.nis}')" class="px-2 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-[10px] font-bold">Catat BK</button>
+                </div>
+              </td>
+            </tr>
+          `;
+        }).join('');
+      } catch (e) {
+        tbody.innerHTML = '<tr><td colspan="7" class="py-4 text-center text-slate-400">Gagal memuat data absensi Buku Guru.</td></tr>';
+      }
+    }
+
+    function openKesDetailAlphaModal(nis) {
+      let modal = document.getElementById('modalKesDetailAlpha');
+      if (!modal) {
+        modal = document.createElement('div');
+        modal.id = 'modalKesDetailAlpha';
+        modal.className = 'hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4';
+        modal.innerHTML = `
+          <div class="bg-white rounded-3xl shadow-xl border border-slate-200 max-w-3xl w-full p-5 space-y-4 max-h-[88vh] flex flex-col">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3 shrink-0">
+              <div>
+                <h3 id="kesDetailAlphaTitle" class="font-black text-slate-900 text-sm">Rincian Bolos / Alpha Siswa</h3>
+                <p id="kesDetailAlphaSub" class="text-[11px] text-slate-500">Daftar hari, mata pelajaran, pola bolos, dan keterangan alasan (tersinkron otomatis ke Buku Guru &amp; Portal).</p>
+              </div>
+              <button type="button" onclick="document.getElementById('modalKesDetailAlpha').classList.add('hidden')" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500">&times;</button>
+            </div>
+            <div class="overflow-y-auto flex-1">
+              <table class="w-full text-xs text-left border-collapse">
+                <thead>
+                  <tr class="bg-slate-50 text-slate-500 border-y border-slate-200 text-[10px] uppercase">
+                    <th class="py-2 px-3">Hari, Tanggal &amp; Pola</th>
+                    <th class="py-2 px-3">Mata Pelajaran &amp; Guru</th>
+                    <th class="py-2 px-3">Keterangan / Alasan Bolos (Auto-Simpan)</th>
+                  </tr>
+                </thead>
+                <tbody id="kesDetailAlphaBody" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+            <div class="flex justify-end gap-2 pt-2 border-t border-slate-100 shrink-0">
+              <button type="button" onclick="document.getElementById('modalKesDetailAlpha').classList.add('hidden')" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold">Tutup</button>
+            </div>
+          </div>
+        `;
+        document.body.appendChild(modal);
+      }
+
+      const buckets = collectKesBukuGuruBuckets();
+      const stObj = (masterStudents || []).find(s => String(s.nis) === String(nis));
+      const nama = stObj ? stObj.nama : ('Siswa NIS ' + nis);
+      const kelas = stObj ? (stObj.kelas || '-') : '-';
+
+      const hadirDates = new Set();
+      buckets.forEach(b => {
+        Object.keys(b.data.absensi || {}).forEach(asgId => {
+          const dObj = b.data.absensi[asgId] || {};
+          Object.keys(dObj).forEach(tgl => {
+            if (dObj[tgl]?.records?.[nis] === 'H') hadirDates.add(tgl);
+          });
+        });
+      });
+
+      const rows = [];
+      buckets.forEach(b => {
+        const bg = b.data;
+        const asgMap = {};
+        (bg.assignments || []).forEach(a => { asgMap[a.id] = a; });
+        Object.keys(bg.absensi || {}).forEach(asgId => {
+          const dObj = bg.absensi[asgId] || {};
+          Object.keys(dObj).forEach(tgl => {
+            if (dObj[tgl]?.records?.[nis] === 'A') {
+              const asg = asgMap[asgId] || { mapel: asgId, guru: '-' };
+              const note = (dObj[tgl]?.notes && dObj[tgl].notes[nis]) || '';
+              const materi = dObj[tgl]?.materi || '-';
+              rows.push({ storageKey: b.key, asgId, tgl, mapel: asg.mapel, guru: asg.guru, materi, note, sempatHadir: hadirDates.has(tgl) });
+            }
+          });
+        });
+      });
+      rows.sort((a, b) => b.tgl.localeCompare(a.tgl));
+
+      const fmtDate = (iso) => {
+        try { return new Date(iso + 'T00:00:00').toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'short', year: 'numeric' }); } catch (e) { return iso; }
+      };
+
+      document.getElementById('kesDetailAlphaTitle').textContent = `Rincian Bolos / Alpha: ${nama} (${kelas})`;
+      document.getElementById('kesDetailAlphaSub').textContent = `NIS ${nis} • Total ${rows.length}x Alpha Mapel pada ${new Set(rows.map(r => r.tgl)).size} hari unik`;
+      document.getElementById('kesDetailAlphaBody').innerHTML = rows.length === 0
+        ? '<tr><td colspan="3" class="py-6 text-center text-slate-400">Tidak ada rincian Alpha.</td></tr>'
+        : rows.map(r => `
+          <tr class="hover:bg-slate-50">
+            <td class="py-2.5 px-3 font-bold text-slate-800 whitespace-nowrap">${fmtDate(r.tgl)}<span class="block text-[10px] font-normal ${r.sempatHadir ? 'text-rose-600 font-bold' : 'text-slate-400'}">${r.sempatHadir ? 'Bolos Jam Mapel (Sempat Hadir)' : 'Alpha Penuh Hari Itu'}</span></td>
+            <td class="py-2.5 px-3"><div class="font-bold text-slate-900">${r.mapel}</div><div class="text-[10.5px] text-slate-500">Guru: ${r.guru} &bull; Materi: ${r.materi}</div></td>
+            <td class="py-2.5 px-3">
+              <input type="text" value="${String(r.note).replace(/"/g, '&quot;')}" onchange="saveKesAlphaNote('${r.storageKey}','${r.asgId}','${r.tgl}','${nis}',this.value)" placeholder="Isi alasan bolos / konfirmasi orang tua..." class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg text-xs text-slate-700 focus:ring-1 focus:ring-indigo-500">
+            </td>
+          </tr>
+        `).join('');
+
+      modal.classList.remove('hidden');
+    }
+
+    function saveKesAlphaNote(storageKey, asgId, tgl, nis, val) {
+      try {
+        const key = storageKey || 'smkm_buku_guru_state_v1';
+        const bg = JSON.parse(localStorage.getItem(key) || '{}');
+        if (!bg.absensi) bg.absensi = {};
+        if (!bg.absensi[asgId]) bg.absensi[asgId] = {};
+        if (!bg.absensi[asgId][tgl]) bg.absensi[asgId][tgl] = { materi: '', records: {}, notes: {} };
+        if (!bg.absensi[asgId][tgl].notes) bg.absensi[asgId][tgl].notes = {};
+        bg.absensi[asgId][tgl].notes[nis] = val;
+        const jsonStr = JSON.stringify(bg);
+        localStorage.setItem(key, jsonStr);
+        if (window.SkemsaCloud && window.SkemsaCloud.isConfigured() && navigator.onLine) {
+          window.SkemsaCloud.pushSingleKey(key, jsonStr).catch(() => {});
+        }
+      } catch (e) {}
     }
 
     // ------------------------------------------

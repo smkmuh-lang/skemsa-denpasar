@@ -5,6 +5,22 @@ Catatan seluruh pembaruan fitur, perbaikan bug, dan versi stabil (*Golden Versio
 
 ---
 
+## [v1.7] — 2026-12-27
+### Aplikasi Baru: SIM Humas & Hubin (`humas-app`), Auto-Sync Cloud Anti-Timpa & Penataan Standar Pengelolaan SMK
+- **Auto-Sync Supabase Anti-Timpa (15+ Guru Bersamaan):**
+  - **Buku Guru (`buku-guru-app`):** Mengaktifkan **Auto-Pull saat buka** dan **Auto-Push otomatis (jeda 2,5 detik)** ke kunci Cloud terpisah per akun guru (`smkm_buku_guru_user_<username>`), lengkap dengan indikator status `Auto-Cloud HH:MM` di bar atas dan antrean otomatis saat offline.
+  - **Portal SKeMSA & SIM Kesiswaan:** Mengagregasi seluruh kunci guru (`smkm_buku_guru_user_*` + kunci umum) pada dashboard **Top 10 Siswa Sering Alpha** & **Detail Bolos**, serta Auto-Pull data guru & humas di latar belakang saat Portal dibuka.
+  - **`skemsa-cloud-sync.js`:** Menambahkan modul **SIM Humas (`smkm_humas_`)** ke `SYNC_MODULES` dan fungsi `pullPrefixFromCloud(prefix)`.
+  - **Verifikasi LKPD Siswa (`media-ajar-interaktif`):** Dipastikan sudah memakai tabel relasional khusus `media_ajar_lkpd_submissions` (1 baris unik per siswa) sehingga 100% aman dari timpa saat siswa mengerjakan serentak.
+- **Desain Ulang Portal SKeMSA Minimalis & Mobile-First (`index.html`):** Mengelompokkan ulang seluruh aplikasi ke dalam 5 kategori tegas sesuai struktur SMK (**4 Kaur Struktural SMK**, **Aplikasi Tugas Guru & Pembelajaran**, **SPMB & Keuangan**, **TU, Perpustakaan & Tools Pendukung**, serta **Panduan**), mengubah grid kartu menjadi **2 kolom kompak di HP**, filter kategori 1 baris geser horizontal, serta panel **Top 10 Siswa Sering Alpha** model lipat (*collapsible*) agar daftar aplikasi langsung tampil tanpa scroll panjang.
+- **E-Rapor SMK (`e-rapor-smk`):** Menghapus badge lama `Cloud: Offline` (Firebase) yang membingungkan, mendaftarkan awalan data `smk_muh_` ke `skemsa-cloud-sync.js` (modul `erapor`) agar otomatis tersinkron ke Supabase saat Simpan & Buka, menyederhanakan 12 tombol toolbar menjadi 4 tombol utama + dropdown **Alat & Lainnya ▾**, merapikan 8 tab Sheet menjadi 1 baris ringkas, serta menambahkan tautan cepat ke Portal SKeMSA, Kaur Kurikulum, dan Buku Guru.
+- **SIM Kaur Kurikulum & Jadwal Pelajaran 1 Semester (`kurikulum-app`):** Menambahkan aplikasi baru untuk Kaur Kurikulum mencakup Setting Hari Aktif editable (default **Senin–Sabtu**), Setting Jam Pelajaran editable (default **07:00–14:00** + tombol **+ Tambah Jam Ekstra**), Pembagian Tugas Mengajar (SK & Beban JP, dropdown mapel standar E-Rapor), Matriks Jadwal 1 Semester Anti-Bentrok (deteksi otomatis bentrok guru & ruang lab), Cetak Jadwal (Induk / Per Kelas / Per Guru), tombol **Kirim Jadwal ke Buku Guru**, Kalender Pendidikan & Pekan Efektif, serta Monitoring Kesiapan 10 Dokumen Akreditasi seluruh guru.
+- **SIM Humas & Hubin (`humas-app`):** Menambahkan aplikasi baru khusus Kaur Humas & Hubungan Industri dengan sidebar kiri minimalis, mencakup: **Mitra DUDIKA & MoU** (peringatan kedaluwarsa & upload scan MoU), **PKL & Monitoring** (tarik siswa dari SIM Kesiswaan & cetak Surat Pengantar PKL), **Link & Match Akreditasi** (Guru Tamu, Magang Guru, Sinkronisasi Kurikulum), **BKK & Tracer Study Alumni (BMW)**, serta **Buku Tamu, Publikasi & Cetak Laporan Tahunan Humas (A4)**.
+- **Penataan Standar SMK pada SIM Kesiswaan (`kesiswaan-app`):** Memindahkan pusat kerja menu **BKK & Tracer Alumni** ke **SIM Humas & Hubin** (dengan kunci `localStorage` bersama `kesiswaan_tracer_alumni` agar data lama tetap utuh). SIM Kesiswaan kini fokus pada siswa aktif, Merit System, BK, Ekskul, dan kelulusan Kelas XII ke Alumni, disertai tautan pintas langsung ke `humas-app/index.html#bkk`.
+- **Integrasi Portal & Backup:** Menambahkan kartu **SIM Humas & Hubin** di Portal SKeMSA (`index.html`), ringkasan KPI **Humas (DUDIKA/PKL/MoU & BMW Alumni)** di Hero Portal, serta panel **Top 10 Siswa Sering Alpha (Absensi Buku Guru)** di **Portal SKeMSA** dan **Dashboard SIM Kesiswaan** lengkap dengan tombol **Detail Bolos** (menampilkan Hari/Tanggal, Mapel/Guru, deteksi pola *Bolos Jam Mapel* vs *Alpha Penuh*, dan input **Keterangan/Alasan Bolos** tersinkron 2 arah dengan Absensi Buku Guru), serta memperbarui `BACKUP_PROGRAM_SKEMSA.bat` dan `DOKUMENTASI_SKEMSA.md`.
+
+---
+
 ## [v1.6] — 2026-12-23
 ### Portal Utama, Dokumentasi & Backup
 - **Portal SKeMSA (`index.html`):** Menambahkan tombol **Backup Semua Data (1 File JSON)**, **Restore Data**, dan modal **Dokumentasi & Backup** langsung di navigasi atas, lengkap dengan indikator waktu backup terakhir di footer.

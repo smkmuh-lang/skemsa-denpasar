@@ -20,7 +20,7 @@ const EXCLUDED_KEYS = new Set([
 ]);
 
 const SYNC_MODULES = [
-  { id: "all", label: "Semua Modul SKeMSA (Gabungan)", prefixes: ["smkm_", "kesiswaan_", "smk_muhammadiyah_", "sarpras_", "simtu_", "rapat_", "erapor_"] },
+  { id: "all", label: "Semua Modul SKeMSA (Gabungan)", prefixes: ["smkm_", "smk_muh_", "kesiswaan_", "smk_muhammadiyah_", "sarpras_", "simtu_", "rapat_", "erapor_"] },
   { id: "buku_guru", label: "Buku Guru (Absensi & Nilai)", prefixes: ["smkm_buku_guru_"] },
   { id: "media_ajar", label: "Media Ajar & LKPD Interaktif", prefixes: ["smkm_media_ajar_"] },
   { id: "perpustakaan", label: "Perpustakaan Digital", prefixes: ["smkm_perpustakaan_"] },
@@ -40,6 +40,9 @@ const SYNC_MODULES = [
   },
   { id: "spp", label: "SPP Bulanan & Piutang", prefixes: ["smkm_spp_"] },
   { id: "seragam", label: "Logistik & Sistem Seragam", prefixes: ["smkm_seragam_"] },
+  { id: "humas", label: "SIM Humas & Hubin (DUDIKA, PKL, BKK)", prefixes: ["smkm_humas_"] },
+  { id: "kurikulum", label: "SIM Kaur Kurikulum & Jadwal Pelajaran", prefixes: ["smkm_kurikulum_"] },
+  { id: "erapor", label: "E-Rapor SMK (Nilai & Rapor)", prefixes: ["smk_muh_", "erapor_"] },
   { id: "manajemen", label: "SIM-TU, Sarpras, Rapat & E-Rapor", prefixes: ["simtu_", "sarpras_", "rapat_", "erapor_", "smk_muhammadiyah_"] }
 ];
 
@@ -283,6 +286,25 @@ window.SkemsaCloud = {
       return val;
     }
     return null;
+  },
+
+  async pullPrefixFromCloud(prefix) {
+    if (!prefix) return 0;
+    const rows = await this._fetch(`/rest/v1/skemsa_cloud_store?storage_key=like.${encodeURIComponent(prefix + "*")}&select=storage_key,storage_value,updated_at`, {
+      method: "GET"
+    });
+    if (!Array.isArray(rows) || rows.length === 0) return 0;
+    const hashes = loadSavedHashes();
+    let applied = 0;
+    rows.forEach((r) => {
+      if (r.storage_key && typeof r.storage_value === "string" && !EXCLUDED_KEYS.has(r.storage_key)) {
+        localStorage.setItem(r.storage_key, r.storage_value);
+        hashes[r.storage_key] = quickHash(r.storage_value);
+        applied++;
+      }
+    });
+    saveHashes(hashes);
+    return applied;
   },
 
   // Alias kompatibilitas

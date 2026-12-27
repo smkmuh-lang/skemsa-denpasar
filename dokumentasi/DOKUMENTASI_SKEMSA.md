@@ -17,11 +17,13 @@ Buka halaman utama melalui `index.html` (**Portal SKeMSA Aplikasi Terpadu**).
 | 4 | **RAB Kegiatan SPMB** | `excel-to-web-app/kegiatan-spmb.html` | Panitia SPMB / Bendahara | Terhubung dengan kas SPMB |
 | 5 | **SPP Bulanan & Piutang** | `spp-app/index.html` | Bendahara Sekolah / Kasir SPP | `smkm_spp_app_state_v1` |
 | 6 | **Logistik & Sistem Seragam** | `sistem-seragam/index.html` | Bagian Perlengkapan / Koperasi | `smkm_seragam_state_v1` |
-| 7 | **SIM Kesiswaan & Merit System** | `kesiswaan-app/index.html` | Waka Kesiswaan, Guru BK, Wali Kelas | `kesiswaan_master_students`, `kesiswaan_merit_logs`, `kesiswaan_bk_notes` |
+| 7 | **SIM Kesiswaan & Merit System** | `kesiswaan-app/index.html` | Kaur Kesiswaan, Guru BK, Wali Kelas | `kesiswaan_master_students`, `kesiswaan_merit_logs`, `kesiswaan_bk_notes` |
 | 8 | **Buku Guru: Absensi & Nilai** | `buku-guru-app/index.html` | Seluruh Guru Mata Pelajaran | `smkm_buku_guru_state_v1` (menarik siswa dari SIM Kesiswaan) |
-| 9 | **SIM Tata Usaha (SIM-TU)** | `sim-tu-muhammadiyah/index.html` | Kepala TU & Staf TU | Penyimpanan lokal SIM-TU |
+| 9 | **SIM Humas & Hubin (BKK/PKL)** | `humas-app/index.html` | Kaur Humas, Hubin & BKK | `smkm_humas_state_v1`, `kesiswaan_tracer_alumni` (sinkron Alumni & Siswa Kesiswaan) |
+| 10 | **SIM Kaur Kurikulum & Jadwal** | `kurikulum-app/index.html` | Kaur Kurikulum | `smkm_kurikulum_state_v1` (menyalurkan jadwal ke Buku Guru & memantau akreditasi guru) |
+| 11 | **SIM Tata Usaha (SIM-TU)** | `sim-tu-muhammadiyah/index.html` | Kepala TU & Staf TU | Penyimpanan lokal SIM-TU |
 | 10 | **Resume & Notulen Rapat** | `resume-rapat-app/index.html` | Sekretaris / Notulis Rapat | Penyimpanan lokal Rapat |
-| 11 | **Sarana & Prasarana (Sarpras)** | `sarpras-app/index.html` | Waka Sarpras | Penyimpanan lokal Sarpras |
+| 11 | **Sarana & Prasarana (Sarpras)** | `sarpras-app/index.html` | Kaur Sarpras | Penyimpanan lokal Sarpras |
 | 12 | **Modul Akademik Pendukung** | `e-rapor-smk/`, `guru-ajar-smk-muhammadiyah/`, `penilaian-ai-app/`, `sertifikat-juara-smk/` | Guru & Kurikulum | Penyimpanan lokal masing-masing modul |
 
 ---
