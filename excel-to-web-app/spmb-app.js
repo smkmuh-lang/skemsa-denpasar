@@ -5097,6 +5097,8 @@ ${buildOfficialDocumentKopHtml()}
       if (document.getElementById('dist_cashback_total')) document.getElementById('dist_cashback_total').textContent = formatRupiah(cashbackVendor);
 
       // Update Tabel Guru & Staff
+      if (document.getElementById('dist_pengurus_pct_label')) document.getElementById('dist_pengurus_pct_label').textContent = `${p.pengurusPct || 70}% dari Sisa`;
+      if (document.getElementById('dist_anggota_pct_label')) document.getElementById('dist_anggota_pct_label').textContent = `${p.anggotaPct || 30}% dari Sisa`;
       if (document.getElementById('dist_pengurus_count')) document.getElementById('dist_pengurus_count').textContent = jmlPengurus;
       if (document.getElementById('dist_pengurus_total')) document.getElementById('dist_pengurus_total').textContent = formatRupiah(pengurusTotal);
       if (document.getElementById('dist_pengurus_laba_per')) document.getElementById('dist_pengurus_laba_per').textContent = formatRupiah(pengurusLabaPer);

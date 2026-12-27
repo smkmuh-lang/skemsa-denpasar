@@ -68,53 +68,101 @@
         </button>
       </div>
 
-      <div class="grid grid-cols-2 lg:grid-cols-5 gap-3">
+      <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-2.5">
         <div class="bg-white/10 border border-white/10 rounded-2xl p-3">
-          <div class="text-[10px] uppercase text-slate-300 font-bold">Total Dana Masuk (Rp)</div>
-          <input type="number" id="kegDanaMasuk" step="50000" oninput="updateKegDana()" class="mt-1 w-full px-2 py-1 rounded-lg bg-white/15 border border-white/25 text-emerald-300 font-mono font-black text-sm">
+          <div class="text-[10px] uppercase text-slate-300 font-bold">1. Dana Masuk (Rp)</div>
+          <input type="number" id="kegDanaMasuk" step="50000" oninput="updateKegDana()" class="mt-1 w-full px-2 py-1 rounded-lg bg-white/15 border border-white/25 text-white font-mono font-black text-sm">
         </div>
         <div class="bg-white/10 border border-white/10 rounded-2xl p-3">
-          <div class="text-[10px] uppercase text-slate-300 font-bold">Belanja + Honor Panitia</div>
-          <div id="kegTotalBelanja" class="text-lg font-black font-mono-num text-rose-300 mt-1">Rp 0</div>
-        </div>
-        <div class="bg-white/10 border border-white/10 rounded-2xl p-3">
-          <div class="text-[10px] uppercase text-amber-200 font-bold">Sisa / Surplus Kegiatan</div>
-          <div id="kegSurplus" class="text-lg font-black font-mono-num text-amber-300 mt-1">Rp 0</div>
-        </div>
-        <div class="bg-white/10 border border-white/10 rounded-2xl p-3">
-          <div class="text-[10px] uppercase text-emerald-200 font-bold flex items-center justify-between"><span>% Operasional</span><input type="number" id="kegPctOps" min="0" max="100" oninput="updateKegDana()" class="w-12 px-1 py-0.5 rounded bg-white/20 text-white font-mono text-center text-[11px]"></div>
+          <div class="text-[10px] uppercase text-emerald-200 font-bold flex items-center justify-between"><span>2. Ops (%)</span><input type="number" id="kegPctOps" min="0" max="100" oninput="updateKegDana()" class="w-11 px-1 py-0.5 rounded bg-white/20 text-white font-mono text-center text-[11px]"></div>
           <div id="kegNomOps" class="text-base font-black font-mono-num text-emerald-300 mt-1">Rp 0</div>
         </div>
         <div class="bg-white/10 border border-white/10 rounded-2xl p-3">
-          <div class="text-[10px] uppercase text-sky-200 font-bold flex items-center justify-between"><span>% Koperasi</span><input type="number" id="kegPctKop" min="0" max="100" oninput="updateKegDana()" class="w-12 px-1 py-0.5 rounded bg-white/20 text-white font-mono text-center text-[11px]"></div>
+          <div class="text-[10px] uppercase text-sky-200 font-bold flex items-center justify-between"><span>3. Kop (%)</span><input type="number" id="kegPctKop" min="0" max="100" oninput="updateKegDana()" class="w-11 px-1 py-0.5 rounded bg-white/20 text-white font-mono text-center text-[11px]"></div>
           <div id="kegNomKop" class="text-base font-black font-mono-num text-sky-300 mt-1">Rp 0</div>
+        </div>
+        <div class="bg-white/15 border border-indigo-400/40 rounded-2xl p-3">
+          <div class="text-[10px] uppercase text-indigo-200 font-bold">4. Dana Siap Pakai</div>
+          <div id="kegDanaSiapPakai" class="text-base font-black font-mono-num text-indigo-200 mt-1">Rp 0</div>
+        </div>
+        <div class="bg-white/10 border border-white/10 rounded-2xl p-3">
+          <div class="text-[10px] uppercase text-rose-200 font-bold">5. Belanja Kegiatan</div>
+          <div id="kegTotalBelanja" class="text-base font-black font-mono-num text-rose-300 mt-1">Rp 0</div>
+          <div id="kegBreakBelanjaHonor" class="text-[9.5px] text-slate-300 mt-0.5 truncate">Honor Panitia: Rp 0 (0%)</div>
+        </div>
+        <div class="bg-white/10 border border-amber-400/40 rounded-2xl p-3">
+          <div class="text-[10px] uppercase text-amber-200 font-bold">6. Sisa Dana Akhir</div>
+          <div id="kegSisaAkhir" class="text-base font-black font-mono-num text-amber-300 mt-1">Rp 0</div>
+          <div id="kegSisaBersihSub" class="text-[9.5px] text-amber-100/80 mt-0.5 truncate">Sisa stlh Honor: Rp 0</div>
+        </div>
+      </div>
+
+      <!-- BAR PENGEMBALIAN SISA BERSIH KE KAS OPERASIONAL -->
+      <div id="returnSisaBar" class="bg-white/10 border border-white/15 rounded-2xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div id="returnSisaInfo" class="text-slate-200">
+          Sisa bersih setelah belanja &amp; honor panitia: <strong id="returnSisaNominal" class="font-mono text-amber-300">Rp 0</strong>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" id="btnReturnSisa" onclick="kembalikanSisaKeOperasional()" class="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-extrabold text-[11px] flex items-center gap-1.5 shadow-sm">
+            <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Kembalikan Sisa ke Kas Operasional
+          </button>
+          <button type="button" id="btnBatalReturnSisa" onclick="batalKembalikanSisa()" class="hidden px-2.5 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white font-bold text-[11px]">
+            Batalkan Pengembalian
+          </button>
         </div>
       </div>
     </section>
 
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
-      <!-- SUSUNAN PANITIA GURU & HONOR -->
-      <section class="bg-white p-5 rounded-3xl border border-slate-200 shadow-xs space-y-3">
-        <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
-          <div>
-            <h3 class="text-sm font-black text-slate-900">1. Susunan Panitia (Dari Guru Sendiri) &amp; Honor</h3>
-            <p class="text-xs text-slate-500">Ketua, Sekretaris, Bendahara, Pengawas, Korektor, dll.</p>
-          </div>
-          <button type="button" onclick="addPanitiaPrompt()" class="px-3 py-1.5 rounded-xl bg-slate-900 text-white text-xs font-bold">+ Tambah Panitia</button>
-        </div>
-        <div id="panitiaListBox" class="space-y-2 text-xs"></div>
-      </section>
-
       <!-- RINCIAN PENGELUARAN KEGIATAN -->
       <section class="bg-white p-5 rounded-3xl border border-slate-200 shadow-xs space-y-3">
         <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
           <div>
-            <h3 class="text-sm font-black text-slate-900">2. Rincian Pengeluaran &amp; Belanja Kegiatan</h3>
-            <p class="text-xs text-slate-500">ATK soal, konsumsi pengawas, perlengkapan, spanduk, dll.</p>
+            <h3 class="text-sm font-black text-slate-900">1. Rincian Pengeluaran &amp; Belanja Kegiatan</h3>
+            <p class="text-xs text-slate-500">ATK soal, konsumsi pengawas, perlengkapan, spanduk, dll. (Editable)</p>
           </div>
-          <button type="button" onclick="addBelanjaPrompt()" class="px-3 py-1.5 rounded-xl bg-rose-600 text-white text-xs font-bold">+ Tambah Belanja</button>
+          <button type="button" onclick="addBelanjaPrompt()" class="px-3 py-1.5 rounded-xl bg-rose-600 text-white text-xs font-bold shrink-0">+ Tambah Belanja</button>
+        </div>
+        <div class="p-3 rounded-2xl bg-rose-50/70 border border-rose-100 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div><span class="text-slate-600 font-semibold">Total Belanja:</span> <strong id="subTotalBelanja" class="font-mono text-rose-700">Rp 0</strong></div>
+          <div><span class="text-slate-600 font-semibold">Sisa Dana Akhir:</span> <strong id="subSisaSetelahBelanja" class="font-mono text-indigo-700">Rp 0</strong></div>
         </div>
         <div id="belanjaListBox" class="space-y-2 text-xs"></div>
+      </section>
+
+      <!-- SUSUNAN PANITIA GURU & HONOR -->
+      <section class="bg-white p-5 rounded-3xl border border-slate-200 shadow-xs space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
+          <div>
+            <h3 class="text-sm font-black text-slate-900">2. Susunan Panitia (Guru) &amp; Honor</h3>
+            <p id="panitiaModeDesc" class="text-xs text-slate-500">Pilih mode hitung: Bobot Poin (bagi habis 100%), Nominal Rp, atau Persentase %.</p>
+          </div>
+          <button type="button" onclick="addPanitiaPrompt()" class="px-3 py-1.5 rounded-xl bg-slate-900 text-white text-xs font-bold shrink-0">+ Tambah Panitia</button>
+        </div>
+
+        <!-- PILIHAN MODE HITUNG & PEMBULATAN -->
+        <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-50 p-2 rounded-2xl border border-slate-200 text-[11px]">
+          <div class="flex items-center gap-1 flex-wrap">
+            <button type="button" id="modeBtn-bobot" onclick="setPanitiaMode('bobot')" class="px-2.5 py-1.5 rounded-xl font-bold transition">Bobot Poin (Bagi Habis)</button>
+            <button type="button" id="modeBtn-nominal" onclick="setPanitiaMode('nominal')" class="px-2.5 py-1.5 rounded-xl font-bold transition">Nominal (Rp)</button>
+            <button type="button" id="modeBtn-pct" onclick="setPanitiaMode('pct')" class="px-2.5 py-1.5 rounded-xl font-bold transition">Persentase (%)</button>
+          </div>
+          <div id="roundingWrap" class="flex items-center gap-1.5">
+            <span class="text-slate-500 font-semibold">Bulatkan:</span>
+            <select id="panitiaRounding" onchange="setPanitiaRounding(this.value)" class="px-2 py-1 rounded-lg border border-slate-300 bg-white font-bold text-slate-700 text-[11px]">
+              <option value="0">Persis (Rp 1)</option>
+              <option value="1000">Rp 1.000</option>
+              <option value="5000">Rp 5.000</option>
+              <option value="10000">Rp 10.000</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="p-3 rounded-2xl bg-indigo-50/70 border border-indigo-100 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div><span class="text-slate-600 font-semibold">Dasar Hitung (Sisa Dana Akhir):</span> <strong id="panitiaDasarRp" class="font-mono text-indigo-700">Rp 0</strong></div>
+          <div><span class="text-slate-600 font-semibold">Total Honor Panitia:</span> <strong id="panitiaTotalPct" class="font-mono text-slate-900">0%</strong> (<strong id="panitiaTotalHonor" class="font-mono text-indigo-700">Rp 0</strong>)</div>
+        </div>
+        <div id="panitiaListBox" class="space-y-2 text-xs"></div>
       </section>
     </div>
 
@@ -170,9 +218,13 @@
           danaMasuk: 6000000,
           pctOps: 10,
           pctKop: 10,
+          panitiaMode: 'bobot',
+          panitiaRounding: 5000,
+          sisaDikembalikan: false,
           panitia: [
-            { id: 'P1', nama: 'Ketua Panitia Ujian', jabatan: 'Ketua Panitia', honor: 350000 },
-            { id: 'P2', nama: 'Sekretaris & Naskah Soal', jabatan: 'Sekretaris', honor: 250000 }
+            { id: 'P1', nama: 'Ketua Panitia Ujian', jabatan: 'Ketua Panitia', bobot: 3, pct: 50, honor: 1400000 },
+            { id: 'P2', nama: 'Sekretaris & Naskah Soal', jabatan: 'Sekretaris', bobot: 2, pct: 33.3, honor: 930000 },
+            { id: 'P3', nama: 'Anggota / Pengawas', jabatan: 'Anggota Panitia', bobot: 1, pct: 16.7, honor: 465000 }
           ],
           belanja: [
             { id: 'B1', uraian: 'Kertas, Fotokopi Naskah & ATK Ujian', nominal: 1200000 },
@@ -183,14 +235,42 @@
     };
 
     function formatRp(n) { return 'Rp ' + (Number(n) || 0).toLocaleString('id-ID'); }
+    function escAttr(s) { return String(s || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
     function getActiveKeg() { return ksState.events.find(e => e.id === ksState.activeId) || ksState.events[0]; }
+
+    function migrateEventFields(ev) {
+      if (!ev) return;
+      if (!ev.panitiaMode) ev.panitiaMode = 'bobot';
+      if (typeof ev.panitiaRounding !== 'number') ev.panitiaRounding = 5000;
+      if (typeof ev.sisaDikembalikan !== 'boolean') ev.sisaDikembalikan = false;
+      if (!Array.isArray(ev.panitia)) ev.panitia = [];
+      if (!Array.isArray(ev.belanja)) ev.belanja = [];
+      const danaMasuk = Number(ev.danaMasuk) || 0;
+      const nomOps = Math.round(danaMasuk * ((Number(ev.pctOps) || 0) / 100));
+      const nomKop = Math.round(danaMasuk * ((Number(ev.pctKop) || 0) / 100));
+      const danaSiapPakai = Math.max(0, danaMasuk - nomOps - nomKop);
+      const belanja = ev.belanja.reduce((a, b) => a + (Number(b.nominal) || 0), 0);
+      const sisaBelanja = Math.max(0, danaSiapPakai - belanja);
+      ev.panitia.forEach(p => {
+        if (typeof p.bobot !== 'number' || Number.isNaN(p.bobot)) p.bobot = 1;
+        if (typeof p.pct !== 'number' || Number.isNaN(p.pct)) {
+          p.pct = (sisaBelanja > 0 && Number(p.honor) > 0) ? Math.round((Number(p.honor) / sisaBelanja) * 1000) / 10 : 0;
+        }
+        if (typeof p.honor !== 'number' || Number.isNaN(p.honor)) {
+          p.honor = Math.round(sisaBelanja * ((Number(p.pct) || 0) / 100));
+        }
+      });
+    }
 
     function loadKs() {
       try {
         const raw = localStorage.getItem(KEG_SEK_KEY);
         if (raw) {
           const p = JSON.parse(raw);
-          if (p && Array.isArray(p.events) && p.events.length > 0) ksState = p;
+          if (p && Array.isArray(p.events) && p.events.length > 0) {
+            ksState = p;
+            ksState.events.forEach(migrateEventFields);
+          }
         }
       } catch (_) {}
     }
@@ -200,18 +280,54 @@
       if (window.SkemsaCloud && window.SkemsaCloud.isConfigured() && navigator.onLine) {
         window.SkemsaCloud.pushSingleKey(KEG_SEK_KEY, JSON.stringify(ksState)).catch(() => {});
       }
-      // Otomatis update angka setoran di Kas Operasional & Koperasi jika sudah pernah disetor
+      // Otomatis update angka setoran & pengembalian sisa di Kas Operasional & Koperasi jika sudah pernah disetor
       syncSetoranKeOpsDanKop(true);
     }
 
+    function applyRounding(val, step) {
+      const s = Number(step) || 0;
+      if (s <= 0) return Math.round(val);
+      return Math.floor(val / s) * s;
+    }
+
     function calcKeg(ev) {
-      const honor = (ev.panitia || []).reduce((a, b) => a + (Number(b.honor) || 0), 0);
+      migrateEventFields(ev);
+      const danaMasuk = Number(ev.danaMasuk) || 0;
+      const nomOps = Math.round(danaMasuk * ((Number(ev.pctOps) || 0) / 100));
+      const nomKop = Math.round(danaMasuk * ((Number(ev.pctKop) || 0) / 100));
+      const danaSiapPakai = Math.max(0, danaMasuk - nomOps - nomKop);
       const belanja = (ev.belanja || []).reduce((a, b) => a + (Number(b.nominal) || 0), 0);
-      const totalKeluar = honor + belanja;
-      const surplus = Math.max(0, (Number(ev.danaMasuk) || 0) - totalKeluar);
-      const nomOps = Math.round(surplus * ((Number(ev.pctOps) || 0) / 100));
-      const nomKop = Math.round(surplus * ((Number(ev.pctKop) || 0) / 100));
-      return { honor, belanja, totalKeluar, surplus, nomOps, nomKop };
+      const sisaSetelahBelanja = Math.max(0, danaSiapPakai - belanja);
+      const mode = ev.panitiaMode || 'bobot';
+      const step = Number(ev.panitiaRounding) || 0;
+      const totalBobot = (ev.panitia || []).reduce((a, b) => a + (Number(b.bobot) || 0), 0);
+
+      const panitiaCalc = (ev.panitia || []).map(p => {
+        let nom = 0;
+        let effPct = 0;
+        if (mode === 'bobot') {
+          const b = Number(p.bobot) || 0;
+          effPct = totalBobot > 0 ? (b / totalBobot) * 100 : 0;
+          nom = totalBobot > 0 ? applyRounding(sisaSetelahBelanja * (b / totalBobot), step) : 0;
+        } else if (mode === 'nominal') {
+          nom = Math.max(0, Number(p.honor) || 0);
+          effPct = sisaSetelahBelanja > 0 ? (nom / sisaSetelahBelanja) * 100 : 0;
+        } else {
+          effPct = Number(p.pct) || 0;
+          nom = applyRounding(sisaSetelahBelanja * (effPct / 100), step);
+        }
+        return { id: p.id, nom, effPct };
+      });
+
+      const honor = panitiaCalc.reduce((a, b) => a + b.nom, 0);
+      const panitiaPctTotal = mode === 'pct'
+        ? (ev.panitia || []).reduce((a, b) => a + (Number(b.pct) || 0), 0)
+        : (sisaSetelahBelanja > 0 ? (honor / sisaSetelahBelanja) * 100 : 0);
+      const totalKeluar = belanja + honor;
+      const sisaAkhir = (danaSiapPakai - belanja) - honor;
+      const dikembalikan = ev.sisaDikembalikan && sisaAkhir > 0 ? sisaAkhir : 0;
+      const saldoPanitiaAkhir = sisaAkhir - dikembalikan;
+      return { danaMasuk, nomOps, nomKop, danaSiapPakai, belanja, sisaSetelahBelanja, totalBobot, panitiaCalc, panitiaPctTotal, honor, totalKeluar, sisaAkhir, dikembalikan, saldoPanitiaAkhir };
     }
 
     function syncSetoranKeOpsDanKop(onlyIfAlreadySynced = false) {
@@ -219,21 +335,37 @@
       if (!ev) return;
       const c = calcKeg(ev);
       const srcId = 'AUTO-KEG-' + ev.id;
+      const retSrcId = 'AUTO-RET-KEG-' + ev.id;
 
       // 1. Update Kas Operasional (smkm_kas_operasional_v1)
       let ops = { seragamPct: 10, transactions: [] };
       try { const r = localStorage.getItem('smkm_kas_operasional_v1'); if (r) ops = JSON.parse(r); } catch (_) {}
       if (!Array.isArray(ops.transactions)) ops.transactions = [];
+      let opsChanged = false;
+
       const idxOps = ops.transactions.findIndex(t => t.sourceId === srcId);
       if (!onlyIfAlreadySynced || idxOps >= 0) {
         if (c.nomOps > 0) {
-          const entryOps = { id: idxOps >= 0 ? ops.transactions[idxOps].id : ('OPS-KEG-' + Date.now()), sourceId: srcId, auto: true, tipe: 'masuk', tanggal: ev.tanggal, kategori: `Setoran ${ev.pctOps}% Kegiatan`, ket: `Setoran otomatis ${ev.pctOps}% dari ${ev.nama} (Surplus ${formatRp(c.surplus)})`, nominal: c.nomOps };
+          const entryOps = { id: idxOps >= 0 ? ops.transactions[idxOps].id : ('OPS-KEG-' + Date.now()), sourceId: srcId, auto: true, tipe: 'masuk', tanggal: ev.tanggal, kategori: `Setoran ${ev.pctOps}% Kegiatan`, ket: `Potongan awal ${ev.pctOps}% dari Dana Masuk ${ev.nama} (${formatRp(c.danaMasuk)})`, nominal: c.nomOps };
           if (idxOps >= 0) ops.transactions[idxOps] = entryOps; else ops.transactions.unshift(entryOps);
         } else if (idxOps >= 0) {
           ops.transactions.splice(idxOps, 1);
         }
-        localStorage.setItem('smkm_kas_operasional_v1', JSON.stringify(ops));
+        opsChanged = true;
       }
+
+      // Sinkronkan juga Pengembalian Sisa Bersih jika sudah diaktifkan
+      const idxRet = ops.transactions.findIndex(t => t.sourceId === retSrcId);
+      if (ev.sisaDikembalikan && c.sisaAkhir > 0) {
+        const entryRet = { id: idxRet >= 0 ? ops.transactions[idxRet].id : ('OPS-RET-' + Date.now()), sourceId: retSrcId, auto: true, tipe: 'masuk', tanggal: ev.tanggal, kategori: 'Pengembalian Sisa Kegiatan', ket: `Pengembalian sisa bersih dana kegiatan ${ev.nama} (Tutup Buku Panitia)`, nominal: c.sisaAkhir };
+        if (idxRet >= 0) ops.transactions[idxRet] = entryRet; else ops.transactions.unshift(entryRet);
+        opsChanged = true;
+      } else if (idxRet >= 0) {
+        ops.transactions.splice(idxRet, 1);
+        opsChanged = true;
+      }
+
+      if (opsChanged) localStorage.setItem('smkm_kas_operasional_v1', JSON.stringify(ops));
 
       // 2. Update Koperasi Sekolah (smkm_koperasi_state_v1)
       let kop = { anggota: [], pinjaman: [], barang: [], setoran: [] };
@@ -242,7 +374,7 @@
       const idxKop = kop.setoran.findIndex(s => s.sourceId === srcId);
       if (!onlyIfAlreadySynced || idxKop >= 0) {
         if (c.nomKop > 0) {
-          const entryKop = { id: idxKop >= 0 ? kop.setoran[idxKop].id : ('KOP-KEG-' + Date.now()), sourceId: srcId, auto: true, tanggal: ev.tanggal, sumber: `Setoran ${ev.pctKop}% dari ${ev.nama} (Surplus ${formatRp(c.surplus)})`, nominal: c.nomKop };
+          const entryKop = { id: idxKop >= 0 ? kop.setoran[idxKop].id : ('KOP-KEG-' + Date.now()), sourceId: srcId, auto: true, tanggal: ev.tanggal, sumber: `Potongan awal ${ev.pctKop}% dari Dana Masuk ${ev.nama} (${formatRp(c.danaMasuk)})`, nominal: c.nomKop };
           if (idxKop >= 0) kop.setoran[idxKop] = entryKop; else kop.setoran.unshift(entryKop);
         } else if (idxKop >= 0) {
           kop.setoran.splice(idxKop, 1);
@@ -251,8 +383,100 @@
       }
 
       if (!onlyIfAlreadySynced) {
-        alert(`Sinkronisasi Berhasil!\n• Setoran ke Kas Operasional (${ev.pctOps}%): ${formatRp(c.nomOps)}\n• Setoran ke Koperasi Sekolah (${ev.pctKop}%): ${formatRp(c.nomKop)}\n\nSetiap perubahan persentase atau belanja ke depan akan otomatis memperbarui kedua kas tersebut.`);
+        alert(`Sinkronisasi Berhasil!\n• Potongan Operasional (${ev.pctOps}% dari Dana Masuk): ${formatRp(c.nomOps)}\n• Potongan Koperasi (${ev.pctKop}% dari Dana Masuk): ${formatRp(c.nomKop)}\n• Dana Siap Pakai Panitia: ${formatRp(c.danaSiapPakai)}\n\nSetiap perubahan dana atau persentase otomatis memperbarui kedua kas.`);
       }
+    }
+
+    function kembalikanSisaKeOperasional() {
+      const ev = getActiveKeg();
+      const c = calcKeg(ev);
+      if (c.sisaAkhir <= 0) {
+        alert('Tidak ada sisa dana bersih positif untuk dikembalikan.');
+        return;
+      }
+      if (!confirm(`Kembalikan sisa bersih ${formatRp(c.sisaAkhir)} ke Kas Operasional Sekolah?\n\nDana Masuk tetap utuh tercatat ${formatRp(c.danaMasuk)}, dan saldo akhir panitia akan tercatat Rp 0 (Nihil / Tutup Buku).`)) return;
+      ev.sisaDikembalikan = true;
+      saveKs();
+      updateComputedDisplays();
+      alert(`Berhasil! Sisa bersih ${formatRp(c.sisaAkhir)} telah tercatat masuk ke Kas Operasional sebagai Pengembalian Sisa Kegiatan.`);
+    }
+
+    function batalKembalikanSisa() {
+      const ev = getActiveKeg();
+      ev.sisaDikembalikan = false;
+      saveKs();
+      updateComputedDisplays();
+    }
+
+    function setPanitiaMode(mode) {
+      const ev = getActiveKeg();
+      ev.panitiaMode = mode;
+      saveKs();
+      renderAll();
+    }
+
+    function setPanitiaRounding(val) {
+      const ev = getActiveKeg();
+      ev.panitiaRounding = Number(val) || 0;
+      saveKs();
+      updateComputedDisplays();
+    }
+
+    function updateComputedDisplays() {
+      const ev = getActiveKeg();
+      if (!ev) return;
+      const c = calcKeg(ev);
+      const pctStr = (Math.round(c.panitiaPctTotal * 10) / 10) + '%';
+      document.getElementById('kegMetaHdr').textContent = `Tanggal: ${ev.tanggal} • Dana Siap Pakai: ${formatRp(c.danaSiapPakai)} • Sisa Dana Akhir: ${formatRp(c.sisaSetelahBelanja)} • Saldo Panitia: ${formatRp(c.saldoPanitiaAkhir)}`;
+      document.getElementById('kegNomOps').textContent = formatRp(c.nomOps);
+      document.getElementById('kegNomKop').textContent = formatRp(c.nomKop);
+      document.getElementById('kegDanaSiapPakai').textContent = formatRp(c.danaSiapPakai);
+      document.getElementById('kegTotalBelanja').textContent = formatRp(c.belanja);
+      document.getElementById('kegBreakBelanjaHonor').textContent = `Honor Panitia: ${formatRp(c.honor)} (${pctStr})`;
+      const sisaEl = document.getElementById('kegSisaAkhir');
+      sisaEl.textContent = formatRp(c.sisaSetelahBelanja);
+      sisaEl.className = `text-base font-black font-mono-num mt-1 ${(c.danaSiapPakai - c.belanja) < 0 ? 'text-rose-400' : 'text-amber-300'}`;
+      document.getElementById('kegSisaBersihSub').textContent = ev.sisaDikembalikan && c.dikembalikan > 0
+        ? `Dikembalikan ke Ops: ${formatRp(c.dikembalikan)}`
+        : `Sisa stlh Honor: ${formatRp(c.sisaAkhir)}`;
+
+      // Bar Pengembalian Sisa Bersih
+      const retInfo = document.getElementById('returnSisaInfo');
+      const btnRet = document.getElementById('btnReturnSisa');
+      const btnBatal = document.getElementById('btnBatalReturnSisa');
+      if (ev.sisaDikembalikan && c.dikembalikan > 0) {
+        retInfo.innerHTML = `<span class="inline-flex items-center gap-1.5 text-emerald-300 font-bold">✓ Sisa bersih ${formatRp(c.dikembalikan)} sudah dikembalikan ke Kas Operasional</span> <span class="text-slate-300">• Saldo Panitia: <strong class="font-mono text-white">Rp 0 (Tutup Buku)</strong></span>`;
+        btnRet.classList.add('hidden');
+        btnBatal.classList.remove('hidden');
+      } else if (c.sisaAkhir > 0) {
+        retInfo.innerHTML = `Sisa bersih setelah belanja &amp; honor panitia: <strong class="font-mono text-amber-300">${formatRp(c.sisaAkhir)}</strong> <span class="text-slate-300">(Dana Masuk tetap utuh untuk audit LPJ)</span>`;
+        btnRet.classList.remove('hidden');
+        btnBatal.classList.add('hidden');
+      } else if (c.sisaAkhir < 0) {
+        retInfo.innerHTML = `<span class="text-rose-300 font-bold">Defisit ${formatRp(Math.abs(c.sisaAkhir))} — total belanja &amp; honor melebihi Dana Siap Pakai!</span>`;
+        btnRet.classList.add('hidden');
+        btnBatal.classList.add('hidden');
+      } else {
+        retInfo.innerHTML = `<span class="text-emerald-300 font-bold">✓ Dana habis terbagi pas (Saldo Panitia: Rp 0)</span>`;
+        btnRet.classList.add('hidden');
+        btnBatal.classList.add('hidden');
+      }
+
+      document.getElementById('subTotalBelanja').textContent = formatRp(c.belanja);
+      document.getElementById('subSisaSetelahBelanja').textContent = formatRp(c.sisaSetelahBelanja);
+      document.getElementById('panitiaDasarRp').textContent = formatRp(c.sisaSetelahBelanja);
+      const pctEl = document.getElementById('panitiaTotalPct');
+      const over = c.honor > c.sisaSetelahBelanja || (ev.panitiaMode === 'pct' && c.panitiaPctTotal > 100);
+      pctEl.textContent = pctStr + (over ? ' (Melebihi Sisa!)' : '');
+      pctEl.className = `font-mono ${over ? 'text-rose-600 font-black' : 'text-slate-900'}`;
+      document.getElementById('panitiaTotalHonor').textContent = formatRp(c.honor);
+
+      c.panitiaCalc.forEach(item => {
+        const el = document.getElementById('panHonor-' + item.id);
+        if (el) el.textContent = formatRp(item.nom);
+        const subEl = document.getElementById('panSub-' + item.id);
+        if (subEl) subEl.textContent = `≈ ${(Math.round(item.effPct * 10) / 10)}% dari sisa`;
+      });
     }
 
     function renderAll() {
@@ -262,31 +486,69 @@
 
       const ev = getActiveKeg();
       const c = calcKeg(ev);
+      const mode = ev.panitiaMode || 'bobot';
       document.getElementById('kegSumberBadge').textContent = ev.sumber;
       document.getElementById('kegJudulHdr').textContent = ev.nama;
-      document.getElementById('kegMetaHdr').textContent = `Tanggal: ${ev.tanggal} • Sisa Bersih Setelah Setoran: ${formatRp(Math.max(0, c.surplus - c.nomOps - c.nomKop))}`;
       document.getElementById('kegDanaMasuk').value = ev.danaMasuk || 0;
-      document.getElementById('kegTotalBelanja').textContent = formatRp(c.totalKeluar);
-      document.getElementById('kegSurplus').textContent = formatRp(c.surplus);
       document.getElementById('kegPctOps').value = ev.pctOps || 0;
       document.getElementById('kegPctKop').value = ev.pctKop || 0;
-      document.getElementById('kegNomOps').textContent = formatRp(c.nomOps);
-      document.getElementById('kegNomKop').textContent = formatRp(c.nomKop);
+      document.getElementById('panitiaRounding').value = String(ev.panitiaRounding || 0);
+      document.getElementById('roundingWrap').classList.toggle('hidden', mode === 'nominal');
 
-      document.getElementById('panitiaListBox').innerHTML = (ev.panitia || []).map(p => `
-        <div class="p-3 rounded-2xl border border-slate-200 bg-slate-50/70 flex items-center justify-between gap-2">
-          <div><div class="font-bold text-slate-900">${p.nama}</div><div class="text-[10.5px] text-slate-500">${p.jabatan}</div></div>
-          <div class="flex items-center gap-2"><strong class="font-mono text-indigo-700">${formatRp(p.honor)}</strong><button type="button" onclick="delPanitia('${p.id}')" class="text-[10px] font-bold text-rose-600">Hapus</button></div>
-        </div>
-      `).join('') || '<div class="py-5 text-center text-slate-400">Belum ada panitia guru.</div>';
+      ['bobot', 'nominal', 'pct'].forEach(m => {
+        const btn = document.getElementById('modeBtn-' + m);
+        if (!btn) return;
+        btn.className = m === mode
+          ? 'px-2.5 py-1.5 rounded-xl font-extrabold bg-indigo-600 text-white shadow-2xs transition'
+          : 'px-2.5 py-1.5 rounded-xl font-bold text-slate-600 hover:bg-slate-200 transition';
+      });
+      const modeDesc = {
+        bobot: 'Mode Bobot Poin: cukup isi bobot (misal Ketua 3, Sekretaris 2, Anggota 1) → otomatis terbagi habis 100% dari Sisa Dana Akhir.',
+        nominal: 'Mode Nominal (Rp): ketik langsung angka honor bulat per panitia; sisa bersih bisa dikembalikan ke Kas Operasional.',
+        pct: 'Mode Persentase (%): ketik langsung % per panitia dari Sisa Dana Akhir.'
+      };
+      document.getElementById('panitiaModeDesc').textContent = modeDesc[mode] || '';
 
       document.getElementById('belanjaListBox').innerHTML = (ev.belanja || []).map(b => `
-        <div class="p-3 rounded-2xl border border-slate-200 bg-slate-50/70 flex items-center justify-between gap-2">
-          <div class="font-semibold text-slate-800">${b.uraian}</div>
-          <div class="flex items-center gap-2"><strong class="font-mono text-rose-700">${formatRp(b.nominal)}</strong><button type="button" onclick="delBelanja('${b.id}')" class="text-[10px] font-bold text-rose-600">Hapus</button></div>
+        <div class="p-2.5 rounded-2xl border border-slate-200 bg-slate-50/70 flex flex-wrap sm:flex-nowrap items-center justify-between gap-2">
+          <input type="text" value="${escAttr(b.uraian)}" oninput="editBelanja('${b.id}','uraian',this.value)" placeholder="Uraian belanja" class="flex-1 min-w-[140px] px-2.5 py-1.5 rounded-xl border border-slate-200 bg-white font-semibold text-slate-800">
+          <div class="flex items-center gap-1.5 shrink-0">
+            <span class="text-[11px] font-bold text-slate-400">Rp</span>
+            <input type="number" min="0" step="10000" value="${Number(b.nominal) || 0}" oninput="editBelanja('${b.id}','nominal',this.value)" class="w-28 px-2 py-1.5 rounded-xl border border-slate-200 bg-white font-mono font-bold text-rose-700 text-right">
+            <button type="button" onclick="delBelanja('${b.id}')" class="px-2 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-[10px] font-bold text-rose-600">Hapus</button>
+          </div>
         </div>
       `).join('') || '<div class="py-5 text-center text-slate-400">Belum ada rincian belanja.</div>';
 
+      document.getElementById('panitiaListBox').innerHTML = (ev.panitia || []).map(p => {
+        const calcItem = c.panitiaCalc.find(x => x.id === p.id) || { nom: 0, effPct: 0 };
+        let inputHtml = '';
+        if (mode === 'bobot') {
+          inputHtml = `<div class="flex items-center gap-1 bg-white border border-indigo-200 rounded-xl px-2 py-1" title="Bobot / Poin Jabatan"><span class="text-[10px] font-bold text-slate-400">Bobot</span><input type="number" min="0" step="0.5" value="${Number(p.bobot) || 0}" oninput="editPanitia('${p.id}','bobot',this.value)" class="w-11 font-mono font-black text-indigo-700 text-center outline-none"></div>`;
+        } else if (mode === 'nominal') {
+          inputHtml = `<div class="flex items-center gap-1 bg-white border border-indigo-200 rounded-xl px-2 py-1"><span class="text-[10px] font-bold text-slate-400">Rp</span><input type="number" min="0" step="25000" value="${Number(p.honor) || 0}" oninput="editPanitia('${p.id}','honor',this.value)" class="w-24 font-mono font-black text-indigo-700 text-right outline-none"></div>`;
+        } else {
+          inputHtml = `<div class="flex items-center gap-1 bg-white border border-indigo-200 rounded-xl px-2 py-1"><input type="number" min="0" max="100" step="0.5" value="${Number(p.pct) || 0}" oninput="editPanitia('${p.id}','pct',this.value)" class="w-12 font-mono font-black text-indigo-700 text-center outline-none"><span class="text-[11px] font-bold text-indigo-500">%</span></div>`;
+        }
+        return `
+        <div class="p-2.5 rounded-2xl border border-slate-200 bg-slate-50/70 flex flex-wrap sm:flex-nowrap items-center justify-between gap-2">
+          <div class="flex-1 min-w-[135px] space-y-1">
+            <input type="text" value="${escAttr(p.nama)}" oninput="editPanitia('${p.id}','nama',this.value)" placeholder="Nama guru panitia" class="w-full px-2.5 py-1 rounded-lg border border-slate-200 bg-white font-bold text-slate-900">
+            <input type="text" value="${escAttr(p.jabatan)}" oninput="editPanitia('${p.id}','jabatan',this.value)" placeholder="Jabatan" class="w-full px-2.5 py-0.5 rounded-lg border border-slate-200 bg-white text-[11px] text-slate-600">
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            ${inputHtml}
+            <div class="text-right min-w-[92px]">
+              <strong id="panHonor-${p.id}" class="font-mono text-indigo-700 text-xs block">${formatRp(calcItem.nom)}</strong>
+              <span id="panSub-${p.id}" class="text-[9.5px] text-slate-400">≈ ${(Math.round(calcItem.effPct * 10) / 10)}% dari sisa</span>
+            </div>
+            <button type="button" onclick="delPanitia('${p.id}')" class="px-2 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-[10px] font-bold text-rose-600">Hapus</button>
+          </div>
+        </div>
+      `;
+      }).join('') || '<div class="py-5 text-center text-slate-400">Belum ada panitia guru.</div>';
+
+      updateComputedDisplays();
       if (typeof lucide !== 'undefined') lucide.createIcons();
     }
 
@@ -296,14 +558,33 @@
       ev.pctOps = Math.max(0, Math.min(100, Number(document.getElementById('kegPctOps').value) || 0));
       ev.pctKop = Math.max(0, Math.min(100, Number(document.getElementById('kegPctKop').value) || 0));
       saveKs();
-      renderAll();
+      updateComputedDisplays();
+    }
+
+    function editBelanja(id, field, val) {
+      const item = (getActiveKeg().belanja || []).find(x => x.id === id);
+      if (!item) return;
+      item[field] = field === 'nominal' ? Math.max(0, Number(val) || 0) : val;
+      saveKs();
+      updateComputedDisplays();
+    }
+
+    function editPanitia(id, field, val) {
+      const item = (getActiveKeg().panitia || []).find(x => x.id === id);
+      if (!item) return;
+      if (field === 'pct') item.pct = Math.max(0, Math.min(100, Number(val) || 0));
+      else if (field === 'bobot') item.bobot = Math.max(0, Number(val) || 0);
+      else if (field === 'honor') item.honor = Math.max(0, Number(val) || 0);
+      else item[field] = val;
+      saveKs();
+      updateComputedDisplays();
     }
 
     function onKegChange(id) { ksState.activeId = id; saveKs(); renderAll(); }
     function openNewKegModal() { document.getElementById('nkTgl').value = new Date().toISOString().split('T')[0]; document.getElementById('nkNama').value = ''; document.getElementById('modalNewKeg').classList.remove('hidden'); }
     function submitNewKeg(e) {
       e.preventDefault();
-      const ev = { id: 'KS-' + Date.now(), nama: document.getElementById('nkNama').value.trim(), tanggal: document.getElementById('nkTgl').value, sumber: document.getElementById('nkSumber').value, danaMasuk: Number(document.getElementById('nkDana').value) || 0, pctOps: Number(document.getElementById('nkPctOps').value) || 0, pctKop: Number(document.getElementById('nkPctKop').value) || 0, panitia: [], belanja: [] };
+      const ev = { id: 'KS-' + Date.now(), nama: document.getElementById('nkNama').value.trim(), tanggal: document.getElementById('nkTgl').value, sumber: document.getElementById('nkSumber').value, danaMasuk: Number(document.getElementById('nkDana').value) || 0, pctOps: Number(document.getElementById('nkPctOps').value) || 0, pctKop: Number(document.getElementById('nkPctKop').value) || 0, panitiaMode: 'bobot', panitiaRounding: 5000, sisaDikembalikan: false, panitia: [], belanja: [] };
       ksState.events.unshift(ev); ksState.activeId = ev.id;
       saveKs(); document.getElementById('modalNewKeg').classList.add('hidden'); renderAll();
     }
@@ -315,18 +596,27 @@
       saveKs(); renderAll();
     }
     function addPanitiaPrompt() {
+      const ev = getActiveKeg();
+      const mode = ev.panitiaMode || 'bobot';
       const nama = prompt('Nama Guru Panitia:');
       if (!nama || !nama.trim()) return;
       const jabatan = prompt('Jabatan Panitia (Ketua/Sekretaris/Pengawas/dll):', 'Anggota Panitia') || 'Panitia';
-      const honor = Number(prompt('Honor Panitia (Rp):', '150000')) || 0;
-      getActiveKeg().panitia.push({ id: 'P-' + Date.now(), nama: nama.trim(), jabatan, honor });
+      let bobot = 1, pct = 10, honor = 150000;
+      if (mode === 'bobot') {
+        bobot = Math.max(0, Number(prompt('Bobot / Poin Jabatan (misal Ketua=3, Sekretaris=2, Anggota=1):', '1')) || 1);
+      } else if (mode === 'nominal') {
+        honor = Math.max(0, Number(prompt('Honor Panitia (Rp):', '150000')) || 0);
+      } else {
+        pct = Math.max(0, Math.min(100, Number(prompt('Persentase Honor (%) dari Sisa Dana Akhir:', '10')) || 0));
+      }
+      ev.panitia.push({ id: 'P-' + Date.now(), nama: nama.trim(), jabatan, bobot, pct, honor });
       saveKs(); renderAll();
     }
     function delPanitia(id) { getActiveKeg().panitia = getActiveKeg().panitia.filter(x => x.id !== id); saveKs(); renderAll(); }
     function addBelanjaPrompt() {
       const uraian = prompt('Uraian Belanja Kegiatan:');
       if (!uraian || !uraian.trim()) return;
-      const nominal = Number(prompt('Nominal Belanja (Rp):', '250000')) || 0;
+      const nominal = Math.max(0, Number(prompt('Nominal Belanja (Rp):', '250000')) || 0);
       getActiveKeg().belanja.push({ id: 'B-' + Date.now(), uraian: uraian.trim(), nominal });
       saveKs(); renderAll();
     }
@@ -335,7 +625,38 @@
     function printLpjKegiatan() {
       const ev = getActiveKeg();
       const c = calcKeg(ev);
-      document.getElementById('printKegSekArea').innerHTML = `<div style="font-family:Arial,sans-serif;font-size:11px;"><h3 style="text-align:center;">LPJ PANITIA &amp; DANA KEGIATAN: ${ev.nama.toUpperCase()}</h3><p>Tanggal: ${ev.tanggal} | Sumber Dana: ${ev.sumber}</p><p>Dana Masuk: <strong>${formatRp(ev.danaMasuk)}</strong> | Total Belanja &amp; Honor: <strong>${formatRp(c.totalKeluar)}</strong> | Surplus: <strong>${formatRp(c.surplus)}</strong></p><p>Setoran Otomatis ke Kas Operasional (${ev.pctOps}%): <strong>${formatRp(c.nomOps)}</strong> | Setoran ke Koperasi (${ev.pctKop}%): <strong>${formatRp(c.nomKop)}</strong></p><p>Sisa Bersih Kegiatan: <strong>${formatRp(Math.max(0, c.surplus - c.nomOps - c.nomKop))}</strong></p></div>`;
+      const modeLabel = ev.panitiaMode === 'bobot' ? 'Bobot Poin (Bagi Habis)' : (ev.panitiaMode === 'nominal' ? 'Nominal Langsung (Rp)' : 'Persentase (%)');
+      const belanjaRows = (ev.belanja || []).map((b, i) => `<tr><td style="border:1px solid #cbd5e1;padding:4px;text-align:center;">${i + 1}</td><td style="border:1px solid #cbd5e1;padding:4px;">${escAttr(b.uraian)}</td><td style="border:1px solid #cbd5e1;padding:4px;text-align:right;">${formatRp(b.nominal)}</td></tr>`).join('') || '<tr><td colspan="3" style="border:1px solid #cbd5e1;padding:4px;text-align:center;">Tidak ada belanja</td></tr>';
+      const panitiaRows = (ev.panitia || []).map((p, i) => {
+        const calcItem = c.panitiaCalc.find(x => x.id === p.id) || { nom: 0, effPct: 0 };
+        const infoCol = ev.panitiaMode === 'bobot' ? `Bobot ${p.bobot} (${Math.round(calcItem.effPct * 10) / 10}%)` : `${Math.round(calcItem.effPct * 10) / 10}%`;
+        return `<tr><td style="border:1px solid #cbd5e1;padding:4px;text-align:center;">${i + 1}</td><td style="border:1px solid #cbd5e1;padding:4px;">${escAttr(p.nama)}</td><td style="border:1px solid #cbd5e1;padding:4px;">${escAttr(p.jabatan)}</td><td style="border:1px solid #cbd5e1;padding:4px;text-align:center;">${infoCol}</td><td style="border:1px solid #cbd5e1;padding:4px;text-align:right;">${formatRp(calcItem.nom)}</td></tr>`;
+      }).join('') || '<tr><td colspan="5" style="border:1px solid #cbd5e1;padding:4px;text-align:center;">Tidak ada panitia</td></tr>';
+      const retLine = c.dikembalikan > 0
+        ? `<p style="margin:4px 0;">6. Pengembalian Sisa Bersih ke Kas Operasional Sekolah: <strong>${formatRp(c.dikembalikan)}</strong></p><p style="margin:4px 0;font-size:12px;">7. Saldo Akhir Panitia: <strong>Rp 0 (Nihil / Tutup Buku)</strong></p>`
+        : `<p style="margin:8px 0 0 0;font-size:12px;">6. Sisa Bersih Setelah Honor Panitia: <strong>${formatRp(c.sisaAkhir)}</strong></p>`;
+      document.getElementById('printKegSekArea').innerHTML = `
+        <div style="font-family:Arial,sans-serif;font-size:11px;line-height:1.45;">
+          <h3 style="text-align:center;margin:0 0 6px 0;">LPJ PANITIA &amp; DANA KEGIATAN: ${escAttr(ev.nama.toUpperCase())}</h3>
+          <p style="text-align:center;margin:0 0 12px 0;">Tanggal: ${ev.tanggal} | Sumber Dana: ${escAttr(ev.sumber)}</p>
+          <p style="margin:3px 0;">1. Total Dana Masuk: <strong>${formatRp(c.danaMasuk)}</strong></p>
+          <p style="margin:3px 0;">2. Potongan Kas Operasional (${ev.pctOps}%): <strong>${formatRp(c.nomOps)}</strong> | Potongan Koperasi (${ev.pctKop}%): <strong>${formatRp(c.nomKop)}</strong></p>
+          <p style="margin:3px 0;">3. Dana Siap Pakai Panitia: <strong>${formatRp(c.danaSiapPakai)}</strong></p>
+          <h4 style="margin:10px 0 4px 0;">A. Rincian Belanja Kegiatan</h4>
+          <table style="width:100%;border-collapse:collapse;font-size:10.5px;">
+            <thead><tr style="background:#f1f5f9;"><th style="border:1px solid #cbd5e1;padding:4px;width:30px;">No</th><th style="border:1px solid #cbd5e1;padding:4px;text-align:left;">Uraian Belanja</th><th style="border:1px solid #cbd5e1;padding:4px;text-align:right;width:120px;">Nominal</th></tr></thead>
+            <tbody>${belanjaRows}</tbody>
+            <tfoot><tr><th colspan="2" style="border:1px solid #cbd5e1;padding:4px;text-align:right;">Total Belanja</th><th style="border:1px solid #cbd5e1;padding:4px;text-align:right;">${formatRp(c.belanja)}</th></tr></tfoot>
+          </table>
+          <p style="margin:6px 0;">4. Sisa Dana Akhir (Dasar Hitung Honor Panitia): <strong>${formatRp(c.sisaSetelahBelanja)}</strong></p>
+          <h4 style="margin:10px 0 4px 0;">B. Susunan Panitia &amp; Honor — Mode: ${modeLabel}</h4>
+          <table style="width:100%;border-collapse:collapse;font-size:10.5px;">
+            <thead><tr style="background:#f1f5f9;"><th style="border:1px solid #cbd5e1;padding:4px;width:30px;">No</th><th style="border:1px solid #cbd5e1;padding:4px;text-align:left;">Nama</th><th style="border:1px solid #cbd5e1;padding:4px;text-align:left;">Jabatan</th><th style="border:1px solid #cbd5e1;padding:4px;width:105px;">Porsi</th><th style="border:1px solid #cbd5e1;padding:4px;text-align:right;width:120px;">Honor</th></tr></thead>
+            <tbody>${panitiaRows}</tbody>
+            <tfoot><tr><th colspan="3" style="border:1px solid #cbd5e1;padding:4px;text-align:right;">Total Honor Panitia</th><th style="border:1px solid #cbd5e1;padding:4px;text-align:center;">${Math.round(c.panitiaPctTotal * 10) / 10}%</th><th style="border:1px solid #cbd5e1;padding:4px;text-align:right;">${formatRp(c.honor)}</th></tr></tfoot>
+          </table>
+          ${retLine}
+        </div>`;
       window.print();
     }
 

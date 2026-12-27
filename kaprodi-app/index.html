@@ -63,7 +63,7 @@
         <div>
           <span id="heroProdiBadge" class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-indigo-500/20 text-indigo-200 border border-indigo-400/30 uppercase">Konsentrasi Keahlian DKV</span>
           <h2 id="heroProdiTitle" class="text-lg sm:text-xl font-black mt-1">Pagu Dana Praktik &amp; Rencana Anggaran (RAB) Prodi DKV</h2>
-          <p id="heroProdiSub" class="text-xs text-slate-300 mt-0.5">Jumlah siswa aktif ditarik otomatis dari SIM Kesiswaan untuk menghitung estimasi dana praktik tahun ajaran baru.</p>
+          <p id="heroProdiSub" class="text-xs text-slate-300 mt-0.5">Jumlah siswa baru &amp; realisasi Pos Praktik ditarik dari SPMB (mulai dari 0 jika belum ada pendaftar tahun ini).</p>
         </div>
         <button type="button" id="btnAddRabItem" onclick="openRabModal()" class="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-bold flex items-center gap-1.5 shrink-0">
           <i data-lucide="plus" class="w-4 h-4"></i> Tambah Kegiatan RAB
@@ -102,13 +102,22 @@
           <p class="text-xs text-slate-500">Pilih apakah pagu hanya dari <strong>Tahun Ajaran Baru</strong> atau <strong>Gabungan (TA Baru + Sisa Dana TA Lalu / SiLPA)</strong>.</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
-          <button type="button" onclick="syncSiswaCountFromKesiswaan()" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold flex items-center gap-1">
-            <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Tarik Siswa Kesiswaan
+          <button type="button" onclick="syncFromSpmb(false)" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1 shadow-2xs">
+            <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Tarik Siswa Baru &amp; Pos Praktik (SPMB)
+          </button>
+          <button type="button" onclick="syncSiswaCountFromKesiswaan(false)" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold flex items-center gap-1" title="Opsional: gunakan jika ingin menghitung seluruh siswa aktif Kelas X, XI, dan XII di SIM Kesiswaan">
+            <i data-lucide="users" class="w-3.5 h-3.5"></i> Simulasi Siswa Kesiswaan (X–XII)
           </button>
           <button type="button" onclick="carryOverToNextTA()" class="px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-bold flex items-center gap-1" title="Pindahkan sisa saldo tahun ini menjadi Sisa Dana TA Lalu untuk tahun ajaran baru">
             <i data-lucide="archive" class="w-3.5 h-3.5"></i> Tutup Tahun &amp; Bawa Sisa
           </button>
         </div>
+      </div>
+
+      <!-- INFO REALISASI KAS POS PRAKTIK SPMB -->
+      <div id="spmbRealisasiBanner" class="px-3.5 py-2 rounded-2xl bg-emerald-50/70 border border-emerald-200 text-xs flex flex-wrap items-center justify-between gap-2">
+        <span class="text-emerald-900 font-semibold">Realisasi Kas Masuk Pos #9 (Praktik / Biaya Alat) di SPMB: <strong id="spmbRealisasiRp" class="font-mono text-emerald-700">Rp 0</strong></span>
+        <span id="spmbSourceLabel" class="text-[11px] text-emerald-700 font-bold">Sumber: Siswa Baru SPMB</span>
       </div>
 
       <!-- 2 Opsi Mode Pagu -->
@@ -130,7 +139,7 @@
           <input type="text" id="cfgKaprodiNama" oninput="saveProdiConfig()" placeholder="Nama Kaprodi..." class="w-full px-3 py-2 border border-slate-300 rounded-xl font-semibold">
         </div>
         <div>
-          <label class="block font-bold text-slate-600 mb-1">Siswa Aktif Prodi</label>
+          <label class="block font-bold text-slate-600 mb-1">Jumlah Siswa Baru Prodi</label>
           <input type="number" id="cfgSiswaCount" min="0" oninput="saveProdiConfig()" class="w-full px-3 py-2 border border-slate-300 rounded-xl font-mono-num font-bold">
         </div>
         <div>
@@ -258,10 +267,11 @@
     let activeProdi = 'DKV';
 
     let kpState = {
+      spmbV2Migrated: true,
       config: {
-        DKV: { kaprodi: 'Kaprodi DKV', siswaCount: 0, tarif: 500000, sisaLalu: 0, tambahan: 0, modePagu: 'gabungan' },
-        KUL: { kaprodi: 'Kaprodi Kuliner', siswaCount: 0, tarif: 750000, sisaLalu: 0, tambahan: 0, modePagu: 'gabungan' },
-        HTL: { kaprodi: 'Kaprodi Perhotelan', siswaCount: 0, tarif: 600000, sisaLalu: 0, tambahan: 0, modePagu: 'gabungan' }
+        DKV: { kaprodi: 'Kaprodi DKV', siswaCount: 0, tarif: 400000, sisaLalu: 0, tambahan: 0, modePagu: 'gabungan', spmbRealisasi: 0, sourceMode: 'spmb' },
+        KUL: { kaprodi: 'Kaprodi Kuliner', siswaCount: 0, tarif: 400000, sisaLalu: 0, tambahan: 0, modePagu: 'gabungan', spmbRealisasi: 0, sourceMode: 'spmb' },
+        HTL: { kaprodi: 'Kaprodi Perhotelan', siswaCount: 0, tarif: 400000, sisaLalu: 0, tambahan: 0, modePagu: 'gabungan', spmbRealisasi: 0, sourceMode: 'spmb' }
       },
       items: [
         { id: 'RAB-DKV-1', prodi: 'DKV', kegiatan: 'Bahan Cetak & Media Praktik DKV (Art Paper, Tinta, Vinyl)', jadwal: 'Semester Ganjil', kategori: 'Bahan Habis Pakai', rincian: 'Kertas Art Paper A3+, tinta printer, stiker vinyl & bahan sablon DTF', qty: 2, satuan: 'Paket', harga: 1500000, realisasi: 0, status: 'Draft' },
@@ -296,7 +306,88 @@
       return null;
     }
 
+    function syncFromSpmb(silent = false) {
+      try {
+        const counts = { DKV: 0, KUL: 0, HTL: 0 };
+        const realisasiAlat = { DKV: 0, KUL: 0, HTL: 0 };
+        const tarifMaster = { DKV: 400000, KUL: 400000, HTL: 400000 };
+
+        // 1. Baca Master Tarif Pos #9 (Praktik / Biaya Alat) dari SPMB jika ada
+        try {
+          const rawPos = localStorage.getItem('smkm_pos19_master');
+          if (rawPos) {
+            const arr = JSON.parse(rawPos);
+            const alat = (Array.isArray(arr) ? arr : []).find(x => x && (x.key === 'alat' || /praktik|alat/i.test(x.name || '')));
+            if (alat) {
+              tarifMaster.DKV = Number(alat.targetDKV ?? alat.target ?? 400000) || 400000;
+              tarifMaster.KUL = Number(alat.targetKUL ?? alat.target ?? 400000) || 400000;
+              tarifMaster.HTL = Number(alat.targetHTL ?? alat.target ?? 400000) || 400000;
+            }
+          }
+        } catch (_) {}
+
+        // 2. Baca pendaftar siswa baru SPMB
+        const rawStudents = localStorage.getItem('smkm_spmb_students') || localStorage.getItem('smkm_calon_siswa_2027') || localStorage.getItem('spmbStudents');
+        let spmbList = [];
+        try { if (rawStudents) spmbList = JSON.parse(rawStudents); } catch (_) {}
+        if (!Array.isArray(spmbList)) spmbList = [];
+        spmbList.forEach(s => {
+          if (!s) return;
+          const p = normProdi(s.prodi || s.jurusan);
+          if (counts[p] !== undefined) counts[p]++;
+        });
+
+        // 3. Baca realisasi kas masuk Pos #9 (Praktik / Biaya Alat) dari Kuitansi SPMB
+        const rawKuit = localStorage.getItem('smkm_kuitansi_list');
+        let kuitList = [];
+        try { if (rawKuit) kuitList = JSON.parse(rawKuit); } catch (_) {}
+        if (!Array.isArray(kuitList)) kuitList = [];
+        const uniqueFromKuit = { DKV: new Set(), KUL: new Set(), HTL: new Set() };
+        kuitList.forEach(k => {
+          if (!k) return;
+          const p = normProdi(k.prodi || k.jurusan);
+          const nm = String(k.nama || '').trim().toLowerCase();
+          if (nm && uniqueFromKuit[p]) uniqueFromKuit[p].add(nm);
+          if (k.items && typeof k.items === 'object') {
+            Object.keys(k.items).forEach(posKey => {
+              if (/alat|praktik/i.test(posKey)) {
+                realisasiAlat[p] += Number(k.items[posKey]) || 0;
+              }
+            });
+          }
+        });
+
+        // Jika daftar export spmbStudents kosong namun sudah ada kuitansi masuk, pakai jumlah siswa unik dari kuitansi
+        if (spmbList.length === 0) {
+          ['DKV', 'KUL', 'HTL'].forEach(p => { counts[p] = uniqueFromKuit[p].size; });
+        }
+
+        ['DKV', 'KUL', 'HTL'].forEach(p => {
+          if (!kpState.config[p]) kpState.config[p] = { kaprodi: 'Kaprodi ' + p, siswaCount: 0, tarif: tarifMaster[p], sisaLalu: 0, tambahan: 0, modePagu: 'gabungan' };
+          kpState.config[p].siswaCount = counts[p];
+          kpState.config[p].spmbRealisasi = realisasiAlat[p];
+          kpState.config[p].sourceMode = 'spmb';
+          if (!kpState.config[p].tarif) kpState.config[p].tarif = tarifMaster[p];
+        });
+        kpState.spmbV2Migrated = true;
+        saveState();
+        renderAll();
+        if (!silent) {
+          const totalBaru = counts.DKV + counts.KUL + counts.HTL;
+          if (totalBaru === 0) {
+            alert('Sinkronisasi SPMB Selesai!\nBelum ada pendaftar siswa baru di aplikasi SPMB tahun ini.\n\n• DKV: 0 siswa (Realisasi Pos Praktik: Rp 0)\n• Kuliner: 0 siswa (Realisasi Pos Praktik: Rp 0)\n• Perhotelan: 0 siswa (Realisasi Pos Praktik: Rp 0)');
+          } else {
+            alert(`Data Siswa Baru & Pos Praktik SPMB berhasil ditarik!\n• DKV: ${counts.DKV} siswa (Realisasi Pos Praktik: ${formatRp(realisasiAlat.DKV)})\n• Kuliner: ${counts.KUL} siswa (Realisasi Pos Praktik: ${formatRp(realisasiAlat.KUL)})\n• Perhotelan: ${counts.HTL} siswa (Realisasi Pos Praktik: ${formatRp(realisasiAlat.HTL)})`);
+          }
+        }
+      } catch (_) {}
+    }
+
     function syncSiswaCountFromKesiswaan(silent = false) {
+      if (!silent) {
+        const ok = confirm('Perhatian: Fitur ini akan menarik SELURUH siswa aktif lama di SIM Kesiswaan (gabungan Kelas X, XI, dan XII), BUKAN hanya siswa baru SPMB tahun ini.\n\nLanjutkan simulasi dengan seluruh siswa Kesiswaan?');
+        if (!ok) return;
+      }
       try {
         const raw = localStorage.getItem('kesiswaan_master_students_v3') || localStorage.getItem('kesiswaan_master_students');
         let list = raw ? JSON.parse(raw) : [];
@@ -307,10 +398,14 @@
           const p = normProdi(s.prodi);
           if (counts[p] !== undefined) counts[p]++;
         });
-        ['DKV', 'KUL', 'HTL'].forEach(p => { kpState.config[p].siswaCount = counts[p]; });
+        ['DKV', 'KUL', 'HTL'].forEach(p => {
+          kpState.config[p].siswaCount = counts[p];
+          kpState.config[p].sourceMode = 'kesiswaan';
+        });
+        kpState.spmbV2Migrated = true;
         saveState();
         renderAll();
-        if (!silent) alert(`Jumlah siswa aktif berhasil ditarik dari SIM Kesiswaan!\nDKV: ${counts.DKV} • Kuliner: ${counts.KUL} • Perhotelan: ${counts.HTL}`);
+        if (!silent) alert(`Simulasi seluruh siswa aktif SIM Kesiswaan (Kelas X–XII) berhasil ditarik!\nDKV: ${counts.DKV} • Kuliner: ${counts.KUL} • Perhotelan: ${counts.HTL}`);
       } catch (_) {}
     }
 
@@ -322,8 +417,10 @@
           if (p && p.config && Array.isArray(p.items)) kpState = p;
         }
       } catch (_) {}
-      const totalSiswa = (kpState.config.DKV?.siswaCount || 0) + (kpState.config.KUL?.siswaCount || 0) + (kpState.config.HTL?.siswaCount || 0);
-      if (totalSiswa === 0) syncSiswaCountFromKesiswaan(true);
+      // Jika masih data lama sebelum perbaikan (yang dulu auto-tarik Kesiswaan X-XII), reset otomatis mengikuti data riil SPMB siswa baru
+      if (!kpState.spmbV2Migrated) {
+        syncFromSpmb(true);
+      }
     }
 
     function saveState() {
@@ -416,6 +513,10 @@
         document.getElementById('cfgSisaLalu').disabled = s.mode === 'ta_baru';
         document.getElementById('cfgDanaTambahan').value = s.cfg.tambahan || 0;
         document.querySelectorAll('input[name="modePaguProdi"]').forEach(r => { r.checked = (r.value === s.mode); });
+        const realEl = document.getElementById('spmbRealisasiRp');
+        if (realEl) realEl.textContent = formatRp(s.cfg.spmbRealisasi || 0);
+        const srcEl = document.getElementById('spmbSourceLabel');
+        if (srcEl) srcEl.textContent = s.cfg.sourceMode === 'kesiswaan' ? 'Sumber: Simulasi Kesiswaan (Kelas X–XII)' : 'Sumber: Siswa Baru SPMB';
       }
 
       const sisa = danaMasuk - totalRab;
@@ -444,7 +545,9 @@
     function saveProdiConfig() {
       if (activeProdi === 'ALL') return;
       const checkedMode = document.querySelector('input[name="modePaguProdi"]:checked')?.value || 'gabungan';
+      const prev = kpState.config[activeProdi] || {};
       kpState.config[activeProdi] = {
+        ...prev,
         kaprodi: document.getElementById('cfgKaprodiNama').value,
         siswaCount: Number(document.getElementById('cfgSiswaCount').value) || 0,
         tarif: Number(document.getElementById('cfgTarifPraktik').value) || 0,
