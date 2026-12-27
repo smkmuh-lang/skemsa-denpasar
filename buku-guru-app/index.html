@@ -488,9 +488,15 @@
 
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
           <div class="bg-white p-5 rounded-3xl border border-slate-200 shadow-xs space-y-3">
-            <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
-              <h3 class="text-sm font-black text-slate-900">Daftar Guru Pengajar &amp; Mata Pelajaran</h3>
-              <button type="button" onclick="openAddAssignmentModal()" class="px-3 py-1.5 bg-slate-900 text-white rounded-xl text-xs font-bold">+ Tambah Mapel</button>
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
+              <div>
+                <h3 class="text-sm font-black text-slate-900">Daftar Guru Pengajar &amp; Mata Pelajaran</h3>
+                <p class="text-[11px] text-slate-500">Otomatis sinkron dari Kaur Kurikulum (bersih tanpa duplikasi).</p>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button type="button" onclick="syncAssignmentsFromKurikulum(false)" class="px-3 py-1.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 rounded-xl text-xs font-bold">Tarik dari Kurikulum</button>
+                <button type="button" onclick="openAddAssignmentModal()" class="px-3 py-1.5 bg-slate-900 text-white rounded-xl text-xs font-bold">+ Tambah Mapel</button>
+              </div>
             </div>
             <div id="assignmentListContainer" class="space-y-2 text-xs"></div>
           </div>

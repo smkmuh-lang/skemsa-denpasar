@@ -97,7 +97,121 @@ function loadBgState() {
   if (flatCheck.length === 0 || !flatCheck[0].kelas) {
     syncStudentsFromKesiswaan(true);
   }
+  // Otomatis sinkronkan daftar guru, mapel & jadwal dari Kaur Kurikulum (tanpa duplikasi)
+  syncAssignmentsFromKurikulum(true);
   updateBgCloudUserUI();
+}
+
+function buildKurJadwalTextForBukuGuru(kur, tugasId) {
+  const days = Array.isArray(kur.days) && kur.days.length > 0
+    ? kur.days.filter(d => d.active).map(d => d.name)
+    : ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+  const allSlots = [...(kur.timeSlots || []), ...(kur.timeSlotsXII || [])];
+  const parts = [];
+  days.forEach(day => {
+    const dayObj = (kur.schedule && kur.schedule[day]) ? kur.schedule[day] : {};
+    const hitSlots = [];
+    allSlots.forEach(sl => {
+      const kObj = dayObj[sl.id] || {};
+      const found = Object.values(kObj).includes(tugasId);
+      if (found) hitSlots.push(sl.mulai || sl.label);
+    });
+    if (hitSlots.length > 0) parts.push(`${day} (${hitSlots[0]})`);
+  });
+  return parts.length > 0 ? parts.join(' • ') : 'Jadwal mengikuti Kurikulum';
+}
+
+function syncAssignmentsFromKurikulum(silent = false) {
+  try {
+    const raw = localStorage.getItem('smkm_kurikulum_state_v1');
+    if (!raw) {
+      if (!silent) alert('Data Kaur Kurikulum belum ditemukan. Buka aplikasi Kaur Kurikulum terlebih dahulu.');
+      return;
+    }
+    const kur = JSON.parse(raw);
+    const tugasList = Array.isArray(kur?.tugas) ? kur.tugas : [];
+    if (tugasList.length === 0) return;
+
+    const activeUser = typeof getBgActivePortalUser === 'function' ? getBgActivePortalUser() : null;
+    const activeKey = typeof getBgActiveStorageKey === 'function' ? getBgActiveStorageKey() : '';
+    const isPerTeacherKey = activeKey.startsWith('smkm_buku_guru_user_');
+    const targetUsername = isPerTeacherKey ? activeKey.replace('smkm_buku_guru_user_', '').toLowerCase() : '';
+    const targetNama = (activeUser && isPerTeacherKey) ? String(activeUser.nama || '').trim().toLowerCase() : '';
+
+    // Filter sesuai akun guru yang sedang dibuka (jika Admin Data Utama -> tampilkan semua dari Kurikulum)
+    const scopedTugas = isPerTeacherKey
+      ? tugasList.filter(t =>
+          (t.username && String(t.username).toLowerCase() === targetUsername) ||
+          (targetNama && String(t.guru || '').trim().toLowerCase() === targetNama)
+        )
+      : tugasList;
+
+    if (scopedTugas.length === 0) {
+      if (!silent) alert('Belum ada pembagian tugas mengajar di Kaur Kurikulum untuk akun ini.');
+      return;
+    }
+
+    const normSig = (g, m, k) => `${String(g || '').trim().toLowerCase()}|${String(m || '').trim().toLowerCase()}|${String(k || '').replace(/\s+/g, '').toUpperCase()}`;
+    const existingById = {};
+    const existingBySig = {};
+    (bgState.assignments || []).forEach(a => {
+      if (!a) return;
+      existingById[a.id] = a;
+      existingBySig[normSig(a.guru, a.mapel, a.kelas)] = a;
+    });
+
+    const nextAssignments = [];
+    const seenSigs = new Set();
+
+    scopedTugas.forEach(t => {
+      const kurId = 'KUR-' + t.id;
+      const sig = normSig(t.guru, t.mapel, t.kelas);
+      if (seenSigs.has(sig)) return; // Cegah duplikasi 100%
+      seenSigs.add(sig);
+
+      const prev = existingById[kurId] || existingBySig[sig] || null;
+      const jadwalText = buildKurJadwalTextForBukuGuru(kur, t.id);
+      nextAssignments.push({
+        id: prev ? prev.id : kurId,
+        guru: t.guru,
+        mapel: t.mapel,
+        kelas: t.kelas,
+        prodi: t.prodi || 'ALL',
+        customStudentNis: prev ? (prev.customStudentNis ?? null) : null,
+        jadwal: jadwalText,
+        weights: prev && prev.weights ? prev.weights : { latihan: 15, praktik: 50, ulangan: 15, uts: 0, uas: 20, kktp: 75 }
+      });
+    });
+
+    // Pertahankan mapel manual khusus yang BUKAN dummy default & BUKAN duplikat Kurikulum
+    (bgState.assignments || []).forEach(a => {
+      if (!a || a.id === 'ASG-1' || String(a.id || '').startsWith('KUR-')) return;
+      const sig = normSig(a.guru, a.mapel, a.kelas);
+      if (seenSigs.has(sig)) return;
+      // Jika sudah ada kelas gabungan dari Kurikulum (misal XIA+XIB DKV), hindari duplikat XIA / XIB lama dengan guru & mapel sama
+      const isCoveredByGabung = scopedTugas.some(t =>
+        String(t.kelas || '').includes('+') &&
+        String(t.kelas || '').split('+').includes(String(a.kelas || '').replace(/\s+/g, '').toUpperCase()) &&
+        String(t.guru || '').trim().toLowerCase() === String(a.guru || '').trim().toLowerCase() &&
+        String(t.mapel || '').toLowerCase().includes(String(a.mapel || '').toLowerCase().slice(0, 12))
+      );
+      if (isCoveredByGabung) return;
+      seenSigs.add(sig);
+      nextAssignments.push(a);
+    });
+
+    if (nextAssignments.length > 0) {
+      bgState.assignments = nextAssignments;
+      if (!bgState.assignments.some(a => a.id === bgState.activeAssignmentId)) {
+        bgState.activeAssignmentId = bgState.assignments[0].id;
+      }
+      saveBgState(silent);
+      if (!silent) {
+        renderAll();
+        alert(`Sinkronisasi Kurikulum selesai!\nTotal ${nextAssignments.length} penugasan guru & mapel aktif (bersih tanpa duplikasi).`);
+      }
+    }
+  } catch (e) { console.warn('Sync Kurikulum gagal:', e); }
 }
 
 let bgCloudPushTimer = null;
@@ -328,10 +442,11 @@ function getStudentsForActiveClass() {
 
   // Otomatis berdasarkan Kelas + Filter Prodi
   const targetKls = String(asg.kelas || 'XA').replace(/\s+/g, '').toUpperCase();
+  const targetKlsList = targetKls.split('+').filter(Boolean);
   const targetProdi = String(asg.prodi || 'ALL').toUpperCase();
   return allFlat.filter(st => {
     const stKls = String(st.kelas || '').replace(/\s+/g, '').toUpperCase();
-    const matchKls = (targetKls === 'ALL' || stKls === targetKls);
+    const matchKls = (targetKls === 'ALL' || targetKlsList.includes(stKls));
     const matchProdi = (targetProdi === 'ALL' || normProdi(st.prodi) === targetProdi);
     return matchKls && matchProdi;
   });
