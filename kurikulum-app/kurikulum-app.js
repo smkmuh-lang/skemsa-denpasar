@@ -67,6 +67,27 @@ function getActiveDays() {
   return ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
 }
 
+function applyRealExcelSeed(silent = false) {
+  if (!window.SKEMSA_REAL_TUGAS || !window.SKEMSA_REAL_SCHEDULE) return;
+  if (!silent && !confirm('Muat ulang seluruh 11 akun guru resmi, pembagian jam mengajar (SK), & jadwal pelajaran Senin–Sabtu (Kelas X, XI, & XII) dari file Excel resmi SMK Muhammadiyah Denpasar?')) {
+    return;
+  }
+  if (window.SkemsaAuth && typeof window.SkemsaAuth.getUsers === 'function') {
+    window.SkemsaAuth.getUsers();
+  }
+  kurState.days = getDefaultSmkDays();
+  kurState.timeSlots = JSON.parse(JSON.stringify(window.SKEMSA_REAL_TIMESLOTS_REGULER));
+  kurState.timeSlotsXII = JSON.parse(JSON.stringify(window.SKEMSA_REAL_TIMESLOTS_XII));
+  kurState.tugas = JSON.parse(JSON.stringify(window.SKEMSA_REAL_TUGAS));
+  kurState.schedule = JSON.parse(JSON.stringify(window.SKEMSA_REAL_SCHEDULE));
+  kurState.realExcelSeeded = true;
+  saveKurState();
+  renderAll();
+  if (!silent) {
+    alert(`Berhasil memuat data resmi SMK Muhammadiyah Denpasar!\n• 11 Akun Login Guru aktif di Portal (password default: skemsa2026)\n• ${kurState.tugas.length} Pembagian Tugas Mapel (termasuk kelas gabungan prodi)\n• Jadwal lengkap Senin–Sabtu untuk Kelas X, XI, dan slot terpisah Kelas XII.`);
+  }
+}
+
 function loadKurState() {
   try {
     const raw = localStorage.getItem(KUR_STORAGE_KEY);
@@ -78,14 +99,19 @@ function loadKurState() {
           aktifSabtu: p.aktifSabtu !== undefined ? !!p.aktifSabtu : true,
           days: Array.isArray(p.days) && p.days.length > 0 ? p.days : getDefaultSmkDays(),
           timeSlots: Array.isArray(p.timeSlots) && p.timeSlots.length > 0 ? p.timeSlots : getDefaultSmkTimeSlots(),
+          timeSlotsXII: Array.isArray(p.timeSlotsXII) && p.timeSlotsXII.length > 0 ? p.timeSlotsXII : getDefaultSmkTimeSlotsXII(),
           tugas: Array.isArray(p.tugas) ? p.tugas : kurState.tugas,
           schedule: p.schedule || {},
           pekan: p.pekan || { total: 22, tidakEfektif: 4 },
-          kalpendik: Array.isArray(p.kalpendik) ? p.kalpendik : kurState.kalpendik
+          kalpendik: Array.isArray(p.kalpendik) ? p.kalpendik : kurState.kalpendik,
+          realExcelSeeded: !!p.realExcelSeeded
         };
       }
     }
   } catch (e) { console.warn(e); }
+  if (!kurState.realExcelSeeded && window.SKEMSA_REAL_TUGAS) {
+    applyRealExcelSeed(true);
+  }
 }
 
 function saveKurState(skipCloud) {
@@ -182,6 +208,29 @@ function onSemesterChange(val) {
   renderAll();
 }
 
+const KUR_KELAS_REGULER = ['XA', 'XB', 'XIA', 'XIB'];
+const KUR_KELAS_XII = ['XIIA', 'XIIB'];
+let activeSlotGroup = 'reguler';   // 'reguler' (X & XI) | 'xii' (XIIA & XIIB)
+let activeJadwalGroup = 'reguler'; // 'reguler' (X & XI) | 'xii' (XIIA & XIIB)
+
+function getDefaultSmkTimeSlotsXII() {
+  return getDefaultSmkTimeSlots().map(s => ({ ...s, id: 'XII_' + s.id }));
+}
+
+function ensureTimeSlotsXII() {
+  if (!Array.isArray(kurState.timeSlotsXII) || kurState.timeSlotsXII.length === 0) {
+    kurState.timeSlotsXII = getDefaultSmkTimeSlotsXII();
+  }
+  return kurState.timeSlotsXII;
+}
+
+function getAllCombinedSlotsMap() {
+  const slotMap = {};
+  (kurState.timeSlots || []).forEach(s => { slotMap[s.id] = s; });
+  ensureTimeSlotsXII().forEach(s => { slotMap[s.id] = s; });
+  return slotMap;
+}
+
 function getTargetKelasList(kelasVal) {
   const k = String(kelasVal || '').toUpperCase().replace(/\s+/g, '');
   if (k === 'XA+XB') return ['XA', 'XB'];
@@ -197,8 +246,7 @@ function detectAllConflicts() {
   const conflicts = [];
   const tugasMap = {};
   (kurState.tugas || []).forEach(t => { tugasMap[t.id] = t; });
-  const slotMap = {};
-  (kurState.timeSlots || []).forEach(s => { slotMap[s.id] = s; });
+  const slotMap = getAllCombinedSlotsMap();
 
   getActiveDays().forEach(day => {
     const dayObj = kurState.schedule[day] || {};
@@ -352,9 +400,26 @@ function renderDashboard() {
 }
 
 // =========================================================================
-// 2. SETTING JAM PELAJARAN
+// 2. SETTING JAM PELAJARAN (TERPISAH: X & XI VS KHUSUS KELAS XII)
 // =========================================================================
+function switchSlotGroup(grp) {
+  activeSlotGroup = grp === 'xii' ? 'xii' : 'reguler';
+  renderTimeSlotsView();
+}
+
+function getActiveTimeSlotsArray() {
+  return activeSlotGroup === 'xii' ? ensureTimeSlotsXII() : (kurState.timeSlots || []);
+}
+
 function renderTimeSlotsView() {
+  ['reguler', 'xii'].forEach(g => {
+    const btn = document.getElementById('slotGroupBtn-' + g);
+    if (!btn) return;
+    btn.className = g === activeSlotGroup
+      ? 'px-3.5 py-2 rounded-xl font-extrabold bg-indigo-600 text-white shadow-2xs transition'
+      : 'px-3.5 py-2 rounded-xl font-bold text-slate-600 hover:bg-white transition';
+  });
+
   const daysBox = document.getElementById('editableDaysContainer');
   if (daysBox) {
     if (!Array.isArray(kurState.days) || kurState.days.length === 0) kurState.days = getDefaultSmkDays();
@@ -367,8 +432,9 @@ function renderTimeSlotsView() {
     `).join('');
   }
 
+  const activeSlots = getActiveTimeSlotsArray();
   const tbody = document.getElementById('timeSlotsTableBody');
-  tbody.innerHTML = (kurState.timeSlots || []).map((s, idx) => `
+  tbody.innerHTML = activeSlots.map((s, idx) => `
     <tr class="${s.tipe === 'ekstra' ? 'bg-violet-50/50' : (s.tipe === 'non_kbm' ? 'bg-amber-50/40' : 'hover:bg-slate-50')}">
       <td class="py-2 px-3 text-center font-mono text-slate-400">${idx + 1}</td>
       <td class="py-2 px-3"><input type="text" value="${s.label}" onchange="updateTimeSlot(${idx},'label',this.value)" class="w-full px-2 py-1 border border-slate-300 rounded-lg font-bold text-slate-800 bg-white"></td>
@@ -427,23 +493,31 @@ function addCustomDayPrompt() {
 }
 
 function resetDefaultSmkScheduleSlots() {
-  if (!confirm('Reset hari aktif ke Senin–Sabtu dan slot jam ke standar SMK (07:00 – 14:00)?')) return;
-  kurState.days = getDefaultSmkDays();
-  kurState.timeSlots = getDefaultSmkTimeSlots();
-  activeJadwalDay = 'Senin';
+  const lbl = activeSlotGroup === 'xii' ? 'Khusus Kelas XII (XIIA & XIIB)' : 'Kelas X & XI (XA–XIB)';
+  if (!confirm(`Reset slot jam ${lbl} ke standar 07:00 – 14:00?`)) return;
+  if (activeSlotGroup === 'xii') {
+    kurState.timeSlotsXII = getDefaultSmkTimeSlotsXII();
+  } else {
+    kurState.days = getDefaultSmkDays();
+    kurState.timeSlots = getDefaultSmkTimeSlots();
+    activeJadwalDay = 'Senin';
+  }
   saveKurState();
   renderAll();
 }
 
 function updateTimeSlot(idx, field, val) {
-  if (!kurState.timeSlots[idx]) return;
-  kurState.timeSlots[idx][field] = val;
+  const arr = getActiveTimeSlotsArray();
+  if (!arr[idx]) return;
+  arr[idx][field] = val;
   saveKurState();
   renderJadwalView();
 }
 
 function addTimeSlot(tipe = 'kbm') {
-  const last = kurState.timeSlots[kurState.timeSlots.length - 1];
+  const arr = getActiveTimeSlotsArray();
+  const idPrefix = activeSlotGroup === 'xii' ? 'XII_' : '';
+  const last = arr[arr.length - 1];
   const startTime = last && last.selesai ? last.selesai : '14:00';
   const [hh, mm] = startTime.split(':').map(Number);
   const totalMin = (hh || 14) * 60 + (mm || 0) + 45;
@@ -451,19 +525,20 @@ function addTimeSlot(tipe = 'kbm') {
   const endM = String(totalMin % 60).padStart(2, '0');
   const endTime = `${endH}:${endM}`;
   if (tipe === 'ekstra') {
-    const nEk = kurState.timeSlots.filter(s => s.tipe === 'ekstra').length + 1;
-    kurState.timeSlots.push({ id: 'EK' + Date.now(), label: `Jam Ekstra ${nEk}`, mulai: startTime, selesai: endTime, tipe: 'ekstra' });
+    const nEk = arr.filter(s => s.tipe === 'ekstra').length + 1;
+    arr.push({ id: idPrefix + 'EK' + Date.now(), label: `Jam Ekstra ${nEk}`, mulai: startTime, selesai: endTime, tipe: 'ekstra' });
   } else {
-    const n = kurState.timeSlots.filter(s => s.tipe === 'kbm').length + 1;
-    kurState.timeSlots.push({ id: 'S' + Date.now(), label: `Jam Ke-${n}`, mulai: startTime, selesai: endTime, tipe: 'kbm' });
+    const n = arr.filter(s => s.tipe === 'kbm').length + 1;
+    arr.push({ id: idPrefix + 'S' + Date.now(), label: `Jam Ke-${n}`, mulai: startTime, selesai: endTime, tipe: 'kbm' });
   }
   saveKurState();
   renderAll();
 }
 
 function deleteTimeSlot(idx) {
-  if (kurState.timeSlots.length <= 1) return;
-  kurState.timeSlots.splice(idx, 1);
+  const arr = getActiveTimeSlotsArray();
+  if (arr.length <= 1) return;
+  arr.splice(idx, 1);
   saveKurState();
   renderAll();
 }
@@ -639,14 +714,39 @@ function deleteTugas(id) {
 }
 
 // =========================================================================
-// 4. JADWAL PELAJARAN 1 SEMESTER (MATRIKS ANTI-BENTROK)
+// 4. JADWAL PELAJARAN 1 SEMESTER (TERPISAH: X & XI VS KHUSUS KELAS XII)
 // =========================================================================
+function switchJadwalGroup(grp) {
+  activeJadwalGroup = grp === 'xii' ? 'xii' : 'reguler';
+  renderJadwalView();
+}
+
 function renderJadwalView() {
   const days = getActiveDays();
   const tabsEl = document.getElementById('jadwalDayTabs');
   tabsEl.innerHTML = days.map(d => `
     <button type="button" onclick="activeJadwalDay='${d}'; renderJadwalView();" class="px-3 py-1.5 rounded-xl text-xs font-bold transition ${activeJadwalDay === d ? 'bg-indigo-600 text-white shadow-2xs' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}">${d}</button>
   `).join('');
+
+  ['reguler', 'xii'].forEach(g => {
+    const btn = document.getElementById('jadGroupBtn-' + g);
+    if (!btn) return;
+    btn.className = g === activeJadwalGroup
+      ? 'px-3.5 py-2 rounded-xl font-extrabold bg-slate-900 text-white shadow-2xs transition'
+      : 'px-3.5 py-2 rounded-xl font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition';
+  });
+
+  const isXii = activeJadwalGroup === 'xii';
+  const activeKelasCols = isXii ? KUR_KELAS_XII : KUR_KELAS_REGULER;
+  const activeSlots = isXii ? ensureTimeSlotsXII() : (kurState.timeSlots || []);
+  const infoLbl = document.getElementById('jadGroupInfoLbl');
+  if (infoLbl) infoLbl.textContent = isXii ? 'Menggunakan Slot Jam Khusus Kelas XII (XIIA & XIIB)' : 'Menggunakan Slot Jam Kelas X & XI (XA–XIB)';
+
+  const headRow = document.getElementById('jadwalMatrixHeadRow');
+  if (headRow) {
+    headRow.innerHTML = `<th class="py-2.5 px-3 w-40">Jam Ke / Waktu</th>` +
+      activeKelasCols.map(k => `<th class="py-2.5 px-2 text-center">Kelas ${k}</th>`).join('');
+  }
 
   const conflicts = detectAllConflicts();
   const dayConflicts = conflicts.filter(c => c.day === activeJadwalDay);
@@ -665,17 +765,17 @@ function renderJadwalView() {
 
   const dayObj = kurState.schedule[activeJadwalDay] || {};
   const tbody = document.getElementById('jadwalMatrixBody');
-  tbody.innerHTML = (kurState.timeSlots || []).map(slot => {
+  tbody.innerHTML = activeSlots.map(slot => {
     if (slot.tipe === 'non_kbm') {
       return `
         <tr class="bg-amber-50/70">
           <td class="py-2 px-3 font-bold text-amber-900">${slot.label}<span class="block text-[10px] font-mono text-amber-700">${slot.mulai} - ${slot.selesai}</span></td>
-          <td colspan="6" class="py-2 px-3 text-center text-[11px] font-bold uppercase tracking-wider text-amber-800">${slot.label}</td>
+          <td colspan="${activeKelasCols.length}" class="py-2 px-3 text-center text-[11px] font-bold uppercase tracking-wider text-amber-800">${slot.label}</td>
         </tr>
       `;
     }
     const isEkstra = slot.tipe === 'ekstra';
-    const rowCells = KUR_KELAS_LIST.map(kls => {
+    const rowCells = activeKelasCols.map(kls => {
       const curId = (dayObj[slot.id] && dayObj[slot.id][kls]) || '';
       const isConflict = conflictCellSet.has(`${slot.id}|${kls}`);
       const opts = (kurState.tugas || []).filter(t => getTargetKelasList(t.kelas).includes(kls));
@@ -732,12 +832,11 @@ function setScheduleCell(day, slotId, kls, tugasId) {
 // =========================================================================
 function buildJadwalSummaryForTugas(tugasId) {
   const parts = [];
-  const slotMap = {};
-  (kurState.timeSlots || []).forEach(s => { slotMap[s.id] = s; });
+  const allSlots = [...(kurState.timeSlots || []), ...ensureTimeSlotsXII()];
   getActiveDays().forEach(day => {
     const dayObj = kurState.schedule[day] || {};
     const slotsFound = [];
-    (kurState.timeSlots || []).forEach(slot => {
+    allSlots.forEach(slot => {
       const kObj = dayObj[slot.id] || {};
       const matched = KUR_KELAS_LIST.some(kls => kObj[kls] === tugasId);
       if (matched) slotsFound.push(slot.label.replace('Jam Ke-', 'J'));

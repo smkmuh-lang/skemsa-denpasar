@@ -211,6 +211,12 @@
             </div>
           </div>
 
+          <!-- PILIH KELOMPOK JAM PELAJARAN: X & XI VS KHUSUS KELAS XII -->
+          <div class="flex flex-wrap items-center gap-2 p-1.5 rounded-2xl bg-slate-100 border border-slate-200 text-xs">
+            <button type="button" id="slotGroupBtn-reguler" onclick="switchSlotGroup('reguler')" class="px-3.5 py-2 rounded-xl font-extrabold bg-indigo-600 text-white shadow-2xs transition">1. Jam Kelas X &amp; XI (XA, XB, XIA, XIB)</button>
+            <button type="button" id="slotGroupBtn-xii" onclick="switchSlotGroup('xii')" class="px-3.5 py-2 rounded-xl font-bold text-slate-600 hover:bg-white transition">2. Jam Khusus Kelas XII (XIIA &amp; XIIB)</button>
+          </div>
+
           <!-- Pengaturan Hari Aktif (Editable) -->
           <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
             <div class="flex items-center justify-between">
@@ -246,6 +252,7 @@
             <p class="text-xs text-slate-500">Tentukan Guru, Mapel Standar E-Rapor SMK, Kelas, Ruang/Lab, &amp; Target JP/Minggu sebelum menyusun jadwal.</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="applyRealExcelSeed(false)" class="px-3 py-2 bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 rounded-xl text-xs font-bold flex items-center gap-1.5"><i data-lucide="database" class="w-3.5 h-3.5"></i> Muat 11 Guru &amp; Jadwal Resmi (Excel)</button>
             <button type="button" onclick="printSkPembagianTugas()" class="px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 rounded-xl text-xs font-bold flex items-center gap-1.5"><i data-lucide="printer" class="w-3.5 h-3.5"></i> Cetak Lampiran SK</button>
             <button type="button" onclick="openTugasModal()" class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold flex items-center gap-1.5"><i data-lucide="plus" class="w-4 h-4"></i> Tambah Tugas Mengajar</button>
           </div>
@@ -299,30 +306,25 @@
 
         <div id="jadwalBentrokBanner" class="hidden p-3.5 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-bold flex items-center gap-2"></div>
 
-        <!-- DIREKTORI GURU TERDAFTAR OTOMATIS DARI PORTAL (LENGKAP DENGAN NBM) -->
-        <div class="bg-white p-4 rounded-3xl border border-slate-200 shadow-xs space-y-3">
-          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2">
-            <div>
-              <h4 class="text-xs font-black text-slate-900 uppercase tracking-wide">Daftar Guru Terdaftar (Otomatis dari Akun Portal &bull; Lengkap NBM)</h4>
-              <p class="text-[11px] text-slate-500">Setiap guru yang dibuatkan login di Portal SKeMSA otomatis muncul di sini beserta NBM dan total JP-nya.</p>
-            </div>
-            <span id="kurPortalGuruBadge" class="px-2.5 py-1 rounded-xl bg-indigo-50 text-indigo-700 border border-indigo-200 text-[11px] font-bold">0 Guru Portal</span>
+        <!-- TAB KELOMPOK JADWAL: KELAS X & XI VS KHUSUS KELAS XII -->
+        <div class="flex flex-wrap items-center justify-between gap-2 bg-white p-3 rounded-2xl border border-slate-200 shadow-xs text-xs">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button type="button" id="jadGroupBtn-reguler" onclick="switchJadwalGroup('reguler')" class="px-3.5 py-2 rounded-xl font-extrabold bg-slate-900 text-white shadow-2xs transition">Jadwal Kelas X &amp; XI (XA • XB • XIA • XIB)</button>
+            <button type="button" id="jadGroupBtn-xii" onclick="switchJadwalGroup('xii')" class="px-3.5 py-2 rounded-xl font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">Jadwal Khusus Kelas XII (XIIA • XIIB)</button>
           </div>
-          <div id="kurPortalGuruGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 text-xs"></div>
+          <span id="jadGroupInfoLbl" class="text-[11px] font-bold text-indigo-700">Menggunakan Slot Jam Kelas X &amp; XI</span>
         </div>
 
         <div class="bg-white rounded-3xl border border-slate-200 shadow-xs overflow-hidden">
           <div class="overflow-x-auto">
-            <table class="w-full text-xs text-left border-collapse min-w-[960px]">
+            <table class="w-full text-xs text-left border-collapse min-w-[760px]">
               <thead>
-                <tr class="bg-slate-50 text-slate-600 border-b border-slate-200 text-[10px] uppercase">
-                  <th class="py-2.5 px-3 w-36">Jam Ke / Waktu</th>
+                <tr id="jadwalMatrixHeadRow" class="bg-slate-50 text-slate-600 border-b border-slate-200 text-[10px] uppercase">
+                  <th class="py-2.5 px-3 w-40">Jam Ke / Waktu</th>
                   <th class="py-2.5 px-2 text-center">Kelas XA</th>
                   <th class="py-2.5 px-2 text-center">Kelas XB</th>
                   <th class="py-2.5 px-2 text-center">Kelas XIA</th>
                   <th class="py-2.5 px-2 text-center">Kelas XIB</th>
-                  <th class="py-2.5 px-2 text-center">Kelas XIIA</th>
-                  <th class="py-2.5 px-2 text-center">Kelas XIIB</th>
                 </tr>
               </thead>
               <tbody id="jadwalMatrixBody" class="divide-y divide-slate-100"></tbody>
@@ -525,7 +527,9 @@
   <!-- AREA CETAK A4 -->
   <div id="printKurikulumArea" class="hidden"></div>
 
-  <script src="../skemsa-cloud-sync.js"></script>
-  <script src="./kurikulum-app.js"></script>
+  <script src="../skemsa-cloud-sync.js?v=20261227auto"></script>
+  <script src="../skemsa-portal-auth.js?v=20261227h"></script>
+  <script src="./kurikulum-seed-skemsa.js?v=20261227"></script>
+  <script src="./kurikulum-app.js?v=20261227b"></script>
 </body>
 </html>

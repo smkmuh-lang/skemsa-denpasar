@@ -523,12 +523,17 @@
 
     function getScheduleForDay(day, kelas) {
       const kur = getKurikulumState();
-      if (!kur || !Array.isArray(kur.slots)) return [];
+      if (!kur) return [];
       const kNorm = normKelas(kelas);
+      const isXii = kNorm === 'XIIA' || kNorm === 'XIIB';
+      const slotsArr = isXii && Array.isArray(kur.timeSlotsXII) && kur.timeSlotsXII.length > 0
+        ? kur.timeSlotsXII
+        : (Array.isArray(kur.timeSlots) ? kur.timeSlots : (Array.isArray(kur.slots) ? kur.slots : []));
+      if (slotsArr.length === 0) return [];
       const tugasMap = {};
       (kur.tugas || []).forEach(t => { tugasMap[t.id] = t; });
       const daySched = (kur.schedule && kur.schedule[day]) ? kur.schedule[day] : {};
-      return kur.slots.map(slot => {
+      return slotsArr.map(slot => {
         if (slot.tipe === 'non_kbm') {
           return { slot, isBreak: true, mapel: slot.label, guru: '', ruang: '' };
         }
