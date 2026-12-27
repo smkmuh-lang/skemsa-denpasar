@@ -210,8 +210,8 @@
                     </div>
                     <div class="overflow-hidden flex-1 leading-tight">
                         <p class="text-[10px] text-slate-400 font-medium">Kepala Sekolah:</p>
-                        <p id="sidebarKepsekName" class="font-semibold text-slate-200 truncate">Drs. H. Ahmad Dahlan, M.Pd.</p>
-                        <p id="sidebarKepsekNbm" class="text-[9px] text-amber-400/80 font-mono">NBM. 1045892</p>
+                        <p id="sidebarKepsekName" class="font-semibold text-slate-200 truncate">Kepala Sekolah (Atur di Pengaturan)</p>
+                        <p id="sidebarKepsekNbm" class="text-[9px] text-amber-400/80 font-mono">-</p>
                     </div>
                 </div>
 
@@ -404,7 +404,7 @@
                             </div>
                             <div class="text-xs">
                                 <p class="text-slate-300 text-[10px]">Kepala Sekolah:</p>
-                                <p id="dashKepsekDisplay" class="font-bold text-white text-sm truncate">Drs. H. Ahmad Dahlan, M.Pd.</p>
+                                <p id="dashKepsekDisplay" class="font-bold text-white text-sm truncate">Kepala Sekolah (Atur di Pengaturan)</p>
                             </div>
                             <div class="text-xs">
                                 <p class="text-slate-300 text-[10px]">Kaur Kurikulum:</p>
@@ -1282,8 +1282,8 @@
                             <div class="h-16 flex items-center justify-end">
                                 <span class="text-[10px] text-slate-400 italic">[ Tanda Tangan &amp; Cap Sekolah ]</span>
                             </div>
-                            <p id="printNamaKepsek" contenteditable="true" class="editable-doc font-bold underline text-slate-900 mt-2">Drs. H. Ahmad Dahlan, M.Pd.</p>
-                            <p id="printNbmKepsek" contenteditable="true" class="editable-doc text-[11px] text-slate-600 font-mono">NBM. 1045892</p>
+                            <p id="printNamaKepsek" contenteditable="true" class="editable-doc font-bold underline text-slate-900 mt-2">Kepala Sekolah SMK Muhammadiyah Denpasar</p>
+                            <p id="printNbmKepsek" contenteditable="true" class="editable-doc text-[11px] text-slate-600 font-mono">-</p>
                         </div>
                     </div>
 
@@ -1564,180 +1564,26 @@
             LAYANAN_TU: 'simtu_layanan_muhammadiyah_v2'
         };
 
-        // Konfigurasi Default Identitas & Pejabat Sekolah Muhammadiyah
+        // Konfigurasi Default Identitas & Pejabat SMK Muhammadiyah Denpasar (Tanpa Data Dummy)
         const DEFAULT_SETTINGS = {
-            schoolName: 'SMK MUHAMMADIYAH 1',
+            schoolName: 'SMK MUHAMMADIYAH DENPASAR',
             majelis: 'MAJELIS PENDIDIKAN DASAR MENENGAH DAN PENDIDIKAN NONFORMAL',
-            pimpinan: 'PIMPINAN DAERAH MUHAMMADIYAH',
-            alamat: 'Jl. KH. Ahmad Dahlan No. 1 • Telp. (0274) 123456 • Email: tu@smkmuhammadiyah.sch.id',
-            kepsekName: 'Drs. H. Ahmad Dahlan, M.Pd.',
-            kepsekNbm: 'NBM. 1045892',
-            kurikulumName: 'Hj. Nurul Hidayati, S.Pd., M.Kom.',
-            kurikulumNbm: 'NBM. 1184729',
-            ktuName: 'Muhammad Budi Santoso, S.E.',
-            ktuNbm: 'NBM. 1209481',
-            customLogoData: '' // Kosong = pakai default SVG logo Muhammadiyah
+            pimpinan: 'PIMPINAN DAERAH MUHAMMADIYAH KOTA DENPASAR',
+            alamat: 'Jl. Batanta No. 80, Denpasar • NPSN: 69987343 • Terakreditasi A',
+            kepsekName: 'Kepala Sekolah (Atur di Pengaturan)',
+            kepsekNbm: '-',
+            kurikulumName: 'Kaur Kurikulum (Atur di Pengaturan)',
+            kurikulumNbm: '-',
+            ktuName: 'Kepala Tata Usaha',
+            ktuNbm: '-',
+            customLogoData: '../kesiswaan-app/logo-smk.png'
         };
 
-        // Data Awal Surat Masuk yang Sangat Relevan untuk SMK Muhammadiyah
-        const INITIAL_SURAT_MASUK = [
-            {
-                id: 'SM-001',
-                noAgenda: 'AG-M/001/X/2026',
-                noSurat: '421.5/1842/BBPPMPV/2026',
-                pengirim: 'Balai Besar Pengembangan Penjaminan Mutu Pendidikan Vokasi (BBPPMPV)',
-                tglSurat: '2026-10-26',
-                tglTerima: '2026-10-27',
-                perihal: 'Sinkronisasi Kurikulum Merdeka & Uji Kompetensi Keahlian (UKK) Bersama DUDI Pasangan',
-                sifat: 'Penting',
-                lampiran: 'Juknis_UKK_Vokasi_2026.pdf',
-                tujuanDisposisi: 'Kurikulum',
-                instruksi: 'Kaur Kurikulum segera koordinasikan dengan seluruh Kaprogli dan DUDI mitra untuk sinkronisasi KOSP & penyusunan jadwal UKK.',
-                statusDisposisi: 'Sedang Diproses'
-            },
-            {
-                id: 'SM-002',
-                noAgenda: 'AG-M/002/X/2026',
-                noSurat: '045/DIKDASMEN-PDM/X/2026',
-                pengirim: 'Majelis Dikdasmen & PNF Pimpinan Daerah Muhammadiyah',
-                tglSurat: '2026-10-27',
-                tglTerima: '2026-10-28',
-                perihal: 'Monitoring & Evaluasi Mutu Pembelajaran Ismuba serta Penguatan Karakter Profil Pelajar Muhammadiyah',
-                sifat: 'Segera / Kilat',
-                lampiran: 'Instrumen_Monev_Ismuba.pdf',
-                tujuanDisposisi: 'Ismuba',
-                instruksi: 'Tindaklanjuti oleh Kaur Ismuba, siapkan perangkat ajar dan koordinasikan dengan Kaur Kurikulum terkait integrasi jam pelajaran.',
-                statusDisposisi: 'Sedang Diproses'
-            },
-            {
-                id: 'SM-003',
-                noAgenda: 'AG-M/003/X/2026',
-                noSurat: '112/OLYMPICAD-PWPM/X/2026',
-                pengirim: 'Panitia OlympicAD (Olimpiade Ahmad Dahlan) Tingkat Nasional',
-                tglSurat: '2026-10-28',
-                tglTerima: '2026-10-29',
-                perihal: 'Undangan Partisipasi Kontingen Siswa SMK dalam Lomba Robotika, Web Design & Seni Bela Diri Tapak Suci',
-                sifat: 'Penting',
-                lampiran: 'Panduan_OlympicAD_2026.pdf',
-                tujuanDisposisi: 'Kesiswaan',
-                instruksi: 'Kaur Kesiswaan bersama Pembina IPM/Tapak Suci lakukan seleksi kontingen siswa terbaik dan buatkan Surat Tugas resmi.',
-                statusDisposisi: 'Sedang Diproses'
-            },
-            {
-                id: 'SM-004',
-                noAgenda: 'AG-M/004/X/2026',
-                noSurat: 'SE-089/DISDIK-PROV/2026',
-                pengirim: 'Dinas Pendidikan Provinsi',
-                tglSurat: '2026-10-29',
-                tglTerima: '2026-10-30',
-                perihal: 'Jadwal Simulasi Asesmen Nasional Berbasis Komputer (ANBK) & Verifikasi Lab Komputer',
-                sifat: 'Segera / Kilat',
-                lampiran: 'Jadwal_Simulasi_ANBK.pdf',
-                tujuanDisposisi: 'Kurikulum',
-                instruksi: 'Kaur Kurikulum koordinasikan dengan Teknisi/Proktor Lab Komputer serta Kaur Sarpras untuk memastikan bandwidth jaringan.',
-                statusDisposisi: 'Sedang Diproses'
-            },
-            {
-                id: 'SM-005',
-                noAgenda: 'AG-M/005/X/2026',
-                noSurat: '302/HRD-DAIHATSU/X/2026',
-                pengirim: 'PT Astra Daihatsu Motor (Kelas Industri)',
-                tglSurat: '2026-10-29',
-                tglTerima: '2026-10-30',
-                perihal: 'Sertifikasi Kompetensi Industri Guru Produktif Otomotif & Kuota PKL Siswa Angkatan 2026/2027',
-                sifat: 'Penting',
-                lampiran: 'MoU_Dan_Kuota_PKL.pdf',
-                tujuanDisposisi: 'Humas / BKK',
-                instruksi: 'Kaur Humas & Hubin koordinasikan dengan Kaur Kurikulum agar silabus pemagangan selaras dengan jadwal KBM.',
-                statusDisposisi: 'Belum Disposisi'
-            }
-        ];
-
-        // Data Awal Surat Keluar
-        const INITIAL_SURAT_KELUAR = [
-            {
-                id: 'SKEL-001',
-                noUrut: 41,
-                noSurat: '041/KUR/SMK-Muh/Dikdasmen/X/2026',
-                tanggal: '2026-10-25',
-                klasifikasi: 'KUR',
-                bagian: 'Kurikulum',
-                tujuan: 'Seluruh Bapak/Ibu Guru Mata Pelajaran & Kaprogli',
-                perihal: 'Pemberitahuan Pelaksanaan Workshop Penyusunan Modul Ajar Kurikulum Merdeka & Asesmen Sumatif'
-            },
-            {
-                id: 'SKEL-002',
-                noUrut: 42,
-                noSurat: '042/SK/SMK-Muh/Dikdasmen/X/2026',
-                tanggal: '2026-10-27',
-                klasifikasi: 'SK',
-                bagian: 'Kepala Sekolah',
-                tujuan: 'Kaur Kurikulum, Guru Pembina, & Tim Penguji UKK',
-                perihal: 'Surat Keputusan Kepala Sekolah tentang Tim Penguji Uji Kompetensi Keahlian (UKK) Bersama DUDI'
-            },
-            {
-                id: 'SKEL-003',
-                noUrut: 43,
-                noSurat: '043/UND/SMK-Muh/Dikdasmen/X/2026',
-                tanggal: '2026-10-29',
-                klasifikasi: 'UND',
-                bagian: 'Kurikulum',
-                tujuan: 'Orang Tua / Wali Siswa Kelas XII Semua Jurusan',
-                perihal: 'Undangan Sosialisasi Persiapan Ujian Akhir Sekolah & Penjajakan Karir Kerja / Kuliah'
-            }
-        ];
-
-        // Data Awal Papan Informasi
-        const INITIAL_PAPAN_INFO = [
-            {
-                id: 'INF-001',
-                judul: 'Sinkronisasi Kurikulum & Sosialisasi Jadwal UKK 2026/2027',
-                kategori: 'Kurikulum',
-                tanggal: '2026-10-28',
-                isi: 'Menindaklanjuti arahan Kepala Sekolah dan Kaur Kurikulum, rapat koordinasi seluruh Kaprogli dan DUDI mitra akan diadakan hari Kamis pukul 09.00 di Ruang Sidang Utama.',
-                sumber: 'Kaur Kurikulum (Hj. Nurul Hidayati, S.Pd., M.Kom.)'
-            },
-            {
-                id: 'INF-002',
-                judul: 'Seleksi Kontingen OlympicAD (Olimpiade Ahmad Dahlan) Nasional',
-                kategori: 'Kesiswaan',
-                tanggal: '2026-10-29',
-                isi: 'Bagi siswa berprestasi di bidang IT, Robotika, dan Tapak Suci, pendaftaran seleksi delegasi dibuka hingga 5 November melalui Pembina IPM.',
-                sumber: 'Kaur Kesiswaan & Pembina IPM'
-            },
-            {
-                id: 'INF-003',
-                judul: 'Monev Pembelajaran Ismuba & Budaya Sekolah Islami',
-                kategori: 'Ismuba',
-                tanggal: '2026-10-30',
-                isi: 'Diberitahukan kepada seluruh dewan guru dan staf mengenai jadwal visitasi tim evaluator Majelis Dikdasmen & PNF PDM untuk penjaminan mutu Al-Islam & Kemuhammadiyahan.',
-                sumber: 'Kaur Ismuba & Disposisi Kepsek'
-            }
-        ];
-
-        // Data Awal Register Layanan TU
-        const INITIAL_LAYANAN = [
-            {
-                id: 'LAY-001',
-                tanggal: '2026-10-30',
-                nama: 'Ahmad Fauzi (Alumni Teknik Otomotif 2025)',
-                kategori: 'Alumni',
-                jenis: 'Legalisir Ijazah & Transkrip',
-                keperluan: 'Pemberkasan Seleksi Kerja di Astra Honda Motor (5 Lembar)',
-                petugas: 'Staf Administrasi TU',
-                status: 'Selesai / Sudah Diambil'
-            },
-            {
-                id: 'LAY-002',
-                tanggal: '2026-10-30',
-                nama: 'Siti Rahmawati (XI Rekayasa Perangkat Lunak)',
-                kategori: 'Siswa Aktif',
-                jenis: 'Surat Keterangan Siswa Aktif',
-                keperluan: 'Syarat Pencairan Beasiswa Prestasi & Rekening Bank Syariah',
-                petugas: 'Staf Pelayanan Siswa',
-                status: 'Menunggu TTD Kepsek'
-            }
-        ];
+        // Data Awal Bersih (Tanpa Data Dummy)
+        const INITIAL_SURAT_MASUK = [];
+        const INITIAL_SURAT_KELUAR = [];
+        const INITIAL_PAPAN_INFO = [];
+        const INITIAL_LAYANAN = [];
 
         // State Aplikasi
         let appSettings = { ...DEFAULT_SETTINGS };
@@ -1773,16 +1619,29 @@
                 }
             }
 
+            // Bersihkan otomatis identitas & data dummy lama bila masih tersisa di browser
+            if (appSettings.schoolName === 'SMK MUHAMMADIYAH 1') appSettings.schoolName = DEFAULT_SETTINGS.schoolName;
+            if (String(appSettings.alamat || '').includes('0274')) appSettings.alamat = DEFAULT_SETTINGS.alamat;
+            if (String(appSettings.kepsekName || '').includes('Ahmad Dahlan')) { appSettings.kepsekName = DEFAULT_SETTINGS.kepsekName; appSettings.kepsekNbm = '-'; }
+            if (String(appSettings.kurikulumName || '').includes('Nurul Hidayati')) { appSettings.kurikulumName = DEFAULT_SETTINGS.kurikulumName; appSettings.kurikulumNbm = '-'; }
+            if (String(appSettings.ktuName || '').includes('Budi Santoso')) { appSettings.ktuName = DEFAULT_SETTINGS.ktuName; appSettings.ktuNbm = '-'; }
+            if (!appSettings.customLogoData) appSettings.customLogoData = DEFAULT_SETTINGS.customLogoData;
+
+            const dummySmIds = new Set(['SM-001', 'SM-002', 'SM-003', 'SM-004', 'SM-005']);
+            const dummySkIds = new Set(['SKEL-001', 'SKEL-002', 'SKEL-003']);
+            const dummyInfIds = new Set(['INF-001', 'INF-002', 'INF-003']);
+            const dummyLayIds = new Set(['LAY-001', 'LAY-002']);
+
             // Load Data Tables
             const smData = localStorage.getItem(STORAGE_KEYS.SURAT_MASUK);
             const skData = localStorage.getItem(STORAGE_KEYS.SURAT_KELUAR);
             const infoData = localStorage.getItem(STORAGE_KEYS.PAPAN_INFO);
             const layData = localStorage.getItem(STORAGE_KEYS.LAYANAN_TU);
 
-            suratMasukList = smData ? JSON.parse(smData) : [...INITIAL_SURAT_MASUK];
-            suratKeluarList = skData ? JSON.parse(skData) : [...INITIAL_SURAT_KELUAR];
-            papanInfoList = infoData ? JSON.parse(infoData) : [...INITIAL_PAPAN_INFO];
-            layananList = layData ? JSON.parse(layData) : [...INITIAL_LAYANAN];
+            suratMasukList = (smData ? JSON.parse(smData) : []).filter(x => !dummySmIds.has(x.id));
+            suratKeluarList = (skData ? JSON.parse(skData) : []).filter(x => !dummySkIds.has(x.id));
+            papanInfoList = (infoData ? JSON.parse(infoData) : []).filter(x => !dummyInfIds.has(x.id));
+            layananList = (layData ? JSON.parse(layData) : []).filter(x => !dummyLayIds.has(x.id));
 
             applySettingsToUI();
             saveAllToStorage();

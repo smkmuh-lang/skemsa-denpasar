@@ -554,7 +554,8 @@
 
     window.addEventListener('DOMContentLoaded', () => {
       loadState();
-      renderAll();
+      if (window.location.hash === '#siswa') switchTemplate('siswa');
+      else renderAll();
     });
   </script>
 </body>
