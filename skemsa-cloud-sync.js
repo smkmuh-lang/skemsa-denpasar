@@ -251,8 +251,10 @@ window.SkemsaCloud = {
       rows.forEach((r) => {
         if (keyMatchesModule(r.storage_key, moduleId) && typeof r.storage_value === "string") {
           const existingLocal = localStorage.getItem(r.storage_key);
-          // PENGAMAN ANTI-TIMPA DATA KOSONG: jangan timpa data lokal yang sudah berisi dengan data kosong dari cloud
-          if (isEffectivelyEmptyJson(r.storage_value) && !isEffectivelyEmptyJson(existingLocal)) {
+          const wasSyncedBefore = Boolean(hashes[r.storage_key]);
+          // PENGAMAN ANTI-TIMPA DATA KOSONG: hanya lindungi jika perangkat ini BELUM pernah sinkron kunci tsb
+          // (Jika sudah pernah sinkron & Cloud kini menjadi [], artinya user lain sengaja menghapus data terakhir!)
+          if (!wasSyncedBefore && isEffectivelyEmptyJson(r.storage_value) && !isEffectivelyEmptyJson(existingLocal)) {
             skippedEmpty++;
             return;
           }
@@ -635,15 +637,20 @@ window.SkemsaCloud = {
     return "all";
   }
 
-  async function runAutoPullOnLoad() {
+  let lastAutoPullCheckAt = 0;
+
+  async function runAutoPullOnLoad(isFocusTrigger = false) {
     const modId = detectCurrentModuleId();
     if (!modId) return;
     if (!window.SkemsaCloud || !window.SkemsaCloud.isConfigured()) return;
     if (typeof navigator !== "undefined" && !navigator.onLine) return;
+    if (pendingKeys.size > 0) return; // Jangan timpa jika perangkat ini sedang punya antrean edit lokal
 
     // Cegah loop reload jika baru saja reload dalam 8 detik terakhir
     const lastReload = Number(sessionStorage.getItem("smkm_autopull_reloaded_at") || "0");
     if (Date.now() - lastReload < 8000) return;
+    if (isFocusTrigger && Date.now() - lastAutoPullCheckAt < 10000) return;
+    lastAutoPullCheckAt = Date.now();
 
     try {
       const rows = await window.SkemsaCloud._fetch("/rest/v1/skemsa_cloud_store?select=storage_key,storage_value", { method: "GET" });
@@ -656,15 +663,28 @@ window.SkemsaCloud = {
         rows.forEach((r) => {
           if (!keyMatchesModule(r.storage_key, modId) || typeof r.storage_value !== "string") return;
           const existingLocal = localStorage.getItem(r.storage_key);
-          if (isEffectivelyEmptyJson(r.storage_value) && !isEffectivelyEmptyJson(existingLocal)) return;
+          const curHash = existingLocal !== null ? quickHash(existingLocal) : "";
+          const lastSyncedHash = hashes[r.storage_key] || "";
+          const hasUnsyncedLocalEdit = existingLocal !== null && (!lastSyncedHash || lastSyncedHash !== curHash);
+
+          // Jika Cloud sudah sama persis dengan lokal, lewati
+          if (quickHash(r.storage_value) === curHash) {
+            if (!lastSyncedHash) hashes[r.storage_key] = curHash;
+            return;
+          }
+
+          // Jika Cloud kosong [] dan perangkat ini BELUM pernah sinkron sebelumnya (data lokal baru), lindungi lokal
+          if (!lastSyncedHash && isEffectivelyEmptyJson(r.storage_value) && !isEffectivelyEmptyJson(existingLocal)) return;
+
           let finalVal = r.storage_value;
-          // Jika kunci array penting (seperti smkm_portal_users_v1 atau siswa/kuitansi), gabungkan agar data baru lokal tidak tertimpa versi lama cloud!
-          if ((MERGEABLE_ARRAY_KEYS.has(r.storage_key) || MERGEABLE_WRAPPER_KEYS[r.storage_key]) && existingLocal) {
+          // HANYA gabungkan (merge) jika perangkat ini benar-benar punya edit lokal yang belum terkirim.
+          // Jika tidak ada edit lokal (!hasUnsyncedLocalEdit), terima versi Cloud apa adanya agar PENGHAPUSAN dari laptop lain langsung tersinkron!
+          if (hasUnsyncedLocalEdit && (MERGEABLE_ARRAY_KEYS.has(r.storage_key) || MERGEABLE_WRAPPER_KEYS[r.storage_key]) && existingLocal) {
             const mergedRes = smartMergeKeyValue(r.storage_key, existingLocal, r.storage_value);
             if (mergedRes && mergedRes.finalRaw) finalVal = mergedRes.finalRaw;
           }
+
           const newHash = quickHash(finalVal);
-          const curHash = existingLocal !== null ? quickHash(existingLocal) : "";
           if (newHash !== curHash) {
             localStorage.setItem(r.storage_key, finalVal);
             hashes[r.storage_key] = newHash;
@@ -680,15 +700,20 @@ window.SkemsaCloud = {
 
       if (changedCount > 0) {
         sessionStorage.setItem("smkm_autopull_reloaded_at", String(Date.now()));
-        showAutoSyncToast(`☁️ Data terbaru ditemukan (${changedCount}) — memuat ulang...`, "ok");
+        showAutoSyncToast(`☁️ Sinkron otomatis dari Cloud (${changedCount} pembaruan)...`, "ok");
         setTimeout(() => { window.location.reload(); }, 350);
       }
     } catch (_) {}
   }
 
   if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", () => { setTimeout(runAutoPullOnLoad, 400); });
+    document.addEventListener("DOMContentLoaded", () => { setTimeout(() => runAutoPullOnLoad(false), 400); });
   } else {
-    setTimeout(runAutoPullOnLoad, 400);
+    setTimeout(() => runAutoPullOnLoad(false), 400);
   }
+
+  // Otomatis cek pembaruan/penghapusan dari laptop lain saat jendela aplikasi kembali aktif
+  window.addEventListener("focus", () => {
+    setTimeout(() => runAutoPullOnLoad(true), 500);
+  });
 })();
