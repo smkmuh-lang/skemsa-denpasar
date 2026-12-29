@@ -1227,7 +1227,9 @@ let prodiText = s.prodi;
 
       document.getElementById('currentUserLabel').textContent = labels[currentRole] || 'Kaur Kesiswaan';
       document.getElementById('headerRoleBadge').textContent = badgeText[currentRole] || 'ADMIN';
-      switchTab('dashboard');
+      const savedTab = sessionStorage.getItem('kesiswaan_active_tab');
+      const validTabs = ['dashboard', 'database-siswa', 'calon-siswa-baru', 'kedisiplinan', 'ekskul', 'alumni', 'dokumen'];
+      switchTab(savedTab && validTabs.includes(savedTab) ? savedTab : 'dashboard');
     }
 
     // ------------------------------------------
@@ -1250,6 +1252,7 @@ let prodiText = s.prodi;
 
     function switchTab(tab) {
       try {
+        try { sessionStorage.setItem('kesiswaan_active_tab', tab); } catch (_) {}
         const inactiveCls = "w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100/80 hover:text-slate-900 transition text-left";
         const tabs = ['dashboard', 'database-siswa', 'calon-siswa-baru', 'kedisiplinan', 'ekskul', 'alumni', 'dokumen'];
         tabs.forEach(t => {

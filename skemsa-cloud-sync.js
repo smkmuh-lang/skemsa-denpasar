@@ -737,6 +737,12 @@ window.SkemsaCloud = {
       }
 
       if (changedCount > 0) {
+        const ae = document.activeElement;
+        const isEditingForm = ae && ['INPUT', 'TEXTAREA', 'SELECT'].includes(ae.tagName);
+        if (isFocusTrigger && isEditingForm) {
+          showAutoSyncToast(`☁️ Sinkron dari Cloud (${changedCount} pembaruan tersimpan)`, "ok");
+          return;
+        }
         sessionStorage.setItem("smkm_autopull_reloaded_at", String(Date.now()));
         showAutoSyncToast(`☁️ Sinkron otomatis dari Cloud (${changedCount} pembaruan)...`, "ok");
         setTimeout(() => { window.location.reload(); }, 350);
