@@ -1084,10 +1084,15 @@
         </div>
 
         <!-- Tombol Aksi -->
-        <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
-          <button type="button" onclick="resetLogoToDefault()" class="px-3 py-2 text-rose-600 hover:bg-rose-50 rounded-xl font-bold transition text-[11px] border border-rose-200">
-            Reset ke Asli
-          </button>
+        <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-1.5">
+            <button type="button" onclick="resetLogoToDefault()" class="px-3 py-2 text-rose-600 hover:bg-rose-50 rounded-xl font-bold transition text-[11px] border border-rose-200">
+              Reset ke Asli
+            </button>
+            <button type="button" id="btnHideLogoDikdasmen" onclick="toggleHideDikdasmenLogo()" class="hidden px-3 py-2 text-slate-700 hover:bg-slate-100 rounded-xl font-bold transition text-[11px] border border-slate-300">
+              Tanpa Logo
+            </button>
+          </div>
           <div class="flex items-center gap-2">
             <button type="button" onclick="closeModal('modalChangeLogo')" class="px-4 py-2 border border-slate-200 text-slate-600 rounded-xl font-semibold hover:bg-slate-50 transition text-xs">
               Batal
@@ -1261,12 +1266,18 @@
       const savedSmk = localStorage.getItem('smkm_custom_logo_smk');
       const savedDikdas = localStorage.getItem('smkm_custom_logo_dikdasmen');
 
+      const btnHide = document.getElementById('btnHideLogoDikdasmen');
       if (currentEditingLogoType === 'smk') {
         if (modalTitle) modalTitle.textContent = 'Ganti Logo SMK Muhammadiyah';
         if (previewImg) previewImg.src = savedSmk || 'logo-smk.png';
+        if (btnHide) btnHide.classList.add('hidden');
       } else {
         if (modalTitle) modalTitle.textContent = 'Ganti Logo Dikdasmen / Majelis';
         if (previewImg) previewImg.src = savedDikdas || 'logo-dikdasmen.svg';
+        if (btnHide) {
+          btnHide.classList.remove('hidden');
+          btnHide.textContent = onlineConfig.hideLogoDikdasmen ? 'Tampilkan Logo' : 'Tanpa Logo';
+        }
       }
 
       openModal('modalChangeLogo');
@@ -1311,13 +1322,24 @@
           localStorage.setItem('smkm_custom_logo_smk', tempLogoDataUrl);
         } else {
           localStorage.setItem('smkm_custom_logo_dikdasmen', tempLogoDataUrl);
+          onlineConfig.hideLogoDikdasmen = false;
+          saveOnlineConfig();
         }
         applyCustomLogos();
+        if (typeof pushSpmbOnlineConfigToCloud === 'function') pushSpmbOnlineConfigToCloud();
         closeModal('modalChangeLogo');
-        showToast('✅ Logo berhasil diperbarui!', 'emerald');
+        showToast('✅ Logo berhasil diperbarui & disinkron ke Cloud!', 'emerald');
       } catch (err) {
         alert("Penyimpanan browser penuh. Coba gunakan gambar dengan resolusi yang lebih kecil atau gunakan Link URL Gambar.");
       }
+    }
+
+    function toggleHideDikdasmenLogo() {
+      onlineConfig.hideLogoDikdasmen = !onlineConfig.hideLogoDikdasmen;
+      saveOnlineConfig();
+      applyCustomLogos();
+      closeModal('modalChangeLogo');
+      showToast(onlineConfig.hideLogoDikdasmen ? 'Logo Dikdasmen disembunyikan (Tanpa Logo).' : 'Logo Dikdasmen ditampilkan kembali.', 'slate');
     }
 
     function resetLogoToDefault() {
@@ -1326,8 +1348,11 @@
         localStorage.removeItem('smkm_custom_logo_smk');
       } else {
         localStorage.removeItem('smkm_custom_logo_dikdasmen');
+        onlineConfig.hideLogoDikdasmen = false;
+        saveOnlineConfig();
       }
       applyCustomLogos();
+      if (typeof pushSpmbOnlineConfigToCloud === 'function') pushSpmbOnlineConfigToCloud();
       closeModal('modalChangeLogo');
       showToast('Logo berhasil dikembalikan ke standar awal.', 'slate');
     }
@@ -1335,6 +1360,7 @@
     function applyCustomLogos() {
       const savedSmk = localStorage.getItem('smkm_custom_logo_smk');
       const savedDikdas = localStorage.getItem('smkm_custom_logo_dikdasmen');
+      const hideDikdas = Boolean(onlineConfig && onlineConfig.hideLogoDikdasmen);
 
       document.querySelectorAll('.logo-sekolah-smk').forEach(img => {
         if (savedSmk) {
@@ -1344,12 +1370,19 @@
         }
       });
 
+      const contDikdas = document.getElementById('containerLogoDikdasmen');
+      if (contDikdas) {
+        contDikdas.style.display = (hideDikdas && !isAdminAuthenticated) ? 'none' : '';
+      }
       document.querySelectorAll('.logo-sekolah-dikdasmen').forEach(img => {
-        if (savedDikdas) {
+        if (hideDikdas) {
+          img.style.display = 'none';
+        } else if (savedDikdas) {
           img.src = savedDikdas;
           img.style.display = '';
         } else {
           img.src = 'logo-dikdasmen.svg';
+          img.style.display = '';
         }
       });
     }
@@ -2006,6 +2039,7 @@
         if (dkv.seragam) onlineConfig.biayaSeragam = Number(dkv.seragam);
         if (dkv.formulir) onlineConfig.biayaFormulir = Number(dkv.formulir);
         delete onlineConfig._totalBiayaOverride;
+        delete onlineConfig._displayOverrides;
         saveOnlineConfig();
         applyConfigToPageDOM();
         pushSpmbOnlineConfigToCloud();
