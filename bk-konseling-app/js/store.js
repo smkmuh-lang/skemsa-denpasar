@@ -132,11 +132,15 @@ window.BkStore = {
   syncFromKesiswaan(silent = false) {
     let list = [];
     try {
-      const v3 = JSON.parse(localStorage.getItem("kesiswaan_master_students_v3") || "[]");
       const v1 = JSON.parse(localStorage.getItem("kesiswaan_master_students") || "[]");
-      const raw = Array.isArray(v3) && v3.length ? v3 : Array.isArray(v1) ? v1 : [];
+      const v3 = JSON.parse(localStorage.getItem("kesiswaan_master_students_v3") || "[]");
+      const raw = Array.isArray(v1) && v1.length ? v1 : Array.isArray(v3) ? v3 : [];
+      const nonAktif = ["alumni", "pindah", "mengundurkan_diri", "dikeluarkan", "keluar", "berhenti"];
       list = raw
-        .filter((s) => String(s.status || "aktif").toLowerCase() !== "alumni")
+        .filter((s) => {
+          const st = String(s.status || "aktif").toLowerCase();
+          return !nonAktif.includes(st) && String(s.kelas || "").toLowerCase() !== "alumni";
+        })
         .map((s) => {
           const saldoAwal = Number(s.saldoAwal ?? 1000);
           const plus = Number(s.plus ?? 0);
