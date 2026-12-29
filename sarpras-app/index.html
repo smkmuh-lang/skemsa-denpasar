@@ -1341,6 +1341,25 @@
     }
 
 
+    function printPoSheet(noPo) {
+      const p = purchaseOrders.find(x => x.noPo === noPo);
+      if (!p) { alert("Data PO tidak ditemukan."); return; }
+      const esc = (s) => String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+      const win = window.open('', '_blank', 'width=760,height=620');
+      if (!win) { alert("Izinkan pop-up browser untuk mencetak Surat PO."); return; }
+      win.document.write(`<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"><title>Surat PO ${esc(p.noPo)}</title>
+        <style>body{font-family:Arial,sans-serif;padding:28px;color:#0f172a;font-size:13px}h2{margin:0 0 4px}table{width:100%;border-collapse:collapse;margin-top:16px}th,td{border:1px solid #cbd5e1;padding:8px;text-align:left}.sign{margin-top:44px;display:flex;justify-content:space-between;text-align:center}</style>
+        </head><body>
+        <h2>SURAT PENGADAAN / PURCHASE ORDER (PO)</h2>
+        <div>SMK Muhammadiyah Denpasar &bull; Sarana &amp; Prasarana</div><hr>
+        <p><strong>No. PO:</strong> ${esc(p.noPo)}<br><strong>Tanggal:</strong> ${esc(p.tgl)}<br><strong>Vendor:</strong> ${esc(p.vendor)}<br><strong>Sumber Dana:</strong> ${esc(p.sumber || '-')} &bull; <strong>Status:</strong> ${esc(p.status)}</p>
+        <table><thead><tr><th>Nama Barang / Jasa</th><th>Qty</th><th>Estimasi Biaya</th></tr></thead>
+        <tbody><tr><td>${esc(p.item)}</td><td>${esc(p.qty)}</td><td>${esc(formatRupiah(p.biaya))}</td></tr></tbody></table>
+        <div class="sign"><div>Kaur Sarpras<br><br><br>(...............................)</div><div>Mengetahui, Kepala Sekolah<br><br><br>(...............................)</div></div>
+        <script>window.onload=function(){window.print();};<\/script></body></html>`);
+      win.document.close();
+    }
+
     function openModalAddPo() {
       document.getElementById('poForm').reset();
       openModal('modalAddPo');

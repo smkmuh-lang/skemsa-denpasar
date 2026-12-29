@@ -15,6 +15,8 @@ const EXCLUDED_KEYS = new Set([
   SKEMSA_CLOUD_HASH_KEY,
   "penilaian_ai_gemini_key",
   "smkm_bendahara_session",
+  "smkm_bendahara_creds",
+  "smkm_admin_auth_pin",
   "smkm_portal_active_session_v1",
   "smkm_student_mobile_session_v1",
   "smkm_last_global_backup",
@@ -40,10 +42,10 @@ const SYNC_MODULES = [
     label: "SPMB & Kasir Bendahara",
     prefixes: [
       "smkm_spmb_", "smkm_kuitansi_", "smkm_pos19_", "smkm_master_",
-      "smkm_calon_siswa_", "smkm_deleted_", "smkm_bendahara_creds",
+      "smkm_calon_siswa_", "smkm_deleted_",
       "smkm_bast_", "smkm_agent_", "smkm_asec_", "smkm_buku_cashback_",
       "smkm_buku_receipts", "smkm_notes_", "smkm_online_", "smkm_prodi_",
-      "smkm_request_", "smkm_siswa_spmb_", "smkm_admin_auth_pin",
+      "smkm_request_", "smkm_siswa_spmb_",
       "smkm_global_tahun_ajaran", "spmbStudents"
     ]
   },
@@ -150,22 +152,31 @@ window.SkemsaCloud = {
     const headers = {
       apikey: c.anonKey,
       "Content-Type": "application/json",
-      Prefer: "resolution=merge-duplicates,return=representation",
+      Prefer: "resolution=merge-duplicates,return=minimal",
       ...(options.headers || {})
     };
-    if (c.anonKey.startsWith("eyJ")) {
-      headers.Authorization = `Bearer ${c.anonKey}`;
+    const authToken = c.accessToken || (c.anonKey.startsWith("eyJ") ? c.anonKey : "");
+    if (authToken) {
+      headers.Authorization = `Bearer ${authToken}`;
     }
-    const resp = await fetch(`${c.url}${path}`, {
-      ...options,
-      headers
-    });
-    if (!resp.ok) {
-      const txt = await resp.text();
-      throw new Error(`Supabase HTTP ${resp.status}: ${txt}`);
+    const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+    const timer = controller ? setTimeout(() => controller.abort(), 15000) : null;
+    try {
+      const resp = await fetch(`${c.url}${path}`, {
+        ...options,
+        headers,
+        signal: controller ? controller.signal : undefined
+      });
+      if (!resp.ok) {
+        const txt = await resp.text();
+        throw new Error(`Supabase HTTP ${resp.status}: ${txt}`);
+      }
+      const text = await resp.text();
+      if (!text) return null;
+      try { return JSON.parse(text); } catch (_) { return text; }
+    } finally {
+      if (timer) clearTimeout(timer);
     }
-    const text = await resp.text();
-    return text ? JSON.parse(text) : null;
   },
 
   async testConnection(url, anonKey) {
@@ -313,12 +324,20 @@ window.SkemsaCloud = {
       if (isEffectivelyEmptyJson(val) && !isEffectivelyEmptyJson(existingLocal)) {
         return existingLocal;
       }
+      const hashes = loadSavedHashes();
+      const lastSyncedHash = hashes[storageKey] || "";
+      const curHash = existingLocal !== null ? quickHash(existingLocal) : "";
+      if (existingLocal !== null && lastSyncedHash && lastSyncedHash !== curHash) {
+        // Lindungi perubahan lokal yang belum terkirim ke Cloud
+        return existingLocal;
+      }
       _isPullingFromCloud = true;
       try {
         localStorage.setItem(storageKey, val);
-        const hashes = loadSavedHashes();
         hashes[storageKey] = quickHash(val);
         saveHashes(hashes);
+      } catch (_) {
+        return existingLocal;
       } finally {
         _isPullingFromCloud = false;
       }
@@ -341,8 +360,13 @@ window.SkemsaCloud = {
         if (r.storage_key && typeof r.storage_value === "string" && !EXCLUDED_KEYS.has(r.storage_key)) {
           const existingLocal = localStorage.getItem(r.storage_key);
           if (isEffectivelyEmptyJson(r.storage_value) && !isEffectivelyEmptyJson(existingLocal)) return;
-          localStorage.setItem(r.storage_key, r.storage_value);
-          hashes[r.storage_key] = quickHash(r.storage_value);
+          const lastSyncedHash = hashes[r.storage_key] || "";
+          const curHash = existingLocal !== null ? quickHash(existingLocal) : "";
+          if (existingLocal !== null && lastSyncedHash && lastSyncedHash !== curHash) return;
+          try {
+            localStorage.setItem(r.storage_key, r.storage_value);
+            hashes[r.storage_key] = quickHash(r.storage_value);
+          } catch (_) { return; }
           applied++;
         }
       });
@@ -525,6 +549,7 @@ window.SkemsaCloud = {
     // 1. FETCH LATEST CLOUD FOR MERGEABLE KEYS (ANTI-TIMPA MULTI-KASIR BERSAMAAN!)
     const cloudMap = {};
     const mergeKeys = candidateKeys.filter((k) => MERGEABLE_ARRAY_KEYS.has(k) || MERGEABLE_WRAPPER_KEYS[k]);
+    let mergeFetchFailed = false;
     if (mergeKeys.length > 0) {
       try {
         const inList = mergeKeys.map((k) => encodeURIComponent(k)).join(",");
@@ -532,20 +557,26 @@ window.SkemsaCloud = {
         if (Array.isArray(cloudRows)) {
           cloudRows.forEach((cr) => { if (cr && cr.storage_key) cloudMap[cr.storage_key] = cr.storage_value; });
         }
-      } catch (_) {}
+      } catch (_) {
+        // Jangan pernah menimpa Cloud secara mentah bila gagal mengambil data pembanding!
+        mergeFetchFailed = true;
+        mergeKeys.forEach((k) => pendingKeys.add(k));
+        showAutoSyncToast("Gagal mengambil data pembanding Cloud — sinkron ditunda agar data kasir lain aman", "warn");
+      }
     }
 
     // 2. SMART MERGE LOCAL + CLOUD
     let totalMergedFromOthers = 0;
     const rows = [];
     candidateKeys.forEach((k) => {
+      if (mergeFetchFailed && (MERGEABLE_ARRAY_KEYS.has(k) || MERGEABLE_WRAPPER_KEYS[k])) return;
       const localVal = localStorage.getItem(k);
       if (localVal === null) return;
       const { finalRaw, mergedFromCloud } = smartMergeKeyValue(k, localVal, cloudMap[k]);
       totalMergedFromOthers += mergedFromCloud;
       if (mergedFromCloud > 0) {
         _isPullingFromCloud = true;
-        try { localStorage.setItem(k, finalRaw); } finally { _isPullingFromCloud = false; }
+        try { localStorage.setItem(k, finalRaw); } catch (_) {} finally { _isPullingFromCloud = false; }
       }
       const nextUidSet = extractUidSetFromRaw(k, finalRaw);
       if (nextUidSet) baseIdsByKey[k] = nextUidSet;
@@ -677,20 +708,27 @@ window.SkemsaCloud = {
           if (!lastSyncedHash && isEffectivelyEmptyJson(r.storage_value) && !isEffectivelyEmptyJson(existingLocal)) return;
 
           let finalVal = r.storage_value;
-          // HANYA gabungkan (merge) jika perangkat ini benar-benar punya edit lokal yang belum terkirim.
-          // Jika tidak ada edit lokal (!hasUnsyncedLocalEdit), terima versi Cloud apa adanya agar PENGHAPUSAN dari laptop lain langsung tersinkron!
-          if (hasUnsyncedLocalEdit && (MERGEABLE_ARRAY_KEYS.has(r.storage_key) || MERGEABLE_WRAPPER_KEYS[r.storage_key]) && existingLocal) {
-            const mergedRes = smartMergeKeyValue(r.storage_key, existingLocal, r.storage_value);
-            if (mergedRes && mergedRes.finalRaw) finalVal = mergedRes.finalRaw;
+          const isMergeable = MERGEABLE_ARRAY_KEYS.has(r.storage_key) || Boolean(MERGEABLE_WRAPPER_KEYS[r.storage_key]);
+          if (hasUnsyncedLocalEdit && existingLocal) {
+            if (isMergeable) {
+              const mergedRes = smartMergeKeyValue(r.storage_key, existingLocal, r.storage_value);
+              if (mergedRes && mergedRes.finalRaw) finalVal = mergedRes.finalRaw;
+            } else {
+              // Lindungi perubahan lokal yang belum terkirim agar tidak tertimpa saat auto-pull
+              pendingKeys.add(r.storage_key);
+              return;
+            }
           }
 
           const newHash = quickHash(finalVal);
           if (newHash !== curHash) {
-            localStorage.setItem(r.storage_key, finalVal);
-            hashes[r.storage_key] = newHash;
-            const nextUid = extractUidSetFromRaw(r.storage_key, finalVal);
-            if (nextUid) baseIdsByKey[r.storage_key] = nextUid;
-            changedCount++;
+            try {
+              localStorage.setItem(r.storage_key, finalVal);
+              hashes[r.storage_key] = newHash;
+              const nextUid = extractUidSetFromRaw(r.storage_key, finalVal);
+              if (nextUid) baseIdsByKey[r.storage_key] = nextUid;
+              changedCount++;
+            } catch (_) {}
           }
         });
         if (changedCount > 0) saveHashes(hashes);

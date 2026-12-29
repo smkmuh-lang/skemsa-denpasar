@@ -11371,7 +11371,41 @@ DATA HARI INI AMAN
                   File ini memulihkan transaksi kas, 19 pos, dan kuitansi. <u>Data calon siswa baru yang diinput di loket Pendaftaran (SPMB) TIDAK AKAN HILANG atau terhapus</u>. Status pembayaran siswa akan disinkronkan otomatis sesuai kuitansi ini.
                 </div>
               `;
-            } else if (bType === 'SPMB_PENDAFTARAN_HARIAN') {
+            } else if (bType === 'SPMB_ONLINE_IMPORT') {
+        // --- IMPOR AMAN PENDAFTAR ONLINE (GABUNG / MERGE, TIDAK MENIMPA DATA LAMA) ---
+        if (Array.isArray(d.spmbStudents)) {
+          let maxId = spmbStudents.reduce((m, s) => Math.max(m, Number(s.id) || 0), 0);
+          let added = 0;
+          let skippedDup = 0;
+          d.spmbStudents.forEach((inc) => {
+            const incNisn = String(inc.nisn || '').trim();
+            const incNama = String(inc.nama || '').trim().toLowerCase();
+            const exists = spmbStudents.some((ex) => {
+              const exNisn = String(ex.nisn || '').trim();
+              const exNama = String(ex.nama || '').trim().toLowerCase();
+              return (incNisn && exNisn && incNisn === exNisn) || (incNama && exNama && incNama === exNama);
+            });
+            if (exists) {
+              skippedDup++;
+              return;
+            }
+            maxId += 1;
+            spmbStudents.push({
+              ...inc,
+              id: maxId,
+              pemb1: 0,
+              pemb2: 0,
+              pemb3: 0
+            });
+            added++;
+          });
+          if (added > 0) saveSpmbStudentsData();
+          restoredItems.push(`${added} Pendaftar Online Ditambahkan (${skippedDup} duplikat dilewati, data lama tetap aman)`);
+        }
+        syncStudentPaymentsFromKuitansi();
+        restoredItems.push("Data Siswa & Kuitansi Kasir Tetap Utuh");
+
+      } else if (bType === 'SPMB_PENDAFTARAN_HARIAN') {
               scopeBox.className = "p-3 rounded-xl border border-blue-300 bg-blue-50 text-blue-950 flex items-start gap-2.5";
               scopeBox.innerHTML = `
                 <i data-lucide="shield-check" class="w-4 h-4 text-blue-600 shrink-0 mt-0.5"></i>
@@ -11505,6 +11539,40 @@ DATA HARI INI AMAN
         // Rekalkulasi status pelunasan siswa langsung dari kuitansi yang dipulihkan
         syncStudentPaymentsFromKuitansi();
         restoredItems.push("Status Pembayaran Siswa Disinkronkan");
+      } else if (bType === 'SPMB_ONLINE_IMPORT') {
+        // --- IMPOR AMAN PENDAFTAR ONLINE (GABUNG / MERGE, TIDAK MENIMPA DATA LAMA) ---
+        if (Array.isArray(d.spmbStudents)) {
+          let maxId = spmbStudents.reduce((m, s) => Math.max(m, Number(s.id) || 0), 0);
+          let added = 0;
+          let skippedDup = 0;
+          d.spmbStudents.forEach((inc) => {
+            const incNisn = String(inc.nisn || '').trim();
+            const incNama = String(inc.nama || '').trim().toLowerCase();
+            const exists = spmbStudents.some((ex) => {
+              const exNisn = String(ex.nisn || '').trim();
+              const exNama = String(ex.nama || '').trim().toLowerCase();
+              return (incNisn && exNisn && incNisn === exNisn) || (incNama && exNama && incNama === exNama);
+            });
+            if (exists) {
+              skippedDup++;
+              return;
+            }
+            maxId += 1;
+            spmbStudents.push({
+              ...inc,
+              id: maxId,
+              pemb1: 0,
+              pemb2: 0,
+              pemb3: 0
+            });
+            added++;
+          });
+          if (added > 0) saveSpmbStudentsData();
+          restoredItems.push(`${added} Pendaftar Online Ditambahkan (${skippedDup} duplikat dilewati, data lama tetap aman)`);
+        }
+        syncStudentPaymentsFromKuitansi();
+        restoredItems.push("Data Siswa & Kuitansi Kasir Tetap Utuh");
+
       } else if (bType === 'SPMB_PENDAFTARAN_HARIAN') {
         // --- RESTORE KHUSUS OPERATOR PENDAFTARAN (ISOLASI DATA SPMB) ---
         // PENTING: Kuitansi kasir Bendahara TIDAK DISENTUH atau DIHAPUS sama sekali!

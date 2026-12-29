@@ -490,6 +490,7 @@
         groupTitle: 'SPMB, Keuangan Sekolah & Seragam',
         items: [
           { id: 'spmb', title: 'SPMB Utama & Kasir 19 Pos', desc: 'Pendaftaran siswa baru, kasir 19 pos, pengeluaran SPMB, perlengkapan, & ASEC.', href: './excel-to-web-app/index.html', icon: 'school', color: 'bg-blue-50 text-blue-700 border-blue-200', badge: 'SPMB' },
+          { id: 'spmb_online', title: 'SPMB Online & Verifikasi', desc: 'Formulir pendaftaran mandiri calon siswa, cek status, verifikasi berkas, & ekspor ke SPMB Utama.', href: './spmb-smk/index.html', icon: 'user-check', color: 'bg-sky-50 text-sky-700 border-sky-200', badge: 'Online' },
           { id: 'spp', title: 'SPP Bulanan & Piutang', desc: 'Matriks pembayaran SPP 12 bulan, pelunasan piutang SPMB, & pengingat WA.', href: './spp-app/index.html', icon: 'calendar-clock', color: 'bg-emerald-50 text-emerald-700 border-emerald-200', badge: 'SPP' },
           { id: 'seragam', title: 'Logistik & Sistem Seragam', desc: 'Stok gudang seragam, nota vendor, matriks ukuran, retur, & tanda terima siswa.', href: './sistem-seragam/index.html', icon: 'shirt', color: 'bg-indigo-50 text-indigo-700 border-indigo-200', badge: 'Logistik' },
           { id: 'tutup_buku', title: 'Tutup Buku & BAST SPMB', desc: 'Serah terima akhir kas SPMB, daftar piutang final, & transfer siswa ke SPP.', href: './excel-to-web-app/tutup-buku-spmb.html', icon: 'book-check', color: 'bg-amber-50 text-amber-700 border-amber-200', badge: 'BAST' },
@@ -1415,18 +1416,23 @@
             <button type="button" onclick="syncRealTeachersToPortalAndCloud()" class="px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-[11px] font-extrabold">+ Sinkronkan 11 Guru Resmi ke Cloud</button>
           </div>
           <div class="divide-y divide-slate-100 border border-slate-200 rounded-2xl overflow-hidden">
-            ${users.map(u => `
+            ${users.map(u => {
+              const esc = (s) => String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+              const safeId = esc(u.id);
+              const maskedPw = '•'.repeat(Math.max(6, Math.min(12, String(u.password || '').length)));
+              return `
               <div class="p-3 bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <div>
-                  <div class="font-bold text-slate-900">${u.nama} <span class="font-mono-num text-indigo-600">(@${u.username})</span> ${u.isAdmin ? '<span class="px-1.5 py-0.5 rounded bg-rose-100 text-rose-700 text-[9px] font-extrabold">ADMIN</span>' : ''} ${((window.SkemsaAuth.inferStaffCategory ? window.SkemsaAuth.inferStaffCategory(u) : u.staffCategory) === 'staf') ? '<span class="px-1.5 py-0.5 rounded bg-slate-200 text-slate-700 text-[9px] font-extrabold">STAF NON-GURU</span>' : '<span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700 text-[9px] font-extrabold">GURU</span>'}</div>
-                  <div class="text-[11px] text-slate-500">${u.jabatan} ${u.nbm ? `• NBM: <strong class="font-mono-num text-slate-700">${u.nbm}</strong>` : ''} • Password: <code class="bg-slate-100 px-1 rounded">${u.password}</code> • Akses: <strong>${u.isAdmin ? 'Semua Menu' : (u.allowedApps || []).length + ' Aplikasi'}</strong></div>
+                  <div class="font-bold text-slate-900">${esc(u.nama)} <span class="font-mono-num text-indigo-600">(@${esc(u.username)})</span> ${u.isAdmin ? '<span class="px-1.5 py-0.5 rounded bg-rose-100 text-rose-700 text-[9px] font-extrabold">ADMIN</span>' : ''} ${((window.SkemsaAuth.inferStaffCategory ? window.SkemsaAuth.inferStaffCategory(u) : u.staffCategory) === 'staf') ? '<span class="px-1.5 py-0.5 rounded bg-slate-200 text-slate-700 text-[9px] font-extrabold">STAF NON-GURU</span>' : '<span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700 text-[9px] font-extrabold">GURU</span>'}</div>
+                  <div class="text-[11px] text-slate-500">${esc(u.jabatan)} ${u.nbm ? `• NBM: <strong class="font-mono-num text-slate-700">${esc(u.nbm)}</strong>` : ''} • Password: <code class="bg-slate-100 px-1 rounded">${maskedPw}</code> • Akses: <strong>${u.isAdmin ? 'Semua Menu' : (u.allowedApps || []).length + ' Aplikasi'}</strong></div>
                 </div>
                 <div class="flex gap-1.5 shrink-0">
-                  <button type="button" onclick="renderUserManagerBody('${u.id}')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold">Edit</button>
-                  ${u.username !== 'admin' ? `<button type="button" onclick="handleDeletePortalUser('${u.id}')" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold">Hapus</button>` : ''}
+                  <button type="button" onclick="renderUserManagerBody('${safeId}')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold">Edit</button>
+                  ${u.username !== 'admin' ? `<button type="button" onclick="handleDeletePortalUser('${safeId}')" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold">Hapus</button>` : ''}
                 </div>
               </div>
-            `).join('')}
+            `;
+            }).join('')}
           </div>
         </div>
       `;
