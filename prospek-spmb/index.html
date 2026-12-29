@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Prospek SPMB &amp; QR Agen Guru | SMK Muhammadiyah Denpasar</title>
+  <meta name="theme-color" content="#0b1220">
+  <link rel="icon" href="../kesiswaan-app/logo-smk.png">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="stylesheet" href="../skemsa-ui.css?v=20261229">
+  <style>
+    body { font-family: 'Plus Jakarta Sans', sans-serif; }
+    .font-mono-num { font-family: 'JetBrains Mono', monospace; }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #fff !important; }
+      .qr-print-card { break-inside: avoid; page-break-inside: avoid; border: 1px solid #cbd5e1 !important; }
+    }
+  </style>
+</head>
+<body class="skemsa-shell min-h-screen flex flex-col antialiased">
+
+  <!-- ====================================================================== -->
+  <!-- MODE A: FORMULIR MINAT CEPAT 30 DETIK (SAAT SISWA SCAN QR AGEN GURU)  -->
+  <!-- ====================================================================== -->
+  <div id="publicLeadView" class="hidden min-h-screen flex flex-col justify-between py-6 px-4">
+    <div class="max-w-lg w-full mx-auto space-y-5">
+      <!-- Header Sekolah -->
+      <div class="text-center space-y-2">
+        <div class="w-16 h-16 mx-auto rounded-2xl bg-slate-950 p-2 shadow-md flex items-center justify-center">
+          <img src="../kesiswaan-app/logo-smk.png" alt="Logo SMK" class="w-full h-full object-contain">
+        </div>
+        <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">Info &amp; Minat Siswa Baru (SPMB)</h1>
+        <p class="text-xs text-slate-500">SMK Muhammadiyah Denpasar &bull; Terakreditasi A &bull; DKV, Kuliner &amp; Perhotelan</p>
+        <div id="publicAgenBadge" class="hidden inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 ring-1 ring-indigo-200 text-xs font-bold">
+          <i data-lucide="user-check" class="w-3.5 h-3.5"></i>
+          <span>Pendamping / Referensi: <strong id="publicAgenName">-</strong></span>
+        </div>
+      </div>
+
+      <!-- Form Singkat -->
+      <form id="publicLeadForm" onsubmit="submitPublicLead(event)" class="bg-white rounded-3xl border border-slate-200 shadow-md p-5 sm:p-6 space-y-4">
+        <div class="space-y-1">
+          <label class="block text-xs font-bold text-slate-700">Nama Lengkap Siswa *</label>
+          <input type="text" id="pubNama" required placeholder="Contoh: Ahmad Rizki Pratama" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
+        </div>
+        <div class="space-y-1">
+          <label class="block text-xs font-bold text-slate-700">Asal Sekolah (SMP / MTs) *</label>
+          <input type="text" id="pubSmp" required placeholder="Contoh: SMP Muhammadiyah 1 Denpasar" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
+        </div>
+        <div class="space-y-1">
+          <label class="block text-xs font-bold text-slate-700">Nomor WhatsApp Siswa / Orang Tua *</label>
+          <input type="tel" id="pubWa" required placeholder="Contoh: 081234567890" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-mono-num">
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="space-y-1">
+            <label class="block text-xs font-bold text-slate-700">Minat Jurusan *</label>
+            <select id="pubProdi" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white font-semibold">
+              <option value="DKV">DKV (Desain Komunikasi Visual)</option>
+              <option value="KUL">Kuliner / Tata Boga</option>
+              <option value="HTL">Perhotelan</option>
+              <option value="Belum Yakin">Masih Memilih / Tanya Dulu</option>
+            </select>
+          </div>
+          <div class="space-y-1">
+            <label class="block text-xs font-bold text-slate-700">Asal / Jalur</label>
+            <select id="pubJalur" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white font-semibold">
+              <option value="Reguler">Umum / Reguler</option>
+              <option value="Keluarga Muhammadiyah">Keluarga / SMP Muhammadiyah</option>
+              <option value="Golden Ticket ASEC">Golden Ticket ASEC</option>
+              <option value="Kemitraan SMP">Kemitraan SMP</option>
+            </select>
+          </div>
+        </div>
+        <div class="space-y-1">
+          <label class="block text-xs font-bold text-slate-700">Pertanyaan Singkat (Opsional)</label>
+          <input type="text" id="pubCatatan" placeholder="Misal: Mau tanya biaya / beasiswa / jadwal kunjungan" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
+        </div>
+        <button type="submit" id="btnSubmitPublicLead" class="w-full py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-sm shadow-md transition flex items-center justify-center gap-2">
+          <i data-lucide="send" class="w-4 h-4"></i>
+          <span>Kirim Data Minat Sekarang</span>
+        </button>
+        <p class="text-[11px] text-center text-slate-400">Data Anda aman &amp; hanya digunakan panitia SPMB untuk mengirimkan informasi resmi sekolah.</p>
+      </form>
+
+      <!-- Kartu Sukses -->
+      <div id="publicSuccessBox" class="hidden bg-white rounded-3xl border border-emerald-200 shadow-md p-6 text-center space-y-4">
+        <div class="w-14 h-14 mx-auto rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center">
+          <i data-lucide="check-circle-2" class="w-8 h-8"></i>
+        </div>
+        <div>
+          <h2 class="text-lg font-extrabold text-slate-900">Terima Kasih, Data Anda Terkirim!</h2>
+          <p id="publicSuccessDesc" class="text-xs text-slate-600 mt-1">Panitia SPMB SMK Muhammadiyah Denpasar akan segera menghubungi Anda via WhatsApp.</p>
+        </div>
+        <div class="flex flex-col gap-2.5 pt-2">
+          <a id="btnPublicWaChannel" href="#" target="_blank" class="hidden w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center justify-center gap-2">
+            <i data-lucide="radio" class="w-4 h-4"></i> Ikuti Saluran WhatsApp Resmi SKeMSA
+          </a>
+          <a id="btnPublicChatPanitia" href="#" target="_blank" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold flex items-center justify-center gap-2">
+            <i data-lucide="message-circle" class="w-4 h-4"></i> Chat WhatsApp Panitia Sekarang
+          </a>
+          <button type="button" onclick="resetPublicForm()" class="text-xs font-bold text-indigo-600 hover:underline pt-1">Isi untuk teman / pendaftar lain</button>
+        </div>
+      </div>
+    </div>
+    <footer class="text-center text-[11px] text-slate-400 pt-6">SMK Muhammadiyah Denpasar &bull; Jl. Batanta No. 80, Denpasar</footer>
+  </div>
+
+  <!-- ====================================================================== -->
+  <!-- MODE B: PANEL PANITIA (PROSPEK CRM + GENERATOR QR CODE AGEN GURU)     -->
+  <!-- ====================================================================== -->
+  <div id="adminPanelView" class="flex-1 flex flex-col">
+    <header class="skemsa-topbar sticky top-0 z-30 no-print">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 min-h-16 py-2.5 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <a href="../index.html" class="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition shrink-0" title="Kembali ke Portal Utama">
+            <i data-lucide="arrow-left" class="w-4 h-4"></i>
+          </a>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <h1 class="font-extrabold text-slate-900 text-sm sm:text-base tracking-tight truncate">Prospek SPMB &amp; QR Agen Guru</h1>
+              <span class="hidden sm:inline-flex px-2 py-0.5 rounded-md text-[10px] font-bold bg-indigo-50 text-indigo-700 ring-1 ring-indigo-200">Mini-CRM</span>
+            </div>
+            <p class="text-[11px] text-slate-500 truncate">QR Code Permanen per Guru, Follow-Up WA 1 Klik, &amp; Konversi ke SPMB Utama</p>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" onclick="openAddLeadModal()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-xs transition">
+            <i data-lucide="user-plus" class="w-3.5 h-3.5"></i> + Prospek Manual
+          </button>
+          <button type="button" onclick="syncLeadsFromCloudNow()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-700 ring-1 ring-slate-200 text-xs font-bold transition">
+            <i data-lucide="refresh-cw" class="w-3.5 h-3.5 text-indigo-600"></i> Sinkron Cloud
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 w-full flex-1 space-y-6">
+      <!-- HERO RINGKAS + 5 KPI -->
+      <section class="skemsa-hero bg-slate-900 bg-gradient-to-br from-slate-950 via-slate-900 to-indigo-950 text-white rounded-3xl p-5 sm:p-7 shadow-lg space-y-5 no-print" style="background: radial-gradient(640px 280px at 88% -10%, rgba(99, 102, 241, 0.32), transparent 65%), linear-gradient(135deg, #0b1220 0%, #111b33 55%, #171d45 100%);">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-xl sm:text-2xl font-extrabold tracking-tight">Pusat Prospek &amp; Agen Guru SPMB</h2>
+            <p class="text-xs text-slate-300 mt-1">Setiap guru mendapat QR Code permanen (gratis &amp; tanpa iklan). Saat siswa scan dan mengisi form, nama guru otomatis tercatat sebagai agen.</p>
+          </div>
+          <div class="flex flex-wrap gap-2 shrink-0">
+            <button type="button" onclick="switchLeadTab('leads')" id="tabBtn-leads" class="px-3.5 py-2 rounded-xl bg-white text-slate-900 text-xs font-extrabold transition">Daftar Prospek</button>
+            <button type="button" onclick="switchLeadTab('qr')" id="tabBtn-qr" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold transition">QR Code Agen Guru</button>
+            <button type="button" onclick="switchLeadTab('settings')" id="tabBtn-settings" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold transition">Template WA &amp; Channel</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
+          <div class="skemsa-kpi bg-white/10 border border-white/15 rounded-2xl p-3.5">
+            <div class="text-[10px] uppercase tracking-wider text-slate-300 font-bold">Total Prospek</div>
+            <div id="statTotal" class="text-2xl font-extrabold font-mono-num text-white mt-0.5">0</div>
+          </div>
+          <div class="skemsa-kpi bg-white/10 border border-white/15 rounded-2xl p-3.5">
+            <div class="text-[10px] uppercase tracking-wider text-sky-200 font-bold">Baru Masuk</div>
+            <div id="statBaru" class="text-2xl font-extrabold font-mono-num text-sky-300 mt-0.5">0</div>
+          </div>
+          <div class="skemsa-kpi bg-white/10 border border-white/15 rounded-2xl p-3.5">
+            <div class="text-[10px] uppercase tracking-wider text-amber-200 font-bold">Sudah Disapa</div>
+            <div id="statDisapa" class="text-2xl font-extrabold font-mono-num text-amber-300 mt-0.5">0</div>
+          </div>
+          <div class="skemsa-kpi bg-white/10 border border-white/15 rounded-2xl p-3.5">
+            <div class="text-[10px] uppercase tracking-wider text-orange-200 font-bold">Tertarik / Janji</div>
+            <div id="statTertarik" class="text-2xl font-extrabold font-mono-num text-orange-300 mt-0.5">0</div>
+          </div>
+          <div class="skemsa-kpi bg-white/10 border border-white/15 rounded-2xl p-3.5 col-span-2 sm:col-span-1">
+            <div class="text-[10px] uppercase tracking-wider text-emerald-200 font-bold">Daftar Resmi</div>
+            <div id="statDaftar" class="text-2xl font-extrabold font-mono-num text-emerald-300 mt-0.5">0</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 1: DAFTAR PROSPEK & FOLLOW-UP -->
+      <section id="tabView-leads" class="space-y-4">
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="filterLeadStatus" onchange="renderLeadsTable()" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white">
+              <option value="ALL">Semua Status</option>
+              <option value="Baru Masuk">Baru Masuk</option>
+              <option value="Sudah Disapa">Sudah Disapa</option>
+              <option value="Tertarik">Tertarik / Janji Datang</option>
+              <option value="Daftar Resmi">Daftar Resmi</option>
+              <option value="Belum Berminat">Belum Berminat</option>
+            </select>
+            <select id="filterLeadAgen" onchange="renderLeadsTable()" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white">
+              <option value="ALL">Semua Agen Guru</option>
+            </select>
+          </div>
+          <input type="search" id="searchLeadInput" oninput="renderLeadsTable()" placeholder="Cari nama, SMP, No. WA, atau agen..." class="px-3.5 py-2 rounded-xl border border-slate-300 text-xs w-full sm:w-64">
+        </div>
+
+        <div class="bg-white rounded-3xl border border-slate-200 overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs text-left border-collapse">
+              <thead class="bg-slate-50 text-slate-500 border-b border-slate-200 text-[10px] uppercase">
+                <tr>
+                  <th class="py-3 px-3 w-10 text-center">No</th>
+                  <th class="py-3 px-3">Calon Siswa &amp; Asal SMP</th>
+                  <th class="py-3 px-3">Minat &amp; Jalur</th>
+                  <th class="py-3 px-3">Agen Guru</th>
+                  <th class="py-3 px-3">Status Follow-Up</th>
+                  <th class="py-3 px-3 text-center">Aksi Cepat</th>
+                </tr>
+              </thead>
+              <tbody id="leadsTableBody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: GENERATOR QR CODE AGEN GURU -->
+      <section id="tabView-qr" class="hidden space-y-5">
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 flex flex-wrap items-center justify-between gap-3 no-print">
+          <div>
+            <h3 class="font-extrabold text-slate-900 text-sm">Kartu QR Code Agen Guru SKeMSA (Permanen &amp; Gratis)</h3>
+            <p class="text-[11px] text-slate-500">Klik <strong>Unduh PNG</strong> untuk dikirim ke WA guru, atau <strong>Cetak Semua</strong> untuk brosur/lanyard. Link otomatis menyertakan koneksi Cloud Supabase.</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="addCustomAgentPrompt()" class="px-3 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-bold">+ Tambah Agen Lain</button>
+            <button type="button" onclick="window.print()" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold inline-flex items-center gap-1.5">
+              <i data-lucide="printer" class="w-3.5 h-3.5"></i> Cetak Semua QR
+            </button>
+          </div>
+        </div>
+
+        <div id="agentQrGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </section>
+
+      <!-- TAB 3: TEMPLATE PESAN WA & CHANNEL -->
+      <section id="tabView-settings" class="hidden">
+        <form onsubmit="saveLeadSettings(event)" class="bg-white rounded-3xl border border-slate-200 p-6 max-w-2xl space-y-4">
+          <div>
+            <h3 class="font-extrabold text-slate-900 text-base">Pengaturan Follow-Up WA &amp; WhatsApp Channel</h3>
+            <p class="text-xs text-slate-500">Gunakan placeholder <code class="bg-slate-100 px-1 rounded">{nama}</code>, <code class="bg-slate-100 px-1 rounded">{prodi}</code>, <code class="bg-slate-100 px-1 rounded">{smp}</code>, dan <code class="bg-slate-100 px-1 rounded">{agen}</code>.</p>
+          </div>
+          <div class="space-y-1">
+            <label class="block text-xs font-bold text-slate-700">Nomor WA Hotline Panitia SPMB</label>
+            <input type="text" id="cfgHotlineWa" placeholder="085119308504" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm font-mono-num">
+          </div>
+          <div class="space-y-1">
+            <label class="block text-xs font-bold text-slate-700">Link WhatsApp Channel Resmi Sekolah (Opsional)</label>
+            <input type="url" id="cfgWaChannel" placeholder="https://whatsapp.com/channel/..." class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm">
+          </div>
+          <div class="space-y-1">
+            <label class="block text-xs font-bold text-slate-700">Template Pesan Sapaan WA (1 Klik)</label>
+            <textarea id="cfgWaTemplate" rows="5" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs"></textarea>
+          </div>
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">Simpan Pengaturan</button>
+        </form>
+      </section>
+    </main>
+  </div>
+
+  <!-- MODAL TAMBAH PROSPEK MANUAL -->
+  <div id="modalAddLead" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4" onclick="if(event.target===this) closeAddLeadModal()">
+    <form onsubmit="saveManualLead(event)" class="bg-white rounded-3xl shadow-xl w-full max-w-md p-5 space-y-3.5">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+        <h3 class="font-extrabold text-slate-900 text-sm">Tambah Prospek Calon Siswa</h3>
+        <button type="button" onclick="closeAddLeadModal()" class="text-slate-400 hover:text-slate-700 font-bold text-lg px-1">&times;</button>
+      </div>
+      <input type="text" id="manNama" required placeholder="Nama Lengkap Siswa *" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs">
+      <input type="text" id="manSmp" required placeholder="Asal SMP / MTs *" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs">
+      <input type="tel" id="manWa" required placeholder="No. WA Siswa / Ortu *" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-mono-num">
+      <div class="grid grid-cols-2 gap-2.5">
+        <select id="manProdi" class="px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white font-semibold">
+          <option value="DKV">DKV</option>
+          <option value="KUL">Kuliner</option>
+          <option value="HTL">Perhotelan</option>
+          <option value="Belum Yakin">Belum Yakin</option>
+        </select>
+        <select id="manJalur" class="px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white font-semibold">
+          <option value="Reguler">Reguler</option>
+          <option value="Keluarga Muhammadiyah">Keluarga Muh.</option>
+          <option value="Golden Ticket ASEC">ASEC</option>
+          <option value="Kemitraan SMP">Kemitraan SMP</option>
+        </select>
+      </div>
+      <select id="manAgen" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white font-semibold"></select>
+      <input type="text" id="manCatatan" placeholder="Catatan singkat (opsional)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs">
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" onclick="closeAddLeadModal()" class="px-4 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-600">Batal</button>
+        <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">Simpan</button>
+      </div>
+    </form>
+  </div>
+
+  <div id="prospekToast" class="fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-bold shadow-lg opacity-0 pointer-events-none transition-opacity duration-300 no-print"></div>
+
+  <script src="../skemsa-cloud-sync.js?v=20261229"></script>
+  <script src="../skemsa-portal-auth.js?v=20261229"></script>
+  <script>
+    const LEADS_KEY = 'smkm_prospek_spmb_v1';
+    const LEADS_CFG_KEY = 'smkm_prospek_cfg_v1';
+    const CUSTOM_AGENTS_KEY = 'smkm_prospek_custom_agents_v1';
+    const CLOUD_CFG_KEY = 'smkm_global_supabase_config_v1';
+    const PUBLIC_CLOUD_KEY = 'smkm_prospek_public_cloud_v1';
+
+    const DEFAULT_CFG = {
+      hotlineWa: '085119308504',
+      waChannel: '',
+      waTemplate: 'Assalamualaikum Wr. Wb. Halo {nama} dari {smp}! Perkenalkan saya dari Panitia SPMB SMK Muhammadiyah Denpasar. Terima kasih sudah berminat di jurusan {prodi} (referensi {agen}). Apakah ada yang ingin ditanyakan tentang biaya, beasiswa, atau jadwal kunjungan sekolah?'
+    };
+
+    let leadsData = [];
+    let leadCfg = { ...DEFAULT_CFG };
+    let customAgents = [];
+    let activePublicAgen = '';
+
+    function esc(str) {
+      return String(str ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+    }
+
+    function toast(msg) {
+      const el = document.getElementById('prospekToast');
+      if (!el) return;
+      el.textContent = msg;
+      el.style.opacity = '1';
+      clearTimeout(window._pToast);
+      window._pToast = setTimeout(() => { el.style.opacity = '0'; }, 3000);
+    }
+
+    function formatWaNumber(raw) {
+      const d = String(raw || '').replace(/[^0-9]/g, '');
+      if (!d) return '';
+      return d.startsWith('0') ? '62' + d.slice(1) : (d.startsWith('62') ? d : '62' + d);
+    }
+
+    function loadLocalState() {
+      try { leadsData = JSON.parse(localStorage.getItem(LEADS_KEY) || '[]'); } catch (_) { leadsData = []; }
+      if (!Array.isArray(leadsData)) leadsData = [];
+      try { leadCfg = { ...DEFAULT_CFG, ...JSON.parse(localStorage.getItem(LEADS_CFG_KEY) || '{}') }; } catch (_) { leadCfg = { ...DEFAULT_CFG }; }
+      try { customAgents = JSON.parse(localStorage.getItem(CUSTOM_AGENTS_KEY) || '[]'); } catch (_) { customAgents = []; }
+      if (!Array.isArray(customAgents)) customAgents = [];
+    }
+
+    function saveLeads() {
+      localStorage.setItem(LEADS_KEY, JSON.stringify(leadsData));
+    }
+
+    function getCloudCfg() {
+      try {
+        const c = JSON.parse(localStorage.getItem(CLOUD_CFG_KEY) || '{}');
+        if (c && c.url && c.anonKey) return { url: String(c.url).replace(/\/+$/, ''), anonKey: String(c.anonKey).trim() };
+      } catch (_) {}
+      try {
+        const p = JSON.parse(localStorage.getItem(PUBLIC_CLOUD_KEY) || '{}');
+        if (p && p.url && p.anonKey) return { url: String(p.url).replace(/\/+$/, ''), anonKey: String(p.anonKey).trim() };
+      } catch (_) {}
+      return null;
+    }
+
+    function getAgentList() {
+      const names = [];
+      const seen = new Set();
+      if (window.SkemsaAuth && typeof window.SkemsaAuth.getUsers === 'function') {
+        window.SkemsaAuth.getUsers().forEach(u => {
+          const isGuru = window.SkemsaAuth.isTeacherAccount ? window.SkemsaAuth.isTeacherAccount(u) : (u.staffCategory !== 'staf');
+          if (isGuru && u.nama && !seen.has(u.nama.toLowerCase())) {
+            seen.add(u.nama.toLowerCase());
+            names.push({ nama: u.nama, jabatan: u.jabatan || 'Guru SKeMSA' });
+          }
+        });
+      }
+      customAgents.forEach(a => {
+        const nm = typeof a === 'string' ? a : a.nama;
+        const jb = typeof a === 'string' ? 'Agen SPMB' : (a.jabatan || 'Agen SPMB');
+        if (nm && !seen.has(nm.toLowerCase())) {
+          seen.add(nm.toLowerCase());
+          names.push({ nama: nm, jabatan: jb });
+        }
+      });
+      return names;
+    }
+
+    function buildAgentUrl(agentName) {
+      const base = window.location.origin + window.location.pathname;
+      const params = new URLSearchParams();
+      params.set('form', '1');
+      if (agentName) params.set('agen', agentName);
+      const cfg = getCloudCfg();
+      if (cfg) {
+        try {
+          params.set('s', btoa(unescape(encodeURIComponent(`${cfg.url}|${cfg.anonKey}`))));
+        } catch (_) {}
+      }
+      return `${base}?${params.toString()}`;
+    }
+
+    // --- PUBLIC LEAD FORM (SAAT SISWA SCAN QR) ---
+    async function submitPublicLead(e) {
+      e.preventDefault();
+      const btn = document.getElementById('btnSubmitPublicLead');
+      if (btn) btn.disabled = true;
+
+      const rec = {
+        id: 'LEAD-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+        createdAt: new Date().toISOString(),
+        tglDaftar: new Date().toISOString().slice(0, 10),
+        nama: document.getElementById('pubNama').value.trim(),
+        smp: document.getElementById('pubSmp').value.trim(),
+        wa: document.getElementById('pubWa').value.trim(),
+        prodi: document.getElementById('pubProdi').value,
+        jalur: document.getElementById('pubJalur').value,
+        catatan: document.getElementById('pubCatatan').value.trim(),
+        agenRef: activePublicAgen || 'Mandiri / Umum',
+        status: 'Baru Masuk',
+        convertedToSpmb: false
+      };
+
+      // Simpan lokal
+      leadsData.unshift(rec);
+      saveLeads();
+
+      // Kirim langsung ke Cloud Supabase (merge aman agar tidak menimpa data lain)
+      const cfg = getCloudCfg();
+      if (cfg && navigator.onLine) {
+        try {
+          const headers = { apikey: cfg.anonKey, 'Content-Type': 'application/json', Prefer: 'resolution=merge-duplicates,return=minimal' };
+          if (cfg.anonKey.startsWith('eyJ')) headers.Authorization = `Bearer ${cfg.anonKey}`;
+          let existingCloud = [];
+          const getRes = await fetch(`${cfg.url}/rest/v1/skemsa_cloud_store?storage_key=eq.${encodeURIComponent(LEADS_KEY)}&select=storage_value`, { headers });
+          if (getRes.ok) {
+            const rows = await getRes.json();
+            if (Array.isArray(rows) && rows[0] && rows[0].storage_value) {
+              existingCloud = JSON.parse(rows[0].storage_value || '[]');
+            }
+          }
+          if (!Array.isArray(existingCloud)) existingCloud = [];
+          const merged = [rec, ...existingCloud.filter(x => x && x.id !== rec.id)];
+          await fetch(`${cfg.url}/rest/v1/skemsa_cloud_store`, {
+            method: 'POST',
+            headers,
+            body: JSON.stringify([{
+              storage_key: LEADS_KEY,
+              storage_value: JSON.stringify(merged),
+              updated_by: `QR Agen: ${rec.agenRef}`,
+              updated_at: new Date().toISOString()
+            }])
+          });
+        } catch (_) {}
+      }
+
+      // Tampilkan kartu sukses
+      document.getElementById('publicLeadForm').classList.add('hidden');
+      document.getElementById('publicSuccessBox').classList.remove('hidden');
+      document.getElementById('publicSuccessDesc').textContent =
+        `Halo ${rec.nama}, minat Anda untuk jurusan ${rec.prodi} sudah tercatat${activePublicAgen ? ' (pendamping: ' + activePublicAgen + ')' : ''}. Panitia SPMB akan segera menghubungi WA Anda.`;
+
+      const btnCh = document.getElementById('btnPublicWaChannel');
+      if (leadCfg.waChannel && btnCh) {
+        btnCh.href = leadCfg.waChannel;
+        btnCh.classList.remove('hidden');
+      }
+      const hotline = formatWaNumber(leadCfg.hotlineWa || '085119308504');
+      const waText = `Halo Panitia SPMB SMK Muhammadiyah Denpasar, saya ${rec.nama} dari ${rec.smp} berminat di jurusan ${rec.prodi} (referensi: ${rec.agenRef}). Mohon info pendaftarannya.`;
+      document.getElementById('btnPublicChatPanitia').href = `https://wa.me/${hotline}?text=${encodeURIComponent(waText)}`;
+      if (btn) btn.disabled = false;
+      if (typeof lucide !== 'undefined') lucide.createIcons();
+    }
+
+    function resetPublicForm() {
+      document.getElementById('publicLeadForm').reset();
+      document.getElementById('publicLeadForm').classList.remove('hidden');
+      document.getElementById('publicSuccessBox').classList.add('hidden');
+    }
+
+    // --- PANEL PANITIA ---
+    function switchLeadTab(tab) {
+      ['leads', 'qr', 'settings'].forEach(t => {
+        document.getElementById('tabView-' + t)?.classList.toggle('hidden', t !== tab);
+        const btn = document.getElementById('tabBtn-' + t);
+        if (btn) {
+          btn.className = t === tab
+            ? 'px-3.5 py-2 rounded-xl bg-white text-slate-900 text-xs font-extrabold transition'
+            : 'px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold transition';
+        }
+      });
+      if (tab === 'qr') renderAgentQrCards();
+      if (tab === 'settings') populateSettingsForm();
+    }
+
+    function updateStats() {
+      document.getElementById('statTotal').textContent = leadsData.length;
+      document.getElementById('statBaru').textContent = leadsData.filter(x => (x.status || 'Baru Masuk') === 'Baru Masuk').length;
+      document.getElementById('statDisapa').textContent = leadsData.filter(x => x.status === 'Sudah Disapa').length;
+      document.getElementById('statTertarik').textContent = leadsData.filter(x => x.status === 'Tertarik').length;
+      document.getElementById('statDaftar').textContent = leadsData.filter(x => x.status === 'Daftar Resmi').length;
+    }
+
+    function populateAgentFilters() {
+      const agents = getAgentList().map(a => a.nama);
+      leadsData.forEach(l => { if (l.agenRef && !agents.includes(l.agenRef)) agents.push(l.agenRef); });
+
+      const selFilter = document.getElementById('filterLeadAgen');
+      if (selFilter) {
+        const cur = selFilter.value || 'ALL';
+        selFilter.innerHTML = '<option value="ALL">Semua Agen Guru</option>' +
+          agents.map(a => `<option value="${esc(a)}">${esc(a)}</option>`).join('');
+        selFilter.value = cur;
+      }
+
+      const selMan = document.getElementById('manAgen');
+      if (selMan) {
+        selMan.innerHTML = '<option value="Mandiri / Umum">Tanpa Agen (Mandiri)</option>' +
+          agents.map(a => `<option value="${esc(a)}">Agen: ${esc(a)}</option>`).join('');
+      }
+    }
+
+    function renderLeadsTable() {
+      updateStats();
+      const fStatus = document.getElementById('filterLeadStatus')?.value || 'ALL';
+      const fAgen = document.getElementById('filterLeadAgen')?.value || 'ALL';
+      const q = (document.getElementById('searchLeadInput')?.value || '').trim().toLowerCase();
+
+      const filtered = leadsData.filter(l => {
+        if (fStatus !== 'ALL' && (l.status || 'Baru Masuk') !== fStatus) return false;
+        if (fAgen !== 'ALL' && (l.agenRef || '') !== fAgen) return false;
+        if (q) {
+          const hay = `${l.nama || ''} ${l.smp || ''} ${l.wa || ''} ${l.agenRef || ''} ${l.prodi || ''}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      const tbody = document.getElementById('leadsTableBody');
+      if (!tbody) return;
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="py-10 text-center text-slate-400">Belum ada data prospek. Bagikan QR Code Agen Guru atau klik "+ Prospek Manual".</td></tr>`;
+        return;
+      }
+
+      const statuses = ['Baru Masuk', 'Sudah Disapa', 'Tertarik', 'Daftar Resmi', 'Belum Berminat'];
+      tbody.innerHTML = filtered.map((l, idx) => {
+        const curSt = l.status || 'Baru Masuk';
+        return `
+        <tr class="hover:bg-slate-50">
+          <td class="py-3 px-3 text-center text-slate-400 font-mono-num">${idx + 1}</td>
+          <td class="py-3 px-3">
+            <div class="font-extrabold text-slate-900">${esc(l.nama)}</div>
+            <div class="text-[11px] text-slate-500">${esc(l.smp)} &bull; <span class="font-mono-num">${esc(l.wa)}</span></div>
+            ${l.catatan ? `<div class="text-[10.5px] text-indigo-700 mt-0.5 italic">"${esc(l.catatan)}"</div>` : ''}
+          </td>
+          <td class="py-3 px-3">
+            <span class="px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-700 font-bold text-[10.5px]">${esc(l.prodi)}</span>
+            <div class="text-[10.5px] text-slate-500 mt-1">${esc(l.jalur || 'Reguler')}</div>
+          </td>
+          <td class="py-3 px-3">
+            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-800 border border-emerald-200 font-bold text-[10.5px]">
+              <i data-lucide="user-check" class="w-3 h-3"></i> ${esc(l.agenRef || 'Mandiri')}
+            </span>
+            <div class="text-[10px] text-slate-400 mt-0.5 font-mono-num">${esc(l.tglDaftar || '')}</div>
+          </td>
+          <td class="py-3 px-3">
+            <select data-id="${esc(l.id)}" onchange="updateLeadStatus(this.dataset.id, this.value)" class="px-2.5 py-1.5 rounded-lg border border-slate-300 text-[11px] font-bold bg-white">
+              ${statuses.map(st => `<option value="${st}" ${curSt === st ? 'selected' : ''}>${st}</option>`).join('')}
+            </select>
+          </td>
+          <td class="py-3 px-3 text-center">
+            <div class="flex items-center justify-center gap-1.5 flex-wrap">
+              <button type="button" data-id="${esc(l.id)}" onclick="chatWaLead(this.dataset.id)" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[10.5px] font-bold inline-flex items-center gap-1" title="Buka WhatsApp dengan pesan sapaan otomatis">
+                <i data-lucide="message-circle" class="w-3 h-3"></i> Sapa WA
+              </button>
+              <button type="button" data-id="${esc(l.id)}" onclick="convertLeadToSpmb(this.dataset.id)" class="px-2.5 py-1.5 rounded-lg ${l.convertedToSpmb ? 'bg-slate-100 text-slate-500' : 'bg-indigo-600 hover:bg-indigo-700 text-white'} text-[10.5px] font-bold inline-flex items-center gap-1" title="Masukkan ke Aplikasi SPMB Utama tanpa ketik ulang">
+                <i data-lucide="arrow-right-circle" class="w-3 h-3"></i> ${l.convertedToSpmb ? 'Sudah di SPMB' : 'Ke SPMB'}
+              </button>
+              <button type="button" data-id="${esc(l.id)}" onclick="deleteLead(this.dataset.id)" class="p-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600" title="Hapus Prospek">
+                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+          </td>
+        </tr>`;
+      }).join('');
+      if (typeof lucide !== 'undefined') lucide.createIcons();
+    }
+
+    function updateLeadStatus(id, nextStatus) {
+      const rec = leadsData.find(x => x.id === id);
+      if (!rec) return;
+      rec.status = nextStatus;
+      saveLeads();
+      updateStats();
+    }
+
+    function chatWaLead(id) {
+      const rec = leadsData.find(x => x.id === id);
+      if (!rec) return;
+      const phone = formatWaNumber(rec.wa);
+      if (!phone) { alert('Nomor WA calon siswa belum valid.'); return; }
+      const msg = String(leadCfg.waTemplate || DEFAULT_CFG.waTemplate)
+        .replace(/\{nama\}/g, rec.nama || '')
+        .replace(/\{prodi\}/g, rec.prodi || '')
+        .replace(/\{smp\}/g, rec.smp || '')
+        .replace(/\{agen\}/g, rec.agenRef || 'Panitia SPMB');
+      if ((rec.status || 'Baru Masuk') === 'Baru Masuk') {
+        rec.status = 'Sudah Disapa';
+        saveLeads();
+        renderLeadsTable();
+      }
+      window.open(`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`, '_blank');
+    }
+
+    function convertLeadToSpmb(id) {
+      const rec = leadsData.find(x => x.id === id);
+      if (!rec) return;
+      if (!confirm(`Masukkan "${rec.nama}" (Agen: ${rec.agenRef || 'Mandiri'}) ke daftar SPMB Utama sekarang?`)) return;
+
+      let spmbStudents = [];
+      try { spmbStudents = JSON.parse(localStorage.getItem('smkm_spmb_students_data') || '[]'); } catch (_) {}
+      if (!Array.isArray(spmbStudents)) spmbStudents = [];
+
+      const dup = spmbStudents.some(s => String(s.nama || '').trim().toLowerCase() === String(rec.nama || '').trim().toLowerCase());
+      if (dup && !confirm(`Nama "${rec.nama}" sudah ada di SPMB Utama. Tetap tambahkan?`)) return;
+
+      const maxId = spmbStudents.reduce((m, s) => Math.max(m, Number(s.id) || 0), 0);
+      const cleanProdi = ['DKV', 'KUL', 'HTL'].includes(rec.prodi) ? rec.prodi : 'DKV';
+      spmbStudents.push({
+        id: maxId + 1,
+        nama: rec.nama,
+        prodi: cleanProdi,
+        asalSekolah: rec.smp,
+        wa: rec.wa,
+        tglDaftar: rec.tglDaftar || new Date().toISOString().slice(0, 10),
+        jalur: rec.jalur || 'Reguler',
+        muh: String(rec.jalur || '').toLowerCase().includes('muhammadiyah') || String(rec.smp || '').toLowerCase().includes('muhammadiyah'),
+        asec: String(rec.jalur || '').toLowerCase().includes('asec'),
+        agenRef: rec.agenRef || '',
+        statusSiswa: 'aktif',
+        pemb1: 0, pemb2: 0, pemb3: 0,
+        catatan: `Konversi dari Prospek QR (Agen: ${rec.agenRef || 'Mandiri'})${rec.catatan ? ' - ' + rec.catatan : ''}`
+      });
+      localStorage.setItem('smkm_spmb_students_data', JSON.stringify(spmbStudents));
+      rec.convertedToSpmb = true;
+      rec.status = 'Daftar Resmi';
+      saveLeads();
+      renderLeadsTable();
+      toast(`"${rec.nama}" berhasil masuk ke SPMB Utama (Agen: ${rec.agenRef || 'Mandiri'})!`);
+    }
+
+    function deleteLead(id) {
+      const rec = leadsData.find(x => x.id === id);
+      if (!rec || !confirm(`Hapus prospek "${rec.nama}"?`)) return;
+      leadsData = leadsData.filter(x => x.id !== id);
+      saveLeads();
+      renderLeadsTable();
+    }
+
+    // --- TAB 2: QR CODE AGEN GURU ---
+    function renderAgentQrCards() {
+      const grid = document.getElementById('agentQrGrid');
+      if (!grid) return;
+      const agents = getAgentList();
+      grid.innerHTML = agents.map((ag, idx) => {
+        const totalProspek = leadsData.filter(l => (l.agenRef || '').toLowerCase() === ag.nama.toLowerCase()).length;
+        const totalResmi = leadsData.filter(l => (l.agenRef || '').toLowerCase() === ag.nama.toLowerCase() && l.status === 'Daftar Resmi').length;
+        const url = buildAgentUrl(ag.nama);
+        return `
+        <div class="qr-print-card bg-white rounded-3xl border border-slate-200 p-5 flex flex-col items-center text-center gap-3 shadow-xs">
+          <div class="space-y-0.5">
+            <span class="px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 text-[10px] font-extrabold uppercase">QR Agen Resmi SKeMSA</span>
+            <h4 class="font-extrabold text-slate-900 text-sm pt-1">${esc(ag.nama)}</h4>
+            <p class="text-[11px] text-slate-500">${esc(ag.jabatan)}</p>
+          </div>
+          <div id="qrCanvas-${idx}" class="p-3 bg-white rounded-2xl border border-slate-200 shadow-2xs"></div>
+          <div class="flex items-center gap-3 text-[11px] font-bold">
+            <span class="text-indigo-700">${totalProspek} Prospek</span>
+            <span class="text-slate-300">&bull;</span>
+            <span class="text-emerald-700">${totalResmi} Daftar Resmi</span>
+          </div>
+          <div class="flex items-center gap-2 w-full pt-1 no-print">
+            <button type="button" data-url="${esc(url)}" onclick="copyAgentLink(this.dataset.url)" class="flex-1 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-[11px] font-bold">Salin Link</button>
+            <button type="button" data-idx="${idx}" data-name="${esc(ag.nama)}" onclick="downloadAgentQrPng(this.dataset.idx, this.dataset.name)" class="flex-1 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-bold">Unduh PNG</button>
+          </div>
+        </div>`;
+      }).join('');
+
+      agents.forEach((ag, idx) => {
+        const box = document.getElementById('qrCanvas-' + idx);
+        if (box && typeof QRCode !== 'undefined') {
+          box.innerHTML = '';
+          new QRCode(box, {
+            text: buildAgentUrl(ag.nama),
+            width: 156,
+            height: 156,
+            colorDark: '#0b1220',
+            colorLight: '#ffffff',
+            correctLevel: QRCode.CorrectLevel.M
+          });
+        }
+      });
+    }
+
+    async function copyAgentLink(url) {
+      try {
+        await navigator.clipboard.writeText(url);
+        toast('Link Agen Guru berhasil disalin! Siap dibagikan ke WA.');
+      } catch (_) {
+        prompt('Salin link Agen Guru berikut:', url);
+      }
+    }
+
+    function downloadAgentQrPng(idx, agentName) {
+      const box = document.getElementById('qrCanvas-' + idx);
+      if (!box) return;
+      const canvas = box.querySelector('canvas');
+      const img = box.querySelector('img');
+      const dataUrl = canvas ? canvas.toDataURL('image/png') : (img ? img.src : '');
+      if (!dataUrl) return;
+      const a = document.createElement('a');
+      a.href = dataUrl;
+      a.download = `QR_AGEN_SKEMSA_${String(agentName || 'guru').replace(/[^a-zA-Z0-9]+/g, '_')}.png`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      toast(`QR Code untuk ${agentName} berhasil diunduh!`);
+    }
+
+    function addCustomAgentPrompt() {
+      const nama = prompt('Masukkan nama Agen baru (Guru / Staf / Alumni / Kemitraan):', '');
+      if (!nama || !nama.trim()) return;
+      const jabatan = prompt('Keterangan / Jabatan Agen:', 'Agen SPMB SKeMSA') || 'Agen SPMB SKeMSA';
+      customAgents.push({ nama: nama.trim(), jabatan: jabatan.trim() });
+      localStorage.setItem(CUSTOM_AGENTS_KEY, JSON.stringify(customAgents));
+      populateAgentFilters();
+      renderAgentQrCards();
+      toast(`QR Code untuk agen "${nama.trim()}" berhasil dibuat!`);
+    }
+
+    // --- TAB 3: SETTINGS ---
+    function populateSettingsForm() {
+      document.getElementById('cfgHotlineWa').value = leadCfg.hotlineWa || '';
+      document.getElementById('cfgWaChannel').value = leadCfg.waChannel || '';
+      document.getElementById('cfgWaTemplate').value = leadCfg.waTemplate || DEFAULT_CFG.waTemplate;
+    }
+
+    function saveLeadSettings(e) {
+      e.preventDefault();
+      leadCfg = {
+        hotlineWa: document.getElementById('cfgHotlineWa').value.trim() || DEFAULT_CFG.hotlineWa,
+        waChannel: document.getElementById('cfgWaChannel').value.trim(),
+        waTemplate: document.getElementById('cfgWaTemplate').value.trim() || DEFAULT_CFG.waTemplate
+      };
+      localStorage.setItem(LEADS_CFG_KEY, JSON.stringify(leadCfg));
+      toast('Pengaturan template WA & Channel berhasil disimpan!');
+    }
+
+    // --- MODAL TAMBAH MANUAL ---
+    function openAddLeadModal() {
+      populateAgentFilters();
+      document.getElementById('modalAddLead').classList.remove('hidden');
+    }
+    function closeAddLeadModal() {
+      document.getElementById('modalAddLead').classList.add('hidden');
+    }
+    function saveManualLead(e) {
+      e.preventDefault();
+      leadsData.unshift({
+        id: 'LEAD-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+        createdAt: new Date().toISOString(),
+        tglDaftar: new Date().toISOString().slice(0, 10),
+        nama: document.getElementById('manNama').value.trim(),
+        smp: document.getElementById('manSmp').value.trim(),
+        wa: document.getElementById('manWa').value.trim(),
+        prodi: document.getElementById('manProdi').value,
+        jalur: document.getElementById('manJalur').value,
+        agenRef: document.getElementById('manAgen').value,
+        catatan: document.getElementById('manCatatan').value.trim(),
+        status: 'Baru Masuk',
+        convertedToSpmb: false
+      });
+      saveLeads();
+      e.target.reset();
+      closeAddLeadModal();
+      populateAgentFilters();
+      renderLeadsTable();
+      toast('Prospek baru berhasil ditambahkan!');
+    }
+
+    async function syncLeadsFromCloudNow() {
+      if (!window.SkemsaCloud || !window.SkemsaCloud.isConfigured()) {
+        toast('Cloud Supabase belum dihubungkan di Portal Utama.');
+        return;
+      }
+      try {
+        await window.SkemsaCloud.pullSingleKey(LEADS_KEY);
+        loadLocalState();
+        populateAgentFilters();
+        renderLeadsTable();
+        toast('Daftar prospek berhasil disinkronkan dari Cloud Supabase!');
+      } catch (err) {
+        toast('Gagal sinkron: ' + err.message);
+      }
+    }
+
+    // --- INIT ---
+    window.addEventListener('DOMContentLoaded', () => {
+      const params = new URLSearchParams(window.location.search);
+      // Tangkap token Cloud dari QR Code agar HP siswa bisa langsung kirim ke Supabase
+      const s = params.get('s');
+      if (s) {
+        try {
+          const parts = decodeURIComponent(escape(atob(s))).split('|');
+          if (parts.length >= 2 && parts[0].startsWith('http')) {
+            localStorage.setItem(PUBLIC_CLOUD_KEY, JSON.stringify({ url: parts[0].replace(/\/+$/, ''), anonKey: parts[1].trim() }));
+          }
+        } catch (_) {}
+      }
+
+      loadLocalState();
+
+      if (params.get('form') === '1' || params.get('agen')) {
+        // MODE PUBLIK (SISWA SCAN QR)
+        activePublicAgen = (params.get('agen') || '').trim();
+        document.getElementById('adminPanelView').classList.add('hidden');
+        document.getElementById('publicLeadView').classList.remove('hidden');
+        if (activePublicAgen) {
+          document.getElementById('publicAgenName').textContent = activePublicAgen;
+          document.getElementById('publicAgenBadge').classList.remove('hidden');
+        }
+      } else {
+        // MODE PANITIA
+        populateAgentFilters();
+        renderLeadsTable();
+      }
+      if (typeof lucide !== 'undefined') lucide.createIcons();
+    });
+  </script>
+</body>
+</html>

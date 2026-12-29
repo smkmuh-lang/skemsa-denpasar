@@ -44,7 +44,7 @@ const SYNC_MODULES = [
       "smkm_spmb_", "smkm_kuitansi_", "smkm_pos19_", "smkm_master_",
       "smkm_calon_siswa_", "smkm_deleted_",
       "smkm_bast_", "smkm_agent_", "smkm_asec_", "smkm_buku_cashback_",
-      "smkm_buku_receipts", "smkm_notes_", "smkm_online_", "smkm_prodi_",
+      "smkm_buku_receipts", "smkm_notes_", "smkm_online_", "smkm_prodi_", "smkm_prospek_",
       "smkm_request_", "smkm_siswa_spmb_",
       "smkm_global_tahun_ajaran", "spmbStudents"
     ]
@@ -399,6 +399,7 @@ window.SkemsaCloud = {
   const MERGEABLE_ARRAY_KEYS = new Set([
     "smkm_portal_users_v1",
     "smkm_spmb_students_data",
+    "smkm_prospek_spmb_v1",
     "smkm_spmb_students",
     "smkm_calon_siswa_2027",
     "spmbStudents",
@@ -654,7 +655,7 @@ window.SkemsaCloud = {
     if (p.includes("buku-guru-app") || p.includes("ijin-keluar-app") || p.includes("siswa-app") || p.includes("pinjam-alat-app")) {
       return null; // Aplikasi ini sudah punya Auto-Pull internal sendiri
     }
-    if (p.includes("excel-to-web-app")) return "spmb";
+    if (p.includes("excel-to-web-app") || p.includes("prospek-spmb")) return "spmb";
     if (p.includes("kesiswaan-app")) return "kesiswaan";
     if (p.includes("spp-app")) return "spp";
     if (p.includes("sistem-seragam")) return "seragam";

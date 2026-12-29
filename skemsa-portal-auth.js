@@ -9,7 +9,7 @@ const PORTAL_USERS_KEY = "smkm_portal_users_v1";
 const PORTAL_SESSION_KEY = "smkm_portal_active_session_v1";
 
 const ALL_APP_IDS = [
-  "spmb", "spmb_online", "spp", "tutup_buku", "rab_spmb", "komite", "operasional", "koperasi", "kegiatan_sekolah",
+  "spmb", "prospek_spmb", "spmb_online", "dikdasmen", "spp", "tutup_buku", "rab_spmb", "komite", "operasional", "koperasi", "kegiatan_sekolah",
   "kesiswaan", "bk", "seragam",
   "humas", "simtu", "ijin_keluar", "absensi_kegiatan", "rapat", "sarpras",
   "kurikulum", "kaprodi", "pinjam_alat", "buku_guru", "media_ajar", "perpustakaan", "siswa_hub", "siswa_mobile", "erapor", "guru_ajar", "penilaian_ai", "sertifikat",
@@ -17,7 +17,7 @@ const ALL_APP_IDS = [
 ];
 
 const GURU_DEFAULT_APP_IDS = [
-  "buku_guru", "erapor", "media_ajar", "guru_ajar", "perpustakaan", "siswa_hub", "penilaian_ai", "sertifikat", "doc_panduan"
+  "buku_guru", "erapor", "media_ajar", "guru_ajar", "perpustakaan", "siswa_hub", "penilaian_ai", "sertifikat", "prospek_spmb", "doc_panduan"
 ];
 
 const SKEMSA_REAL_TEACHER_ACCOUNTS = [
