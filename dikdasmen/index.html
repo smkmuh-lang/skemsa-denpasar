@@ -221,7 +221,7 @@
   <script>
     const CLOUD_CFG_KEY = 'smkm_global_supabase_config_v1';
     const READONLY_CFG_KEY = 'smkm_dikdasmen_ro_cloud_v1';
-    const DEFAULT_QUOTA = { DKV: 40, KUL: 40, HTL: 40 };
+    const DEFAULT_QUOTA = { DKV: 20, KUL: 20, HTL: 20 };
 
     let chartProdi = null;
     let chartMuh = null;
@@ -326,8 +326,13 @@
       return 'Lainnya';
     }
 
-    function computeStatsFromStudents(students, ta, updatedAtText, sourceText) {
+    function computeStatsFromStudents(students, ta, updatedAtText, sourceText, quotaObj) {
       const active = (Array.isArray(students) ? students : []).filter(s => !String(s.statusSiswa || '').toLowerCase().includes('mundur'));
+      const quota = {
+        DKV: Number(quotaObj?.DKV) || DEFAULT_QUOTA.DKV,
+        KUL: Number(quotaObj?.KUL) || DEFAULT_QUOTA.KUL,
+        HTL: Number(quotaObj?.HTL) || DEFAULT_QUOTA.HTL
+      };
       const prodi = { DKV: 0, KUL: 0, HTL: 0 };
       let muh = 0;
       let nonMuh = 0;
@@ -362,8 +367,8 @@
       return {
         tahunAjaran: ta || '2026/2027',
         total: active.length,
-        quotaTotal: DEFAULT_QUOTA.DKV + DEFAULT_QUOTA.KUL + DEFAULT_QUOTA.HTL,
-        quota: DEFAULT_QUOTA,
+        quotaTotal: quota.DKV + quota.KUL + quota.HTL,
+        quota,
         prodi,
         muh,
         nonMuh,
@@ -553,12 +558,48 @@
       });
     }
 
+    function pickStudentsFromMap(getter) {
+      const keys = ['smkm_spmb_students', 'smkm_spmb_students_data', 'smkm_calon_siswa_2027', 'spmbStudents'];
+      for (const k of keys) {
+        try {
+          const raw = getter(k);
+          if (!raw) continue;
+          const arr = JSON.parse(raw);
+          if (Array.isArray(arr) && arr.length > 0) return arr;
+        } catch (_) {}
+      }
+      return [];
+    }
+
+    function pickQuotaFromMap(getter) {
+      try {
+        const rawQ = getter('smkm_prodi_quota');
+        if (rawQ) {
+          const q = JSON.parse(rawQ);
+          if (q && (q.DKV || q.KUL || q.HTL)) {
+            return { DKV: Number(q.DKV) || 0, KUL: Number(q.KUL) || 0, HTL: Number(q.HTL) || 0 };
+          }
+        }
+      } catch (_) {}
+      try {
+        const rawC = getter('smkm_online_config');
+        if (rawC) {
+          const c = JSON.parse(rawC);
+          if (c && (c.kuotaDkv || c.kuotaKul || c.kuotaHtl)) {
+            return { DKV: Number(c.kuotaDkv) || 0, KUL: Number(c.kuotaKul) || 0, HTL: Number(c.kuotaHtl) || 0 };
+          }
+        }
+      } catch (_) {}
+      return { ...DEFAULT_QUOTA };
+    }
+
     async function refreshLiveDashboard(manual = false) {
       const btn = document.getElementById('btnRefreshLive');
       if (btn) btn.disabled = true;
       const cfg = getReadOnlyCloudConfig();
       const notice = document.getElementById('cloudNoticeBox');
       let students = [];
+      let quotaObj = pickQuotaFromMap(k => localStorage.getItem(k));
       let ta = (localStorage.getItem('smkm_global_tahun_ajaran') || '2026/2027').trim();
       let updatedAtText = new Date().toLocaleString('id-ID');
       let sourceText = 'Sumber: Data Lokal Perangkat';
@@ -567,7 +608,15 @@
       if (cfg) {
         if (notice) notice.classList.add('hidden');
         try {
-          const rows = await fetchCloudKeys(cfg, ['smkm_spmb_students_data', 'smkm_global_tahun_ajaran']);
+          const rows = await fetchCloudKeys(cfg, [
+            'smkm_spmb_students',
+            'smkm_spmb_students_data',
+            'smkm_calon_siswa_2027',
+            'spmbStudents',
+            'smkm_prodi_quota',
+            'smkm_online_config',
+            'smkm_global_tahun_ajaran'
+          ]);
           const map = {};
           let latestAt = '';
           if (Array.isArray(rows)) {
@@ -579,25 +628,30 @@
             });
           }
           if (map['smkm_global_tahun_ajaran']) ta = String(map['smkm_global_tahun_ajaran']).trim();
-          if (map['smkm_spmb_students_data']) {
-            students = JSON.parse(map['smkm_spmb_students_data'] || '[]');
+          const cloudStudents = pickStudentsFromMap(k => map[k]);
+          const cloudQuota = pickQuotaFromMap(k => map[k]);
+          if (cloudQuota) quotaObj = cloudQuota;
+          if (cloudStudents.length > 0) {
+            students = cloudStudents;
             sourceText = 'Sumber: Cloud Supabase (Live Read-Only)';
             if (latestAt) {
               try { updatedAtText = new Date(latestAt).toLocaleString('id-ID'); } catch (_) {}
             }
+          } else {
+            students = pickStudentsFromMap(k => localStorage.getItem(k));
           }
           if (manual) showToast('Data berhasil diperbarui dari Cloud Supabase!');
         } catch (err) {
           sourceText = 'Offline — menampilkan data lokal terakhir';
-          try { students = JSON.parse(localStorage.getItem('smkm_spmb_students_data') || '[]'); } catch (_) {}
+          students = pickStudentsFromMap(k => localStorage.getItem(k));
           if (manual) showToast('Gagal terhubung ke Cloud, menampilkan data lokal.');
         }
       } else {
-        try { students = JSON.parse(localStorage.getItem('smkm_spmb_students_data') || '[]'); } catch (_) {}
+        students = pickStudentsFromMap(k => localStorage.getItem(k));
         if (students.length === 0 && notice) notice.classList.remove('hidden');
       }
 
-      const stats = computeStatsFromStudents(students, ta, updatedAtText, sourceText);
+      const stats = computeStatsFromStudents(students, ta, updatedAtText, sourceText, quotaObj);
       renderDashboard(stats);
       if (btn) btn.disabled = false;
       if (typeof lucide !== 'undefined') lucide.createIcons();
