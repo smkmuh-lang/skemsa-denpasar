@@ -235,13 +235,17 @@
     }
 
     function getAllStudents() {
+      const isAktif = (s) => {
+        const st = String(s?.status || 'aktif').toLowerCase();
+        return !['alumni', 'pindah', 'mengundurkan_diri', 'dikeluarkan', 'keluar', 'berhenti'].includes(st) && String(s?.kelas || '').toLowerCase() !== 'alumni';
+      };
       try {
         const raw = localStorage.getItem('kesiswaan_master_students_v3') || localStorage.getItem('kesiswaan_master_students');
         const list = raw ? JSON.parse(raw) : [];
-        if (Array.isArray(list) && list.length > 0) return list.filter(s => s.status !== 'alumni' && String(s.kelas || '').toLowerCase() !== 'alumni');
+        if (Array.isArray(list) && list.length > 0) return list.filter(isAktif);
       } catch (_) {}
       if (typeof masterStudents !== 'undefined' && Array.isArray(masterStudents)) {
-        return masterStudents.filter(s => s.status !== 'alumni' && String(s.kelas || '').toLowerCase() !== 'alumni');
+        return masterStudents.filter(isAktif);
       }
       return [];
     }

@@ -1074,7 +1074,9 @@ let prodiText = s.prodi;
     // ==========================================
     function saveMasterStudentsToLocalStorage() {
       try {
-        localStorage.setItem('kesiswaan_master_students', JSON.stringify(masterStudents));
+        const json = JSON.stringify(masterStudents);
+        localStorage.setItem('kesiswaan_master_students', json);
+        localStorage.setItem('kesiswaan_master_students_v3', json);
       } catch (e) {}
     }
 
@@ -1310,12 +1312,16 @@ let prodiText = s.prodi;
     // 7. RENDER VIEW 1: DASHBOARD UTAMA
     // ------------------------------------------
     function renderDashboardView() {
-      const totalSiswa = masterStudents.length;
+      const activeStudents = masterStudents.filter(s => {
+        const st = String(s.status || 'aktif').toLowerCase();
+        return !['alumni', 'pindah', 'mengundurkan_diri', 'dikeluarkan', 'keluar', 'berhenti'].includes(st) && String(s.kelas || '').toLowerCase() !== 'alumni';
+      });
+      const totalSiswa = activeStudents.length;
       let totalPrestasi = 0;
       let totalKasus = 0;
       let countPengawasan = 0;
 
-      masterStudents.forEach(s => {
+      activeStudents.forEach(s => {
         const saldo = s.saldoAwal + s.plus + s.minus;
         totalPrestasi += s.plus;
         if (s.minus < 0) totalKasus++;
