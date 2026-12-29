@@ -190,6 +190,12 @@
           <button onclick="toggleEditMode()" id="editModeBtn" class="hidden flex items-center gap-1 text-amber-300 font-bold bg-amber-500/20 hover:bg-amber-500/30 px-2 py-0.5 rounded-lg border border-amber-400/30 transition">
             <i data-lucide="edit-3" class="w-3 h-3 text-amber-300"></i> <span id="editModeBtnLabel">Edit Teks</span>
           </button>
+          <button onclick="syncBiayaFromSpmbMaster()" id="btnSyncMasterBiaya" class="hidden flex items-center gap-1 text-emerald-200 font-bold bg-emerald-500/20 hover:bg-emerald-500/30 px-2 py-0.5 rounded-lg border border-emerald-400/30 transition" title="Tarik biaya resmi otomatis dari aplikasi SPMB Utama">
+            <i data-lucide="refresh-cw" class="w-3 h-3 text-emerald-300"></i> <span>Sinkron Biaya SPMB</span>
+          </button>
+          <button onclick="copySpmbCloudShareLink()" id="btnCopySpmbLink" class="hidden flex items-center gap-1 text-sky-200 font-bold bg-sky-500/20 hover:bg-sky-500/30 px-2 py-0.5 rounded-lg border border-sky-400/30 transition" title="Salin link publik yang tersambung ke Cloud Supabase (logo, biaya, &amp; pendaftar otomatis sinkron)">
+            <i data-lucide="link" class="w-3 h-3 text-sky-300"></i> <span>Salin Link WA</span>
+          </button>
         </div>
 
         <a id="topHotlineLink" href="tel:085119308504" class="hover:text-white flex items-center gap-1 transition">
@@ -393,8 +399,8 @@
       </div>
     </section>
 
-    <!-- SECTION: BIAYA — SIMPEL & RINGKAS -->
-    <section id="biaya" class="py-16 px-4 bg-gradient-to-br from-slate-900 to-emerald-950 text-white">
+    <!-- SECTION: BIAYA — STANDAR EKSEKUTIF SKEMSA -->
+    <section id="biaya" class="py-16 px-4 bg-slate-900 bg-gradient-to-br from-slate-950 via-slate-900 to-indigo-950 text-white" style="background: radial-gradient(640px 280px at 88% -10%, rgba(99, 102, 241, 0.30), transparent 65%), linear-gradient(135deg, #0b1220 0%, #111b33 55%, #171d45 100%);">
       <div class="max-w-4xl mx-auto space-y-10">
         <div class="text-center space-y-2">
           <span class="bg-amber-400/20 text-amber-300 border border-amber-300/30 text-[11px] font-bold px-3 py-1 rounded-full uppercase tracking-wider" contenteditable="true" spellcheck="false">
@@ -1205,6 +1211,8 @@
           btnAuth.classList.remove('bg-white/5', 'text-slate-300', 'border-white/15');
         }
         if (btnEdit) btnEdit.classList.remove('hidden');
+        document.getElementById('btnSyncMasterBiaya')?.classList.remove('hidden');
+        document.getElementById('btnCopySpmbLink')?.classList.remove('hidden');
         if (badgeSmk) { badgeSmk.classList.remove('hidden'); badgeSmk.classList.add('flex'); }
         if (badgeDikdas) { badgeDikdas.classList.remove('hidden'); badgeDikdas.classList.add('flex'); }
         if (containerSmk) containerSmk.classList.add('cursor-pointer');
@@ -1216,6 +1224,8 @@
           btnAuth.classList.add('bg-white/5', 'text-slate-300', 'border-white/15');
         }
         if (btnEdit) btnEdit.classList.add('hidden');
+        document.getElementById('btnSyncMasterBiaya')?.classList.add('hidden');
+        document.getElementById('btnCopySpmbLink')?.classList.add('hidden');
         if (badgeSmk) { badgeSmk.classList.add('hidden'); badgeSmk.classList.remove('flex'); }
         if (badgeDikdas) { badgeDikdas.classList.add('hidden'); badgeDikdas.classList.remove('flex'); }
         if (containerSmk) containerSmk.classList.remove('cursor-pointer');
@@ -1354,6 +1364,7 @@
 
     function saveOnlineConfig() {
       try { localStorage.setItem('smkm_online_config', JSON.stringify(onlineConfig)); } catch(e) {}
+      if (typeof pushSpmbOnlineConfigToCloud === 'function') pushSpmbOnlineConfigToCloud();
     }
 
     function formatRp(num) {
@@ -1963,15 +1974,126 @@
       try { if (typeof lucide !== 'undefined' && lucide.createIcons) lucide.createIcons(); } catch(e) {}
     }
 
+    // ========== SINKRON BIAYA DARI SPMB UTAMA & CLOUD SUPABASE ==========
+    const SPMB_PUBLIC_CLOUD_KEY = 'smkm_spmb_online_cloud_v1';
+
+    function getSpmbOnlineCloudCfg() {
+      try {
+        const main = JSON.parse(localStorage.getItem('smkm_global_supabase_config_v1') || '{}');
+        if (main && main.url && main.anonKey) return { url: String(main.url).replace(/\/+$/, ''), anonKey: String(main.anonKey).trim() };
+      } catch (_) {}
+      try {
+        const pub = JSON.parse(localStorage.getItem(SPMB_PUBLIC_CLOUD_KEY) || '{}');
+        if (pub && pub.url && pub.anonKey) return { url: String(pub.url).replace(/\/+$/, ''), anonKey: String(pub.anonKey).trim() };
+      } catch (_) {}
+      return null;
+    }
+
+    function syncBiayaFromSpmbMaster() {
+      if (!isAdminAuthenticated) { alert('Silakan login Akses Panitia terlebih dahulu.'); return; }
+      try {
+        const mp = JSON.parse(localStorage.getItem('smkm_master_prodi') || 'null');
+        if (!mp || typeof mp !== 'object') {
+          alert('Data Master Biaya SPMB Utama belum ditemukan di perangkat ini. Buka aplikasi SPMB Utama terlebih dahulu atau edit angka langsung di kartu biaya (Mode Edit Teks).');
+          return;
+        }
+        const dkv = mp.DKV || {};
+        const htl = mp.HTL || mp.PH || {};
+        if (dkv.gedung) onlineConfig.biayaGedungDkv = Number(dkv.gedung);
+        if (htl.gedung) onlineConfig.biayaGedungHtl = Number(htl.gedung);
+        if (dkv.spp) onlineConfig.biayaSppDkv = Number(dkv.spp);
+        if (htl.spp) onlineConfig.biayaSppHtl = Number(htl.spp);
+        if (dkv.seragam) onlineConfig.biayaSeragam = Number(dkv.seragam);
+        if (dkv.formulir) onlineConfig.biayaFormulir = Number(dkv.formulir);
+        delete onlineConfig._totalBiayaOverride;
+        saveOnlineConfig();
+        applyConfigToPageDOM();
+        pushSpmbOnlineConfigToCloud();
+        alert('Biaya resmi berhasil disinkronkan dari Master Biaya SPMB Utama & dikirim ke Cloud!');
+      } catch (e) {
+        alert('Gagal menarik biaya dari SPMB Utama: ' + e.message);
+      }
+    }
+
+    async function pushSpmbOnlineConfigToCloud() {
+      const cfg = getSpmbOnlineCloudCfg();
+      if (!cfg || !navigator.onLine) return;
+      try {
+        const headers = { apikey: cfg.anonKey, 'Content-Type': 'application/json', Prefer: 'resolution=merge-duplicates,return=minimal' };
+        if (cfg.anonKey.startsWith('eyJ')) headers.Authorization = `Bearer ${cfg.anonKey}`;
+        const rows = [
+          { storage_key: 'smkm_online_config', storage_value: JSON.stringify(onlineConfig), updated_by: 'Panitia SPMB Online', updated_at: new Date().toISOString() }
+        ];
+        const lSmk = localStorage.getItem('smkm_custom_logo_smk');
+        const lDik = localStorage.getItem('smkm_custom_logo_dikdasmen');
+        if (lSmk) rows.push({ storage_key: 'smkm_custom_logo_smk', storage_value: lSmk, updated_by: 'Panitia SPMB Online', updated_at: new Date().toISOString() });
+        if (lDik) rows.push({ storage_key: 'smkm_custom_logo_dikdasmen', storage_value: lDik, updated_by: 'Panitia SPMB Online', updated_at: new Date().toISOString() });
+        await fetch(`${cfg.url}/rest/v1/skemsa_cloud_store`, { method: 'POST', headers, body: JSON.stringify(rows) });
+      } catch (_) {}
+    }
+
+    async function pullSpmbOnlineConfigFromCloud() {
+      const cfg = getSpmbOnlineCloudCfg();
+      if (!cfg || !navigator.onLine) return;
+      try {
+        const headers = { apikey: cfg.anonKey, 'Content-Type': 'application/json' };
+        if (cfg.anonKey.startsWith('eyJ')) headers.Authorization = `Bearer ${cfg.anonKey}`;
+        const keys = ['smkm_online_config', 'smkm_custom_logo_smk', 'smkm_custom_logo_dikdasmen'];
+        const res = await fetch(`${cfg.url}/rest/v1/skemsa_cloud_store?storage_key=in.(${keys.join(',')})&select=storage_key,storage_value`, { headers });
+        if (!res.ok) return;
+        const rows = await res.json();
+        if (!Array.isArray(rows)) return;
+        rows.forEach(r => {
+          if (!r || !r.storage_key || !r.storage_value) return;
+          if (r.storage_key === 'smkm_online_config') {
+            try {
+              const parsed = JSON.parse(r.storage_value);
+              onlineConfig = Object.assign({}, defaultOnlineConfig, parsed);
+              localStorage.setItem('smkm_online_config', JSON.stringify(onlineConfig));
+            } catch (_) {}
+          } else if (r.storage_key === 'smkm_custom_logo_smk' || r.storage_key === 'smkm_custom_logo_dikdasmen') {
+            try { localStorage.setItem(r.storage_key, r.storage_value); } catch (_) {}
+          }
+        });
+        applyConfigToPageDOM();
+        applyCustomLogos();
+      } catch (_) {}
+    }
+
+    async function copySpmbCloudShareLink() {
+      const base = window.location.origin + window.location.pathname;
+      const cfg = getSpmbOnlineCloudCfg();
+      const url = cfg ? `${base}?s=${encodeURIComponent(btoa(unescape(encodeURIComponent(`${cfg.url}|${cfg.anonKey}`))))}` : base;
+      try {
+        await navigator.clipboard.writeText(url);
+        alert('Link SPMB Online (tersambung Cloud) berhasil disalin! Bagikan ke WA agar semua siswa melihat logo & biaya terbaru.');
+      } catch (_) {
+        prompt('Salin link SPMB Online berikut:', url);
+      }
+    }
+
     // Add toast animation
     const style = document.createElement('style');
     style.textContent = `@keyframes toastIn { from { opacity:0; transform: translateX(-50%) translateY(10px); } to { opacity:1; transform: translateX(-50%) translateY(0); } }`;
     document.head.appendChild(style);
 
     window.addEventListener('DOMContentLoaded', () => {
+      // Tangkap token Cloud dari link WA (?s=...)
+      try {
+        const sp = new URLSearchParams(window.location.search);
+        const sTok = sp.get('s');
+        if (sTok) {
+          const parts = decodeURIComponent(escape(atob(sTok))).split('|');
+          if (parts.length >= 2 && parts[0].startsWith('http')) {
+            localStorage.setItem(SPMB_PUBLIC_CLOUD_KEY, JSON.stringify({ url: parts[0].replace(/\/+$/, ''), anonKey: parts[1].trim() }));
+          }
+        }
+      } catch (_) {}
+
       applyConfigToPageDOM();
       applyCustomLogos();
       updateAdminToolbarUI();
+      pullSpmbOnlineConfigFromCloud();
       // Default: edit mode off
       document.querySelectorAll('[contenteditable]').forEach(el => el.setAttribute('contenteditable', 'false'));
       document.querySelectorAll('[data-price-key]').forEach(el => el.setAttribute('contenteditable', 'false'));
@@ -1991,5 +2113,6 @@
       } catch (e) {}
     });
   </script>
+  <script src="../skemsa-cloud-sync.js?v=20261229"></script>
 </body>
 </html>

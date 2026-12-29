@@ -130,6 +130,9 @@
           </div>
         </div>
         <div class="flex flex-wrap items-center gap-2">
+          <button type="button" onclick="openBulkImportModal()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs transition" title="Impor puluhan calon siswa dari Grup WA / Excel sekaligus">
+            <i data-lucide="upload" class="w-3.5 h-3.5"></i> Impor dari Grup WA
+          </button>
           <button type="button" onclick="openAddLeadModal()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-xs transition">
             <i data-lucide="user-plus" class="w-3.5 h-3.5"></i> + Prospek Manual
           </button>
@@ -258,6 +261,29 @@
         </form>
       </section>
     </main>
+  </div>
+
+  <!-- MODAL IMPOR MASSAL DARI GRUP WA / EXCEL -->
+  <div id="modalBulkImport" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4" onclick="if(event.target===this) closeBulkImportModal()">
+    <form onsubmit="processBulkImportLeads(event)" class="bg-white rounded-3xl shadow-xl w-full max-w-lg p-5 space-y-3.5">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+        <div>
+          <h3 class="font-extrabold text-slate-900 text-sm">Impor Massal dari Grup WA / Excel</h3>
+          <p class="text-[11px] text-slate-500">Tempel daftar calon siswa (1 baris = 1 siswa). Otomatis lewati nomor WA duplikat.</p>
+        </div>
+        <button type="button" onclick="closeBulkImportModal()" class="text-slate-400 hover:text-slate-700 font-bold text-lg px-1">&times;</button>
+      </div>
+      <div class="text-[11px] bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-slate-600">
+        Format bebas per baris (dipisah koma / tab):<br>
+        <code class="text-indigo-700 font-bold">Nama Siswa, Asal SMP, No WA, Prodi</code> atau cukup <code class="text-indigo-700 font-bold">Nama Siswa, No WA</code>
+      </div>
+      <select id="bulkAgen" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white font-semibold"></select>
+      <textarea id="bulkRawText" rows="7" required placeholder="Contoh:&#10;Ahmad Rizki, SMP Muh 1 Denpasar, 081234567890, DKV&#10;Siti Aisyah, SMPN 4 Denpasar, 085712345678, KUL&#10;Budi Santoso, 081998877665" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-mono-num"></textarea>
+      <div class="flex justify-end gap-2 pt-1">
+        <button type="button" onclick="closeBulkImportModal()" class="px-4 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-600">Batal</button>
+        <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">Impor Sekarang</button>
+      </div>
+    </form>
   </div>
 
   <!-- MODAL TAMBAH PROSPEK MANUAL -->
@@ -750,6 +776,65 @@
       };
       localStorage.setItem(LEADS_CFG_KEY, JSON.stringify(leadCfg));
       toast('Pengaturan template WA & Channel berhasil disimpan!');
+    }
+
+    // --- MODAL IMPOR MASSAL DARI GRUP WA ---
+    function openBulkImportModal() {
+      const sel = document.getElementById('bulkAgen');
+      if (sel) {
+        const agents = getAgentList().map(a => a.nama);
+        sel.innerHTML = '<option value="Grup WA 085119308504">Sumber: Grup WA 085119308504</option>' +
+          agents.map(a => `<option value="${esc(a)}">Agen: ${esc(a)}</option>`).join('');
+      }
+      document.getElementById('modalBulkImport')?.classList.remove('hidden');
+    }
+    function closeBulkImportModal() {
+      document.getElementById('modalBulkImport')?.classList.add('hidden');
+    }
+    function processBulkImportLeads(e) {
+      e.preventDefault();
+      const raw = document.getElementById('bulkRawText')?.value || '';
+      const agen = document.getElementById('bulkAgen')?.value || 'Grup WA 085119308504';
+      const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      let added = 0, skipped = 0;
+      const existingWa = new Set(leadsData.map(x => formatWaNumber(x.wa)).filter(Boolean));
+      lines.forEach(line => {
+        const parts = line.split(/[,\t;]+/).map(p => p.trim()).filter(Boolean);
+        if (parts.length === 0) return;
+        let nama = parts[0], smp = '-', wa = '', prodi = 'Belum Yakin';
+        if (parts.length === 1) {
+          wa = parts[0].replace(/[^0-9+]/g, '');
+          nama = 'Calon Siswa WA ' + wa.slice(-4);
+        } else if (parts.length === 2) {
+          wa = parts[1];
+        } else {
+          smp = parts[1];
+          wa = parts[2];
+          if (parts[3]) prodi = parts[3].toUpperCase();
+        }
+        const normWa = formatWaNumber(wa);
+        if (normWa && existingWa.has(normWa)) { skipped++; return; }
+        if (normWa) existingWa.add(normWa);
+        leadsData.unshift({
+          id: 'LEAD-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+          createdAt: new Date().toISOString(),
+          tglDaftar: new Date().toISOString().slice(0, 10),
+          nama, smp, wa,
+          prodi: ['DKV', 'KUL', 'HTL'].includes(prodi) ? prodi : 'Belum Yakin',
+          jalur: smp.toLowerCase().includes('muhammadiyah') ? 'Keluarga Muhammadiyah' : 'Reguler',
+          agenRef: agen,
+          catatan: 'Impor dari Grup WA',
+          status: 'Baru Masuk',
+          convertedToSpmb: false
+        });
+        added++;
+      });
+      if (added > 0) saveLeads();
+      e.target.reset();
+      closeBulkImportModal();
+      populateAgentFilters();
+      renderLeadsTable();
+      toast(`Berhasil impor ${added} calon siswa (${skipped} nomor WA duplikat dilewati)!`);
     }
 
     // --- MODAL TAMBAH MANUAL ---
