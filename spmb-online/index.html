@@ -1,0 +1,1916 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pendaftaran Online SPMB 2026/2027 | SMK Muhammadiyah Denpasar (SKeMSA)</title>
+  <meta name="description" content="Portal Resmi Penerimaan Peserta Didik Baru (SPMB) SMK Muhammadiyah Denpasar Tahun Pelajaran 2026/2027. Konsentrasi Keahlian: DKV, Kuliner, dan Perhotelan.">
+  
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- QRCode Library for Registration Slips -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            display: ['"Space Grotesk"', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              emerald: '#047857',
+              navy: '#0f172a',
+              gold: '#f59e0b',
+              accent: '#10b981'
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    @media print {
+      body * {
+        visibility: hidden;
+      }
+      #printableSlipArea, #printableSlipArea * {
+        visibility: visible;
+      }
+      #printableSlipArea {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        margin: 0;
+        padding: 0;
+      }
+      .no-print {
+        display: none !important;
+      }
+    }
+    .custom-scrollbar::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+  </style>
+  <link rel="stylesheet" href="../skemsa-ui.css">
+</head>
+<body class="bg-slate-50 text-slate-900 font-sans antialiased selection:bg-emerald-500 selection:text-white">
+
+  <!-- TOP BAR RESMI -->
+  <div class="bg-gradient-to-r from-slate-950 via-emerald-950 to-slate-950 text-white text-[11px] py-1.5 px-4 border-b border-emerald-800/40 no-print">
+    <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2 font-medium">
+        <span class="bg-emerald-600/80 text-white font-bold px-2 py-0.5 rounded text-[10px]">RESMI</span>
+        <span>Majelis Dikdasmen & PNF PDM Kota Denpasar | NPSN: <span id="topNpsn">69987343</span> | Akreditasi "A" (Unggul)</span>
+      </div>
+      <div class="flex items-center gap-4 text-emerald-200 flex-wrap">
+        <button onclick="openModalEditOnlineConfig()" class="hover:text-white flex items-center gap-1 text-amber-300 font-bold bg-amber-500/20 px-2 py-0.5 rounded border border-amber-400/30 transition" title="Edit seluruh angka, biaya, dan kuota">
+          <i data-lucide="settings" class="w-3 h-3 text-amber-300"></i> Edit Angka & Biaya
+        </button>
+        <a id="topHotlineLink" href="tel:085119308504" class="hover:text-white flex items-center gap-1 transition">
+          <i data-lucide="phone-call" class="w-3 h-3 text-emerald-400"></i> Hotline: <span id="topHotline">0851-1930-8504</span>
+        </a>
+        <a href="https://smkmuhdps.sch.id" target="_blank" class="hover:text-white flex items-center gap-1 transition hidden sm:flex">
+          <i data-lucide="globe" class="w-3 h-3 text-emerald-400"></i> smkmuhdps.sch.id
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- NAVIGATION HEADER -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-2xs no-print">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <img src="logo-smk.png" alt="Logo SMK" class="w-10 h-10 object-contain drop-shadow-xs" onerror="this.src='logo-smk-300.png';">
+        <img src="logo-dikdasmen.svg" alt="Logo Dikdasmen" class="w-9 h-9 object-contain" onerror="this.style.display='none';">
+        <div>
+          <div class="font-black text-slate-950 text-base leading-tight tracking-tight flex items-center gap-1.5">
+            <span>SMK MUHAMMADIYAH DENPASAR</span>
+            <span class="bg-amber-100 text-amber-800 text-[10px] font-bold px-1.5 py-0.2 rounded border border-amber-300 hidden sm:inline-block">SKeMSA</span>
+          </div>
+          <p class="text-[10px] text-slate-500 font-semibold">Portal Penerimaan Peserta Didik Baru (SPMB) TP <span class="cfg-tahun-ajaran">2026/2027</span></p>
+        </div>
+      </div>
+
+      <nav class="hidden md:flex items-center gap-6 text-xs font-bold text-slate-600">
+        <a href="#beranda" class="hover:text-emerald-700 transition">Beranda</a>
+        <a href="#jurusan" class="hover:text-emerald-700 transition">Jurusan Unggulan</a>
+        <a href="#biaya" class="hover:text-emerald-700 transition">Skema Biaya & DP</a>
+        <a href="#cek-status" class="hover:text-emerald-700 transition">Cek Status Berkas</a>
+      </nav>
+
+      <div class="flex items-center gap-2">
+        <button onclick="openModalEditOnlineConfig()" class="px-3 py-2 bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 rounded-xl text-xs font-bold transition flex items-center gap-1.5" title="Ubah Seluruh Angka Biaya, Kuota, dan Hotline">
+          <i data-lucide="edit-3" class="w-3.5 h-3.5 text-amber-600"></i> <span class="hidden sm:inline">Edit Angka</span>
+        </button>
+        <a href="#form-daftar" class="px-4 py-2 bg-gradient-to-r from-emerald-600 to-emerald-700 hover:from-emerald-700 hover:to-emerald-800 text-white rounded-xl text-xs font-black shadow-sm transition flex items-center gap-1.5 hover:shadow-md">
+          <i data-lucide="user-plus" class="w-4 h-4"></i> Daftar Sekarang
+        </a>
+        <button onclick="openModalAdminSync()" class="p-2 text-slate-400 hover:text-slate-700 rounded-xl hover:bg-slate-100 transition" title="Panel Panitia SPMB (Ekspor ke Aplikasi Offline)">
+          <i data-lucide="shield-check" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTAINER -->
+  <main class="no-print">
+
+    <!-- HERO SECTION -->
+    <section id="beranda" class="relative overflow-hidden bg-gradient-to-b from-slate-900 via-emerald-950 to-slate-950 text-white py-14 sm:py-20 px-4">
+      <div class="absolute inset-0 bg-[radial-gradient(#10b981_1px,transparent_1px)] [background-size:24px_24px] opacity-15"></div>
+      
+      <div class="max-w-5xl mx-auto relative z-10 text-center space-y-6">
+        <div class="inline-flex items-center gap-2 bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 px-3.5 py-1 rounded-full text-xs font-bold">
+          <i data-lucide="sparkles" class="w-3.5 h-3.5 text-amber-400"></i>
+          <span>Pendaftaran Peserta Didik Baru TP <span class="cfg-tahun-ajaran">2026/2027</span> Telah Dibuka</span>
+        </div>
+
+        <h1 class="text-3xl sm:text-5xl lg:text-6xl font-black tracking-tight text-white leading-tight">
+          Wujudkan Masa Depan Gemilang di <br class="hidden sm:inline">
+          <span class="bg-gradient-to-r from-emerald-400 via-amber-300 to-emerald-400 bg-clip-text text-transparent">SMK Muhammadiyah Denpasar</span>
+        </h1>
+
+        <p class="text-sm sm:text-base text-slate-300 max-w-2xl mx-auto leading-relaxed">
+          Pusat pendidikan vokasi kejuruan modern berbasis akhlak mulia dan kompetensi industri. Tersedia 3 program keahlian favorit dengan fasilitas lab berstandar profesional di Kota Denpasar.
+        </p>
+
+        <!-- 3 BADGES UTAMA -->
+        <div class="flex flex-wrap items-center justify-center gap-3 pt-2 text-xs font-bold">
+          <div class="bg-white/10 backdrop-blur-md px-3.5 py-2 rounded-xl border border-white/15 flex items-center gap-2">
+            <i data-lucide="award" class="w-4 h-4 text-amber-400"></i> Terakreditasi "A" (Unggul)
+          </div>
+          <div class="bg-white/10 backdrop-blur-md px-3.5 py-2 rounded-xl border border-white/15 flex items-center gap-2">
+            <i data-lucide="ticket" class="w-4 h-4 text-emerald-400"></i> Golden Ticket Beasiswa ASEC
+          </div>
+          <div class="bg-white/10 backdrop-blur-md px-3.5 py-2 rounded-xl border border-white/15 flex items-center gap-2">
+            <i data-lucide="wallet" class="w-4 h-4 text-blue-400"></i> DP Ringan Mulai <span id="heroDpText">Rp 1.550.000</span>
+          </div>
+        </div>
+
+        <!-- CALL TO ACTION BUTTONS -->
+        <div class="pt-4 flex flex-col sm:flex-row items-center justify-center gap-3">
+          <a href="#form-daftar" class="w-full sm:w-auto px-7 py-3.5 bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-600 hover:to-emerald-700 text-slate-950 font-black rounded-2xl shadow-lg hover:shadow-xl transition flex items-center justify-center gap-2 text-sm">
+            <i data-lucide="edit-3" class="w-4 h-4 text-slate-950"></i> Isi Formulir Online Sekarang
+          </a>
+          <a href="#cek-status" class="w-full sm:w-auto px-6 py-3.5 bg-white/10 hover:bg-white/20 text-white font-bold rounded-2xl border border-white/20 transition flex items-center justify-center gap-2 text-sm">
+            <i data-lucide="search" class="w-4 h-4 text-emerald-300"></i> Cek Status Pendaftaran Anda
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION: 3 PROGRAM KEAHLIAN UNGGULAN -->
+    <section id="jurusan" class="py-16 px-4 max-w-6xl mx-auto space-y-10">
+      <div class="text-center space-y-2 max-w-2xl mx-auto">
+        <span class="text-emerald-700 font-extrabold text-xs uppercase tracking-wider bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200">
+          Konsentrasi Keahlian Unggulan
+        </span>
+        <h2 class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">Pilih Jurusan Impian Anda di SKeMSA</h2>
+        <p class="text-xs sm:text-sm text-slate-600">Kurikulum berbasis industri dengan sertifikasi kompetensi resmi untuk memastikan lulusan siap bekerja, berwirausaha, atau melanjutkan kuliah.</p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <!-- JURUSAN 1: DKV -->
+        <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm hover:shadow-md transition space-y-4 flex flex-col justify-between group hover:border-emerald-500/50">
+          <div class="space-y-3">
+            <div class="w-12 h-12 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center font-black text-xl group-hover:scale-105 transition shadow-xs">
+              <i data-lucide="palette" class="w-6 h-6"></i>
+            </div>
+            <div>
+              <div class="flex items-center justify-between">
+                <span class="text-[10px] font-bold text-indigo-600 uppercase tracking-wider">Industri Kreatif</span>
+                <span class="bg-indigo-50 text-indigo-700 text-[10px] font-bold px-2 py-0.5 rounded-full">Kuota: <span id="cardKuotaDkv">72</span> Siswa</span>
+              </div>
+              <h3 class="text-lg font-black text-slate-900 mt-1">Desain Komunikasi Visual (DKV)</h3>
+            </div>
+            <p class="text-xs text-slate-600 leading-relaxed">
+              Mempelajari desain grafis, animasi 2D/3D, fotografi studio, sinematografi video, editing digital, ilustrasi, branding, dan UI/UX design.
+            </p>
+            <div class="pt-2 border-t border-slate-100 space-y-1.5 text-[11px] text-slate-700">
+              <div class="font-bold text-slate-900 flex items-center gap-1.5">
+                <i data-lucide="check-circle" class="w-3.5 h-3.5 text-indigo-600"></i> Prospek Karir & Usaha:
+              </div>
+              <p class="text-slate-500 pl-5">Graphic Designer, Video Editor, Animator, UI/UX Designer, Creative Agency, Content Creator.</p>
+            </div>
+          </div>
+          <button onclick="selectProdiInForm('DKV')" class="w-full py-2.5 px-4 bg-indigo-50 hover:bg-indigo-600 hover:text-white text-indigo-700 font-bold rounded-xl text-xs transition flex items-center justify-center gap-1.5">
+            Pilih DKV di Formulir <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+          </button>
+        </div>
+
+        <!-- JURUSAN 2: KULINER -->
+        <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm hover:shadow-md transition space-y-4 flex flex-col justify-between group hover:border-amber-500/50">
+          <div class="space-y-3">
+            <div class="w-12 h-12 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center font-black text-xl group-hover:scale-105 transition shadow-xs">
+              <i data-lucide="utensils" class="w-6 h-6"></i>
+            </div>
+            <div>
+              <div class="flex items-center justify-between">
+                <span class="text-[10px] font-bold text-amber-600 uppercase tracking-wider">Tata Boga / Kuliner</span>
+                <span class="bg-amber-50 text-amber-700 text-[10px] font-bold px-2 py-0.5 rounded-full">Kuota: <span id="cardKuotaKul">72</span> Siswa</span>
+              </div>
+              <h3 class="text-lg font-black text-slate-900 mt-1">Kuliner (Tata Boga)</h3>
+            </div>
+            <p class="text-xs text-slate-600 leading-relaxed">
+              Keahlian memasak masakan nusantara, oriental & continental, pastry & bakery, seni fruit carving, food plating styling, tata hidang, dan sanitasi pangan.
+            </p>
+            <div class="pt-2 border-t border-slate-100 space-y-1.5 text-[11px] text-slate-700">
+              <div class="font-bold text-slate-900 flex items-center gap-1.5">
+                <i data-lucide="check-circle" class="w-3.5 h-3.5 text-amber-600"></i> Prospek Karir & Usaha:
+              </div>
+              <p class="text-slate-500 pl-5">Executive Chef Hotel/Resto, Pastry Chef, Bakery Owner, Foodpreneur, Barista, F&B Consultant.</p>
+            </div>
+          </div>
+          <button onclick="selectProdiInForm('KUL')" class="w-full py-2.5 px-4 bg-amber-50 hover:bg-amber-600 hover:text-white text-amber-700 font-bold rounded-xl text-xs transition flex items-center justify-center gap-1.5">
+            Pilih Kuliner di Formulir <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+          </button>
+        </div>
+
+        <!-- JURUSAN 3: PERHOTELAN -->
+        <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm hover:shadow-md transition space-y-4 flex flex-col justify-between group hover:border-emerald-500/50">
+          <div class="space-y-3">
+            <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center font-black text-xl group-hover:scale-105 transition shadow-xs">
+              <i data-lucide="building-2" class="w-6 h-6"></i>
+            </div>
+            <div>
+              <div class="flex items-center justify-between">
+                <span class="text-[10px] font-bold text-emerald-600 uppercase tracking-wider">Hospitality & Tourism</span>
+                <span class="bg-emerald-50 text-emerald-700 text-[10px] font-bold px-2 py-0.5 rounded-full">Kuota: <span id="cardKuotaHtl">36</span> Siswa</span>
+              </div>
+              <h3 class="text-lg font-black text-slate-900 mt-1">Perhotelan (Hospitality)</h3>
+            </div>
+            <p class="text-xs text-slate-600 leading-relaxed">
+              Pelayanan akomodasi perhotelan profesional: Front Office reservasi, Housekeeping room maintenance, Laundry operasional, dan komunikasi hospitality internasional.
+            </p>
+            <div class="pt-2 border-t border-slate-100 space-y-1.5 text-[11px] text-slate-700">
+              <div class="font-bold text-slate-900 flex items-center gap-1.5">
+                <i data-lucide="check-circle" class="w-3.5 h-3.5 text-emerald-600"></i> Prospek Karir & Usaha:
+              </div>
+              <p class="text-slate-500 pl-5">Front Office Manager, Housekeeper, Kru Kapal Pesiar (Cruise Line), Tour Planner, Guest Relations.</p>
+            </div>
+          </div>
+          <button onclick="selectProdiInForm('HTL')" class="w-full py-2.5 px-4 bg-emerald-50 hover:bg-emerald-600 hover:text-white text-emerald-700 font-bold rounded-xl text-xs transition flex items-center justify-center gap-1.5">
+            Pilih Perhotelan di Formulir <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION: SKEMA BIAYA & SIMULASI DP RINGAN -->
+    <section id="biaya" class="py-14 bg-gradient-to-br from-slate-900 to-indigo-950 text-white px-4">
+      <div class="max-w-5xl mx-auto space-y-8">
+        <div class="text-center space-y-2 max-w-2xl mx-auto">
+          <div class="flex items-center justify-center gap-2">
+            <span class="bg-amber-400/20 text-amber-300 border border-amber-300/30 text-[11px] font-bold px-3 py-1 rounded-full uppercase">
+              Transparansi Pembiayaan Sekolah
+            </span>
+            <button onclick="openModalEditOnlineConfig()" class="bg-white/10 hover:bg-white/20 text-white text-[10px] font-bold px-2.5 py-1 rounded-full border border-white/20 transition flex items-center gap-1" title="Edit Rincian Biaya Ini">
+              <i data-lucide="edit-3" class="w-3 h-3 text-amber-300"></i> Ubah Angka
+            </button>
+          </div>
+          <h2 class="text-2xl sm:text-3xl font-black text-white">Biaya Terjangkau dengan Skema DP Ringan</h2>
+          <p class="text-xs sm:text-sm text-slate-300">Seluruh biaya dirancang transparan mencakup seragam lengkap 6 stell, buku panduan, asuransi, dan fasilitas praktik kejuruan.</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch">
+          <!-- CARD RINCIAN BIAYA AWAL -->
+          <div class="bg-white/10 backdrop-blur-md rounded-3xl p-6 border border-white/15 space-y-4 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between border-b border-white/10 pb-3">
+                <span class="font-black text-base text-white flex items-center gap-2">
+                  <i data-lucide="receipt" class="w-5 h-5 text-emerald-400"></i> Paket Biaya Masuk Awal (Estimasi):
+                </span>
+                <span class="text-xs bg-emerald-600/80 text-white font-bold px-2 py-0.5 rounded">All-In Lengkap</span>
+              </div>
+              <ul class="divide-y divide-white/10 text-xs text-slate-200 mt-2">
+                <li class="py-2.5 flex justify-between">
+                  <span>1. Formulir Pendaftaran</span>
+                  <span id="txtBiayaFormulir" class="font-bold text-white font-mono">Rp 250.000</span>
+                </li>
+                <li class="py-2.5 flex justify-between">
+                  <span>2. Uang Gedung / SPI (Sumbangan Pengembangan)</span>
+                  <span id="txtBiayaGedung" class="font-bold text-white font-mono">Rp 1.300.000</span>
+                </li>
+                <li class="py-2.5 flex justify-between">
+                  <span>3. Seragam Lengkap 6 Stell + Atribut</span>
+                  <span id="txtBiayaSeragam" class="font-bold text-white font-mono">Rp 2.100.000</span>
+                </li>
+                <li class="py-2.5 flex justify-between">
+                  <span>4. SPP Bulan Pertama (Juli)</span>
+                  <span id="txtBiayaSpp" class="font-bold text-white font-mono">Rp 300.000</span>
+                </li>
+                <li class="py-2.5 flex justify-between">
+                  <span>5. Uang Praktik / UPP Semester 1</span>
+                  <span id="txtBiayaUpp" class="font-bold text-white font-mono">Rp 700.000</span>
+                </li>
+                <li class="py-2.5 flex justify-between">
+                  <span>6. Fortasi (MPLS), Asuransi, KTA & Perpustakaan</span>
+                  <span id="txtBiayaFortasi" class="font-bold text-white font-mono">Rp 500.000</span>
+                </li>
+              </ul>
+            </div>
+            <div class="p-3 bg-amber-500/20 border border-amber-400/30 rounded-2xl text-[11px] text-amber-200">
+              <strong class="text-amber-100 font-bold block mb-0.5">Catatan Penting:</strong>
+              Penerima <strong>Golden Ticket ASEC</strong> dibebaskan dari biaya formulir serta potongan Uang Gedung hingga 100%!
+            </div>
+          </div>
+
+          <!-- CARD SIMULASI DP RINGAN -->
+          <div class="bg-gradient-to-br from-emerald-600/90 to-emerald-800/90 rounded-3xl p-6 border border-emerald-400/30 shadow-xl flex flex-col justify-between space-y-4">
+            <div>
+              <div class="flex items-center justify-between border-b border-emerald-400/30 pb-3">
+                <span class="font-black text-base text-white flex items-center gap-2">
+                  <i data-lucide="check-check" class="w-5 h-5 text-amber-300"></i> Skema Keringanan: DP Ringan
+                </span>
+                <span class="bg-amber-400 text-slate-950 font-black text-xs px-2.5 py-0.5 rounded-full">Solutif</span>
+              </div>
+              <div class="mt-4 space-y-3">
+                <div class="p-4 bg-slate-950/40 rounded-2xl border border-emerald-300/30">
+                  <span class="text-xs text-emerald-200 font-semibold block">Rekomendasi Uang Muka (DP) Pendaftaran:</span>
+                  <div id="txtBiayaDp" class="text-3xl font-black text-amber-300 font-mono mt-1">Rp 1.550.000</div>
+                  <span class="text-[11px] text-slate-200 mt-1 block">Bisa disesuaikan manual di formulir sesuai kemampuan orang tua.</span>
+                </div>
+                <div class="space-y-2 text-xs text-emerald-100">
+                  <div class="flex items-center gap-2">
+                    <i data-lucide="check" class="w-4 h-4 text-amber-300 shrink-0"></i>
+                    <span>Siswa langsung mendapatkan <strong>Nomor Pokok Siswa Baru (NPS)</strong> resmi.</span>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <i data-lucide="check" class="w-4 h-4 text-amber-300 shrink-0"></i>
+                    <span>Sisa biaya dapat diangsur secara fleksibel selama 3 tahap sebelum masuk sekolah.</span>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <i data-lucide="check" class="w-4 h-4 text-amber-300 shrink-0"></i>
+                    <span>Ukuran seragam langsung diproses untuk pemesanan konveksi.</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <a href="#form-daftar" class="w-full py-3 bg-white hover:bg-slate-100 text-emerald-950 font-black rounded-xl text-xs transition text-center shadow-md">
+              Daftar Sekarang dengan Pilihan DP Ringan &rarr;
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION: FORMULIR PENDAFTARAN ONLINE -->
+    <section id="form-daftar" class="py-16 px-4 max-w-4xl mx-auto space-y-6">
+      <div class="text-center space-y-2">
+        <span class="bg-emerald-100 text-emerald-800 font-extrabold text-xs uppercase px-3 py-1 rounded-full border border-emerald-300">
+          Formulir Mandiri Calon Siswa Baru
+        </span>
+        <h2 class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">Formulir Pendaftaran Online SPMB</h2>
+        <p class="text-xs sm:text-sm text-slate-600 max-w-xl mx-auto">Isi data calon siswa secara lengkap dan benar. Setelah selesai, Anda akan menerima <strong>Kartu Bukti Pendaftaran Digital Resmi</strong>.</p>
+      </div>
+
+      <!-- WIZARD STEP HEADER -->
+      <div class="flex items-center justify-center gap-2 sm:gap-4 max-w-md mx-auto text-xs font-bold">
+        <button type="button" onclick="showFormStep(1)" id="stepBtn1" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-600 text-white transition">
+          <span class="w-5 h-5 rounded-full bg-white text-emerald-700 flex items-center justify-center text-[10px] font-black">1</span>
+          <span class="hidden sm:inline">Biodata Siswa</span>
+        </button>
+        <span class="text-slate-300">&rarr;</span>
+        <button type="button" onclick="showFormStep(2)" id="stepBtn2" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-200 text-slate-600 transition">
+          <span class="w-5 h-5 rounded-full bg-slate-300 text-slate-700 flex items-center justify-center text-[10px] font-black">2</span>
+          <span class="hidden sm:inline">Jurusan & DP</span>
+        </button>
+        <span class="text-slate-300">&rarr;</span>
+        <button type="button" onclick="showFormStep(3)" id="stepBtn3" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-200 text-slate-600 transition">
+          <span class="w-5 h-5 rounded-full bg-slate-300 text-slate-700 flex items-center justify-center text-[10px] font-black">3</span>
+          <span class="hidden sm:inline">Data Orang Tua</span>
+        </button>
+      </div>
+
+      <!-- CARD FORMULIR UTAMA -->
+      <div class="bg-white rounded-3xl border border-slate-200 shadow-md p-6 sm:p-8">
+        <form id="onlineRegForm" onsubmit="handleOnlineRegistrationSubmit(event)" novalidate class="space-y-6">
+
+          <!-- LANGKAH 1: BIODATA SISWA -->
+          <div id="stepSection1" class="space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+              <span class="font-black text-slate-900 text-sm flex items-center gap-2">
+                <i data-lucide="user" class="w-4 h-4 text-emerald-600"></i> Langkah 1: Identitas Pribadi Calon Siswa
+              </span>
+              <span class="text-[10px] font-bold text-slate-400">* Wajib diisi</span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+              <div class="sm:col-span-2">
+                <label class="block font-bold text-slate-700 mb-1">Nama Lengkap Siswa *</label>
+                <input type="text" id="regNama" required placeholder="Sesuai Akta Kelahiran / Ijazah SMP" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-slate-900 font-bold focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500">
+              </div>
+
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">NISN (10 Digit) *</label>
+                <input type="text" id="regNisn" maxlength="10" required placeholder="Contoh: 0071234567" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl font-mono text-slate-900 font-semibold focus:ring-2 focus:ring-emerald-500">
+              </div>
+
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">NIK (KTP/KK) *</label>
+                <input type="text" id="regNik" maxlength="16" required placeholder="16 digit NIK calon siswa" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl font-mono text-slate-900 font-semibold focus:ring-2 focus:ring-emerald-500">
+              </div>
+
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">Tempat Lahir *</label>
+                <input type="text" id="regTempatLahir" required placeholder="Contoh: Denpasar" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-slate-900 font-medium focus:ring-2 focus:ring-emerald-500">
+              </div>
+
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">Tanggal Lahir *</label>
+                <input type="date" id="regTglLahir" required class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-slate-900 font-medium focus:ring-2 focus:ring-emerald-500">
+              </div>
+
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">Jenis Kelamin *</label>
+                <select id="regKelamin" required class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-slate-900 font-semibold focus:ring-2 focus:ring-emerald-500">
+                  <option value="">-- Pilih Jenis Kelamin --</option>
+                  <option value="L">Laki-laki</option>
+                  <option value="P">Perempuan</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">Agama *</label>
+                <select id="regAgama" required class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-slate-900 font-semibold focus:ring-2 focus:ring-emerald-500">
+                  <option value="Islam">Islam</option>
+                  <option value="Hindu">Hindu</option>
+                  <option value="Kristen">Kristen</option>
+                  <option value="Katolik">Katolik</option>
+                  <option value="Buddha">Buddha</option>
+                  <option value="Konghucu">Konghucu</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">Asal Sekolah (SMP/MTs) *</label>
+                <input type="text" id="regAsalSmp" required placeholder="Contoh: SMP Negeri 1 Denpasar" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-slate-900 font-medium focus:ring-2 focus:ring-emerald-500">
+              </div>
+
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">Nomor WhatsApp Siswa (Aktif) *</label>
+                <input type="tel" id="regWaSiswa" required placeholder="08xxxxxxxxxx" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl font-mono text-slate-900 font-bold focus:ring-2 focus:ring-emerald-500">
+              </div>
+
+              <div class="sm:col-span-2">
+                <label class="block font-bold text-slate-700 mb-1">Alamat Tinggal Lengkap *</label>
+                <textarea id="regAlamat" rows="2" required placeholder="Jl. Nama Jalan No. XX, Kelurahan/Desa, Kecamatan, Kota/Kabupaten" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-slate-900 font-medium focus:ring-2 focus:ring-emerald-500"></textarea>
+              </div>
+            </div>
+
+            <div class="flex justify-end pt-3">
+              <button type="button" onclick="validateStep1AndNext()" class="px-6 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-xs flex items-center gap-2 transition shadow-xs">
+                Lanjut ke Pilihan Jurusan <i data-lucide="arrow-right" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- LANGKAH 2: PILIHAN JURUSAN, JALUR & DP MANUAL -->
+          <div id="stepSection2" class="space-y-4 hidden">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+              <span class="font-black text-slate-900 text-sm flex items-center gap-2">
+                <i data-lucide="graduation-cap" class="w-4 h-4 text-emerald-600"></i> Langkah 2: Konsentrasi Keahlian, Jalur & Rencana Pembayaran DP
+              </span>
+              <span class="text-[10px] font-bold text-slate-400">Pilih salah satu jurusan</span>
+            </div>
+
+            <!-- PILIHAN KARTU JURUSAN -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <label class="cursor-pointer border-2 border-slate-200 rounded-2xl p-4 text-center hover:border-indigo-500 transition has-[:checked]:border-indigo-600 has-[:checked]:bg-indigo-50/50">
+                <input type="radio" name="regProdi" value="DKV" required class="hidden" onchange="updateLiveFeeSummary()">
+                <div class="w-10 h-10 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center mx-auto mb-2">
+                  <i data-lucide="palette" class="w-5 h-5"></i>
+                </div>
+                <div class="font-black text-sm text-slate-900">DKV</div>
+                <div class="text-[11px] text-slate-500 font-medium">Desain Komunikasi Visual</div>
+              </label>
+
+              <label class="cursor-pointer border-2 border-slate-200 rounded-2xl p-4 text-center hover:border-amber-500 transition has-[:checked]:border-amber-600 has-[:checked]:bg-amber-50/50">
+                <input type="radio" name="regProdi" value="KUL" required class="hidden" onchange="updateLiveFeeSummary()">
+                <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center mx-auto mb-2">
+                  <i data-lucide="utensils" class="w-5 h-5"></i>
+                </div>
+                <div class="font-black text-sm text-slate-900">Kuliner</div>
+                <div class="text-[11px] text-slate-500 font-medium">Tata Boga & Bakery</div>
+              </label>
+
+              <label class="cursor-pointer border-2 border-slate-200 rounded-2xl p-4 text-center hover:border-emerald-500 transition has-[:checked]:border-emerald-600 has-[:checked]:bg-emerald-50/50">
+                <input type="radio" name="regProdi" value="HTL" required class="hidden" onchange="updateLiveFeeSummary()">
+                <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center mx-auto mb-2">
+                  <i data-lucide="building-2" class="w-5 h-5"></i>
+                </div>
+                <div class="font-black text-sm text-slate-900">Perhotelan</div>
+                <div class="text-[11px] text-slate-500 font-medium">Hospitality & Tourism</div>
+              </label>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs pt-2">
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">Jalur Pendaftaran *</label>
+                <select id="regJalur" onchange="handleJalurChange()" required class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-slate-900 font-bold focus:ring-2 focus:ring-emerald-500">
+                  <option value="Reguler Gelombang 1">Jalur Reguler (Gelombang 1 - Kuota Prioritas)</option>
+                  <option value="Reguler Gelombang 2">Jalur Reguler (Gelombang 2)</option>
+                  <option value="Golden Ticket ASEC">Jalur Prestasi / Golden Ticket ASEC</option>
+                  <option value="Keluarga Muhammadiyah">Jalur Kader / Keluarga Muhammadiyah</option>
+                  <option value="Kemitraan SMP">Jalur Rekomendasi Guru / Kemitraan SMP</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">Perkiraan Ukuran Seragam *</label>
+                <select id="regUkuranSeragam" required class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-slate-900 font-bold focus:ring-2 focus:ring-emerald-500">
+                  <option value="M">M (Standar Sedang)</option>
+                  <option value="S">S (Kecil)</option>
+                  <option value="L">L (Besar)</option>
+                  <option value="XL">XL (Ekstra Besar)</option>
+                  <option value="XXL">XXL (Jumbo)</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- KOTAK KHUSUS GOLDEN TICKET ASEC (NOMINAL POTONGAN DAPAT DIEDIT MANUAL) -->
+            <div id="boxClaimAsec" class="hidden p-4 rounded-2xl bg-amber-50 border border-amber-300 text-xs space-y-3">
+              <div class="flex items-center justify-between border-b border-amber-200 pb-2">
+                <span class="font-black text-amber-900 text-xs flex items-center gap-1.5">
+                  <i data-lucide="ticket" class="w-4 h-4 text-amber-600"></i> Klaim Hadiah Beasiswa Golden Ticket ASEC
+                </span>
+                <span class="text-[10px] font-bold text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded">Nominal Dapat Diedit</span>
+              </div>
+              
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block font-bold text-slate-700 mb-1">Cabang Lomba ASEC</label>
+                  <select id="regAsecCabang" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-slate-900 font-semibold">
+                    <option value="Turnamen Futsal Cup">Turnamen Futsal Cup (Sport)</option>
+                    <option value="Fruit Carving Boga">Fruit Carving Boga (Art)</option>
+                    <option value="Poster Digital DKV">Poster Digital DKV (Art)</option>
+                    <option value="Business Pitching">Business Pitching (Entrepreneur)</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block font-bold text-slate-700 mb-1">Preset Prestasi / Juara</label>
+                  <select id="regAsecPrestasi" onchange="handleAsecPresetSelect()" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-slate-900 font-bold">
+                    <option value="Juara 1">Juara 1 (Bebas Gedung 100% + Formulir)</option>
+                    <option value="Juara 2">Juara 2 (Beasiswa Rp 1.000.000)</option>
+                    <option value="Juara 3">Juara 3 (Beasiswa Rp 750.000)</option>
+                    <option value="Peserta">Peserta ASEC (Beasiswa Rp 500.000)</option>
+                    <option value="Custom">Manual (Ketik Angka Sendiri)</option>
+                  </select>
+                </div>
+              </div>
+
+              <!-- INPUT MANUAL NOMINAL POTONGAN BEASISWA ASEC -->
+              <div class="p-3 bg-white rounded-xl border border-amber-200 grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block font-bold text-slate-700 mb-1">Nominal Potongan Beasiswa Gedung (Rp) *</label>
+                  <div class="flex items-center gap-1.5">
+                    <span class="font-bold text-slate-500">Rp</span>
+                    <input type="number" id="regAsecPotonganGedung" oninput="updateLiveFeeSummary()" min="0" step="50000" class="w-full px-3 py-1.5 border border-slate-300 rounded-lg font-mono font-bold text-slate-900">
+                  </div>
+                  <span class="text-[10px] text-slate-500">Bisa diketik angka manual.</span>
+                </div>
+                <div>
+                  <label class="block font-bold text-slate-700 mb-1">Pembebasan Biaya Formulir (Rp) *</label>
+                  <div class="flex items-center gap-1.5">
+                    <span class="font-bold text-slate-500">Rp</span>
+                    <input type="number" id="regAsecPotonganFormulir" oninput="updateLiveFeeSummary()" min="0" step="25000" class="w-full px-3 py-1.5 border border-slate-300 rounded-lg font-mono font-bold text-slate-900">
+                  </div>
+                  <span class="text-[10px] text-slate-500">Default Rp 250.000 (Free).</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- LIVE FEE SUMMARY DI FORMULIR DENGAN PILIHAN NOMINAL DP MANUAL -->
+            <div class="p-4 bg-slate-50 border border-slate-200 rounded-2xl space-y-3 text-xs">
+              <div class="flex items-center justify-between font-bold text-slate-700">
+                <span>Total Estimasi Paket Biaya Masuk:</span>
+                <span id="formSummaryTotalBiaya" class="font-mono font-bold text-slate-900">Rp 5.150.000</span>
+              </div>
+              <div class="flex items-center justify-between font-bold text-emerald-700">
+                <span>Total Potongan Beasiswa / Jalur:</span>
+                <span id="formSummaryDiskon" class="font-mono font-bold text-emerald-600">- Rp 0</span>
+              </div>
+              <div class="border-t border-slate-200 pt-2 flex items-center justify-between font-black text-slate-900">
+                <span>Total Biaya Bersih Setelah Potongan:</span>
+                <span id="formSummaryNetto" class="font-mono text-sm text-slate-950">Rp 5.150.000</span>
+              </div>
+
+              <!-- INPUT MANUAL NOMINAL DP OLEH PENDAFTAR -->
+              <div class="p-3.5 bg-emerald-50 border border-emerald-300 rounded-xl space-y-2">
+                <div class="flex items-center justify-between">
+                  <label class="font-black text-emerald-950 text-xs block">
+                    Rencana Uang Muka (DP) yang Akan Dibayarkan (Rp) *
+                  </label>
+                  <span class="text-[10px] font-bold text-emerald-700 bg-white px-2 py-0.5 rounded border border-emerald-200">Bisa Diedit Manual</span>
+                </div>
+                <div class="flex items-center gap-2">
+                  <span class="font-black text-base text-emerald-800">Rp</span>
+                  <input type="number" id="regCustomDp" required min="0" step="50000" class="w-full px-3 py-2 border border-emerald-400 bg-white rounded-xl font-mono text-base font-black text-emerald-900 focus:ring-2 focus:ring-emerald-600 shadow-2xs">
+                </div>
+                
+                <!-- PRESET BUTTONS DP CEPAT -->
+                <div class="flex items-center gap-1.5 flex-wrap pt-1">
+                  <span class="text-[10px] text-slate-500 font-bold">Preset Cepat:</span>
+                  <button type="button" onclick="setDpPresetValue('default')" class="px-2 py-1 bg-white hover:bg-emerald-100 text-emerald-800 border border-emerald-200 rounded-lg text-[10px] font-bold">DP Standar (Rp 1.550.000)</button>
+                  <button type="button" onclick="setDpPresetValue(1000000)" class="px-2 py-1 bg-white hover:bg-emerald-100 text-emerald-800 border border-emerald-200 rounded-lg text-[10px] font-bold">Rp 1.000.000</button>
+                  <button type="button" onclick="setDpPresetValue(500000)" class="px-2 py-1 bg-white hover:bg-emerald-100 text-emerald-800 border border-emerald-200 rounded-lg text-[10px] font-bold">Rp 500.000</button>
+                  <button type="button" onclick="setDpPresetValue('lunas')" class="px-2 py-1 bg-emerald-700 hover:bg-emerald-800 text-white rounded-lg text-[10px] font-black">Bayar Lunas Full</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between pt-3">
+              <button type="button" onclick="showFormStep(1)" class="px-5 py-2.5 border border-slate-300 text-slate-700 font-bold rounded-xl text-xs hover:bg-slate-50 transition">
+                &larr; Kembali
+              </button>
+              <button type="button" onclick="validateStep2AndNext()" class="px-6 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-xs flex items-center gap-2 transition shadow-xs">
+                Lanjut ke Data Orang Tua <i data-lucide="arrow-right" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- LANGKAH 3: DATA ORANG TUA / WALI -->
+          <div id="stepSection3" class="space-y-4 hidden">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+              <span class="font-black text-slate-900 text-sm flex items-center gap-2">
+                <i data-lucide="users" class="w-4 h-4 text-emerald-600"></i> Langkah 3: Data Orang Tua / Wali
+              </span>
+              <span class="text-[10px] font-bold text-slate-400">Untuk kontak konfirmasi</span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">Nama Ayah / Ibu / Wali *</label>
+                <input type="text" id="regNamaOrtu" required placeholder="Nama orang tua kandung / wali" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-slate-900 font-bold focus:ring-2 focus:ring-emerald-500">
+              </div>
+
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">Nomor WhatsApp Orang Tua *</label>
+                <input type="tel" id="regWaOrtu" required placeholder="08xxxxxxxxxx (Untuk Bukti & Kuitansi)" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl font-mono text-slate-900 font-bold focus:ring-2 focus:ring-emerald-500">
+              </div>
+
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">Pekerjaan Orang Tua</label>
+                <input type="text" id="regPekerjaanOrtu" placeholder="Wiraswasta / Karyawan / PNS / dll." class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-slate-900 font-medium focus:ring-2 focus:ring-emerald-500">
+              </div>
+
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">Pilihan Cara Pembayaran Biaya Awal</label>
+                <select id="regMetodeBayar" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-slate-900 font-semibold focus:ring-2 focus:ring-emerald-500">
+                  <option value="Kasir Sekolah">Bayar Langsung di Loket Sekolah (Tunai)</option>
+                  <option value="Transfer Bank">Transfer Bank / QRIS Sekolah (BSI / Mandiri)</option>
+                  <option value="Konfirmasi Nanti">Konfirmasi dengan Panitia via WhatsApp</option>
+                </select>
+              </div>
+
+              <div class="sm:col-span-2">
+                <label class="block font-bold text-slate-700 mb-1">Nama Guru / Agen Rekomendasi (Jika Ada)</label>
+                <input type="text" id="regAgenRef" placeholder="Nama guru SMP mitra atau panitia yang merekomendasikan" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-slate-900 font-medium focus:ring-2 focus:ring-emerald-500">
+              </div>
+            </div>
+
+            <!-- PERNYATAAN PERSETUJUAN -->
+            <div class="p-3 bg-slate-50 border border-slate-200 rounded-xl text-xs space-y-2">
+              <label class="flex items-start gap-2.5 cursor-pointer">
+                <input type="checkbox" id="regChkAgreement" required class="mt-0.5 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500">
+                <span class="text-slate-700 text-[11px] leading-relaxed">
+                  Saya menyatakan bahwa data yang saya masukkan di atas adalah <strong>benar, lengkap, dan sah</strong>. Saya siap mengikuti tahapan wawancara dan administrasi SPMB SMK Muhammadiyah Denpasar.
+                </span>
+              </label>
+            </div>
+
+            <div class="flex items-center justify-between pt-3">
+              <button type="button" onclick="showFormStep(2)" class="px-5 py-2.5 border border-slate-300 text-slate-700 font-bold rounded-xl text-xs hover:bg-slate-50 transition">
+                &larr; Kembali
+              </button>
+              <button type="submit" id="btnSubmitReg" class="px-7 py-3 bg-gradient-to-r from-emerald-600 to-emerald-700 hover:from-emerald-700 hover:to-emerald-800 text-white font-black rounded-xl text-xs flex items-center gap-2 transition shadow-md hover:shadow-lg">
+                <i data-lucide="send" class="w-4 h-4"></i> Kirim Pendaftaran Sekarang
+              </button>
+            </div>
+          </div>
+
+        </form>
+      </div>
+    </section>
+
+    <!-- SECTION: CEK STATUS PENDAFTARAN MANDIRI -->
+    <section id="cek-status" class="py-14 bg-slate-100 px-4">
+      <div class="max-w-xl mx-auto space-y-6">
+        <div class="text-center space-y-1.5">
+          <span class="text-slate-500 font-bold text-[11px] uppercase tracking-wider">Layanan Siswa Terdaftar</span>
+          <h2 class="text-xl sm:text-2xl font-black text-slate-900">Cek Status Berkas Pendaftaran</h2>
+          <p class="text-xs text-slate-600">Masukkan <strong>Nomor Registrasi</strong> (contoh: REG-2026-0001) atau <strong>Nomor WhatsApp</strong> yang digunakan saat mendaftar.</p>
+        </div>
+
+        <div class="bg-white p-5 rounded-3xl border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center gap-2">
+            <input type="text" id="inputQueryStatus" placeholder="Ketik No. Registrasi atau No. WA..." class="flex-1 px-3.5 py-2.5 border border-slate-300 rounded-xl text-xs font-bold text-slate-900 focus:ring-2 focus:ring-emerald-500">
+            <button type="button" onclick="searchRegistrationStatus()" class="px-4 py-2.5 bg-slate-900 hover:bg-slate-800 text-white font-bold rounded-xl text-xs flex items-center gap-1.5 transition">
+              <i data-lucide="search" class="w-4 h-4"></i> Cek
+            </button>
+          </div>
+
+          <!-- HASIL PENCARIAN STATUS -->
+          <div id="statusSearchResult" class="hidden text-xs"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ========================================== -->
+  <!-- MODAL: KARTU BUKTI PENDAFTARAN DIGITAL RESMI (SLIP PENDAFTARAN) -->
+  <!-- ========================================== -->
+  <div id="modalSuccessSlip" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden flex items-center justify-center p-3 sm:p-4 overflow-y-auto no-print">
+    <div class="bg-white rounded-3xl max-w-xl w-full max-h-[94vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden my-auto animate-in fade-in duration-200">
+      
+      <!-- MODAL HEADER -->
+      <div class="p-4 bg-gradient-to-r from-emerald-950 via-slate-900 to-emerald-950 text-white flex items-center justify-between border-b border-emerald-900/40">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-emerald-500 text-slate-950 flex items-center justify-center font-black">
+            <i data-lucide="check-circle" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 class="font-black text-sm text-white">Pendaftaran Online Berhasil!</h3>
+            <p class="text-[10px] text-emerald-200">Kartu Tanda Terima Pendaftaran Resmi SPMB <span class="cfg-tahun-ajaran">2026/2027</span></p>
+          </div>
+        </div>
+        <button onclick="closeModal('modalSuccessSlip')" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <!-- ISI KARTU TANDA TERIMA (DAPAT DI-PRINT) -->
+      <div class="p-6 overflow-y-auto flex-1 custom-scrollbar space-y-4 text-xs">
+        
+        <!-- PRATINJAU SLIP DOKUMEN BER-KOP RESMI -->
+        <div id="slipCardContent" class="border-2 border-emerald-600/30 rounded-2xl p-5 bg-gradient-to-b from-emerald-50/20 to-white shadow-2xs space-y-3.5">
+          
+          <!-- KOP SURAT SEKOLAH -->
+          <div class="flex items-center justify-between border-b-2 border-slate-900 pb-2.5">
+            <img src="logo-smk.png" alt="Logo SMK" class="w-12 h-12 object-contain shrink-0" onerror="this.src='logo-smk-300.png';">
+            <div class="text-center flex-1 px-2">
+              <h4 class="text-[10px] font-extrabold text-emerald-800 uppercase tracking-wider">MAJELIS PENDIDIKAN DASAR MENENGAH DAN PENDIDIKAN NONFORMAL</h4>
+              <h2 class="text-sm font-black text-slate-950">SMK MUHAMMADIYAH DENPASAR</h2>
+              <p class="text-[9px] font-bold text-slate-600">TERAKREDITASI "A" (UNGGUL) | NSS/NPSN: <span id="slipNpsn">69987343</span></p>
+              <p class="text-[9px] text-slate-500">Jl. Batanta No. 80, Kota Denpasar - Bali 80113 | Telp: <span id="slipHotline">0851-1930-8504</span></p>
+            </div>
+            <img src="logo-dikdasmen.svg" alt="Logo Majelis" class="w-10 h-10 object-contain shrink-0" onerror="this.style.display='none';">
+          </div>
+
+          <!-- JUDUL TANDA TERIMA -->
+          <div class="text-center pt-1 pb-1 border-b border-slate-100">
+            <span class="text-[11px] font-black text-slate-900 uppercase underline tracking-wide">
+              TANDA TERIMA PENDAFTARAN PESERTA DIDIK BARU (SPMB)
+            </span>
+            <div class="text-[10px] text-slate-500 font-semibold mt-0.5">Tahun Pelajaran <span class="cfg-tahun-ajaran">2026/2027</span></div>
+          </div>
+
+          <!-- KARTU DATA SISWA & QR CODE -->
+          <div class="grid grid-cols-3 gap-3 items-center">
+            <div class="col-span-2 space-y-1.5 text-[11px]">
+              <div>
+                <span class="text-slate-500 text-[10px] block">Nomor Registrasi Resmi:</span>
+                <span id="slipNoReg" class="font-black text-base text-emerald-800 font-mono">REG-2026-0001</span>
+              </div>
+              <div>
+                <span class="text-slate-500 text-[10px] block">Nama Lengkap Siswa:</span>
+                <span id="slipNamaSiswa" class="font-bold text-slate-900 text-xs">NAMA SISWA</span>
+              </div>
+              <div class="grid grid-cols-2 gap-2 pt-1">
+                <div>
+                  <span class="text-slate-500 text-[10px] block">Pilihan Jurusan:</span>
+                  <span id="slipProdi" class="font-bold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded text-[10px]">DKV</span>
+                </div>
+                <div>
+                  <span class="text-slate-500 text-[10px] block">Jalur:</span>
+                  <span id="slipJalur" class="font-bold text-amber-800 bg-amber-50 px-2 py-0.5 rounded text-[10px]">Gelombang 1</span>
+                </div>
+              </div>
+              <div>
+                <span class="text-slate-500 text-[10px] block">Asal Sekolah:</span>
+                <span id="slipAsalSmp" class="font-medium text-slate-800">SMP Negeri ...</span>
+              </div>
+              <div>
+                <span class="text-slate-500 text-[10px] block">Waktu Mendaftar:</span>
+                <span id="slipWaktu" class="text-slate-600 font-mono text-[10px]">-</span>
+              </div>
+            </div>
+
+            <!-- QR CODE BOX -->
+            <div class="flex flex-col items-center justify-center p-2 bg-white rounded-xl border border-slate-200">
+              <div id="slipQrCode" class="w-24 h-24 flex items-center justify-center"></div>
+              <span class="text-[8px] text-slate-400 font-mono mt-1">Verifikasi Digital</span>
+            </div>
+          </div>
+
+          <!-- RINGKASAN BIAYA & INSTRUKSI -->
+          <div class="p-3 bg-emerald-50/80 rounded-xl border border-emerald-200 text-[11px] space-y-1">
+            <div class="flex justify-between font-bold text-emerald-950">
+              <span>Nominal Uang Muka (DP) yang Dipilih:</span>
+              <span id="slipEstimasiDp" class="font-mono text-emerald-800 font-black">Rp 1.550.000</span>
+            </div>
+            <p class="text-[10px] text-slate-600 leading-relaxed">
+              Silakan simpan kartu ini dan lakukan konfirmasi ke Panitia SPMB melalui WhatsApp atau loket sekolah untuk verifikasi berkas dan penerbitan kuitansi sah bendahara.
+            </p>
+          </div>
+
+          <!-- TANDA TANGAN -->
+          <div class="flex justify-between text-[10px] pt-3 text-center border-t border-slate-200">
+            <div class="w-36">
+              <span>Calon Siswa / Wali,</span>
+              <div class="h-10"></div>
+              <span id="slipTtdSiswa" class="font-bold underline block">Siswa</span>
+            </div>
+            <div class="w-44">
+              <span>Denpasar, Panitia SPMB</span>
+              <div class="h-10"></div>
+              <span class="font-bold underline block">Panitia SPMB SKeMSA</span>
+              <span class="text-slate-400 text-[9px]">Hotline: <span class="cfg-hotline">0851-1930-8504</span></span>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- TOMBOL AKSI DOKUMEN -->
+        <div class="flex flex-wrap gap-2 pt-2">
+          <button onclick="printRegistrationSlip()" class="flex-1 py-2.5 px-4 bg-slate-900 hover:bg-slate-800 text-white font-bold rounded-xl text-xs flex items-center justify-center gap-1.5 transition">
+            <i data-lucide="printer" class="w-4 h-4"></i> Cetak Tanda Terima (A4/PDF)
+          </button>
+          <button onclick="sendConfirmationViaWhatsApp()" class="flex-1 py-2.5 px-4 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-xs flex items-center justify-center gap-1.5 transition shadow-xs">
+            <i data-lucide="message-circle" class="w-4 h-4"></i> Konfirmasi ke WA Panitia
+          </button>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- MODAL: PENGATURAN SELURUH ANGKA, BIAYA & KUOTA (BISA DIEDIT PANITIA) -->
+  <!-- ========================================== -->
+  <div id="modalEditOnlineConfig" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden flex items-center justify-center p-3 sm:p-4 overflow-y-auto no-print">
+    <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[92vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden my-auto">
+      
+      <div class="p-4 bg-gradient-to-r from-amber-950 via-slate-900 to-amber-950 text-white flex items-center justify-between border-b border-amber-900/40">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-amber-500 text-slate-950 flex items-center justify-center font-black">
+            <i data-lucide="settings" class="w-5 h-5 text-slate-950"></i>
+          </div>
+          <div>
+            <h3 class="font-black text-sm text-white">Pengaturan Seluruh Angka & Biaya SPMB</h3>
+            <p class="text-[10px] text-amber-200">Ubah seluruh biaya, kuota siswa, nomor hotline, dan beasiswa kapan saja</p>
+          </div>
+        </div>
+        <button onclick="closeModal('modalEditOnlineConfig')" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <form id="formEditOnlineConfig" onsubmit="saveOnlineConfigForm(event)" class="p-5 overflow-y-auto flex-1 space-y-4 text-xs custom-scrollbar">
+        
+        <!-- BAGIAN 1: KUOTA SISWA PER JURUSAN -->
+        <div class="p-4 bg-slate-50 border border-slate-200 rounded-2xl space-y-3">
+          <span class="font-black text-slate-900 block border-b border-slate-200 pb-1.5 flex items-center gap-1.5">
+            <i data-lucide="users" class="w-4 h-4 text-emerald-600"></i> 1. Kuota Penerimaan Siswa per Jurusan (Orang)
+          </span>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Kuota DKV</label>
+              <input type="number" id="cfgInpKuotaDkv" required min="1" class="w-full px-3 py-2 border border-slate-300 rounded-xl font-mono font-bold text-slate-900">
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Kuota Kuliner</label>
+              <input type="number" id="cfgInpKuotaKul" required min="1" class="w-full px-3 py-2 border border-slate-300 rounded-xl font-mono font-bold text-slate-900">
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Kuota Perhotelan</label>
+              <input type="number" id="cfgInpKuotaHtl" required min="1" class="w-full px-3 py-2 border border-slate-300 rounded-xl font-mono font-bold text-slate-900">
+            </div>
+          </div>
+        </div>
+
+        <!-- BAGIAN 2: RINCIAN BIAYA MASUK (RP) -->
+        <div class="p-4 bg-emerald-50/70 border border-emerald-200 rounded-2xl space-y-3">
+          <span class="font-black text-emerald-950 block border-b border-emerald-200 pb-1.5 flex items-center gap-1.5">
+            <i data-lucide="wallet" class="w-4 h-4 text-emerald-700"></i> 2. Rincian Biaya Standar Sekolah (Rp)
+          </span>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Formulir Pendaftaran (Rp)</label>
+              <input type="number" id="cfgInpBiayaFormulir" required min="0" step="10000" class="w-full px-3 py-2 border border-slate-300 rounded-xl font-mono font-bold text-slate-900">
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Paket Seragam 6 Stell (Rp)</label>
+              <input type="number" id="cfgInpBiayaSeragam" required min="0" step="50000" class="w-full px-3 py-2 border border-slate-300 rounded-xl font-mono font-bold text-slate-900">
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Uang Gedung / SPI DKV & Kuliner (Rp)</label>
+              <input type="number" id="cfgInpBiayaGedungDkv" required min="0" step="50000" class="w-full px-3 py-2 border border-slate-300 rounded-xl font-mono font-bold text-slate-900">
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Uang Gedung / SPI Perhotelan (Rp)</label>
+              <input type="number" id="cfgInpBiayaGedungHtl" required min="0" step="50000" class="w-full px-3 py-2 border border-slate-300 rounded-xl font-mono font-bold text-slate-900">
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">SPP Bulanan DKV & Kuliner (Rp)</label>
+              <input type="number" id="cfgInpBiayaSppDkv" required min="0" step="10000" class="w-full px-3 py-2 border border-slate-300 rounded-xl font-mono font-bold text-slate-900">
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">SPP Bulanan Perhotelan (Rp)</label>
+              <input type="number" id="cfgInpBiayaSppHtl" required min="0" step="10000" class="w-full px-3 py-2 border border-slate-300 rounded-xl font-mono font-bold text-slate-900">
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">UPP / Uang Praktik Sem. 1 (Rp)</label>
+              <input type="number" id="cfgInpBiayaUpp" required min="0" step="25000" class="w-full px-3 py-2 border border-slate-300 rounded-xl font-mono font-bold text-slate-900">
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Fortasi, KTA, Asuransi & Perpus (Rp)</label>
+              <input type="number" id="cfgInpBiayaFortasi" required min="0" step="25000" class="w-full px-3 py-2 border border-slate-300 rounded-xl font-mono font-bold text-slate-900">
+            </div>
+          </div>
+
+          <div>
+            <label class="block font-bold text-emerald-900 mb-1">Rekomendasi DP Ringan Standar (Rp)</label>
+            <input type="number" id="cfgInpRekomendasiDp" required min="0" step="50000" class="w-full px-3 py-2 border border-emerald-400 bg-white rounded-xl font-mono font-black text-emerald-800">
+          </div>
+        </div>
+
+        <!-- BAGIAN 3: BEASISWA ASEC GOLDEN TICKET (RP) -->
+        <div class="p-4 bg-amber-50/70 border border-amber-200 rounded-2xl space-y-3">
+          <span class="font-black text-amber-950 block border-b border-amber-200 pb-1.5 flex items-center gap-1.5">
+            <i data-lucide="ticket" class="w-4 h-4 text-amber-600"></i> 3. Nilai Standar Hadiah Beasiswa ASEC (Rp)
+          </span>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Juara 1 Beasiswa Gedung (Rp)</label>
+              <input type="number" id="cfgInpHadiahJuara1" required min="0" step="50000" class="w-full px-3 py-2 border border-slate-300 rounded-xl font-mono font-bold text-slate-900">
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Juara 2 Beasiswa (Rp)</label>
+              <input type="number" id="cfgInpHadiahJuara2" required min="0" step="50000" class="w-full px-3 py-2 border border-slate-300 rounded-xl font-mono font-bold text-slate-900">
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Juara 3 Beasiswa (Rp)</label>
+              <input type="number" id="cfgInpHadiahJuara3" required min="0" step="50000" class="w-full px-3 py-2 border border-slate-300 rounded-xl font-mono font-bold text-slate-900">
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Peserta Berbakat Beasiswa (Rp)</label>
+              <input type="number" id="cfgInpHadiahPeserta" required min="0" step="50000" class="w-full px-3 py-2 border border-slate-300 rounded-xl font-mono font-bold text-slate-900">
+            </div>
+          </div>
+        </div>
+
+        <!-- BAGIAN 4: IDENTITAS & KONTAK SEKOLAH -->
+        <div class="p-4 bg-slate-50 border border-slate-200 rounded-2xl space-y-3">
+          <span class="font-black text-slate-900 block border-b border-slate-200 pb-1.5 flex items-center gap-1.5">
+            <i data-lucide="phone" class="w-4 h-4 text-indigo-600"></i> 4. Kontak & Identitas Sekolah
+          </span>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Nomor WhatsApp Hotline</label>
+              <input type="text" id="cfgInpHotlineWa" required class="w-full px-3 py-2 border border-slate-300 rounded-xl font-mono font-bold text-slate-900">
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">NPSN Sekolah</label>
+              <input type="text" id="cfgInpNpsn" required class="w-full px-3 py-2 border border-slate-300 rounded-xl font-mono font-bold text-slate-900">
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Tahun Pelajaran</label>
+              <input type="text" id="cfgInpTahunAjaran" required class="w-full px-3 py-2 border border-slate-300 rounded-xl font-mono font-bold text-slate-900">
+            </div>
+          </div>
+        </div>
+
+        <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-2 shrink-0">
+          <button type="button" onclick="resetOnlineConfigDefault()" class="px-3 py-2 text-rose-600 hover:bg-rose-50 rounded-xl font-bold transition text-xs border border-rose-200">
+            Reset ke Standar Awal
+          </button>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="closeModal('modalEditOnlineConfig')" class="px-4 py-2 border border-slate-300 text-slate-600 rounded-xl font-semibold hover:bg-slate-50 transition">
+              Batal
+            </button>
+            <button type="submit" class="px-5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-black rounded-xl shadow-md transition flex items-center gap-1.5">
+              <i data-lucide="save" class="w-4 h-4"></i> Simpan Perubahan Angka
+            </button>
+          </div>
+        </div>
+
+      </form>
+
+    </div>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- MODAL: PANEL PANITIA SPMB (SINKRONISASI KE SPMB OFFLINE) -->
+  <!-- ========================================== -->
+  <div id="modalAdminSync" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden flex items-center justify-center p-3 sm:p-4 overflow-y-auto no-print">
+    <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[92vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden my-auto">
+      
+      <div class="p-4 bg-slate-900 text-white flex items-center justify-between border-b border-slate-800">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-lg bg-emerald-500 text-slate-950 flex items-center justify-center font-black">
+            <i data-lucide="database" class="w-4 h-4"></i>
+          </div>
+          <div>
+            <h3 class="font-black text-sm text-white">Panel Panitia: Ekspor ke SPMB Offline</h3>
+            <p class="text-[10px] text-slate-400">Tarik data pendaftar online untuk diimpor ke aplikasi SPMB utama</p>
+          </div>
+        </div>
+        <button onclick="closeModal('modalAdminSync')" class="w-7 h-7 rounded-lg bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition">
+          <i data-lucide="x" class="w-3.5 h-3.5"></i>
+        </button>
+      </div>
+
+      <div class="p-5 overflow-y-auto flex-1 space-y-4 text-xs custom-scrollbar">
+        <!-- STATISTIK SINGKAT PENDAFTAR ONLINE -->
+        <div class="grid grid-cols-3 gap-3 text-center">
+          <div class="p-3 bg-slate-50 border border-slate-200 rounded-2xl">
+            <span class="text-[10px] font-bold text-slate-500 block">Total Pendaftar Online</span>
+            <div id="adminTotalOnlineCount" class="text-xl font-black text-slate-900 mt-0.5">0</div>
+          </div>
+          <div class="p-3 bg-emerald-50 border border-emerald-200 rounded-2xl">
+            <span class="text-[10px] font-bold text-emerald-700 block">Pilihan DKV</span>
+            <div id="adminDkvCount" class="text-xl font-black text-emerald-800 mt-0.5">0</div>
+          </div>
+          <div class="p-3 bg-amber-50 border border-amber-200 rounded-2xl">
+            <span class="text-[10px] font-bold text-amber-700 block">Kuliner & Perhotelan</span>
+            <div id="adminKulHtlCount" class="text-xl font-black text-amber-800 mt-0.5">0</div>
+          </div>
+        </div>
+
+        <div class="p-3.5 bg-blue-50 border border-blue-200 rounded-2xl text-[11px] text-blue-900 space-y-1">
+          <strong class="font-bold flex items-center gap-1.5">
+            <i data-lucide="sparkles" class="w-3.5 h-3.5 text-blue-600"></i> Cara Memindahkan ke Aplikasi SPMB Offline:
+          </strong>
+          <p class="text-slate-600 leading-relaxed">
+            Klik tombol <strong>"Unduh File Sinkronisasi SPMB (.json)"</strong> di bawah ini. Buka aplikasi SPMB utama Anda, masuk ke menu <strong>Pusat Backup & Pemulihan</strong> &rarr; <strong>Pulihkan Data (Restore)</strong>, lalu masukkan file tersebut. Seluruh data calon siswa langsung masuk otomatis!
+          </p>
+        </div>
+
+        <!-- DAFTAR PENDAFTAR TERBARU -->
+        <div>
+          <span class="font-bold text-slate-800 text-[11px] block mb-2">Daftar Pendaftar Online Terkini:</span>
+          <div class="border border-slate-200 rounded-xl overflow-x-auto max-h-48 custom-scrollbar">
+            <table class="w-full text-[11px] text-left">
+              <thead class="bg-slate-100 text-slate-600 font-bold sticky top-0">
+                <tr>
+                  <th class="py-2 px-2.5 text-center">No</th>
+                  <th class="py-2 px-2.5">No. Reg</th>
+                  <th class="py-2 px-2.5">Nama Siswa</th>
+                  <th class="py-2 px-2.5">Prodi</th>
+                  <th class="py-2 px-2.5">Asal SMP</th>
+                  <th class="py-2 px-2.5">Nominal DP</th>
+                  <th class="py-2 px-2.5">No. WA</th>
+                </tr>
+              </thead>
+              <tbody id="adminTbodyOnlineList" class="divide-y divide-slate-100">
+                <tr>
+                  <td colspan="7" class="py-6 text-center text-slate-400">Belum ada data pendaftar online.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- TOMBOL UNDUH JSON SINKRONISASI -->
+        <div class="pt-2 flex items-center justify-between gap-2 border-t border-slate-100">
+          <button onclick="clearAllOnlineRegistrations()" class="px-3 py-2 text-rose-600 hover:bg-rose-50 rounded-xl font-bold transition text-[11px]">
+            Hapus Semua Data Simulasi
+          </button>
+          <button onclick="exportOnlineRegistrationsToJson()" class="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-xs flex items-center gap-1.5 shadow-sm transition">
+            <i data-lucide="download" class="w-4 h-4"></i> Unduh File Sinkronisasi SPMB (.json)
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- AREA KHUSUS UNTUK CETAK DOKUMEN (PRINTABLE SLIP) -->
+  <div id="printableSlipArea" class="hidden"></div>
+
+  <!-- FOOTER RESMI -->
+  <footer class="bg-slate-950 text-slate-400 text-xs py-12 px-4 border-t border-slate-800 no-print">
+    <div class="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-4 gap-8">
+      <div class="md:col-span-2 space-y-3">
+        <div class="flex items-center gap-2">
+          <img src="logo-smk.png" alt="Logo SMK" class="w-8 h-8 object-contain">
+          <span class="font-black text-white text-base">SMK MUHAMMADIYAH DENPASAR</span>
+        </div>
+        <p class="text-[11px] text-slate-400 leading-relaxed max-w-sm">
+          Sekolah Menengah Kejuruan Pusat Keunggulan di Denpasar, Bali. Berkomitmen mencetak insan berkarakter Islami, tangguh, dan siap berkarir di industri global.
+        </p>
+        <div class="text-[11px] text-slate-500">
+          NPSN: <span class="cfg-npsn">69987343</span> | Akreditasi "A" (Unggul) Berdasarkan BAN-SM
+        </div>
+      </div>
+
+      <div class="space-y-2">
+        <span class="font-bold text-white text-xs block uppercase tracking-wider">Kontak & Lokasi:</span>
+        <p class="text-[11px] leading-relaxed">
+          Jl. Batanta No. 80, Kel. Dauh Puri Kauh, Kec. Denpasar Barat, Kota Denpasar - Bali 80113
+        </p>
+        <p class="text-[11px] text-emerald-400 font-bold">
+          Hotline SPMB: <span class="cfg-hotline">0851-1930-8504</span>
+        </p>
+        <p class="text-[11px]">
+          Email: smkmuh.dps@gmail.com
+        </p>
+      </div>
+
+      <div class="space-y-2">
+        <span class="font-bold text-white text-xs block uppercase tracking-wider">Jam Pelayanan SPMB:</span>
+        <ul class="text-[11px] space-y-1">
+          <li><strong>Senin - Kamis:</strong> 08.00 - 14.00 WITA</li>
+          <li><strong>Jumat:</strong> 08.00 - 11.30 WITA</li>
+          <li><strong>Sabtu:</strong> 08.00 - 12.30 WITA</li>
+          <li><strong>Pendaftaran Online:</strong> 24 Jam Non-Stop</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="max-w-6xl mx-auto border-t border-slate-800/80 mt-8 pt-6 flex flex-wrap items-center justify-between text-[11px] text-slate-500">
+      <p>&copy; 2026 SMK Muhammadiyah Denpasar. Hak Cipta Dilindungi.</p>
+      <p>Panitia Penerimaan Peserta Didik Baru (SPMB) TP <span class="cfg-tahun-ajaran">2026/2027</span></p>
+    </div>
+  </footer>
+
+  <!-- ========================================== -->
+  <!-- JAVASCRIPT LOGIC DENGAN SELURUH ANGKA BISA DIEDIT -->
+  <!-- ========================================== -->
+  <script>
+    // 1. KONFIGURASI MASTER SELURUH ANGKA & BIAYA (DAPAT DIEDIT SEPENUHNYA)
+    const defaultOnlineConfig = {
+      tahunAjaran: "2026/2027",
+      hotlineWa: "0851-1930-8504",
+      npsn: "69987343",
+
+      // Kuota Siswa per Jurusan
+      kuotaDkv: 72,
+      kuotaKul: 72,
+      kuotaHtl: 36,
+
+      // Rincian Biaya Standar Sekolah
+      biayaFormulir: 250000,
+      biayaGedungDkv: 1300000,
+      biayaGedungKul: 1300000,
+      biayaGedungHtl: 1300000,
+      biayaSeragam: 2100000,
+      biayaSppDkv: 300000,
+      biayaSppKul: 300000,
+      biayaSppHtl: 275000,
+      biayaUpp: 700000,
+      biayaFortasi: 500000,
+
+      // Rekomendasi DP Standar
+      rekomendasiDp: 1550000,
+
+      // Nilai Hadiah / Beasiswa ASEC
+      hadiahJuara1: 1300000,
+      hadiahJuara2: 1000000,
+      hadiahJuara3: 750000,
+      hadiahPeserta: 500000
+    };
+
+    let onlineConfig = (() => {
+      try {
+        const saved = localStorage.getItem('smkm_online_config');
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          return Object.assign({}, defaultOnlineConfig, parsed);
+        }
+      } catch (e) {
+        console.warn("Gagal membaca smkm_online_config:", e);
+      }
+      return Object.assign({}, defaultOnlineConfig);
+    })();
+
+    function saveOnlineConfig() {
+      try {
+        localStorage.setItem('smkm_online_config', JSON.stringify(onlineConfig));
+      } catch (e) {
+        console.warn("Gagal menyimpan smkm_online_config:", e);
+      }
+    }
+
+    // Format Rupiah
+    function formatRp(num) {
+      return "Rp " + Number(num || 0).toLocaleString('id-ID');
+    }
+
+    // Terapkan Config ke Seluruh Elemen Teks di Halaman
+    function applyConfigToPageDOM() {
+      // 1. Tahun Ajaran, NPSN & Hotline
+      document.querySelectorAll('.cfg-tahun-ajaran').forEach(el => el.textContent = onlineConfig.tahunAjaran);
+      document.querySelectorAll('.cfg-npsn').forEach(el => el.textContent = onlineConfig.npsn);
+      document.querySelectorAll('.cfg-hotline').forEach(el => el.textContent = onlineConfig.hotlineWa);
+
+      const topNpsn = document.getElementById('topNpsn');
+      if (topNpsn) topNpsn.textContent = onlineConfig.npsn;
+      const topHotline = document.getElementById('topHotline');
+      if (topHotline) topHotline.textContent = onlineConfig.hotlineWa;
+      const slipNpsn = document.getElementById('slipNpsn');
+      if (slipNpsn) slipNpsn.textContent = onlineConfig.npsn;
+      const slipHotline = document.getElementById('slipHotline');
+      if (slipHotline) slipHotline.textContent = onlineConfig.hotlineWa;
+
+      const topLink = document.getElementById('topHotlineLink');
+      if (topLink) topLink.href = 'tel:' + onlineConfig.hotlineWa.replace(/[^0-9]/g, '');
+
+      // 2. Kuota Jurusan
+      const elDkv = document.getElementById('cardKuotaDkv');
+      if (elDkv) elDkv.textContent = onlineConfig.kuotaDkv;
+      const elKul = document.getElementById('cardKuotaKul');
+      if (elKul) elKul.textContent = onlineConfig.kuotaKul;
+      const elHtl = document.getElementById('cardKuotaHtl');
+      if (elHtl) elHtl.textContent = onlineConfig.kuotaHtl;
+
+      // 3. Teks Biaya Rincian
+      const elFormulir = document.getElementById('txtBiayaFormulir');
+      if (elFormulir) elFormulir.textContent = formatRp(onlineConfig.biayaFormulir);
+
+      const elGedung = document.getElementById('txtBiayaGedung');
+      if (elGedung) elGedung.textContent = formatRp(onlineConfig.biayaGedungDkv);
+
+      const elSeragam = document.getElementById('txtBiayaSeragam');
+      if (elSeragam) elSeragam.textContent = formatRp(onlineConfig.biayaSeragam);
+
+      const elSpp = document.getElementById('txtBiayaSpp');
+      if (elSpp) elSpp.textContent = formatRp(onlineConfig.biayaSppDkv);
+
+      const elUpp = document.getElementById('txtBiayaUpp');
+      if (elUpp) elUpp.textContent = formatRp(onlineConfig.biayaUpp);
+
+      const elFortasi = document.getElementById('txtBiayaFortasi');
+      if (elFortasi) elFortasi.textContent = formatRp(onlineConfig.biayaFortasi);
+
+      const elDp = document.getElementById('txtBiayaDp');
+      if (elDp) elDp.textContent = formatRp(onlineConfig.rekomendasiDp);
+
+      const elHeroDp = document.getElementById('heroDpText');
+      if (elHeroDp) elHeroDp.textContent = formatRp(onlineConfig.rekomendasiDp);
+
+      // Inisialisasi DP di Formulir jika belum diisi
+      const inpCustomDp = document.getElementById('regCustomDp');
+      if (inpCustomDp && (!inpCustomDp.value || Number(inpCustomDp.value) === 0)) {
+        inpCustomDp.value = onlineConfig.rekomendasiDp;
+      }
+
+      // Inisialisasi Potongan ASEC
+      const inpAsecPotGedung = document.getElementById('regAsecPotonganGedung');
+      if (inpAsecPotGedung && (!inpAsecPotGedung.value || Number(inpAsecPotGedung.value) === 0)) {
+        inpAsecPotGedung.value = onlineConfig.hadiahJuara1;
+      }
+      const inpAsecPotForm = document.getElementById('regAsecPotonganFormulir');
+      if (inpAsecPotForm && (!inpAsecPotForm.value || Number(inpAsecPotForm.value) === 0)) {
+        inpAsecPotForm.value = onlineConfig.biayaFormulir;
+      }
+
+      updateLiveFeeSummary();
+      safeCreateIcons();
+    }
+
+    let _onlinePanitiaAuthed = false;
+    function requireOnlinePanitiaPin() {
+      if (_onlinePanitiaAuthed) return true;
+      const pin = prompt("Masukkan PIN Petugas Panitia SPMB:", "");
+      if (pin === "1234" || pin === "admin") {
+        _onlinePanitiaAuthed = true;
+        return true;
+      }
+      if (pin !== null) alert("PIN salah. Fitur ini khusus untuk Panitia SPMB sekolah.");
+      return false;
+    }
+
+    // Modal Edit Config
+    function openModalEditOnlineConfig() {
+      if (!requireOnlinePanitiaPin()) return;
+      const setVal = (id, val) => {
+        const el = document.getElementById(id);
+        if (el) el.value = val;
+      };
+
+      setVal('cfgInpKuotaDkv', onlineConfig.kuotaDkv);
+      setVal('cfgInpKuotaKul', onlineConfig.kuotaKul);
+      setVal('cfgInpKuotaHtl', onlineConfig.kuotaHtl);
+
+      setVal('cfgInpBiayaFormulir', onlineConfig.biayaFormulir);
+      setVal('cfgInpBiayaSeragam', onlineConfig.biayaSeragam);
+      setVal('cfgInpBiayaGedungDkv', onlineConfig.biayaGedungDkv);
+      setVal('cfgInpBiayaGedungHtl', onlineConfig.biayaGedungHtl);
+      setVal('cfgInpBiayaSppDkv', onlineConfig.biayaSppDkv);
+      setVal('cfgInpBiayaSppHtl', onlineConfig.biayaSppHtl);
+      setVal('cfgInpBiayaUpp', onlineConfig.biayaUpp);
+      setVal('cfgInpBiayaFortasi', onlineConfig.biayaFortasi);
+      setVal('cfgInpRekomendasiDp', onlineConfig.rekomendasiDp);
+
+      setVal('cfgInpHadiahJuara1', onlineConfig.hadiahJuara1);
+      setVal('cfgInpHadiahJuara2', onlineConfig.hadiahJuara2);
+      setVal('cfgInpHadiahJuara3', onlineConfig.hadiahJuara3);
+      setVal('cfgInpHadiahPeserta', onlineConfig.hadiahPeserta);
+
+      setVal('cfgInpHotlineWa', onlineConfig.hotlineWa);
+      setVal('cfgInpNpsn', onlineConfig.npsn);
+      setVal('cfgInpTahunAjaran', onlineConfig.tahunAjaran);
+
+      openModal('modalEditOnlineConfig');
+      safeCreateIcons();
+    }
+
+    function saveOnlineConfigForm(e) {
+      if (e && e.preventDefault) e.preventDefault();
+
+      const getNum = (id, def) => {
+        const el = document.getElementById(id);
+        return (el && el.value !== '') ? Number(el.value) : def;
+      };
+      const getStr = (id, def) => {
+        const el = document.getElementById(id);
+        return (el && el.value.trim()) ? el.value.trim() : def;
+      };
+
+      onlineConfig.kuotaDkv = getNum('cfgInpKuotaDkv', defaultOnlineConfig.kuotaDkv);
+      onlineConfig.kuotaKul = getNum('cfgInpKuotaKul', defaultOnlineConfig.kuotaKul);
+      onlineConfig.kuotaHtl = getNum('cfgInpKuotaHtl', defaultOnlineConfig.kuotaHtl);
+
+      onlineConfig.biayaFormulir = getNum('cfgInpBiayaFormulir', defaultOnlineConfig.biayaFormulir);
+      onlineConfig.biayaSeragam = getNum('cfgInpBiayaSeragam', defaultOnlineConfig.biayaSeragam);
+      onlineConfig.biayaGedungDkv = getNum('cfgInpBiayaGedungDkv', defaultOnlineConfig.biayaGedungDkv);
+      onlineConfig.biayaGedungHtl = getNum('cfgInpBiayaGedungHtl', defaultOnlineConfig.biayaGedungHtl);
+      onlineConfig.biayaSppDkv = getNum('cfgInpBiayaSppDkv', defaultOnlineConfig.biayaSppDkv);
+      onlineConfig.biayaSppHtl = getNum('cfgInpBiayaSppHtl', defaultOnlineConfig.biayaSppHtl);
+      onlineConfig.biayaUpp = getNum('cfgInpBiayaUpp', defaultOnlineConfig.biayaUpp);
+      onlineConfig.biayaFortasi = getNum('cfgInpBiayaFortasi', defaultOnlineConfig.biayaFortasi);
+      onlineConfig.rekomendasiDp = getNum('cfgInpRekomendasiDp', defaultOnlineConfig.rekomendasiDp);
+
+      onlineConfig.hadiahJuara1 = getNum('cfgInpHadiahJuara1', defaultOnlineConfig.hadiahJuara1);
+      onlineConfig.hadiahJuara2 = getNum('cfgInpHadiahJuara2', defaultOnlineConfig.hadiahJuara2);
+      onlineConfig.hadiahJuara3 = getNum('cfgInpHadiahJuara3', defaultOnlineConfig.hadiahJuara3);
+      onlineConfig.hadiahPeserta = getNum('cfgInpHadiahPeserta', defaultOnlineConfig.hadiahPeserta);
+
+      onlineConfig.hotlineWa = getStr('cfgInpHotlineWa', defaultOnlineConfig.hotlineWa);
+      onlineConfig.npsn = getStr('cfgInpNpsn', defaultOnlineConfig.npsn);
+      onlineConfig.tahunAjaran = getStr('cfgInpTahunAjaran', defaultOnlineConfig.tahunAjaran);
+
+      saveOnlineConfig();
+      applyConfigToPageDOM();
+      closeModal('modalEditOnlineConfig');
+      alert("Seluruh angka, biaya, kuota, dan kontak sekolah berhasil disimpan dan diperbarui!");
+    }
+
+    function resetOnlineConfigDefault() {
+      if (!requireOnlinePanitiaPin()) return;
+      if (!confirm("Kembalikan seluruh parameter angka dan biaya ke pengaturan standar awal?")) return;
+      onlineConfig = Object.assign({}, defaultOnlineConfig);
+      saveOnlineConfig();
+      openModalEditOnlineConfig();
+      applyConfigToPageDOM();
+    }
+
+    // 2. LOGIKA DATABASE PENDAFTARAN LOKAL
+    let onlineRegistrations = (() => {
+      try {
+        const saved = localStorage.getItem('smkm_online_registrations');
+        if (saved) return JSON.parse(saved);
+      } catch (e) {
+        console.warn("Gagal memuat online registrations:", e);
+      }
+      return [];
+    })();
+
+    let lastSubmittedData = null;
+
+    function saveOnlineRegistrations() {
+      try {
+        localStorage.setItem('smkm_online_registrations', JSON.stringify(onlineRegistrations));
+      } catch (e) {
+        console.warn("Gagal menyimpan:", e);
+      }
+    }
+
+    // Modal Helper
+    function openModal(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.remove('hidden');
+    }
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.add('hidden');
+    }
+
+    // Wizard Step Navigation
+    function showFormStep(step) {
+      const s1 = document.getElementById('stepSection1');
+      const s2 = document.getElementById('stepSection2');
+      const s3 = document.getElementById('stepSection3');
+
+      const b1 = document.getElementById('stepBtn1');
+      const b2 = document.getElementById('stepBtn2');
+      const b3 = document.getElementById('stepBtn3');
+
+      if (!s1 || !s2 || !s3) return;
+
+      s1.classList.add('hidden');
+      s2.classList.add('hidden');
+      s3.classList.add('hidden');
+
+      const activeClass = "flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-600 text-white transition";
+      const inactiveClass = "flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-200 text-slate-600 transition";
+
+      if (b1) b1.className = step === 1 ? activeClass : inactiveClass;
+      if (b2) b2.className = step === 2 ? activeClass : inactiveClass;
+      if (b3) b3.className = step === 3 ? activeClass : inactiveClass;
+
+      if (step === 1) s1.classList.remove('hidden');
+      else if (step === 2) s2.classList.remove('hidden');
+      else if (step === 3) s3.classList.remove('hidden');
+
+      safeCreateIcons();
+    }
+
+    function validateStep1AndNext() {
+      const nama = document.getElementById('regNama')?.value.trim();
+      const nisn = document.getElementById('regNisn')?.value.trim();
+      const smp = document.getElementById('regAsalSmp')?.value.trim();
+      const wa = document.getElementById('regWaSiswa')?.value.trim();
+
+      if (!nama) {
+        alert("Mohon isi Nama Lengkap calon siswa.");
+        document.getElementById('regNama')?.focus();
+        return;
+      }
+      if (!nisn || nisn.length < 10) {
+        alert("Mohon isi NISN dengan 10 digit angka.");
+        document.getElementById('regNisn')?.focus();
+        return;
+      }
+      if (!smp) {
+        alert("Mohon isi Asal Sekolah (SMP/MTs).");
+        document.getElementById('regAsalSmp')?.focus();
+        return;
+      }
+      if (!wa) {
+        alert("Mohon isi Nomor WhatsApp siswa yang aktif.");
+        document.getElementById('regWaSiswa')?.focus();
+        return;
+      }
+
+      showFormStep(2);
+    }
+
+    function validateStep2AndNext() {
+      const prodiSelected = document.querySelector('input[name="regProdi"]:checked');
+      if (!prodiSelected) {
+        alert("Silakan pilih salah satu jurusan (DKV, Kuliner, atau Perhotelan).");
+        return;
+      }
+      const customDp = document.getElementById('regCustomDp')?.value;
+      if (customDp === '' || Number(customDp) < 0) {
+        alert("Mohon tentukan rencana nominal Uang Muka (DP) yang akan dibayarkan (bisa Rp 0 atau nominal tertentu).");
+        document.getElementById('regCustomDp')?.focus();
+        return;
+      }
+      showFormStep(3);
+    }
+
+    function selectProdiInForm(prodiKey) {
+      const radio = document.querySelector(`input[name="regProdi"][value="${prodiKey}"]`);
+      if (radio) {
+        radio.checked = true;
+        updateLiveFeeSummary();
+      }
+      showFormStep(2);
+      const formEl = document.getElementById('form-daftar');
+      if (formEl) formEl.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function handleJalurChange() {
+      const jalur = document.getElementById('regJalur')?.value || '';
+      const boxAsec = document.getElementById('boxClaimAsec');
+      if (boxAsec) {
+        if (jalur === 'Golden Ticket ASEC') {
+          boxAsec.classList.remove('hidden');
+          handleAsecPresetSelect();
+        } else {
+          boxAsec.classList.add('hidden');
+        }
+      }
+      updateLiveFeeSummary();
+    }
+
+    function handleAsecPresetSelect() {
+      const preset = document.getElementById('regAsecPrestasi')?.value || 'Juara 1';
+      const inpGedung = document.getElementById('regAsecPotonganGedung');
+      const inpForm = document.getElementById('regAsecPotonganFormulir');
+
+      if (!inpGedung || !inpForm) return;
+
+      if (preset === 'Juara 1') {
+        inpGedung.value = onlineConfig.hadiahJuara1;
+        inpForm.value = onlineConfig.biayaFormulir;
+      } else if (preset === 'Juara 2') {
+        inpGedung.value = onlineConfig.hadiahJuara2;
+        inpForm.value = onlineConfig.biayaFormulir;
+      } else if (preset === 'Juara 3') {
+        inpGedung.value = onlineConfig.hadiahJuara3;
+        inpForm.value = onlineConfig.biayaFormulir;
+      } else if (preset === 'Peserta') {
+        inpGedung.value = onlineConfig.hadiahPeserta;
+        inpForm.value = 0;
+      }
+      updateLiveFeeSummary();
+    }
+
+    function setDpPresetValue(type) {
+      const inp = document.getElementById('regCustomDp');
+      if (!inp) return;
+
+      const prodi = document.querySelector('input[name="regProdi"]:checked')?.value || 'DKV';
+      let gedung = (prodi === 'HTL') ? onlineConfig.biayaGedungHtl : onlineConfig.biayaGedungDkv;
+      let spp = (prodi === 'HTL') ? onlineConfig.biayaSppHtl : onlineConfig.biayaSppDkv;
+      let total = onlineConfig.biayaFormulir + gedung + onlineConfig.biayaSeragam + spp + onlineConfig.biayaUpp + onlineConfig.biayaFortasi;
+
+      if (type === 'default') {
+        inp.value = onlineConfig.rekomendasiDp;
+      } else if (type === 'lunas') {
+        inp.value = total;
+      } else {
+        inp.value = Number(type);
+      }
+    }
+
+    function updateLiveFeeSummary() {
+      const prodi = document.querySelector('input[name="regProdi"]:checked')?.value || 'DKV';
+      const jalur = document.getElementById('regJalur')?.value || '';
+
+      let baseGedung = (prodi === 'HTL') ? onlineConfig.biayaGedungHtl : onlineConfig.biayaGedungDkv;
+      let formulir = onlineConfig.biayaFormulir;
+      let seragam = onlineConfig.biayaSeragam;
+      let spp = (prodi === 'HTL') ? onlineConfig.biayaSppHtl : onlineConfig.biayaSppDkv;
+      let upp = onlineConfig.biayaUpp;
+      let fortasi = onlineConfig.biayaFortasi;
+
+      let totalBiaya = formulir + baseGedung + seragam + spp + upp + fortasi;
+      let diskon = 0;
+
+      if (jalur === 'Golden Ticket ASEC') {
+        const customPotGedung = Number(document.getElementById('regAsecPotonganGedung')?.value || 0);
+        const customPotForm = Number(document.getElementById('regAsecPotonganFormulir')?.value || 0);
+        diskon += (customPotGedung + customPotForm);
+      } else if (jalur === 'Keluarga Muhammadiyah') {
+        diskon += (baseGedung * 0.25);
+      }
+
+      const totalHarusBayar = Math.max(0, totalBiaya - diskon);
+
+      const elTotal = document.getElementById('formSummaryTotalBiaya');
+      const elDiskon = document.getElementById('formSummaryDiskon');
+      const elNetto = document.getElementById('formSummaryNetto');
+
+      if (elTotal) elTotal.textContent = formatRp(totalBiaya);
+      if (elDiskon) elDiskon.textContent = "- " + formatRp(diskon);
+      if (elNetto) elNetto.textContent = formatRp(totalHarusBayar);
+    }
+
+    // Submit Formulir Online
+    function handleOnlineRegistrationSubmit(e) {
+      e.preventDefault();
+
+      const nama = document.getElementById('regNama')?.value.trim();
+      const nisn = document.getElementById('regNisn')?.value.trim();
+      const nik = document.getElementById('regNik')?.value.trim();
+      const tempatLahir = document.getElementById('regTempatLahir')?.value.trim();
+      const tglLahir = document.getElementById('regTglLahir')?.value;
+      const kelamin = document.getElementById('regKelamin')?.value;
+      const agama = document.getElementById('regAgama')?.value;
+      const smp = document.getElementById('regAsalSmp')?.value.trim();
+      const waSiswa = document.getElementById('regWaSiswa')?.value.trim();
+      const alamat = document.getElementById('regAlamat')?.value.trim();
+
+      const prodi = document.querySelector('input[name="regProdi"]:checked')?.value;
+      const jalur = document.getElementById('regJalur')?.value;
+      const ukuran = document.getElementById('regUkuranSeragam')?.value;
+
+      const customDp = Number(document.getElementById('regCustomDp')?.value || onlineConfig.rekomendasiDp);
+
+      const namaOrtu = document.getElementById('regNamaOrtu')?.value.trim();
+      const waOrtu = document.getElementById('regWaOrtu')?.value.trim();
+      const pekerjaanOrtu = document.getElementById('regPekerjaanOrtu')?.value.trim();
+      const metodeBayar = document.getElementById('regMetodeBayar')?.value;
+      const agenRef = document.getElementById('regAgenRef')?.value.trim();
+
+      const asecCabang = document.getElementById('regAsecCabang')?.value || '-';
+      const asecPrestasi = document.getElementById('regAsecPrestasi')?.value || '-';
+      const asecPotonganGedung = Number(document.getElementById('regAsecPotonganGedung')?.value || 0);
+
+      const chkAgreement = document.getElementById('regChkAgreement');
+      if (!chkAgreement || !chkAgreement.checked) {
+        alert("Centang persetujuan kebenaran data terlebih dahulu.");
+        return;
+      }
+
+      // Generate Nomor Registrasi Berurutan
+      const nextNum = onlineRegistrations.length + 1;
+      const paddedNum = String(nextNum).padStart(4, '0');
+      const noReg = `REG-2026-${paddedNum}`;
+      const now = new Date();
+      const waktuStr = now.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }) + ' ' + now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) + ' WITA';
+
+      const record = {
+        id: nextNum,
+        noReg: noReg,
+        tglDaftar: now.toISOString().slice(0, 10),
+        waktuDaftar: waktuStr,
+        nama: nama,
+        nisn: nisn,
+        nik: nik,
+        tempatLahir: tempatLahir,
+        tglLahir: tglLahir,
+        kelamin: kelamin,
+        agama: agama,
+        smp: smp,
+        waSiswa: waSiswa,
+        alamat: alamat,
+        prodi: prodi,
+        jalur: jalur,
+        ukuranSeragam: ukuran,
+        namaOrtu: namaOrtu,
+        waOrtu: waOrtu,
+        pekerjaanOrtu: pekerjaanOrtu,
+        metodeBayar: metodeBayar,
+        agenRef: agenRef,
+        asecCabang: asecCabang,
+        asecPrestasi: asecPrestasi,
+        asecPotonganGedung: asecPotonganGedung,
+        statusVerifikasi: "Terdaftar Online",
+        estimasiDp: customDp
+      };
+
+      onlineRegistrations.push(record);
+      saveOnlineRegistrations();
+      lastSubmittedData = record;
+
+      // Reset Formulir
+      document.getElementById('onlineRegForm')?.reset();
+      showFormStep(1);
+
+      // Tampilkan Modal Bukti Registrasi
+      renderSlipData(record);
+      openModal('modalSuccessSlip');
+    }
+
+    function renderSlipData(record) {
+      document.getElementById('slipNoReg').textContent = record.noReg;
+      document.getElementById('slipNamaSiswa').textContent = record.nama;
+      document.getElementById('slipProdi').textContent = record.prodi;
+      document.getElementById('slipJalur').textContent = record.jalur;
+      document.getElementById('slipAsalSmp').textContent = record.smp;
+      document.getElementById('slipWaktu').textContent = record.waktuDaftar;
+      document.getElementById('slipEstimasiDp').textContent = formatRp(record.estimasiDp);
+      document.getElementById('slipTtdSiswa').textContent = record.nama;
+
+      // Generate QR Code
+      const qrContainer = document.getElementById('slipQrCode');
+      if (qrContainer) {
+        qrContainer.innerHTML = '';
+        new QRCode(qrContainer, {
+          text: `SMKM-SPMB|${record.noReg}|${record.nama}|${record.prodi}|${record.smp}`,
+          width: 90,
+          height: 90,
+          colorDark: "#0f172a",
+          colorLight: "#ffffff",
+          correctLevel: QRCode.CorrectLevel.M
+        });
+      }
+      safeCreateIcons();
+    }
+
+    // Cetak Slip Tanda Terima (A4)
+    function printRegistrationSlip() {
+      const slipContent = document.getElementById('slipCardContent');
+      const printableArea = document.getElementById('printableSlipArea');
+      if (!slipContent || !printableArea) {
+        window.print();
+        return;
+      }
+
+      printableArea.innerHTML = `
+        <div style="font-family: Arial, sans-serif; padding: 30px; max-width: 700px; margin: 0 auto; color: #0f172a;">
+          ${slipContent.innerHTML}
+          <div style="margin-top: 20px; font-size: 9px; color: #64748b; text-align: center; border-top: 1px dashed #cbd5e1; padding-top: 8px;">
+            Bukti Pendaftaran Sah Sistem SPMB Online SMK Muhammadiyah Denpasar ${onlineConfig.tahunAjaran} | Dicetak secara otomatis oleh sistem.
+          </div>
+        </div>
+      `;
+
+      printableArea.classList.remove('hidden');
+      window.print();
+      setTimeout(() => {
+        printableArea.classList.add('hidden');
+      }, 1000);
+    }
+
+    // Kirim Notifikasi Konfirmasi ke WhatsApp Panitia
+    function sendConfirmationViaWhatsApp() {
+      if (!lastSubmittedData) return;
+      const cleanWa = (onlineConfig.hotlineWa || "085119308504").replace(/[^0-9]/g, '');
+      const panitiaWa = cleanWa.startsWith('0') ? '62' + cleanWa.substring(1) : cleanWa;
+      const msg = `Halo Panitia SPMB SMK Muhammadiyah Denpasar, saya sudah mengisi formulir pendaftaran online:\n\n*No. Registrasi:* ${lastSubmittedData.noReg}\n*Nama Siswa:* ${lastSubmittedData.nama}\n*Asal SMP:* ${lastSubmittedData.smp}\n*Pilihan Jurusan:* ${lastSubmittedData.prodi}\n*Jalur:* ${lastSubmittedData.jalur}\n*Rencana DP:* ${formatRp(lastSubmittedData.estimasiDp)}\n*No. WA Ortu:* ${lastSubmittedData.waOrtu}\n\nMohon konfirmasi petunjuk selanjutnya untuk administrasi dan kuitansi. Terima kasih.`;
+      const url = `https://wa.me/${panitiaWa}?text=${encodeURIComponent(msg)}`;
+      window.open(url, '_blank');
+    }
+
+    // Cek Status Pendaftaran Mandiri
+    function searchRegistrationStatus() {
+      const q = (document.getElementById('inputQueryStatus')?.value || '').trim().toLowerCase();
+      const resBox = document.getElementById('statusSearchResult');
+      if (!resBox) return;
+
+      if (!q || (q.length < 6 && q.replace(/[^0-9]/g, '').length < 8)) {
+        alert("Masukkan Nomor Registrasi lengkap (misal REG-2026-0001) atau Nomor WhatsApp lengkap Anda.");
+        return;
+      }
+
+      const escHtml = (s) => String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+      const qDigits = q.replace(/[^0-9]/g, '');
+      const found = onlineRegistrations.find(x => 
+        (x.noReg && x.noReg.toLowerCase() === q) || 
+        (qDigits.length >= 8 && x.waSiswa && x.waSiswa.replace(/[^0-9]/g, '') === qDigits) ||
+        (qDigits.length >= 8 && x.waOrtu && x.waOrtu.replace(/[^0-9]/g, '') === qDigits)
+      );
+
+      resBox.classList.remove('hidden');
+
+      if (!found) {
+        resBox.innerHTML = `
+          <div class="p-3.5 bg-rose-50 border border-rose-200 rounded-xl text-rose-800">
+            <strong>Data Tidak Ditemukan:</strong> Tidak ada pendaftaran dengan kata kunci "${escHtml(q)}". Pastikan No. Registrasi lengkap atau No. WhatsApp sudah sesuai.
+          </div>
+        `;
+        return;
+      }
+
+      resBox.innerHTML = `
+        <div class="p-4 bg-emerald-50 border border-emerald-300 rounded-2xl space-y-2.5">
+          <div class="flex items-center justify-between border-b border-emerald-200 pb-2">
+            <span class="font-bold text-emerald-950">${escHtml(found.noReg)}</span>
+            <span class="bg-emerald-600 text-white font-black text-[10px] px-2 py-0.5 rounded-full">${escHtml(found.statusVerifikasi || 'Terdaftar Online')}</span>
+          </div>
+          <div>
+            <div class="font-black text-slate-900 text-sm">${escHtml(found.nama)}</div>
+            <div class="text-[11px] text-slate-600">Asal SMP: <strong>${escHtml(found.smp)}</strong> | Jurusan: <strong class="text-emerald-800">${escHtml(found.prodi)}</strong> (${escHtml(found.jalur)})</div>
+            <div class="text-[11px] text-emerald-800 font-bold mt-1">Rencana DP: ${formatRp(found.estimasiDp)}</div>
+          </div>
+          <div class="pt-1 flex items-center justify-between text-[11px]">
+            <span class="text-slate-500">Waktu Mendaftar: ${escHtml(found.waktuDaftar)}</span>
+            <button type="button" data-noreg="${escHtml(found.noReg)}" onclick="const f=onlineRegistrations.find(x=>x.noReg===this.dataset.noreg); if(f){renderSlipData(f); openModal('modalSuccessSlip');}" class="px-3 py-1 bg-slate-900 hover:bg-slate-800 text-white rounded-lg font-bold text-[10px]">
+              Lihat Bukti Tanda Terima
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    // Panel Panitia Admin: Ekspor ke Format JSON SPMB Offline
+    function openModalAdminSync() {
+      if (!requireOnlinePanitiaPin()) return;
+
+      renderAdminPanelData();
+      openModal('modalAdminSync');
+    }
+
+    function renderAdminPanelData() {
+      const elTotal = document.getElementById('adminTotalOnlineCount');
+      const elDkv = document.getElementById('adminDkvCount');
+      const elKulHtl = document.getElementById('adminKulHtlCount');
+      const tbody = document.getElementById('adminTbodyOnlineList');
+
+      if (elTotal) elTotal.textContent = onlineRegistrations.length;
+      if (elDkv) elDkv.textContent = onlineRegistrations.filter(x => x.prodi === 'DKV').length;
+      if (elKulHtl) elKulHtl.textContent = onlineRegistrations.filter(x => x.prodi !== 'DKV').length;
+
+      if (!tbody) return;
+      if (onlineRegistrations.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" class="py-6 text-center text-slate-400">Belum ada data pendaftar online.</td></tr>`;
+        return;
+      }
+
+      const escHtml = (s) => String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+      tbody.innerHTML = onlineRegistrations.map((r, idx) => `
+        <tr class="hover:bg-slate-50">
+          <td class="py-2 px-2.5 text-center text-slate-400">${idx + 1}</td>
+          <td class="py-2 px-2.5 font-mono font-bold text-emerald-800">${escHtml(r.noReg)}</td>
+          <td class="py-2 px-2.5 font-bold text-slate-900">${escHtml(r.nama)}</td>
+          <td class="py-2 px-2.5 font-bold text-indigo-700">${escHtml(r.prodi)}</td>
+          <td class="py-2 px-2.5 text-slate-600">${escHtml(r.smp)}</td>
+          <td class="py-2 px-2.5 font-mono font-bold text-emerald-700">${formatRp(r.estimasiDp)}</td>
+          <td class="py-2 px-2.5 font-mono text-slate-700">${escHtml(r.waSiswa)}</td>
+        </tr>
+      `).join('');
+    }
+
+    function clearAllOnlineRegistrations() {
+      if (!confirm("Hapus seluruh data pendaftar online dari browser ini?")) return;
+      onlineRegistrations = [];
+      saveOnlineRegistrations();
+      renderAdminPanelData();
+    }
+
+    // Ekspor Data Online agar 100% kompatibel dengan file SPMB Offline (index.html)
+    function exportOnlineRegistrationsToJson() {
+      if (onlineRegistrations.length === 0) {
+        alert("Belum ada data pendaftar online untuk diekspor.");
+        return;
+      }
+
+      // Konversi ke format spmbStudents aplikasi utama (AMAN: digabung, bukan menimpa)
+      const formattedStudents = onlineRegistrations.map((r, idx) => ({
+        id: idx + 1,
+        nama: r.nama,
+        prodi: r.prodi,
+        asalSekolah: r.smp,
+        nisn: r.nisn,
+        jalur: r.jalur,
+        wa: r.waSiswa,
+        waOrtu: r.waOrtu,
+        tglDaftar: r.tglDaftar,
+        diskon: 0,
+        alasanDiskon: r.jalur,
+        muh: r.jalur === 'Keluarga Muhammadiyah',
+        asec: r.jalur === 'Golden Ticket ASEC',
+        statusVerifikasi: r.statusVerifikasi || 'Terdaftar Online',
+        ukuranSeragam: r.ukuranSeragam,
+        statusSiswa: "aktif",
+        pemb1: 0,
+        pemb2: 0,
+        pemb3: 0,
+        rencanaDp: Number(r.estimasiDp || 0),
+        catatan: `Pendaftaran Online: ${r.noReg} (${r.metodeBayar || 'Kasir'}) - Rencana DP: ${formatRp(r.estimasiDp)} (belum dibayar di kasir)`
+      }));
+
+      const syncPayload = {
+        app: "SMK_MUHAMMADIYAH_DENPASAR_SIM",
+        version: "2.6",
+        backupType: "SPMB_ONLINE_IMPORT",
+        backupDate: new Date().toISOString().slice(0, 10),
+        backupTime: new Date().toLocaleTimeString('id-ID'),
+        timestamp: Date.now(),
+        operator: "Portal Pendaftaran Online (Sync)",
+        summary: {
+          totalSiswa: formattedStudents.length
+        },
+        spmbStudents: formattedStudents
+      };
+
+      const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(syncPayload, null, 2));
+      const downloadAnchor = document.createElement('a');
+      downloadAnchor.setAttribute("href", dataStr);
+      downloadAnchor.setAttribute("download", `BACKUP_SPMB_ONLINE_SYNC_${new Date().toISOString().slice(0, 10)}.json`);
+      document.body.appendChild(downloadAnchor);
+      downloadAnchor.click();
+      downloadAnchor.remove();
+
+      alert(`BERHASIL DIUNDUH!\n\nFile: BACKUP_SPMB_ONLINE_SYNC_${new Date().toISOString().slice(0, 10)}.json\nTotal Siswa: ${formattedStudents.length}\n\nCara Memasukkan ke Aplikasi Offline:\n1. Buka file aplikasi SPMB utama Anda (index.html)\n2. Buka tombol 'Pusat Backup & Pemulihan'\n3. Pilih tab 'Pulihkan Data (Restore)' dan pilih file ini.\nSemua biodata siswa online beserta nominal rencana DP langsung masuk ke database offline!`);
+    }
+
+    function safeCreateIcons() {
+      try {
+        if (typeof lucide !== 'undefined' && lucide.createIcons) {
+          lucide.createIcons();
+        }
+      } catch (e) {}
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      applyConfigToPageDOM();
+    });
+  </script>
+</body>
+</html>

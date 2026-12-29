@@ -1,0 +1,164 @@
+/* ============================================================================
+ * SKeMSA DESIGN SYSTEM (skemsa-ui.css)
+ * Standar tampilan eksekutif & konsisten untuk seluruh aplikasi SKeMSA
+ * SMK Muhammadiyah Denpasar
+ * Aman untuk cetak (@media print tidak diubah) & tidak mengubah struktur data.
+ * ============================================================================ */
+
+:root {
+  --skemsa-bg: #f5f7fb;
+  --skemsa-surface: #ffffff;
+  --skemsa-navy: #0b1220;
+  --skemsa-navy-soft: #131e36;
+  --skemsa-accent: #4f46e5;
+  --skemsa-accent-hover: #4338ca;
+  --skemsa-border: rgba(15, 23, 42, 0.08);
+  --skemsa-border-strong: rgba(15, 23, 42, 0.14);
+  --skemsa-shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04), 0 1px 3px rgba(15, 23, 42, 0.03);
+  --skemsa-shadow-md: 0 10px 26px -8px rgba(15, 23, 42, 0.09), 0 2px 6px -2px rgba(15, 23, 42, 0.04);
+  --skemsa-shadow-lg: 0 20px 44px -12px rgba(15, 23, 42, 0.18), 0 4px 12px -4px rgba(15, 23, 42, 0.08);
+}
+
+@media screen {
+  body {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body.skemsa-shell,
+  body.bg-slate-50,
+  body.bg-gray-50 {
+    background-color: var(--skemsa-bg);
+    background-image: radial-gradient(1100px 380px at 50% -110px, rgba(79, 70, 229, 0.055), transparent 70%);
+    background-attachment: fixed;
+  }
+
+  /* Glassmorphic sticky header di semua aplikasi */
+  .skemsa-topbar,
+  header.sticky {
+    background: rgba(255, 255, 255, 0.88) !important;
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--skemsa-border) !important;
+    box-shadow: 0 1px 0 rgba(15, 23, 42, 0.03);
+  }
+
+  /* Hero eksekutif Portal & sub-app */
+  .skemsa-hero {
+    position: relative;
+    overflow: hidden;
+    background:
+      radial-gradient(640px 280px at 88% -10%, rgba(99, 102, 241, 0.32), transparent 65%),
+      radial-gradient(500px 240px at 8% 110%, rgba(14, 165, 233, 0.18), transparent 65%),
+      linear-gradient(135deg, #0b1220 0%, #111b33 55%, #171d45 100%);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    box-shadow: var(--skemsa-shadow-lg);
+  }
+
+  .skemsa-kpi {
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(8px);
+    transition: transform 0.18s ease, background-color 0.18s ease, border-color 0.18s ease;
+  }
+
+  .skemsa-kpi:hover {
+    background: rgba(255, 255, 255, 0.11);
+    border-color: rgba(255, 255, 255, 0.22);
+    transform: translateY(-2px);
+  }
+
+  /* Kartu modern dengan elevasi halus */
+  .skemsa-card {
+    background: var(--skemsa-surface);
+    border: 1px solid var(--skemsa-border);
+    box-shadow: var(--skemsa-shadow-sm);
+    transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, border-color 0.2s ease;
+  }
+
+  .skemsa-card:hover {
+    border-color: rgba(79, 70, 229, 0.35);
+    box-shadow: var(--skemsa-shadow-md);
+    transform: translateY(-3px);
+  }
+
+  /* Kartu konten standar di seluruh sub-aplikasi */
+  main .bg-white.rounded-2xl,
+  main .bg-white.rounded-3xl,
+  section.bg-white.rounded-2xl,
+  section.bg-white.rounded-3xl {
+    border-color: var(--skemsa-border);
+    box-shadow: var(--skemsa-shadow-sm);
+  }
+
+  /* Sidebar rapi */
+  aside.bg-white {
+    border-color: var(--skemsa-border);
+    box-shadow: 1px 0 0 rgba(15, 23, 42, 0.02);
+  }
+
+  /* Tabel data eksekutif */
+  table thead th {
+    letter-spacing: 0.03em;
+    font-weight: 700;
+  }
+
+  table tbody tr {
+    transition: background-color 0.12s ease;
+  }
+
+  /* Input, Select, Textarea konsisten & jelas saat fokus */
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="color"]),
+  select,
+  textarea {
+    transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+  }
+
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="color"]):focus,
+  select:focus,
+  textarea:focus {
+    outline: none;
+    border-color: rgba(79, 70, 229, 0.55);
+    box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12);
+  }
+
+  /* Mikro-interaksi tombol */
+  button:not(:disabled) {
+    transition: transform 0.12s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease;
+  }
+
+  button:not(:disabled):active {
+    transform: scale(0.985);
+  }
+
+  /* Dropdown & Modal halus */
+  .skemsa-dropdown-panel {
+    background: rgba(255, 255, 255, 0.98);
+    backdrop-filter: blur(16px);
+    border: 1px solid var(--skemsa-border-strong);
+    box-shadow: var(--skemsa-shadow-lg);
+    transform-origin: top right;
+    animation: skemsaFadeIn 0.14s ease-out;
+  }
+
+  .fixed.inset-0 > div,
+  .fixed.inset-0 > form {
+    animation: skemsaModalIn 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  @keyframes skemsaFadeIn {
+    from { opacity: 0; transform: translateY(-4px) scale(0.98); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  @keyframes skemsaModalIn {
+    from { opacity: 0; transform: translateY(6px) scale(0.985); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  /* Custom sleek scrollbar */
+  ::-webkit-scrollbar { width: 7px; height: 7px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: rgba(100, 116, 139, 0.28); border-radius: 999px; }
+  ::-webkit-scrollbar-thumb:hover { background: rgba(100, 116, 139, 0.48); }
+}
