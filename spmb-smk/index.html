@@ -199,6 +199,12 @@
           <button onclick="copySpmbCloudShareLink()" id="btnCopySpmbLink" class="hidden flex items-center gap-1 text-sky-200 font-bold bg-sky-500/20 hover:bg-sky-500/30 px-2 py-0.5 rounded-lg border border-sky-400/30 transition" title="Salin link publik yang tersambung ke Cloud Supabase (logo, biaya, &amp; pendaftar otomatis sinkron)">
             <i data-lucide="link" class="w-3 h-3 text-sky-300"></i> <span>Salin Link WA</span>
           </button>
+          <button onclick="openChangePanitiaPinModal()" id="btnChangePanitiaPin" class="hidden flex items-center gap-1 text-rose-200 font-bold bg-rose-500/20 hover:bg-rose-500/30 px-2 py-0.5 rounded-lg border border-rose-400/30 transition" title="Ubah PIN Keamanan Panitia (tersinkron ke Cloud)">
+            <i data-lucide="key-round" class="w-3 h-3 text-rose-300"></i> <span>Ubah PIN</span>
+          </button>
+          <a href="../excel-to-web-app/index.html" id="btnOpenKasirSpmb" class="hidden flex items-center gap-1 text-indigo-200 font-bold bg-indigo-500/20 hover:bg-indigo-500/30 px-2 py-0.5 rounded-lg border border-indigo-400/30 transition" title="Buka Aplikasi Kasir &amp; SPMB Utama">
+            <i data-lucide="wallet" class="w-3 h-3 text-indigo-300"></i> <span>Kasir SPMB</span>
+          </a>
         </div>
 
         <a id="topHotlineLink" href="tel:085119308504" class="hover:text-white flex items-center gap-1 transition">
@@ -423,7 +429,7 @@
             </div>
             <div>
               <p class="text-xs text-slate-300 font-semibold" contenteditable="true" spellcheck="false">Total Biaya Masuk Awal</p>
-              <div class="text-2xl font-black text-white font-mono mt-1" id="txtTotalBiaya" data-price-key="totalBiayaMasuk" onblur="onPriceBlur(this)" title="Klik untuk edit total biaya">Rp 5.150.000</div>
+              <div class="text-2xl font-black text-white font-mono mt-1" id="txtTotalBiaya" data-price-key="totalBiayaMasuk" onblur="onPriceBlur(this)" title="Klik untuk edit total biaya">Rp 5.050.000</div>
               <p class="text-[10px] text-slate-400 mt-1" contenteditable="true" spellcheck="false">All-in: seragam, formulir, SPP, praktik &amp; asuransi</p>
             </div>
           </div>
@@ -709,9 +715,9 @@
                   <label class="block font-bold text-slate-700 mb-1">Total Biaya Masuk Awal (Rp)</label>
                   <div class="flex items-center gap-1.5">
                     <span class="font-bold text-slate-500">Rp</span>
-                    <input type="number" id="regCustomTotalBiaya" min="0" step="50000" readonly class="w-full px-3 py-2 border border-slate-200 rounded-xl font-mono font-bold text-slate-700 bg-slate-100 cursor-not-allowed" placeholder="5150000">
+                    <input type="number" id="regCustomTotalBiaya" min="0" step="50000" readonly class="w-full px-3 py-2 border border-slate-200 rounded-xl font-mono font-bold text-slate-700 bg-slate-100 cursor-not-allowed" placeholder="5050000">
                   </div>
-                  <span class="text-[10px] text-slate-400">Otomatis sesuai paket resmi sekolah</span>
+                  <span id="txtFeeBreakdownInfo" class="text-[10px] text-slate-500 block mt-0.5">Otomatis sesuai Master Data Biaya SPMB</span>
                 </div>
                 <div>
                   <label class="block font-bold text-slate-700 mb-1">Potongan / Beasiswa (Rp)</label>
@@ -729,7 +735,7 @@
                   <span class="text-xs text-slate-300 block font-bold">Total Biaya Bersih (Harus Dibayar):</span>
                   <span class="text-[10px] text-emerald-300 font-mono">Rumus: Total Biaya - Potongan</span>
                 </div>
-                <div id="formSummaryNetto" class="text-xl font-black font-mono text-emerald-400">Rp 5.150.000</div>
+                <div id="formSummaryNetto" class="text-xl font-black font-mono text-emerald-400">Rp 5.050.000</div>
               </div>
 
               <!-- INPUT DP -->
@@ -1156,7 +1162,62 @@
 
   <!-- JAVASCRIPT -->
   <script>
-    // ========== CONFIG MASTER ==========
+    // ========== CONFIG MASTER (SELARAS MASTER DATA SPMB: smkm_master_prodi & smkm_master_diskon) ==========
+    const DEFAULT_MASTER_PRODI_SPMB = {
+      DKV: { pendaftaran: 250000, gedung: 1300000, spp: 300000, alat: 400000, seragam: 2100000, upp: 700000, diskonKhususMaster: 0 },
+      KUL: { pendaftaran: 250000, gedung: 1300000, spp: 300000, alat: 400000, seragam: 2600000, upp: 700000, diskonKhususMaster: 0 },
+      HTL: { pendaftaran: 250000, gedung: 1300000, spp: 300000, alat: 400000, seragam: 2600000, upp: 700000, diskonKhususMaster: 0 }
+    };
+
+    const DEFAULT_MASTER_DISKON_SPMB = [
+      { id: 1, nama: "Gelombang 1", pend: 0, gedung: 50, spp: 0, upp: 0 },
+      { id: 2, nama: "Gelombang 2", pend: 0, gedung: 25, spp: 0, upp: 0 },
+      { id: 3, nama: "Gelombang 3", pend: 0, gedung: 0, spp: 0, upp: 0 },
+      { id: 4, nama: "Siswa Muhammadiyah", pend: 0, gedung: 75, spp: 0, upp: 0 },
+      { id: 5, nama: "Anak Guru", pend: 0, gedung: 100, spp: 50, upp: 50 },
+      { id: 6, nama: "Siswa Tidak Mampu", pend: 0, gedung: 100, spp: 50, upp: 50 }
+    ];
+
+    function getMasterProdiLive(prodiKey) {
+      const pKey = String(prodiKey || 'DKV').toUpperCase() === 'PH' ? 'HTL' : String(prodiKey || 'DKV').toUpperCase();
+      const def = DEFAULT_MASTER_PRODI_SPMB[pKey] || DEFAULT_MASTER_PRODI_SPMB.DKV;
+      try {
+        const raw = localStorage.getItem('smkm_master_prodi');
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          const item = parsed[pKey] || (pKey === 'HTL' ? parsed.PH : null);
+          if (item && typeof item === 'object') {
+            return {
+              pendaftaran: Number(item.pendaftaran ?? item.formulir ?? def.pendaftaran) || 0,
+              gedung: Number(item.gedung ?? def.gedung) || 0,
+              spp: Number(item.spp ?? def.spp) || 0,
+              alat: Number(item.alat ?? def.alat) || 0,
+              seragam: Number(item.seragam ?? def.seragam) || 0,
+              upp: Number(item.upp ?? def.upp) || 0,
+              diskonKhususMaster: Number(item.diskonKhususMaster || 0) || 0
+            };
+          }
+        }
+      } catch (_) {}
+      return { ...def };
+    }
+
+    function getMasterDiskonLive() {
+      try {
+        const raw = localStorage.getItem('smkm_master_diskon');
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        }
+      } catch (_) {}
+      return DEFAULT_MASTER_DISKON_SPMB;
+    }
+
+    function calcMasterTotalBiaya(prodiKey) {
+      const m = getMasterProdiLive(prodiKey);
+      return Math.max(0, m.pendaftaran + m.gedung + m.spp + m.alat + m.seragam + m.upp - (m.diskonKhususMaster || 0));
+    }
+
     const defaultOnlineConfig = {
       tahunAjaran: "2026/2027",
       hotlineWa: "0851-1930-8504",
@@ -1169,9 +1230,10 @@
       biayaSeragam: 2100000,
       biayaSppDkv: 300000,
       biayaSppKul: 300000,
-      biayaSppHtl: 275000,
+      biayaSppHtl: 300000,
+      biayaAlat: 400000,
       biayaUpp: 700000,
-      biayaFortasi: 500000,
+      biayaFortasi: 0,
       rekomendasiDp: 1550000,
       hadiahJuara1: 1300000,
       hadiahJuara2: 1000000,
@@ -1179,20 +1241,168 @@
       hadiahPeserta: 500000
     };
 
-    // ========== OTENTIKASI & KEAMANAN PANITIA (PUBLIK TIDAK BISA EDIT) ==========
+    // ========== OTENTIKASI & KEAMANAN PANITIA (SHA-256 HASH + ANTI BRUTE-FORCE + UBAH PIN) ==========
     let isAdminAuthenticated = false;
-    const PANITIA_DEFAULT_PIN = "1234";
+    const PANITIA_FALLBACK_PIN_SEED = "skemsa2026";
+    let panitiaFailCount = 0;
+    let panitiaLockUntil = 0;
+
+    async function hashPanitiaPin(rawPin) {
+      const salted = "SKEMSA_SPMB_PIN_V2::" + String(rawPin || "").trim();
+      if (window.crypto && window.crypto.subtle) {
+        const buf = await window.crypto.subtle.digest("SHA-256", new TextEncoder().encode(salted));
+        return "sha256:" + Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+      }
+      // Fallback hash deterministik untuk mode file:// non-HTTPS
+      let h1 = 0x811c9dc5, h2 = 0x9e3779b9;
+      for (let i = 0; i < salted.length; i++) {
+        h1 = Math.imul(h1 ^ salted.charCodeAt(i), 0x01000193);
+        h2 = Math.imul(h2 ^ (salted.charCodeAt(i) + i), 0x85ebca6b);
+      }
+      return "fnv:" + ((h1 >>> 0).toString(16).padStart(8, "0")) + ((h2 >>> 0).toString(16).padStart(8, "0"));
+    }
+
+    async function verifyPanitiaPin(inputPin) {
+      const cleaned = String(inputPin || "").trim();
+      if (!cleaned) return false;
+      const savedHash = onlineConfig && onlineConfig.panitiaPinHash ? String(onlineConfig.panitiaPinHash) : "";
+      if (savedHash) {
+        const h = await hashPanitiaPin(cleaned);
+        return h === savedHash;
+      }
+      // Default awal jika Panitia belum mengubah PIN: skemsa2026 (PIN lemah 1234/admin sudah dinonaktifkan)
+      return cleaned === PANITIA_FALLBACK_PIN_SEED;
+    }
+
+    function openPanitiaLoginModal() {
+      let ov = document.getElementById("modalPanitiaPinLogin");
+      if (ov) ov.remove();
+      ov = document.createElement("div");
+      ov.id = "modalPanitiaPinLogin";
+      ov.className = "fixed inset-0 z-[999] bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-4";
+      ov.onclick = (e) => { if (e.target === ov) ov.remove(); };
+      ov.innerHTML = `
+        <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-slate-200 space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <div>
+              <h3 class="font-black text-slate-900 text-base">🔐 Login Akses Panitia SPMB</h3>
+              <p class="text-[11px] text-slate-500">Dilindungi enkripsi SHA-256 &amp; anti brute-force.</p>
+            </div>
+            <button type="button" onclick="document.getElementById('modalPanitiaPinLogin').remove()" class="text-slate-400 hover:text-slate-700 font-bold p-1">✕</button>
+          </div>
+          <form id="formPanitiaPinLogin" class="space-y-3 text-xs">
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Masukkan PIN / Sandi Panitia *</label>
+              <input id="inpPanitiaPinLogin" type="password" autocomplete="current-password" required placeholder="Masukkan PIN Panitia..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-mono text-sm focus:ring-2 focus:ring-emerald-500 outline-none">
+              <div id="errPanitiaPinLogin" class="text-[11px] text-rose-600 font-bold mt-1 hidden"></div>
+            </div>
+            <div class="flex justify-end gap-2 pt-1">
+              <button type="button" onclick="document.getElementById('modalPanitiaPinLogin').remove()" class="px-4 py-2 rounded-xl border border-slate-200 text-slate-600 font-bold">Batal</button>
+              <button type="submit" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold">Masuk Panitia</button>
+            </div>
+          </form>
+        </div>
+      `;
+      document.body.appendChild(ov);
+      setTimeout(() => document.getElementById("inpPanitiaPinLogin")?.focus(), 50);
+
+      document.getElementById("formPanitiaPinLogin").onsubmit = async (e) => {
+        e.preventDefault();
+        const errEl = document.getElementById("errPanitiaPinLogin");
+        const now = Date.now();
+        if (now < panitiaLockUntil) {
+          const sec = Math.ceil((panitiaLockUntil - now) / 1000);
+          errEl.textContent = `Terlalu banyak percobaan salah. Coba lagi dalam ${sec} detik.`;
+          errEl.classList.remove("hidden");
+          return;
+        }
+        const val = document.getElementById("inpPanitiaPinLogin").value;
+        const ok = await verifyPanitiaPin(val);
+        if (ok) {
+          panitiaFailCount = 0;
+          isAdminAuthenticated = true;
+          ov.remove();
+          updateAdminToolbarUI();
+          showToast("✅ Akses Panitia Aktif. Gunakan tombol Ubah PIN untuk keamanan ekstra.", "emerald");
+        } else {
+          panitiaFailCount++;
+          if (panitiaFailCount >= 5) {
+            panitiaLockUntil = Date.now() + 60000;
+            panitiaFailCount = 0;
+            errEl.textContent = "5x salah PIN! Akses dikunci 60 detik demi keamanan.";
+          } else {
+            errEl.textContent = `PIN salah (${panitiaFailCount}/5 percobaan).`;
+          }
+          errEl.classList.remove("hidden");
+        }
+      };
+    }
+
+    function openChangePanitiaPinModal() {
+      if (!isAdminAuthenticated) { openPanitiaLoginModal(); return; }
+      let ov = document.getElementById("modalChangePanitiaPin");
+      if (ov) ov.remove();
+      ov = document.createElement("div");
+      ov.id = "modalChangePanitiaPin";
+      ov.className = "fixed inset-0 z-[999] bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-4";
+      ov.onclick = (e) => { if (e.target === ov) ov.remove(); };
+      ov.innerHTML = `
+        <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-slate-200 space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <div>
+              <h3 class="font-black text-slate-900 text-base">🔑 Ubah PIN Keamanan Panitia</h3>
+              <p class="text-[11px] text-slate-500">Disimpan terenkripsi (SHA-256) &amp; sinkron ke Cloud Supabase.</p>
+            </div>
+            <button type="button" onclick="document.getElementById('modalChangePanitiaPin').remove()" class="text-slate-400 hover:text-slate-700 font-bold p-1">✕</button>
+          </div>
+          <form id="formChangePanitiaPin" class="space-y-3 text-xs">
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">PIN Lama *</label>
+              <input id="inpOldPin" type="password" required class="w-full px-3 py-2 rounded-xl border border-slate-300 font-mono">
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">PIN / Sandi Baru (minimal 6 karakter) *</label>
+              <input id="inpNewPin" type="password" minlength="6" required placeholder="Contoh: SpmbDps#2026" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-mono">
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Ulangi PIN Baru *</label>
+              <input id="inpConfirmPin" type="password" minlength="6" required class="w-full px-3 py-2 rounded-xl border border-slate-300 font-mono">
+            </div>
+            <div id="errChangePin" class="text-[11px] text-rose-600 font-bold hidden"></div>
+            <div class="flex justify-end gap-2 pt-1">
+              <button type="button" onclick="document.getElementById('modalChangePanitiaPin').remove()" class="px-4 py-2 rounded-xl border border-slate-200 text-slate-600 font-bold">Batal</button>
+              <button type="submit" class="px-5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-extrabold">Simpan PIN Baru</button>
+            </div>
+          </form>
+        </div>
+      `;
+      document.body.appendChild(ov);
+      document.getElementById("formChangePanitiaPin").onsubmit = async (e) => {
+        e.preventDefault();
+        const err = document.getElementById("errChangePin");
+        const oldP = document.getElementById("inpOldPin").value.trim();
+        const newP = document.getElementById("inpNewPin").value.trim();
+        const confP = document.getElementById("inpConfirmPin").value.trim();
+        if (!(await verifyPanitiaPin(oldP))) {
+          err.textContent = "PIN Lama tidak cocok!"; err.classList.remove("hidden"); return;
+        }
+        if (newP.length < 6 || newP === "123456" || newP === "1234") {
+          err.textContent = "Gunakan PIN minimal 6 karakter dan jangan gunakan angka terlalu mudah (seperti 123456).";
+          err.classList.remove("hidden"); return;
+        }
+        if (newP !== confP) {
+          err.textContent = "Konfirmasi PIN Baru tidak sama!"; err.classList.remove("hidden"); return;
+        }
+        onlineConfig.panitiaPinHash = await hashPanitiaPin(newP);
+        saveOnlineConfig();
+        ov.remove();
+        showToast("🔐 PIN Panitia berhasil diperbarui & diamankan dengan SHA-256!", "emerald");
+      };
+    }
 
     function handleAdminAuthToggle() {
       if (!isAdminAuthenticated) {
-        const pin = prompt("Masukkan PIN Petugas Panitia SPMB:", "");
-        if (pin === PANITIA_DEFAULT_PIN || pin === "admin") {
-          isAdminAuthenticated = true;
-          updateAdminToolbarUI();
-          showToast('✅ Akses Panitia Aktif. Silakan gunakan fitur kelola teks & logo.', 'emerald');
-        } else if (pin !== null) {
-          alert("PIN Salah! Fitur edit hanya untuk Panitia SPMB SMK Muhammadiyah Denpasar.");
-        }
+        openPanitiaLoginModal();
       } else {
         if (confirm("Keluar dari Mode Panitia? (Halaman akan kembali ke tampilan publik)")) {
           isAdminAuthenticated = false;
@@ -1221,6 +1431,8 @@
         if (btnEdit) btnEdit.classList.remove('hidden');
         document.getElementById('btnSyncMasterBiaya')?.classList.remove('hidden');
         document.getElementById('btnCopySpmbLink')?.classList.remove('hidden');
+        document.getElementById('btnChangePanitiaPin')?.classList.remove('hidden');
+        document.getElementById('btnOpenKasirSpmb')?.classList.remove('hidden');
         if (badgeSmk) { badgeSmk.classList.remove('hidden'); badgeSmk.classList.add('flex'); }
         if (badgeDikdas) { badgeDikdas.classList.remove('hidden'); badgeDikdas.classList.add('flex'); }
         if (containerSmk) containerSmk.classList.add('cursor-pointer');
@@ -1234,6 +1446,8 @@
         if (btnEdit) btnEdit.classList.add('hidden');
         document.getElementById('btnSyncMasterBiaya')?.classList.add('hidden');
         document.getElementById('btnCopySpmbLink')?.classList.add('hidden');
+        document.getElementById('btnChangePanitiaPin')?.classList.add('hidden');
+        document.getElementById('btnOpenKasirSpmb')?.classList.add('hidden');
         if (badgeSmk) { badgeSmk.classList.add('hidden'); badgeSmk.classList.remove('flex'); }
         if (badgeDikdas) { badgeDikdas.classList.add('hidden'); badgeDikdas.classList.remove('flex'); }
         if (containerSmk) containerSmk.classList.remove('cursor-pointer');
@@ -1546,10 +1760,10 @@
       const elHtl = document.getElementById('cardKuotaHtl');
       if (elHtl) elHtl.textContent = onlineConfig.kuotaHtl;
 
-      // Harga simpel — gunakan display override jika ada, fallback ke kalkulasi
+      // Harga simpel — selalu utamakan kalkulasi Master Data SPMB (smkm_master_prodi)
       const ov = onlineConfig._displayOverrides || {};
-      const totalBiaya = onlineConfig._totalBiayaOverride ||
-        (onlineConfig.biayaFormulir + onlineConfig.biayaGedungDkv + onlineConfig.biayaSeragam + onlineConfig.biayaSppDkv + onlineConfig.biayaUpp + onlineConfig.biayaFortasi);
+      const masterDkv = getMasterProdiLive('DKV');
+      const totalBiaya = calcMasterTotalBiaya('DKV');
       const elTotalBiaya = document.getElementById('txtTotalBiaya');
       if (elTotalBiaya) elTotalBiaya.textContent = ov['totalBiayaMasuk'] || formatRp(totalBiaya);
 
@@ -1558,7 +1772,7 @@
       const elHeroDp = document.getElementById('heroDpText');
       if (elHeroDp) elHeroDp.textContent = ov['rekomendasiDp'] || formatRp(onlineConfig.rekomendasiDp);
       const elSpp = document.getElementById('txtBiayaSpp');
-      if (elSpp) elSpp.textContent = ov['biayaSppDkv'] || formatRp(onlineConfig.biayaSppDkv);
+      if (elSpp) elSpp.textContent = ov['biayaSppDkv'] || formatRp(masterDkv.spp || onlineConfig.biayaSppDkv);
 
       // ASEC
       const elJ2 = document.getElementById('asecJuara2');
@@ -1675,25 +1889,43 @@
     function updateLiveFeeSummary() {
       const prodi = document.querySelector('input[name="regProdi"]:checked')?.value || 'DKV';
       const jalur = document.getElementById('regJalur')?.value || '';
-      let baseGedung = (prodi === 'HTL') ? onlineConfig.biayaGedungHtl : onlineConfig.biayaGedungDkv;
-      let spp = (prodi === 'HTL') ? onlineConfig.biayaSppHtl : onlineConfig.biayaSppDkv;
-      
-      // Ambil default total biaya (jika ada override di kartu biaya, gunakan itu; jika tidak, hitung standar)
-      let totalBiaya = onlineConfig._totalBiayaOverride || (onlineConfig.biayaFormulir + baseGedung + onlineConfig.biayaSeragam + spp + onlineConfig.biayaUpp + onlineConfig.biayaFortasi);
-      
-      // Hitung default potongan berdasarkan jalur
+      const mp = getMasterProdiLive(prodi);
+      const mdList = getMasterDiskonLive();
+
+      // Hitung Total Biaya Masuk Awal langsung dari Master Data SPMB (smkm_master_prodi)
+      const totalBiaya = calcMasterTotalBiaya(prodi);
+
+      // Hitung Potongan resmi sesuai Master Diskon SPMB (smkm_master_diskon)
+      const calcRuleDiskon = (ruleName) => {
+        const r = mdList.find(x => String(x.nama || '').toLowerCase() === ruleName.toLowerCase());
+        if (!r) return 0;
+        return Math.round(
+          (mp.pendaftaran * (Number(r.pend) || 0) / 100) +
+          (mp.gedung * (Number(r.gedung) || 0) / 100) +
+          (mp.spp * (Number(r.spp) || 0) / 100) +
+          (mp.upp * (Number(r.upp) || 0) / 100)
+        );
+      };
+
       let diskon = 0;
-      if (jalur === 'Golden Ticket ASEC') diskon = getAsecDiskon();
-      else if (jalur === 'Keluarga Muhammadiyah') diskon = baseGedung * 0.25;
+      if (jalur === 'Golden Ticket ASEC') {
+        diskon = getAsecDiskon();
+      } else if (jalur === 'Reguler Gelombang 1') {
+        diskon = calcRuleDiskon('Gelombang 1');
+      } else if (jalur === 'Reguler Gelombang 2') {
+        diskon = calcRuleDiskon('Gelombang 2');
+      } else if (jalur === 'Keluarga Muhammadiyah') {
+        diskon = calcRuleDiskon('Siswa Muhammadiyah');
+      }
 
       const inpTotal = document.getElementById('regCustomTotalBiaya');
       const inpDiskon = document.getElementById('regCustomDiskon');
+      if (inpTotal) inpTotal.value = totalBiaya;
+      if (inpDiskon) inpDiskon.value = diskon;
 
-      if (inpTotal && (!inpTotal.value || inpTotal.dataset.userEdited !== 'true')) {
-        inpTotal.value = totalBiaya;
-      }
-      if (inpDiskon && (!inpDiskon.value || inpDiskon.dataset.userEdited !== 'true')) {
-        inpDiskon.value = diskon;
+      const infoEl = document.getElementById('txtFeeBreakdownInfo');
+      if (infoEl) {
+        infoEl.textContent = `Master ${prodi}: Pend ${formatRp(mp.pendaftaran)} + Gedung ${formatRp(mp.gedung)} + SPP ${formatRp(mp.spp)} + Alat ${formatRp(mp.alat)} + Seragam ${formatRp(mp.seragam)} + UPP ${formatRp(mp.upp)}`;
       }
 
       calculateNettoFromInputs();
@@ -1741,9 +1973,11 @@
       const chkAgreement = document.getElementById('regChkAgreement');
       if (!chkAgreement || !chkAgreement.checked) { alert("Centang persetujuan kebenaran data terlebih dahulu."); return; }
 
-      const nextNum = onlineRegistrations.length + 1;
-      const noReg = `REG-2026-${String(nextNum).padStart(4, '0')}`;
       const now = new Date();
+      const pad2 = (n) => String(n).padStart(2, '0');
+      const rand4 = String(Math.floor(1000 + Math.random() * 9000));
+      const noReg = `REG-${now.getFullYear()}-${pad2(now.getMonth() + 1)}${pad2(now.getDate())}-${rand4}`;
+      const nextNum = Date.now();
       const waktuStr = now.toLocaleDateString('id-ID', {day:'numeric',month:'long',year:'numeric'}) + ' ' + now.toLocaleTimeString('id-ID', {hour:'2-digit',minute:'2-digit'}) + ' WITA';
 
       const record = {
@@ -1762,10 +1996,38 @@
       saveOnlineRegistrations();
       lastSubmittedData = record;
 
+      // Auto-kirim ke Database Cloud Supabase (1 baris unik per siswa -> 100% anti-timpa & langsung muncul di Antrean Kasir SPMB!)
+      pushSingleOnlineRegistrationToCloud(record);
+
       document.getElementById('onlineRegForm')?.reset();
       showFormStep(1);
       renderSlipData(record);
       openModal('modalSuccessSlip');
+    }
+
+    async function pushSingleOnlineRegistrationToCloud(record) {
+      const cfg = getSpmbOnlineCloudCfg();
+      if (!cfg || !navigator.onLine || !record || !record.noReg) return false;
+      try {
+        const headers = { apikey: cfg.anonKey, 'Content-Type': 'application/json', Prefer: 'resolution=merge-duplicates,return=minimal' };
+        if (cfg.anonKey.startsWith('eyJ')) headers.Authorization = `Bearer ${cfg.anonKey}`;
+        const key = `smkm_online_reg_${String(record.noReg).replace(/[^a-zA-Z0-9_-]/g, '')}`;
+        const res = await fetch(`${cfg.url}/rest/v1/skemsa_cloud_store`, {
+          method: 'POST',
+          headers,
+          body: JSON.stringify([{
+            storage_key: key,
+            storage_value: JSON.stringify(record),
+            updated_by: `Pendaftar Online (${record.nama})`,
+            updated_at: new Date().toISOString()
+          }])
+        });
+        if (res.ok) {
+          showToast('✅ Data pendaftaran otomatis terkirim ke Antrean Kasir SPMB!', 'emerald');
+          return true;
+        }
+      } catch (_) {}
+      return false;
     }
 
     function renderSlipData(record) {
@@ -2034,19 +2296,25 @@
           return;
         }
         const dkv = mp.DKV || {};
+        const kul = mp.KUL || {};
         const htl = mp.HTL || mp.PH || {};
-        if (dkv.gedung) onlineConfig.biayaGedungDkv = Number(dkv.gedung);
-        if (htl.gedung) onlineConfig.biayaGedungHtl = Number(htl.gedung);
-        if (dkv.spp) onlineConfig.biayaSppDkv = Number(dkv.spp);
-        if (htl.spp) onlineConfig.biayaSppHtl = Number(htl.spp);
-        if (dkv.seragam) onlineConfig.biayaSeragam = Number(dkv.seragam);
-        if (dkv.formulir) onlineConfig.biayaFormulir = Number(dkv.formulir);
+        if (dkv.gedung !== undefined) onlineConfig.biayaGedungDkv = Number(dkv.gedung);
+        if (kul.gedung !== undefined) onlineConfig.biayaGedungKul = Number(kul.gedung);
+        if (htl.gedung !== undefined) onlineConfig.biayaGedungHtl = Number(htl.gedung);
+        if (dkv.spp !== undefined) onlineConfig.biayaSppDkv = Number(dkv.spp);
+        if (kul.spp !== undefined) onlineConfig.biayaSppKul = Number(kul.spp);
+        if (htl.spp !== undefined) onlineConfig.biayaSppHtl = Number(htl.spp);
+        if (dkv.seragam !== undefined) onlineConfig.biayaSeragam = Number(dkv.seragam);
+        if (dkv.pendaftaran !== undefined) onlineConfig.biayaFormulir = Number(dkv.pendaftaran);
+        if (dkv.alat !== undefined) onlineConfig.biayaAlat = Number(dkv.alat);
+        if (dkv.upp !== undefined) onlineConfig.biayaUpp = Number(dkv.upp);
+        onlineConfig.biayaFortasi = 0;
         delete onlineConfig._totalBiayaOverride;
         delete onlineConfig._displayOverrides;
         saveOnlineConfig();
         applyConfigToPageDOM();
         pushSpmbOnlineConfigToCloud();
-        alert('Biaya resmi berhasil disinkronkan dari Master Biaya SPMB Utama & dikirim ke Cloud!');
+        alert(`Biaya resmi berhasil disinkronkan dari Master Data SPMB!\nDKV: ${formatRp(calcMasterTotalBiaya('DKV'))} • KUL: ${formatRp(calcMasterTotalBiaya('KUL'))} • HTL: ${formatRp(calcMasterTotalBiaya('HTL'))}`);
       } catch (e) {
         alert('Gagal menarik biaya dari SPMB Utama: ' + e.message);
       }
@@ -2075,7 +2343,7 @@
       try {
         const headers = { apikey: cfg.anonKey, 'Content-Type': 'application/json' };
         if (cfg.anonKey.startsWith('eyJ')) headers.Authorization = `Bearer ${cfg.anonKey}`;
-        const keys = ['smkm_online_config', 'smkm_custom_logo_smk', 'smkm_custom_logo_dikdasmen'];
+        const keys = ['smkm_online_config', 'smkm_master_prodi', 'smkm_master_diskon', 'smkm_custom_logo_smk', 'smkm_custom_logo_dikdasmen'];
         const res = await fetch(`${cfg.url}/rest/v1/skemsa_cloud_store?storage_key=in.(${keys.join(',')})&select=storage_key,storage_value`, { headers });
         if (!res.ok) return;
         const rows = await res.json();
@@ -2088,6 +2356,8 @@
               onlineConfig = Object.assign({}, defaultOnlineConfig, parsed);
               localStorage.setItem('smkm_online_config', JSON.stringify(onlineConfig));
             } catch (_) {}
+          } else if (r.storage_key === 'smkm_master_prodi' || r.storage_key === 'smkm_master_diskon') {
+            try { localStorage.setItem(r.storage_key, r.storage_value); } catch (_) {}
           } else if (r.storage_key === 'smkm_custom_logo_smk' || r.storage_key === 'smkm_custom_logo_dikdasmen') {
             try { localStorage.setItem(r.storage_key, r.storage_value); } catch (_) {}
           }

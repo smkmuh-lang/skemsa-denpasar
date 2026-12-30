@@ -14993,3 +14993,215 @@ DATA HARI INI AMAN
       closeModal('modalRiwayatSiswa');
       openModalInputKasBendahara(studentName);
     }
+
+    // =========================================================================
+    // ANTREAN PENDAFTAR ONLINE (AUTO-PULL SUPABASE CLOUD -> 1-KLIK TARIK KE KASIR)
+    // =========================================================================
+    let cachedOnlineQueue = [];
+
+    async function fetchOnlineRegistrationsQueue() {
+      const byKey = new Map();
+      const addRec = (r) => {
+        if (!r || !r.nama) return;
+        const k = String(r.noReg || r.nisn || r.nama).trim().toUpperCase();
+        if (!byKey.has(k)) byKey.set(k, r);
+      };
+
+      // 1. Dari localStorage lokal (jika mendaftar di perangkat sama)
+      try {
+        const localArr = JSON.parse(localStorage.getItem('smkm_online_registrations') || '[]');
+        if (Array.isArray(localArr)) localArr.forEach(addRec);
+      } catch (_) {}
+
+      // 2. Tarik dari Supabase Cloud (seluruh baris smkm_online_reg_*)
+      try {
+        const cfg = JSON.parse(localStorage.getItem('smkm_global_supabase_config_v1') || '{}');
+        if (cfg && cfg.url && cfg.anonKey && navigator.onLine) {
+          const url = String(cfg.url).replace(/\/+$/, '');
+          const headers = { apikey: String(cfg.anonKey).trim(), 'Content-Type': 'application/json' };
+          if (String(cfg.anonKey).trim().startsWith('eyJ')) headers.Authorization = `Bearer ${String(cfg.anonKey).trim()}`;
+          const res = await fetch(`${url}/rest/v1/skemsa_cloud_store?storage_key=like.smkm_online_reg_*&select=storage_key,storage_value,updated_at&order=updated_at.desc`, { headers });
+          if (res.ok) {
+            const rows = await res.json();
+            if (Array.isArray(rows)) {
+              rows.forEach(row => {
+                try {
+                  const parsed = JSON.parse(row.storage_value);
+                  addRec(parsed);
+                } catch (_) {}
+              });
+            }
+          }
+        }
+      } catch (e) {
+        console.warn('Gagal menarik antrean online dari Cloud:', e);
+      }
+
+      cachedOnlineQueue = Array.from(byKey.values()).sort((a, b) => (Number(b.id) || 0) - (Number(a.id) || 0));
+      updateOnlineQueueBadge();
+      return cachedOnlineQueue;
+    }
+
+    function isOnlineRegAlreadyInKasir(rec) {
+      if (!rec) return false;
+      const rNisn = String(rec.nisn || '').trim();
+      const rNama = String(rec.nama || '').trim().toLowerCase();
+      return (typeof spmbStudents !== 'undefined' ? spmbStudents : []).some(ex => {
+        const eNisn = String(ex.nisn || '').trim();
+        const eNama = String(ex.nama || '').trim().toLowerCase();
+        return (rNisn && eNisn && rNisn === eNisn) || (rNama && eNama && rNama === eNama);
+      });
+    }
+
+    function updateOnlineQueueBadge() {
+      const badge = document.getElementById('badgeOnlineQueueCount');
+      if (!badge) return;
+      const pendingCount = cachedOnlineQueue.filter(r => !isOnlineRegAlreadyInKasir(r)).length;
+      badge.textContent = String(pendingCount);
+      badge.className = pendingCount > 0
+        ? 'px-1.5 py-0.5 rounded-full text-[9px] font-black bg-rose-600 text-white animate-pulse'
+        : 'px-1.5 py-0.5 rounded-full text-[9px] font-black bg-sky-600 text-white';
+    }
+
+    async function openOnlineRegistrationsQueueModal() {
+      let ov = document.getElementById('modalOnlineQueueSpmb');
+      if (ov) ov.remove();
+      ov = document.createElement('div');
+      ov.id = 'modalOnlineQueueSpmb';
+      ov.className = 'fixed inset-0 z-[90] bg-slate-900/70 backdrop-blur-xs flex items-center justify-center p-4';
+      ov.onclick = (e) => { if (e.target === ov) ov.remove(); };
+      ov.innerHTML = `
+        <div class="bg-white rounded-3xl max-w-4xl w-full max-h-[90vh] flex flex-col overflow-hidden shadow-2xl border border-slate-200">
+          <div class="px-6 py-4 bg-gradient-to-r from-sky-900 via-indigo-900 to-slate-900 text-white flex items-center justify-between gap-3">
+            <div>
+              <h3 class="text-base font-black">🌐 Antrean Pendaftar Online (SPMB Online &rarr; Kasir)</h3>
+              <p class="text-[11px] text-sky-200">Tarik biodata pendaftar dari HP/Online ke Kasir dalam 1 klik tanpa mengetik ulang.</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="refreshOnlineQueueModalBody()" class="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-bold text-white cursor-pointer">🔄 Refresh Cloud</button>
+              <button type="button" onclick="document.getElementById('modalOnlineQueueSpmb').remove()" class="p-1.5 rounded-lg hover:bg-white/15 text-white font-bold">✕</button>
+            </div>
+          </div>
+          <div id="onlineQueueModalBody" class="p-5 overflow-y-auto flex-1 space-y-3 text-xs">
+            <div class="py-10 text-center text-slate-400 font-semibold">Memuat antrean pendaftar online dari Cloud Supabase...</div>
+          </div>
+        </div>
+      `;
+      document.body.appendChild(ov);
+      await refreshOnlineQueueModalBody();
+    }
+
+    async function refreshOnlineQueueModalBody() {
+      const body = document.getElementById('onlineQueueModalBody');
+      if (!body) return;
+      body.innerHTML = '<div class="py-10 text-center text-slate-400 font-semibold">Menarik data pendaftar online terbaru...</div>';
+      const list = await fetchOnlineRegistrationsQueue();
+      if (list.length === 0) {
+        body.innerHTML = `
+          <div class="py-10 text-center space-y-2">
+            <div class="text-sm font-extrabold text-slate-700">Belum ada pendaftar online yang masuk.</div>
+            <p class="text-xs text-slate-500">Begitu calon siswa mengisi Form SPMB Online (<code>spmb-smk</code>), datanya otomatis muncul di sini dan siap ditarik ke Kasir.</p>
+          </div>
+        `;
+        return;
+      }
+
+      body.innerHTML = list.map((r, idx) => {
+        const imported = isOnlineRegAlreadyInKasir(r);
+        const waNum = String(r.waOrtu || r.waSiswa || '').replace(/[^0-9]/g, '').replace(/^0/, '62');
+        return `
+          <div class="p-4 rounded-2xl border ${imported ? 'bg-emerald-50/50 border-emerald-200' : 'bg-white border-slate-200 shadow-2xs'} flex flex-col md:flex-row md:items-center justify-between gap-3">
+            <div class="space-y-1">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="font-mono font-extrabold text-[11px] px-2 py-0.5 rounded bg-slate-900 text-amber-300">${r.noReg || '-'}</span>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-indigo-50 text-indigo-700 border border-indigo-200">${r.prodi || 'DKV'}</span>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-700">${r.jalur || 'Reguler'}</span>
+                ${imported
+                  ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-100 text-emerald-800 border border-emerald-300">✓ Sudah di Kasir</span>'
+                  : '<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-rose-100 text-rose-700 border border-rose-200">Menunggu Verifikasi Kasir</span>'}
+              </div>
+              <div class="text-sm font-black text-slate-900">${r.nama} <span class="text-[11px] font-mono font-semibold text-slate-500">(NISN: ${r.nisn || '-'})</span></div>
+              <div class="text-[11px] text-slate-600">
+                Asal SMP: <strong>${r.smp || '-'}</strong> &bull; Ortu: <strong>${r.namaOrtu || '-'}</strong> (${r.waOrtu || r.waSiswa || '-'}) &bull; Seragam: <strong>${r.ukuranSeragam || 'M'}</strong>
+              </div>
+              <div class="text-[11px] font-mono text-emerald-700 font-bold">
+                Total Master: Rp ${Number(r.totalBiaya || 0).toLocaleString('id-ID')} &bull; Diskon: Rp ${Number(r.diskon || 0).toLocaleString('id-ID')} &bull; Rencana DP: Rp ${Number(r.estimasiDp || 0).toLocaleString('id-ID')}
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 shrink-0">
+              ${waNum ? `<a href="https://wa.me/${waNum}?text=${encodeURIComponent('Assalamualaikum, kami dari Panitia SPMB SMK Muhammadiyah Denpasar. Data pendaftaran online ananda ' + r.nama + ' (' + (r.noReg || '') + ') sudah kami terima. Silakan konfirmasi jadwal pembayaran DP/verifikasi berkas.')}" target="_blank" class="px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-bold">💬 WA</a>` : ''}
+              ${imported ? `
+                <button type="button" onclick="document.getElementById('modalOnlineQueueSpmb').remove(); openModalInputKasBendahara('${String(r.nama || '').replace(/'/g, "\\'")}');" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold cursor-pointer">
+                  🧾 Bayar / Kuitansi
+                </button>
+              ` : `
+                <button type="button" onclick="importSingleOnlineRegToKasir(${idx})" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold cursor-pointer shadow-xs">
+                  + Tarik ke Kasir &amp; Bayar
+                </button>
+              `}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function importSingleOnlineRegToKasir(idx) {
+      const r = cachedOnlineQueue[idx];
+      if (!r) return;
+      if (isOnlineRegAlreadyInKasir(r)) {
+        document.getElementById('modalOnlineQueueSpmb')?.remove();
+        openModalInputKasBendahara(r.nama);
+        return;
+      }
+
+      const maxId = spmbStudents.reduce((m, s) => Math.max(m, Number(s.id) || 0), 0);
+      const pKey = String(r.prodi || 'DKV').toUpperCase() === 'PH' ? 'HTL' : String(r.prodi || 'DKV').toUpperCase();
+      const gelMatch = String(r.jalur || '').match(/Gelombang\s*(\d)/i);
+      const gelNum = gelMatch ? Number(gelMatch[1]) : 1;
+      const isMuh = /muhammadiyah/i.test(String(r.jalur || ''));
+
+      const newStudent = {
+        id: maxId + 1,
+        noReg: r.noReg || `REG-${maxId + 1}`,
+        nama: r.nama,
+        nisn: r.nisn || '',
+        nik: r.nik || '',
+        tempatLahir: r.tempatLahir || '',
+        tglLahir: r.tglLahir || '',
+        kelamin: r.kelamin || 'L',
+        agama: r.agama || 'Islam',
+        smp: r.smp || '',
+        alamat: r.alamat || '',
+        namaOrtu: r.namaOrtu || '',
+        wa: r.waOrtu || r.waSiswa || '',
+        waSiswa: r.waSiswa || '',
+        prodi: pKey,
+        gel: gelNum,
+        muhammadiyah: isMuh ? 'Ya' : 'Tidak',
+        anakGuru: 'Tidak',
+        tidakMampu: 'Tidak',
+        ukuranSeragam: r.ukuranSeragam || 'M',
+        agen: r.agenRef || 'Online Mandiri',
+        statusSiswa: 'Daftar',
+        tglDaftar: r.tglDaftar || new Date().toISOString().slice(0, 10),
+        pemb1: 0,
+        pemb2: 0,
+        pemb3: 0,
+        catatan: `Tarik dari SPMB Online (${r.noReg || '-'}) • Jalur: ${r.jalur || '-'}`
+      };
+
+      spmbStudents.push(newStudent);
+      if (typeof saveSpmbStudentsData === 'function') saveSpmbStudentsData();
+      if (typeof renderSpmbTable === 'function') renderSpmbTable();
+      updateOnlineQueueBadge();
+
+      document.getElementById('modalOnlineQueueSpmb')?.remove();
+      if (confirm(`Berhasil menarik "${r.nama}" (${pKey}) ke Database SPMB Utama!\n\nBuka loket Kasir sekarang untuk input pembayaran DP & cetak kuitansi?`)) {
+        openModalInputKasBendahara(r.nama);
+      }
+    }
+
+    // Auto-cek jumlah antrean pendaftar online di latar belakang saat Kasir dibuka
+    window.addEventListener('DOMContentLoaded', () => {
+      setTimeout(() => { fetchOnlineRegistrationsQueue().catch(() => {}); }, 1200);
+    });
