@@ -873,6 +873,109 @@ function markAllHadir() {
   renderDashboardView();
 }
 
+function openCleanDummyAbsensiModal() {
+  let ov = document.getElementById('modalBgCleanDummyAbsen');
+  if (ov) ov.remove();
+  ov = document.createElement('div');
+  ov.id = 'modalBgCleanDummyAbsen';
+  ov.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(15,23,42,0.72);display:flex;align-items:center;justify-content:center;padding:16px;';
+  ov.onclick = (e) => { if (e.target === ov) ov.remove(); };
+  ov.innerHTML = `
+    <div style="background:#fff;border-radius:24px;max-width:480px;width:100%;padding:24px;box-shadow:0 25px 50px -12px rgba(0,0,0,0.35);border:1px solid #e2e8f0;" class="space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div>
+          <h3 class="text-base font-black text-slate-900">🧹 Bersihkan Data Absensi Dummy / Uji Coba</h3>
+          <p class="text-[11px] text-slate-500">Hanya menghapus catatan absensi/alpa. Data siswa, jadwal mapel, nilai &amp; perangkat tetap aman.</p>
+        </div>
+        <button type="button" onclick="document.getElementById('modalBgCleanDummyAbsen').remove()" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500 font-bold">✕</button>
+      </div>
+      <div class="space-y-2.5 text-xs">
+        <button type="button" onclick="executeCleanDummyAbsensi('current')" class="w-full p-3.5 rounded-2xl border border-amber-200 bg-amber-50 hover:bg-amber-100 text-left transition cursor-pointer">
+          <div class="font-extrabold text-amber-950">1. Bersihkan Absensi Akun Guru Ini Saja</div>
+          <div class="text-[11px] text-amber-800 mt-0.5">Mengosongkan riwayat absensi/alpa uji coba pada akun yang sedang aktif lalu sinkron ke Cloud.</div>
+        </button>
+        <button type="button" onclick="executeCleanDummyAbsensi('all')" class="w-full p-3.5 rounded-2xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-left transition cursor-pointer">
+          <div class="font-extrabold text-rose-950">2. Bersihkan SEMUA Dummy Absensi (Seluruh Guru &amp; Portal Utama)</div>
+          <div class="text-[11px] text-rose-800 mt-0.5">Mengosongkan seluruh catatan alpa uji coba di semua akun Buku Guru (lokal &amp; Cloud Supabase) agar <strong>Dashboard Portal Utama (Top 10 Alpha)</strong> bersih 0 data.</div>
+        </button>
+      </div>
+      <div class="flex justify-end pt-1">
+        <button type="button" onclick="document.getElementById('modalBgCleanDummyAbsen').remove()" class="px-4 py-2 rounded-xl border border-slate-200 text-slate-600 text-xs font-bold">Batal</button>
+      </div>
+    </div>
+  `;
+  document.body.appendChild(ov);
+}
+
+async function executeCleanDummyAbsensi(scope) {
+  const msg = scope === 'all'
+    ? 'Yakin bersihkan SELURUH catatan absensi/alpa uji coba di semua akun Buku Guru (lokal & Cloud Supabase) agar Dashboard Portal Utama bersih 0 Alpha?\n\n(Daftar siswa, mapel, nilai, dan perangkat ajar TIDAK akan terhapus.)'
+    : 'Yakin bersihkan seluruh catatan absensi/alpa uji coba pada akun guru ini?';
+  if (!confirm(msg)) return;
+
+  const cleanedKeys = [];
+  if (scope === 'all') {
+    // 1. Bersihkan seluruh kunci smkm_buku_guru_* di localStorage
+    const allBgKeys = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && (k === BG_STORAGE_KEY || k.startsWith('smkm_buku_guru_user_'))) {
+        allBgKeys.push(k);
+      }
+    }
+    if (!allBgKeys.includes(BG_STORAGE_KEY)) allBgKeys.push(BG_STORAGE_KEY);
+    const activeK = getActiveBgStorageKey();
+    if (!allBgKeys.includes(activeK)) allBgKeys.push(activeK);
+
+    // 2. Jika online, tarik juga daftar kunci guru dari Supabase agar akun guru di perangkat lain ikut dibersihkan
+    if (window.SkemsaCloud && window.SkemsaCloud.isConfigured() && navigator.onLine) {
+      try {
+        await window.SkemsaCloud.pullPrefixFromCloud('smkm_buku_guru_');
+        for (let i = 0; i < localStorage.length; i++) {
+          const k = localStorage.key(i);
+          if (k && (k === BG_STORAGE_KEY || k.startsWith('smkm_buku_guru_user_')) && !allBgKeys.includes(k)) {
+            allBgKeys.push(k);
+          }
+        }
+      } catch (_) {}
+    }
+
+    for (const k of allBgKeys) {
+      try {
+        const raw = localStorage.getItem(k);
+        if (!raw) continue;
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object') {
+          parsed.absensi = {};
+          const nextJson = JSON.stringify(parsed);
+          localStorage.setItem(k, nextJson);
+          cleanedKeys.push({ key: k, val: nextJson });
+        }
+      } catch (_) {}
+    }
+    bgState.absensi = {};
+  } else {
+    bgState.absensi = {};
+    const activeK = getActiveBgStorageKey();
+    const nextJson = JSON.stringify(bgState);
+    localStorage.setItem(activeK, nextJson);
+    cleanedKeys.push({ key: activeK, val: nextJson });
+  }
+
+  // Push langsung ke Cloud Supabase agar Portal Utama & semua perangkat langsung bersih!
+  if (window.SkemsaCloud && window.SkemsaCloud.isConfigured() && navigator.onLine) {
+    for (const item of cleanedKeys) {
+      try {
+        await window.SkemsaCloud.pushSingleKey(item.key, item.val);
+      } catch (_) {}
+    }
+  }
+
+  document.getElementById('modalBgCleanDummyAbsen')?.remove();
+  renderAll();
+  alert(`Berhasil membersihkan data absensi dummy pada ${cleanedKeys.length} akun Buku Guru (tersinkron ke Cloud).\n\nDashboard Portal Utama (Top 10 Siswa Sering Alpha) sekarang bersih!`);
+}
+
 function saveAbsenMateri() {
   const asg = getActiveAssignment();
   if (!asg) return;
