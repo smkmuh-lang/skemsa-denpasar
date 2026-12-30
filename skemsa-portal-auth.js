@@ -249,6 +249,15 @@ window.SkemsaAuth = {
   logout() {
     sessionStorage.removeItem(PORTAL_SESSION_KEY);
     localStorage.removeItem(PORTAL_SESSION_KEY);
+    sessionStorage.removeItem("smkm_admin_verified");
+    sessionStorage.removeItem("smkm_bendahara_verified");
+  },
+
+  logoutAndRedirect(targetUrl) {
+    if (!confirm("Keluar (Logout) dari akun SKeMSA sekarang?")) return;
+    this.logout();
+    const isRootPortal = !/\/(excel-to-web-app|spp-app|sistem-seragam|kesiswaan-app|buku-guru-app|humas-app|kurikulum-app|sim-tu-muhammadiyah|resume-rapat-app|sarpras-app|kaprodi-app|komite-app|operasional-app|koperasi-app|kegiatan-sekolah-app|bk-konseling-app|perpustakaan-app|pinjam-alat-app|guru-ajar-smk-muhammadiyah|ijin-keluar-app|absensi-kegiatan-app|e-rapor-smk|prospek-spmb)\//i.test(window.location.pathname || "");
+    window.location.href = targetUrl || (isRootPortal ? "./index.html" : "../index.html");
   },
 
   upsertUser(userObj) {
@@ -291,3 +300,27 @@ window.SkemsaAuth = {
     return Array.isArray(user.allowedApps) && user.allowedApps.includes(appId);
   }
 };
+
+// Otomatis pasang tombol Logout di sidebar aplikasi internal SKeMSA yang belum punya tombol Logout sendiri
+(function () {
+  if (typeof window === "undefined" || typeof document === "undefined") return;
+  const mountAutoLogout = () => {
+    const p = String(window.location.pathname || "").toLowerCase();
+    // Skip Portal Utama & halaman publik/siswa tanpa login
+    if (!/\/[^/]+-app\/|\/guru-ajar-smk-muhammadiyah\/|\/e-rapor-smk\//i.test(p)) return;
+    if (document.querySelector('[onclick*="logout" i], [onclick*="Logout"], #skemsaAutoLogoutBtn')) return;
+    const aside = document.querySelector("aside");
+    if (!aside) return;
+    const footer = aside.querySelector(":scope > div:last-child") || aside;
+    const btn = document.createElement("button");
+    btn.id = "skemsaAutoLogoutBtn";
+    btn.type = "button";
+    btn.className = "no-print w-full mt-2 px-3 py-2 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 cursor-pointer";
+    btn.innerHTML = '<span>🚪</span><span>Logout / Keluar</span>';
+    btn.title = "Keluar dari akun SKeMSA dan kembali ke layar login Portal";
+    btn.onclick = () => window.SkemsaAuth.logoutAndRedirect("../index.html");
+    footer.appendChild(btn);
+  };
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", mountAutoLogout);
+  else mountAutoLogout();
+})();

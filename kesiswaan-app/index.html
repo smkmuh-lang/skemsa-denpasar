@@ -555,8 +555,9 @@
             </h3>
             <p class="text-[11px] text-slate-500 mt-0.5">Rekap otomatis ketidakhadiran tanpa keterangan lintas mata pelajaran untuk tindak lanjut Wali Kelas &amp; BK.</p>
           </div>
-          <div class="flex items-center gap-2">
+          <div class="flex flex-wrap items-center gap-2">
             <span id="kesAlphaCountBadge" class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-rose-50 text-rose-700 border border-rose-200">0 Siswa</span>
+            <button type="button" onclick="clearDummyAlphaRecordsFromKesiswaan()" class="px-2.5 py-1 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-[10.5px] font-bold cursor-pointer transition" title="Hapus catatan Alpha uji coba di Buku Guru tanpa menghapus data siswa dari SIM Kesiswaan">🧹 Bersihkan Alpha Uji Coba</button>
             <a href="../buku-guru-app/index.html" target="_blank" class="text-[11px] font-bold text-indigo-600 hover:underline">Buka Buku Guru &rarr;</a>
           </div>
         </div>
@@ -2720,5 +2721,32 @@
   <script src="shared-config.js"></script>
   <script src="kesiswaan-data.js"></script>
   <script src="kesiswaan-app.js?v=20261230c"></script>
+  <script>
+    async function clearDummyAlphaRecordsFromKesiswaan() {
+      if (!confirm('Bersihkan seluruh catatan Alpha / absensi uji coba (dummy) dari Buku Guru agar panel Top 10 Alpha menjadi bersih (0 siswa)?\n\nCatatan: Data biodata siswa di SIM Kesiswaan TIDAK akan dihapus — hanya catatan Alpha uji cobanya saja yang dibersihkan.')) return;
+      const cleaned = [];
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (!k || (k !== 'smkm_buku_guru_state_v1' && !k.startsWith('smkm_buku_guru_user_'))) continue;
+        try {
+          const parsed = JSON.parse(localStorage.getItem(k) || 'null');
+          if (parsed && typeof parsed === 'object') {
+            parsed.absensi = {};
+            const nextJson = JSON.stringify(parsed);
+            localStorage.setItem(k, nextJson);
+            cleaned.push({ key: k, val: nextJson });
+          }
+        } catch (_) {}
+      }
+      if (window.SkemsaCloud && window.SkemsaCloud.isConfigured() && navigator.onLine) {
+        for (const item of cleaned) {
+          try { await window.SkemsaCloud.pushSingleKey(item.key, item.val); } catch (_) {}
+        }
+      }
+      if (typeof renderTopAlphaFromBukuGuru === 'function') renderTopAlphaFromBukuGuru();
+      else location.reload();
+      alert(`Berhasil membersihkan catatan Alpha uji coba pada ${cleaned.length} data Buku Guru. Data siswa tetap utuh!`);
+    }
+  </script>
 </body>
 </html>

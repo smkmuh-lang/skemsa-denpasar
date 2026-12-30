@@ -219,6 +219,7 @@
           </div>
         </button>
         <div class="flex items-center gap-1.5 text-[11px] shrink-0">
+          <button type="button" onclick="clearDummyAlphaFromPortal()" class="px-2.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold transition cursor-pointer" title="Bersihkan catatan Alpha uji coba (tanpa menghapus data siswa)">🧹 Bersihkan Dummy</button>
           <a href="./kesiswaan-app/index.html" class="px-2.5 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold transition">Tindak Lanjut BK &rarr;</a>
         </div>
       </div>
@@ -1699,5 +1700,32 @@
       </div>
     </form>
   </div>
+  <script>
+    async function clearDummyAlphaFromPortal() {
+      if (!confirm('Bersihkan seluruh catatan Alpha / absensi uji coba dari Buku Guru agar Top 10 Alpha di Portal Utama bersih (0 siswa)?\n\nData siswa di SIM Kesiswaan tetap aman dan tidak terhapus.')) return;
+      const cleaned = [];
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (!k || (k !== 'smkm_buku_guru_state_v1' && !k.startsWith('smkm_buku_guru_user_'))) continue;
+        try {
+          const parsed = JSON.parse(localStorage.getItem(k) || 'null');
+          if (parsed && typeof parsed === 'object') {
+            parsed.absensi = {};
+            const nextJson = JSON.stringify(parsed);
+            localStorage.setItem(k, nextJson);
+            cleaned.push({ key: k, val: nextJson });
+          }
+        } catch (_) {}
+      }
+      if (window.SkemsaCloud && window.SkemsaCloud.isConfigured() && navigator.onLine) {
+        for (const item of cleaned) {
+          try { await window.SkemsaCloud.pushSingleKey(item.key, item.val); } catch (_) {}
+        }
+      }
+      if (typeof renderPortalStats === 'function') renderPortalStats();
+      else location.reload();
+      alert(`Catatan Alpha uji coba berhasil dibersihkan (${cleaned.length} akun Buku Guru). Dashboard Portal Utama sekarang bersih!`);
+    }
+  </script>
 </body>
 </html>
