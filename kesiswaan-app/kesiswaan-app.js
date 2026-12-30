@@ -752,24 +752,184 @@
     }
 
     // ==========================================
-    // CETAK KARTU TANDA PELAJAR
+    // CETAK KARTU TANDA PELAJAR (UKURAN STANDAR SIM / CR80: 85.6mm x 54mm)
     // ==========================================
+    const CARD_HEADER_STORAGE_KEY = 'smkm_kartu_pelajar_header_v1';
+
+    function getCardHeaderConfig() {
+      const defaults = {
+        line1: 'MAJELIS PENDIDIKAN DASAR & MENENGAH PWM BALI',
+        line2: schoolSettings.namaSekolah || 'SMK MUHAMMADIYAH DENPASAR',
+        line3: `NPSN: ${schoolSettings.npsn || '69987343'} • Terakreditasi ${schoolSettings.akreditasi || 'A (UNGGUL)'}`,
+        line4: 'KARTU TANDA PELAJAR',
+        tglTerbit: 'Denpasar, 01 Juli 2026'
+      };
+      try {
+        const raw = localStorage.getItem(CARD_HEADER_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return Object.assign({}, defaults, parsed);
+        }
+      } catch (_) {}
+      return defaults;
+    }
+
+    function saveCardHeaderConfig(cfg) {
+      try {
+        localStorage.setItem(CARD_HEADER_STORAGE_KEY, JSON.stringify(cfg));
+        if (window.SkemsaCloud && window.SkemsaCloud.isConfigured() && navigator.onLine) {
+          window.SkemsaCloud.pushSingleKey(CARD_HEADER_STORAGE_KEY, JSON.stringify(cfg)).catch(() => {});
+        }
+      } catch (_) {}
+      applyCardHeaderToDOM(cfg);
+    }
+
+    function applyCardHeaderToDOM(cfg) {
+      const c = cfg || getCardHeaderConfig();
+      const l1 = document.getElementById('cardHeaderLine1');
+      const l2 = document.getElementById('cardSchoolName');
+      const l3 = document.getElementById('cardHeaderLine3');
+      const l4 = document.getElementById('cardHeaderLine4');
+      const tgl = document.getElementById('cardTglTerbit');
+      if (l1) l1.textContent = c.line1;
+      if (l2) l2.textContent = c.line2;
+      if (l3) l3.textContent = c.line3;
+      if (l4) l4.textContent = c.line4;
+      if (tgl) tgl.textContent = c.tglTerbit;
+    }
+
+    function saveCardHeaderFromInline() {
+      const cur = getCardHeaderConfig();
+      const cfg = {
+        line1: (document.getElementById('cardHeaderLine1')?.textContent || '').trim() || cur.line1,
+        line2: (document.getElementById('cardSchoolName')?.textContent || '').trim() || cur.line2,
+        line3: (document.getElementById('cardHeaderLine3')?.textContent || '').trim() || cur.line3,
+        line4: (document.getElementById('cardHeaderLine4')?.textContent || '').trim() || cur.line4,
+        tglTerbit: (document.getElementById('cardTglTerbit')?.textContent || '').trim() || cur.tglTerbit
+      };
+      saveCardHeaderConfig(cfg);
+    }
+
+    function openEditCardHeaderModal() {
+      let overlay = document.getElementById('skemsaCardHeaderModal');
+      if (overlay) overlay.remove();
+      const cfg = getCardHeaderConfig();
+      overlay = document.createElement('div');
+      overlay.id = 'skemsaCardHeaderModal';
+      overlay.className = 'no-print fixed inset-0 z-[85] bg-slate-900/75 backdrop-blur-xs flex items-center justify-center p-4';
+      overlay.onclick = (e) => { if (e.target === overlay) overlay.remove(); };
+      overlay.innerHTML = `
+        <div class="bg-white rounded-3xl max-w-md w-full shadow-2xl border border-slate-200 p-5 sm:p-6 space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <div>
+              <h3 class="text-base font-black text-slate-900">✏️ Edit Header Kartu Pelajar</h3>
+              <p class="text-[11px] text-slate-500">Perubahan otomatis berlaku untuk SEMUA siswa (satuan, PDF, dan cetak massal).</p>
+            </div>
+            <button type="button" onclick="document.getElementById('skemsaCardHeaderModal').remove()" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500 font-bold">✕</button>
+          </div>
+          <form id="formEditCardHeader" class="space-y-3 text-xs">
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Baris 1 (Instansi / Majelis)</label>
+              <input id="inpCardH1" type="text" required value="${String(cfg.line1 || '').replace(/"/g, '&quot;')}" class="w-full px-3 py-2 rounded-xl border border-slate-300">
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Baris 2 (Nama Sekolah)</label>
+              <input id="inpCardH2" type="text" required value="${String(cfg.line2 || '').replace(/"/g, '&quot;')}" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-bold">
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Baris 3 (NPSN / Akreditasi / Alamat Singkat)</label>
+              <input id="inpCardH3" type="text" required value="${String(cfg.line3 || '').replace(/"/g, '&quot;')}" class="w-full px-3 py-2 rounded-xl border border-slate-300">
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Baris 4 (Judul Kartu)</label>
+              <input id="inpCardH4" type="text" required value="${String(cfg.line4 || '').replace(/"/g, '&quot;')}" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-bold">
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Kota &amp; Tanggal Terbit Kartu</label>
+              <input id="inpCardTgl" type="text" required value="${String(cfg.tglTerbit || '').replace(/"/g, '&quot;')}" class="w-full px-3 py-2 rounded-xl border border-slate-300">
+            </div>
+            <div class="flex justify-end gap-2 pt-2">
+              <button type="button" onclick="document.getElementById('skemsaCardHeaderModal').remove()" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 font-bold">Batal</button>
+              <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold">Simpan untuk Semua Siswa</button>
+            </div>
+          </form>
+        </div>
+      `;
+      document.body.appendChild(overlay);
+      document.getElementById('formEditCardHeader').onsubmit = (e) => {
+        e.preventDefault();
+        saveCardHeaderConfig({
+          line1: document.getElementById('inpCardH1').value.trim(),
+          line2: document.getElementById('inpCardH2').value.trim(),
+          line3: document.getElementById('inpCardH3').value.trim(),
+          line4: document.getElementById('inpCardH4').value.trim(),
+          tglTerbit: document.getElementById('inpCardTgl').value.trim()
+        });
+        overlay.remove();
+        alert('Header Kartu Pelajar berhasil disimpan untuk semua siswa!');
+      };
+    }
+
+    async function downloadStudentCardPdf() {
+      const s = masterStudents.find(x => x.nis.toString() === String(currentDetailNis));
+      const cardEl = document.getElementById('printableCardArea');
+      if (!cardEl || !s) return;
+
+      const safeName = String(s.nama || 'Siswa').replace(/[^a-zA-Z0-9]+/g, '_').replace(/^_|_$/g, '');
+      const fileName = `Kartu_Pelajar_${s.nis}_${safeName}.pdf`;
+
+      if (typeof html2canvas !== 'undefined' && window.jspdf && window.jspdf.jsPDF) {
+        try {
+          const canvas = await html2canvas(cardEl, {
+            scale: 4,
+            useCORS: true,
+            allowTaint: true,
+            backgroundColor: '#ffffff',
+            logging: false
+          });
+          const imgData = canvas.toDataURL('image/png');
+          const { jsPDF } = window.jspdf;
+          // Ukuran tepat standar kartu SIM / KTP / CR80: 85.6mm x 54mm (landscape)
+          const pdf = new jsPDF({
+            orientation: 'landscape',
+            unit: 'mm',
+            format: [85.6, 54]
+          });
+          pdf.addImage(imgData, 'PNG', 0, 0, 85.6, 54);
+          pdf.save(fileName);
+          return;
+        } catch (err) {
+          console.warn('Direct jsPDF capture fallback to print PDF:', err);
+        }
+      }
+
+      // Fallback offline: buka jendela cetak tepat ukuran 85.6mm x 54mm untuk Save as PDF
+      const win = window.open('', '_blank', 'width=560,height=420');
+      if (!win) { window.print(); return; }
+      win.document.write(`
+        <!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"><title>${fileName}</title>
+        <script src="https://cdn.tailwindcss.com"><\/script>
+        <style>@page{size:85.6mm 54mm;margin:0;}body{margin:0;padding:0;display:flex;align-items:center;justify-content:center;background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact;}#printableCardArea{width:85.6mm!important;height:54mm!important;box-shadow:none!important;border-radius:0!important;}</style>
+        </head><body>${cardEl.outerHTML}<script>setTimeout(()=>window.print(),450);<\/script></body></html>
+      `);
+      win.document.close();
+    }
+
     function openPrintCardModal(nis) {
       const s = masterStudents.find(x => x.nis.toString() === nis.toString());
       if (!s) return;
       currentDetailNis = s.nis;
 
-      document.getElementById('cardSchoolName').textContent = schoolSettings.namaSekolah;
-      document.getElementById('cardNpsn').textContent = schoolSettings.npsn;
-      document.getElementById('cardAkreditasi').textContent = schoolSettings.akreditasi;
+      applyCardHeaderToDOM(getCardHeaderConfig());
       document.getElementById('cardKepsek').textContent = `( ${schoolSettings.kepalaSekolah} )`;
       document.getElementById('cardNbmKepsek').textContent = schoolSettings.nbmKepsek;
 
       document.getElementById('cardStudentNama').textContent = s.nama;
-      document.getElementById('cardStudentNis').textContent = s.nis;
-      document.getElementById('cardStudentNisn').textContent = s.nisn || '-';
-      
-let prodiText = s.prodi;
+      const nisnVal = s.nisn && String(s.nisn).trim() !== '-' ? ` / ${s.nisn}` : '';
+      const idLineEl = document.getElementById('cardStudentIdLine');
+      if (idLineEl) idLineEl.textContent = `${s.nis}${nisnVal} • ${s.kelas || ''}`.replace(/\s*•\s*$/, '');
+
+      let prodiText = s.prodi;
       const normP = normalizeProdi(s.prodi);
       if (normP === 'DKV') prodiText = "Desain Komunikasi Visual (DKV)";
       else if (normP === 'KUL') prodiText = "Kuliner / Tata Boga (KUL)";
@@ -784,7 +944,9 @@ let prodiText = s.prodi;
         cardImg.src = s.foto || "logo-smk-300.png";
       }
 
-      // Generate QR Code Resmi Siswa (Format Terpadu Ekosistem SKeMSA: SMKM-<NIS>)
+      renderKepsekTtdIntoCard();
+
+      // Generate QR Code Resmi Siswa di Kanan Atas (Format Terpadu: SMKM-<NIS>)
       const qrCodeVal = s.qrCode || `SMKM-${s.nis}`;
       s.qrCode = qrCodeVal;
       const qrTextEl = document.getElementById('cardStudentQrCodeText');
@@ -795,12 +957,12 @@ let prodiText = s.prodi;
         if (typeof QRCode !== 'undefined') {
           generateQrDataUrl(qrCodeVal, 200).then((dataUrl) => {
             if (dataUrl) {
-              qrBox.innerHTML = `<img src="${dataUrl}" alt="QR ${qrCodeVal}" title="Klik untuk perbesar QR" onclick="openQrZoomOverlay('${qrCodeVal}', '${String(s.nama || '').replace(/'/g, "\\'")}')" style="width:74px;height:74px;display:block;image-rendering:pixelated;cursor:zoom-in;">`;
+              qrBox.innerHTML = `<img src="${dataUrl}" alt="QR ${qrCodeVal}" title="Klik untuk perbesar QR" onclick="openQrZoomOverlay('${qrCodeVal}', '${String(s.nama || '').replace(/'/g, "\\'")}')" style="width:66px;height:66px;display:block;image-rendering:pixelated;cursor:zoom-in;">`;
             } else {
               new QRCode(qrBox, {
                 text: qrCodeVal,
-                width: 74,
-                height: 74,
+                width: 66,
+                height: 66,
                 colorDark: "#000000",
                 colorLight: "#ffffff",
                 correctLevel: QRCode.CorrectLevel.L
@@ -837,6 +999,214 @@ let prodiText = s.prodi;
           </div>
         `;
       });
+    }
+
+    // ==========================================
+    // TANDA TANGAN KEPALA SEKOLAH (KHUSUS TEMPLATE CETAK)
+    // ==========================================
+    const GLOBAL_TTD_KEPSEK_KEY = 'smkm_global_ttd_kepsek';
+
+    function getKepsekTtdDataUrl() {
+      try {
+        return localStorage.getItem(GLOBAL_TTD_KEPSEK_KEY) || (schoolSettings && schoolSettings.ttdKepsek) || '';
+      } catch (_) {
+        return (schoolSettings && schoolSettings.ttdKepsek) || '';
+      }
+    }
+
+    function saveKepsekTtdDataUrl(dataUrl) {
+      const val = String(dataUrl || '').trim();
+      schoolSettings.ttdKepsek = val;
+      try {
+        if (val) localStorage.setItem(GLOBAL_TTD_KEPSEK_KEY, val);
+        else localStorage.removeItem(GLOBAL_TTD_KEPSEK_KEY);
+        localStorage.setItem('kesiswaan_school_settings', JSON.stringify(schoolSettings));
+        if (window.SkemsaCloud && window.SkemsaCloud.isConfigured() && navigator.onLine) {
+          window.SkemsaCloud.pushSingleKey(GLOBAL_TTD_KEPSEK_KEY, val).catch(() => {});
+        }
+      } catch (_) {}
+      renderKepsekTtdIntoCard();
+      try { if (typeof renderDocumentPreview === 'function') renderDocumentPreview(); } catch (_) {}
+    }
+
+    function renderKepsekTtdIntoCard() {
+      const box = document.getElementById('cardKepsekTtdBox');
+      if (!box) return;
+      const ttd = getKepsekTtdDataUrl();
+      if (ttd) {
+        box.innerHTML = `<img src="${ttd}" alt="TTD Kepala Sekolah" class="max-h-9 max-w-[110px] object-contain" style="mix-blend-mode:multiply;">`;
+      } else {
+        box.innerHTML = `<span class="text-[7px] italic text-slate-400">[ TTD & Stempel ]</span>`;
+      }
+    }
+
+    function openKepsekTtdModal() {
+      let overlay = document.getElementById('skemsaTtdKepsekModal');
+      if (overlay) overlay.remove();
+      overlay = document.createElement('div');
+      overlay.id = 'skemsaTtdKepsekModal';
+      overlay.className = 'no-print fixed inset-0 z-[85] bg-slate-900/75 backdrop-blur-xs flex items-center justify-center p-4';
+      overlay.onclick = (e) => { if (e.target === overlay) overlay.remove(); };
+
+      const currentTtd = getKepsekTtdDataUrl();
+      overlay.innerHTML = `
+        <div class="bg-white rounded-3xl max-w-lg w-full max-h-[92vh] overflow-y-auto shadow-2xl border border-slate-200 p-5 sm:p-6 space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <div>
+              <h3 class="text-base font-black text-slate-900">✍️ Tanda Tangan Kepala Sekolah (Template Cetak)</h3>
+              <p class="text-[11px] text-slate-500">Otomatis tercetak di Kartu Pelajar satuan, Cetak Massal QR, Raport Karakter &amp; SP.</p>
+            </div>
+            <button type="button" onclick="document.getElementById('skemsaTtdKepsekModal').remove()" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500 font-bold">✕</button>
+          </div>
+
+          <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-3">
+            <div>
+              <div class="text-[10px] font-bold uppercase text-slate-400">TTD Tersimpan Saat Ini</div>
+              <div class="text-xs font-bold text-slate-800 mt-0.5">${schoolSettings.kepalaSekolah}</div>
+            </div>
+            <div id="ttdCurrentPreviewBox" class="h-14 min-w-[130px] px-3 bg-white border border-slate-200 rounded-xl flex items-center justify-center">
+              ${currentTtd ? `<img src="${currentTtd}" class="max-h-12 max-w-[120px] object-contain" style="mix-blend-mode:multiply;">` : '<span class="text-[10px] italic text-slate-400">Belum ada TTD</span>'}
+            </div>
+          </div>
+
+          <!-- Cara 1: Upload Gambar / Scan TTD -->
+          <div class="p-4 rounded-2xl border border-indigo-200 bg-indigo-50/40 space-y-2.5">
+            <div class="text-xs font-extrabold text-indigo-950">Cara 1: Upload Scan / Foto Tanda Tangan (PNG / JPG)</div>
+            <label class="flex items-center gap-2 text-[11px] text-slate-700 font-semibold cursor-pointer">
+              <input id="ttdAutoTransparent" type="checkbox" checked class="rounded text-indigo-600">
+              <span>Auto-hapus latar kertas putih (jadi transparan rapi saat dicetak)</span>
+            </label>
+            <input id="ttdFileInput" type="file" accept="image/*" class="block w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3.5 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-indigo-600 file:text-white hover:file:bg-indigo-700 cursor-pointer">
+          </div>
+
+          <!-- Cara 2: Tanda Tangan Langsung di Layar -->
+          <div class="p-4 rounded-2xl border border-slate-200 bg-white space-y-2.5">
+            <div class="flex items-center justify-between">
+              <div class="text-xs font-extrabold text-slate-900">Cara 2: Tanda Tangan Langsung di Layar</div>
+              <button type="button" id="ttdBtnClearPad" class="text-[11px] font-bold text-rose-600 hover:underline cursor-pointer">Bersihkan Kanvas</button>
+            </div>
+            <canvas id="ttdDrawCanvas" width="420" height="140" class="w-full h-[140px] border-2 border-dashed border-slate-300 rounded-xl bg-white touch-none cursor-crosshair"></canvas>
+            <button type="button" id="ttdBtnSavePad" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold cursor-pointer">💾 Simpan TTD dari Kanvas</button>
+          </div>
+
+          <div class="flex items-center justify-between pt-2 border-t border-slate-100">
+            <button type="button" id="ttdBtnDelete" class="px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold cursor-pointer">🗑️ Hapus TTD</button>
+            <button type="button" onclick="document.getElementById('skemsaTtdKepsekModal').remove()" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold cursor-pointer">Selesai</button>
+          </div>
+        </div>
+      `;
+      document.body.appendChild(overlay);
+
+      const refreshPreview = (url) => {
+        const box = document.getElementById('ttdCurrentPreviewBox');
+        if (box) {
+          box.innerHTML = url
+            ? `<img src="${url}" class="max-h-12 max-w-[120px] object-contain" style="mix-blend-mode:multiply;">`
+            : '<span class="text-[10px] italic text-slate-400">Belum ada TTD</span>';
+        }
+      };
+
+      // Handler Upload File + Auto-Hapus Background Putih
+      const fileInp = document.getElementById('ttdFileInput');
+      fileInp.onchange = (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const removeWhite = document.getElementById('ttdAutoTransparent').checked;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            const maxW = 480;
+            const scale = img.width > maxW ? maxW / img.width : 1;
+            const w = Math.max(1, Math.round(img.width * scale));
+            const h = Math.max(1, Math.round(img.height * scale));
+            const c = document.createElement('canvas');
+            c.width = w; c.height = h;
+            const ctx = c.getContext('2d');
+            ctx.drawImage(img, 0, 0, w, h);
+            if (removeWhite) {
+              const idata = ctx.getImageData(0, 0, w, h);
+              const d = idata.data;
+              for (let i = 0; i < d.length; i += 4) {
+                const r = d[i], g = d[i + 1], b = d[i + 2];
+                // Pixel terang / latar kertas putih dibuat transparan
+                if (r > 215 && g > 215 && b > 215) {
+                  d[i + 3] = 0;
+                } else if (r > 180 && g > 180 && b > 180) {
+                  d[i + 3] = Math.round(d[i + 3] * 0.35);
+                }
+              }
+              ctx.putImageData(idata, 0, 0);
+            }
+            const outUrl = c.toDataURL('image/png');
+            saveKepsekTtdDataUrl(outUrl);
+            refreshPreview(outUrl);
+            alert('TTD Kepala Sekolah berhasil diunggah dan dipasang ke template cetak!');
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      };
+
+      // Handler Signature Pad (Mouse & Touch)
+      const canvas = document.getElementById('ttdDrawCanvas');
+      const ctx = canvas.getContext('2d');
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = 2.6;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      let drawing = false;
+      let hasStroke = false;
+
+      const getPos = (ev) => {
+        const rect = canvas.getBoundingClientRect();
+        const clientX = ev.touches ? ev.touches[0].clientX : ev.clientX;
+        const clientY = ev.touches ? ev.touches[0].clientY : ev.clientY;
+        return {
+          x: (clientX - rect.left) * (canvas.width / rect.width),
+          y: (clientY - rect.top) * (canvas.height / rect.height)
+        };
+      };
+      const startDraw = (ev) => {
+        ev.preventDefault();
+        drawing = true;
+        hasStroke = true;
+        const p = getPos(ev);
+        ctx.beginPath();
+        ctx.moveTo(p.x, p.y);
+      };
+      const moveDraw = (ev) => {
+        if (!drawing) return;
+        ev.preventDefault();
+        const p = getPos(ev);
+        ctx.lineTo(p.x, p.y);
+        ctx.stroke();
+      };
+      const endDraw = () => { drawing = false; };
+
+      canvas.addEventListener('mousedown', startDraw);
+      canvas.addEventListener('mousemove', moveDraw);
+      window.addEventListener('mouseup', endDraw);
+      canvas.addEventListener('touchstart', startDraw, { passive: false });
+      canvas.addEventListener('touchmove', moveDraw, { passive: false });
+      canvas.addEventListener('touchend', endDraw);
+
+      document.getElementById('ttdBtnClearPad').onclick = () => {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        hasStroke = false;
+      };
+      document.getElementById('ttdBtnSavePad').onclick = () => {
+        if (!hasStroke) { alert('Silakan goreskan tanda tangan di kanvas terlebih dahulu.'); return; }
+        const outUrl = canvas.toDataURL('image/png');
+        saveKepsekTtdDataUrl(outUrl);
+        refreshPreview(outUrl);
+        alert('TTD Kepala Sekolah dari kanvas berhasil disimpan ke semua template cetak!');
+      };
+      document.getElementById('ttdBtnDelete').onclick = () => {
+        if (!confirm('Hapus gambar TTD Kepala Sekolah dari template cetak?')) return;
+        saveKepsekTtdDataUrl('');
+        refreshPreview('');
+      };
     }
 
     function generateQrDataUrl(text, size = 200) {
@@ -917,6 +1287,8 @@ let prodiText = s.prodi;
         qrMap[s.nis] = await generateQrDataUrl(code, 200);
       }
 
+      const hdr = getCardHeaderConfig();
+      const ttdUrl = getKepsekTtdDataUrl();
       const logoUrl = new URL('logo-smk.png', window.location.href).href;
       const fallbackPhotoUrl = new URL('logo-smk-300.png', window.location.href).href;
       const cardsHtml = targetList.map(s => {
@@ -924,15 +1296,19 @@ let prodiText = s.prodi;
         const normP = normalizeProdi(s.prodi);
         const prodiText = normP === 'DKV' ? 'Desain Komunikasi Visual (DKV)' : normP === 'KUL' ? 'Kuliner / Tata Boga (KUL)' : normP === 'HTL' ? 'Perhotelan (HTL)' : (s.prodi || '-');
         const photo = s.foto || fallbackPhotoUrl;
-        const qrImg = qrMap[s.nis] ? `<img src="${qrMap[s.nis]}" style="width:66px;height:66px;display:block;image-rendering:pixelated;">` : `<div style="font-size:8px;font-family:monospace;">${code}</div>`;
+        const nisnVal = s.nisn && String(s.nisn).trim() !== '-' ? ` / ${s.nisn}` : '';
+        const ttlText = s.ttl || (s.tempatLahir ? `${s.tempatLahir}, ${s.tanggalLahir || ''}` : 'Denpasar, Bali');
+        const alamatText = s.alamat || 'Denpasar, Bali';
+        const qrImg = qrMap[s.nis] ? `<img src="${qrMap[s.nis]}" style="width:15.5mm;height:15.5mm;display:block;image-rendering:pixelated;">` : `<div style="font-size:6.5px;font-family:monospace;">${code}</div>`;
         return `
           <div class="id-card">
             <div class="card-hdr">
               <img src="${logoUrl}" class="logo">
-              <div>
-                <div class="sub">MAJELIS DIKDASMEN PWM BALI</div>
-                <div class="sch">${schoolSettings.namaSekolah}</div>
-                <div class="meta">NPSN ${schoolSettings.npsn} &bull; Terakreditasi ${schoolSettings.akreditasi} &bull; KARTU PELAJAR</div>
+              <div class="hdr-txt">
+                <div class="sub">${hdr.line1}</div>
+                <div class="sch">${hdr.line2}</div>
+                <div class="meta">${hdr.line3}</div>
+                <div class="ttl-card">${hdr.line4}</div>
               </div>
             </div>
             <div class="card-body">
@@ -940,25 +1316,29 @@ let prodiText = s.prodi;
                 <img src="${photo}" class="photo">
                 <div class="bio">
                   <div class="nm">${s.nama}</div>
-                  <div><strong>NIS:</strong> ${s.nis} &nbsp; <strong>Kelas:</strong> ${s.kelas}</div>
-                  <div><strong>Prodi:</strong> ${prodiText}</div>
-                  <div><strong>NISN:</strong> ${s.nisn || '-'}</div>
+                  <div class="idline">${s.nis}${nisnVal} &bull; ${s.kelas || ''}</div>
+                  <div class="prodi">${prodiText}</div>
+                  <div class="subinfo">${ttlText}</div>
+                  <div class="addr">${alamatText}</div>
+                </div>
+                <div class="qr-top">
+                  <div class="qr-box">${qrImg}</div>
+                  <div class="qr-code">${code}</div>
                 </div>
               </div>
               <div class="ftr">
-                <div class="qr-wrap">
-                  <div class="qr-box">${qrImg}</div>
-                  <div class="qr-txt">
-                    <div class="qr-code">${code}</div>
-                    <div>Absensi &bull; Perpus &bull; Lab</div>
-                    <div style="color:#64748b;">Berlaku selama siswa aktif</div>
-                  </div>
+                <div class="ftr-left">
+                  <div style="font-weight:700;color:#334155;">Absensi &bull; Perpus &bull; Lab</div>
+                  <div style="color:#64748b;">Berlaku selama siswa aktif</div>
                 </div>
                 <div class="ttd">
-                  <div>Kepala Sekolah,</div>
-                  <div style="height:18px;"></div>
-                  <div style="font-weight:800;text-decoration:underline;">${schoolSettings.kepalaSekolah}</div>
-                  <div>NBM: ${schoolSettings.nbmKepsek}</div>
+                  <div>${hdr.tglTerbit}</div>
+                  <div style="font-weight:700;">Kepala Sekolah,</div>
+                  ${ttdUrl
+                    ? `<div style="height:6.5mm;display:flex;align-items:center;justify-content:flex-end;"><img src="${ttdUrl}" style="max-height:6.5mm;max-width:24mm;object-fit:contain;mix-blend-mode:multiply;"></div>`
+                    : `<div style="height:5.5mm;"></div>`}
+                  <div style="font-weight:800;text-decoration:underline;">( ${schoolSettings.kepalaSekolah} )</div>
+                  <div style="font-family:monospace;color:#475569;">NBM: ${schoolSettings.nbmKepsek}</div>
                 </div>
               </div>
             </div>
@@ -973,30 +1353,35 @@ let prodiText = s.prodi;
         <html lang="id">
         <head>
           <meta charset="UTF-8">
-          <title>Cetak Massal Kartu Pelajar + QR Code (${targetList.length} Siswa) — SKeMSA</title>
+          <title>Cetak Massal Kartu Pelajar Ukuran SIM (${targetList.length} Siswa) — SKeMSA</title>
           <style>
             @page { size: A4 portrait; margin: 8mm; }
-            body { font-family: 'Segoe UI', Arial, sans-serif; margin: 0; padding: 12px; background: #f1f5f9; color: #0f172a; }
-            .toolbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; background: #0f172a; color: #fff; padding: 10px 14px; border-radius: 10px; font-size: 12px; }
+            body { font-family: 'Segoe UI', Arial, sans-serif; margin: 0; padding: 10px; background: #f1f5f9; color: #0f172a; }
+            .toolbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; background: #0f172a; color: #fff; padding: 9px 14px; border-radius: 10px; font-size: 12px; }
             .toolbar button { background: #fbbf24; color: #0f172a; border: none; padding: 7px 14px; border-radius: 8px; font-weight: 800; cursor: pointer; }
-            .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
-            .id-card { background: #fff; border: 1px solid #cbd5e1; border-radius: 10px; overflow: hidden; break-inside: avoid; page-break-inside: avoid; }
-            .card-hdr { background: linear-gradient(90deg,#1e3a8a,#312e81); color: #fff; padding: 7px 10px; display: flex; align-items: center; gap: 8px; border-bottom: 2px solid #fbbf24; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-            .card-hdr .logo { width: 30px; height: 30px; object-fit: contain; }
-            .card-hdr .sub { font-size: 7px; color: #fde68a; letter-spacing: 0.6px; font-weight: 700; }
-            .card-hdr .sch { font-size: 10.5px; font-weight: 900; }
-            .card-hdr .meta { font-size: 7.5px; color: #e2e8f0; }
-            .card-body { padding: 8px 10px; }
-            .top-row { display: flex; gap: 9px; align-items: flex-start; }
-            .photo { width: 52px; height: 66px; object-fit: cover; border-radius: 6px; border: 1.5px solid #c7d2fe; background: #f8fafc; flex-shrink: 0; }
-            .bio { font-size: 9px; line-height: 1.45; flex: 1; }
-            .bio .nm { font-size: 11px; font-weight: 800; margin-bottom: 2px; color: #0f172a; }
-            .ftr { margin-top: 7px; padding-top: 6px; border-top: 1px solid #e2e8f0; display: flex; justify-content: space-between; align-items: flex-end; gap: 6px; }
-            .qr-wrap { display: flex; align-items: center; gap: 6px; }
-            .qr-box { padding: 2px; border: 1px solid #cbd5e1; border-radius: 6px; background: #fff; }
-            .qr-txt { font-size: 7.2px; line-height: 1.35; }
-            .qr-code { font-family: monospace; font-weight: 800; font-size: 8.5px; color: #1e3a8a; }
-            .ttd { text-align: right; font-size: 7.2px; line-height: 1.3; }
+            .grid { display: grid; grid-template-columns: repeat(2, 85.6mm); justify-content: center; gap: 5mm; }
+            .id-card { width: 85.6mm; height: 54mm; box-sizing: border-box; background: #fff; border: 0.35mm solid #cbd5e1; border-radius: 3mm; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; break-inside: avoid; page-break-inside: avoid; }
+            .card-hdr { background: linear-gradient(90deg,#1e3a8a,#312e81); color: #fff; padding: 2mm 2.8mm; display: flex; align-items: center; gap: 2mm; border-bottom: 0.6mm solid #fbbf24; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+            .card-hdr .logo { width: 8.5mm; height: 8.5mm; object-fit: contain; flex-shrink: 0; }
+            .hdr-txt { min-width: 0; line-height: 1.15; }
+            .card-hdr .sub { font-size: 5.5pt; color: #fde68a; letter-spacing: 0.3px; font-weight: 700; }
+            .card-hdr .sch { font-size: 8.5pt; font-weight: 900; }
+            .card-hdr .meta { font-size: 5.5pt; color: #e2e8f0; }
+            .card-hdr .ttl-card { font-size: 6pt; font-weight: 900; color: #fbbf24; letter-spacing: 0.7px; }
+            .card-body { padding: 2mm 2.8mm; flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
+            .top-row { display: flex; gap: 2.2mm; align-items: flex-start; }
+            .photo { width: 14.5mm; height: 19mm; object-fit: cover; border-radius: 1.5mm; border: 0.4mm solid #c7d2fe; background: #f8fafc; flex-shrink: 0; }
+            .bio { flex: 1; min-width: 0; line-height: 1.25; }
+            .bio .nm { font-size: 8.5pt; font-weight: 900; color: #0f172a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+            .bio .idline { font-family: monospace; font-size: 6.8pt; font-weight: 700; color: #334155; }
+            .bio .prodi { font-size: 6.6pt; font-weight: 800; color: #3730a3; }
+            .bio .subinfo { font-size: 6.2pt; color: #475569; }
+            .bio .addr { font-size: 5.8pt; color: #64748b; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+            .qr-top { display: flex; flex-direction: column; align-items: center; flex-shrink: 0; }
+            .qr-box { padding: 0.8mm; border: 0.3mm solid #cbd5e1; border-radius: 1.5mm; background: #fff; }
+            .qr-code { font-family: monospace; font-weight: 800; font-size: 5.5pt; color: #1e3a8a; margin-top: 0.5mm; }
+            .ftr { padding-top: 1.2mm; border-top: 0.25mm solid #e2e8f0; display: flex; justify-content: space-between; align-items: flex-end; gap: 2mm; font-size: 5.4pt; line-height: 1.2; }
+            .ttd { text-align: right; }
             @media print { body { background: #fff; padding: 0; } .toolbar { display: none !important; } }
           </style>
         </head>
@@ -3238,7 +3623,7 @@ if (jurusan !== 'ALL') {
           <div class="grid grid-cols-2 gap-8 text-center text-xs mt-6">
             <div>
               <p class="text-slate-600">Mengetahui,<br><b>Kepala Sekolah,</b></p>
-              <div class="h-16"></div>
+              <div class="h-16 flex items-center justify-center">${getKepsekTtdDataUrl() ? `<img src="${getKepsekTtdDataUrl()}" alt="TTD Kepala Sekolah" class="max-h-14 max-w-[150px] object-contain" style="mix-blend-mode:multiply;">` : ''}</div>
               <p class="font-extrabold underline text-slate-900">( ${schoolSettings.kepalaSekolah} )</p>
               <p class="text-[10px] text-slate-500 font-mono">NBM : ${schoolSettings.nbmKepsek}</p>
             </div>
@@ -3301,7 +3686,7 @@ if (jurusan !== 'ALL') {
           <div class="grid grid-cols-2 gap-8 text-center text-xs mt-6">
             <div>
               <p class="text-slate-600">&nbsp;<br>Mengetahui,<br><b>Kepala Sekolah,</b></p>
-              <div class="h-16"></div>
+              <div class="h-16 flex items-center justify-center">${getKepsekTtdDataUrl() ? `<img src="${getKepsekTtdDataUrl()}" alt="TTD Kepala Sekolah" class="max-h-14 max-w-[150px] object-contain" style="mix-blend-mode:multiply;">` : ''}</div>
               <p class="font-extrabold underline text-slate-900">( ${schoolSettings.kepalaSekolah} )</p>
               <p class="text-[10px] text-slate-500 font-mono">NBM : ${schoolSettings.nbmKepsek}</p>
             </div>

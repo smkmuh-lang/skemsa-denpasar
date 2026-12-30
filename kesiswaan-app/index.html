@@ -10,6 +10,8 @@
   <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <!-- SheetJS library for reading Google Form Excel files (.xlsx / .xls / .csv) -->
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <!-- Google Fonts: Plus Jakarta Sans -->
@@ -2420,100 +2422,91 @@
         <button onclick="closeModal('modalPrintStudentCard')" class="text-slate-400 hover:text-slate-600 p-1.5 rounded-lg hover:bg-slate-100"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
 
-      <!-- Container Area Kartu Pelajar (Format Standar CR80 ID Card) -->
-      <div class="flex justify-center p-2 bg-slate-100/70 rounded-2xl">
-        <div id="printableCardArea" class="w-[420px] bg-white rounded-2xl shadow-xl border border-slate-300 overflow-hidden relative text-slate-900 text-xs font-sans">
-          <!-- Card Header dengan Background Warna Resmi Muhammadiyah (Biru & Emas) -->
-          <div class="bg-gradient-to-r from-blue-900 via-indigo-900 to-blue-950 text-white p-3 flex items-center gap-2.5 border-b-2 border-amber-400">
-            <img src="logo-smk.png" alt="Logo SMK" class="w-11 h-11 object-contain drop-shadow shrink-0">
-            <div class="leading-tight">
-              <div class="text-[9px] tracking-widest uppercase font-semibold text-amber-300">MAJELIS PENDIDIKAN DASAR & MENENGAH PWM BALI</div>
-              <div class="text-xs font-black tracking-tight uppercase" id="cardSchoolName">SMK MUHAMMADIYAH DENPASAR</div>
-              <div class="text-[8px] text-slate-200">NPSN: <span id="cardNpsn">69987343</span> &bull; Terakreditasi <span id="cardAkreditasi">A</span></div>
-              <div class="text-[9px] font-black text-amber-400 uppercase tracking-widest mt-0.5">KARTU TANDA PELAJAR</div>
+      <!-- Container Area Kartu Pelajar (Format Standar SIM / CR80: 85.6mm x 54mm) -->
+      <div class="flex flex-col items-center gap-2 p-3 bg-slate-100/80 rounded-2xl">
+        <div id="printableCardArea" style="width:428px;height:270px;" class="bg-white rounded-xl shadow-xl border border-slate-300 overflow-hidden relative text-slate-900 font-sans flex flex-col justify-between">
+          <!-- Card Header Editable Global (Berlaku untuk Semua Siswa) -->
+          <div class="bg-gradient-to-r from-blue-900 via-indigo-900 to-blue-950 text-white px-3 py-2 flex items-center gap-2.5 border-b-2 border-amber-400 shrink-0">
+            <img src="logo-smk.png" alt="Logo SMK" class="w-10 h-10 object-contain drop-shadow shrink-0">
+            <div class="leading-tight min-w-0 flex-1">
+              <div id="cardHeaderLine1" contenteditable="true" onblur="saveCardHeaderFromInline()" title="Klik untuk ubah header (berlaku semua siswa)" class="text-[8px] tracking-wider uppercase font-semibold text-amber-300 outline-none focus:bg-white/15 rounded px-0.5 truncate">MAJELIS PENDIDIKAN DASAR &amp; MENENGAH PWM BALI</div>
+              <div id="cardSchoolName" contenteditable="true" onblur="saveCardHeaderFromInline()" title="Klik untuk ubah nama sekolah (berlaku semua siswa)" class="text-[12px] font-black tracking-tight uppercase outline-none focus:bg-white/15 rounded px-0.5 truncate">SMK MUHAMMADIYAH DENPASAR</div>
+              <div id="cardHeaderLine3" contenteditable="true" onblur="saveCardHeaderFromInline()" title="Klik untuk ubah NPSN / Akreditasi (berlaku semua siswa)" class="text-[7.5px] text-slate-200 outline-none focus:bg-white/15 rounded px-0.5 truncate">NPSN: 69987343 &bull; Terakreditasi A (UNGGUL)</div>
+              <div id="cardHeaderLine4" contenteditable="true" onblur="saveCardHeaderFromInline()" title="Klik untuk ubah judul kartu (berlaku semua siswa)" class="text-[8.5px] font-black text-amber-400 uppercase tracking-widest mt-0.5 outline-none focus:bg-white/15 rounded px-0.5 truncate">KARTU TANDA PELAJAR</div>
             </div>
           </div>
 
-          <!-- Card Body -->
-          <div class="p-3.5 space-y-2.5 bg-gradient-to-b from-white to-slate-50">
-            <div class="flex gap-3">
+          <!-- Card Body (Layout Ringkas Standar SIM + QR di Kanan Atas) -->
+          <div class="px-3 py-2.5 flex-1 flex flex-col justify-between bg-gradient-to-b from-white to-slate-50">
+            <div class="flex items-start gap-2.5">
               <!-- Foto Siswa 3x4 -->
-              <div class="w-24 shrink-0 flex flex-col items-center">
-                <div class="w-24 h-32 rounded-lg border-2 border-indigo-200 overflow-hidden bg-slate-100 shadow-xs relative">
-                  <img id="cardStudentPhoto" src="logo-smk-300.png" alt="Foto Siswa" class="w-full h-full object-cover">
-                </div>
-                <span class="text-[8px] font-bold text-indigo-700 bg-indigo-50 border border-indigo-200 rounded px-1.5 py-0.5 mt-1">PASFOTO 3X4</span>
+              <div class="w-[70px] h-[92px] rounded-lg border-2 border-indigo-200 overflow-hidden bg-slate-100 shadow-2xs shrink-0">
+                <img id="cardStudentPhoto" src="logo-smk-300.png" alt="Foto Siswa" class="w-full h-full object-cover">
               </div>
 
-              <!-- Biodata Siswa -->
-              <div class="flex-1 space-y-1 text-[10px] leading-tight">
-                <div>
-                  <span class="text-[9px] text-slate-400 uppercase block font-semibold">Nama Siswa:</span>
-                  <span class="font-extrabold text-slate-900 text-xs" id="cardStudentNama">Nama Lengkap Siswa</span>
-                </div>
-                <div class="grid grid-cols-2 gap-1 pt-0.5">
-                  <div>
-                    <span class="text-[9px] text-slate-400 uppercase block font-semibold">NIS:</span>
-                    <span class="font-mono font-bold text-slate-800" id="cardStudentNis">1000</span>
-                  </div>
-                  <div>
-                    <span class="text-[9px] text-slate-400 uppercase block font-semibold">NISN:</span>
-                    <span class="font-mono font-bold text-slate-800" id="cardStudentNisn">-</span>
-                  </div>
-                </div>
-                <div class="pt-0.5">
-                  <span class="text-[9px] text-slate-400 uppercase block font-semibold">Program Keahlian:</span>
-                  <span class="font-bold text-indigo-800" id="cardStudentProdi">Desain Komunikasi Visual (DKV)</span>
-                </div>
-                <div class="pt-0.5">
-                  <span class="text-[9px] text-slate-400 uppercase block font-semibold">Tempat, Tgl Lahir:</span>
-                  <span class="text-slate-800" id="cardStudentTtl">Denpasar, 01 Januari 2008</span>
-                </div>
-                <div class="pt-0.5">
-                  <span class="text-[9px] text-slate-400 uppercase block font-semibold">Alamat:</span>
-                  <span class="text-slate-700 line-clamp-2" id="cardStudentAlamat">Denpasar, Bali</span>
-                </div>
+              <!-- Biodata Ringkas Tanpa Caption Berlebih -->
+              <div class="flex-1 min-w-0 space-y-0.5 leading-snug pt-0.5">
+                <div class="font-black text-slate-900 text-[12.5px] leading-tight truncate" id="cardStudentNama">Nama Lengkap Siswa</div>
+                <div class="font-mono font-bold text-[10px] text-slate-700" id="cardStudentIdLine">1000</div>
+                <div class="font-extrabold text-[9.5px] text-indigo-800 leading-tight" id="cardStudentProdi">Desain Komunikasi Visual (DKV)</div>
+                <div class="text-[9px] text-slate-700 leading-tight" id="cardStudentTtl">Denpasar, Bali</div>
+                <div class="text-[8.5px] text-slate-500 leading-tight line-clamp-2" id="cardStudentAlamat">Denpasar, Bali</div>
+              </div>
+
+              <!-- QR Code di Kanan Atas -->
+              <div class="shrink-0 flex flex-col items-center">
+                <div id="cardStudentQrBox" class="w-[74px] h-[74px] p-1 bg-white border border-slate-300 rounded-lg flex items-center justify-center shadow-2xs"></div>
+                <div class="font-mono text-[7.5px] font-extrabold text-indigo-900 mt-0.5" id="cardStudentQrCodeText">SMKM-1000</div>
               </div>
             </div>
 
-            <!-- Card Footer: Barcode & TTD Kepala Sekolah -->
-            <div class="pt-2 border-t border-slate-200 flex items-end justify-between text-[8px] text-slate-600">
-              <div>
-                <div class="flex items-center gap-2">
-                  <div id="cardStudentQrBox" class="w-[82px] h-[82px] p-1 bg-white border border-slate-300 rounded-lg flex items-center justify-center shrink-0"></div>
-                  <div class="leading-tight">
-                    <div class="font-mono text-[8.5px] font-extrabold text-indigo-900" id="cardStudentQrCodeText">SMKM-1000</div>
-                    <div class="text-[7px] text-slate-500 mt-0.5">Scan QR untuk:</div>
-                    <div class="text-[7px] font-bold text-slate-700">Absensi &bull; Perpus &bull; Lab</div>
-                    <div class="text-[6.5px] text-slate-400 mt-0.5">Berlaku selama siswa aktif</div>
-                  </div>
-                </div>
+            <!-- Card Footer: Masa Berlaku & TTD Kepala Sekolah -->
+            <div class="pt-1.5 border-t border-slate-200 flex items-end justify-between gap-2 text-[7.5px] text-slate-600">
+              <div class="leading-tight pb-0.5">
+                <div class="font-bold text-slate-700">Absensi &bull; Perpustakaan &bull; Lab</div>
+                <div class="text-[7px] text-slate-400">Berlaku selama menjadi siswa aktif</div>
               </div>
-              <div class="text-right leading-tight">
-                <div>Denpasar, <span id="cardTglTerbit">01 Juli 2026</span></div>
-                <div class="font-bold">Kepala Sekolah,</div>
-                <div class="h-6 flex items-center justify-end">
-                  <span class="text-[7px] italic text-slate-400">[ TTD & Stempel ]</span>
+              <div class="text-right leading-tight shrink-0">
+                <div><span id="cardTglTerbit" contenteditable="true" onblur="saveCardHeaderFromInline()" title="Klik untuk edit kota &amp; tanggal terbit" class="outline-none focus:bg-amber-100 rounded px-0.5">Denpasar, 01 Juli 2026</span></div>
+                <div class="font-bold text-slate-700">Kepala Sekolah,</div>
+                <div id="cardKepsekTtdBox" class="h-8 flex items-center justify-end my-0.5">
+                  <span class="text-[6.5px] italic text-slate-400">[ TTD &amp; Stempel ]</span>
                 </div>
-                <div class="font-bold text-slate-900 underline" id="cardKepsek">( DM. Edy Suprayitno, S.Pd.,Gr )</div>
-                <div class="text-[7px] text-slate-500 font-mono">NBM: <span id="cardNbmKepsek">1.197.982</span></div>
+                <div class="font-extrabold text-slate-900 underline text-[8px]" id="cardKepsek">( DM. Edy Suprayitno, S.Pd.,Gr )</div>
+                <div class="text-[6.5px] text-slate-500 font-mono">NBM: <span id="cardNbmKepsek">1.197.982</span></div>
               </div>
             </div>
           </div>
         </div>
+        <div class="no-print text-[10px] text-slate-500 text-center">
+          Ukuran standar kartu SIM/KTP (<strong>85,6 &times; 54 mm</strong>). Klik langsung teks header untuk edit cepat (berlaku semua siswa) atau klik QR untuk perbesar.
+        </div>
       </div>
 
       <!-- Action Buttons Modal -->
-      <div class="flex items-center justify-between pt-2 border-t border-slate-100 no-print">
-        <label for="inputUploadCardPhoto" class="cursor-pointer text-xs font-bold text-indigo-600 hover:text-indigo-800 flex items-center gap-1">
-          <i data-lucide="image" class="w-4 h-4"></i> Ganti Foto
-          <input type="file" id="inputUploadCardPhoto" accept="image/*" class="hidden" onchange="handleStudentPhotoUpload(event)">
-        </label>
-        <button type="button" onclick="printAllActiveStudentCardsWithQr()" class="text-xs font-bold text-emerald-700 hover:text-emerald-900 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 px-2.5 py-1.5 rounded-xl flex items-center gap-1 transition"><i data-lucide="qr-code" class="w-3.5 h-3.5"></i> Cetak Massal Kartu + QR</button>
-        <div class="flex items-center gap-2">
-          <button type="button" onclick="closeModal('modalPrintStudentCard')" class="px-4 py-2 border border-slate-300 text-slate-700 rounded-xl hover:bg-slate-50 font-bold transition">Tutup</button>
-          <button type="button" onclick="window.print()" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-bold flex items-center gap-1.5 shadow-sm transition">
-            <i data-lucide="printer" class="w-4 h-4"></i> Cetak Kartu Pelajar
+      <div class="space-y-2.5 pt-2 border-t border-slate-100 no-print">
+        <div class="flex flex-wrap items-center gap-2">
+          <label for="inputUploadCardPhoto" class="cursor-pointer text-xs font-bold text-indigo-700 hover:text-indigo-900 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 px-2.5 py-1.5 rounded-xl flex items-center gap-1 transition">
+            <i data-lucide="image" class="w-3.5 h-3.5"></i> Ganti Foto
+            <input type="file" id="inputUploadCardPhoto" accept="image/*" class="hidden" onchange="handleStudentPhotoUpload(event)">
+          </label>
+          <button type="button" onclick="openEditCardHeaderModal()" class="text-xs font-bold text-sky-800 hover:text-sky-950 bg-sky-50 hover:bg-sky-100 border border-sky-200 px-2.5 py-1.5 rounded-xl flex items-center gap-1 transition">
+            <i data-lucide="type" class="w-3.5 h-3.5"></i> Edit Header (Semua Siswa)
+          </button>
+          <button type="button" onclick="openKepsekTtdModal()" class="text-xs font-bold text-amber-800 hover:text-amber-950 bg-amber-50 hover:bg-amber-100 border border-amber-200 px-2.5 py-1.5 rounded-xl flex items-center gap-1 transition">
+            <i data-lucide="pen-tool" class="w-3.5 h-3.5"></i> TTD Kepsek
+          </button>
+          <button type="button" onclick="printAllActiveStudentCardsWithQr()" class="text-xs font-bold text-emerald-700 hover:text-emerald-900 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 px-2.5 py-1.5 rounded-xl flex items-center gap-1 transition">
+            <i data-lucide="qr-code" class="w-3.5 h-3.5"></i> Cetak Massal A4
+          </button>
+        </div>
+        <div class="flex flex-wrap items-center justify-end gap-2">
+          <button type="button" onclick="closeModal('modalPrintStudentCard')" class="px-3.5 py-2 border border-slate-300 text-slate-700 rounded-xl hover:bg-slate-50 text-xs font-bold transition">Tutup</button>
+          <button type="button" onclick="downloadStudentCardPdf()" class="px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-extrabold flex items-center gap-1.5 shadow-sm transition">
+            <i data-lucide="file-down" class="w-4 h-4"></i> Simpan PDF Siswa Ini
+          </button>
+          <button type="button" onclick="window.print()" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-sm transition">
+            <i data-lucide="printer" class="w-4 h-4"></i> Cetak
           </button>
         </div>
       </div>
