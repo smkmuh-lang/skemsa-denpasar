@@ -9,6 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
   <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://unpkg.com/html5-qrcode"></script>
   <link rel="stylesheet" href="./css/styles.css">
   <link rel="stylesheet" href="../skemsa-ui.css">
 </head>
@@ -102,15 +103,20 @@
         </div>
       </div>
       <div class="flex items-center gap-2">
-        <a href="https://buku.kemendikdasmen.go.id/" target="_blank" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold transition">
-          <i data-lucide="book-down" class="w-3.5 h-3.5"></i> Portal SIBI Kemendikdasmen
-        </a>
+        <button type="button" onclick="PerpusApp.navigate('sirkulasi')" class="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition cursor-pointer">
+          <i data-lucide="qr-code" class="w-3.5 h-3.5"></i> Scan QR Pinjam Buku
+        </button>
+        <button type="button" onclick="PerpusApp.navigate('tambah', { tambahTab: 'gratis' })" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-bold transition cursor-pointer">
+          <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Portal E-Book Gratis (iPusnas/Perpusnas)
+        </button>
       </div>
     </header>
 
     <main id="appMainContent" class="flex-1 p-4 sm:p-6 lg:p-7 max-w-7xl w-full mx-auto"></main>
   </div>
 
+  <script src="../kesiswaan-app/kesiswaan-data.js"></script>
+  <script src="../skemsa-portal-auth.js"></script>
   <script src="./js/data-seed.js"></script>
   <script src="./js/store.js"></script>
   <script src="./js/app.js"></script>

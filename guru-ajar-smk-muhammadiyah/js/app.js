@@ -1,6 +1,6 @@
-import { DB } from './db.js?v=2';
-import { closeModal, formatDateID, todayISO } from './utils.js';
-import { renderDashboard } from './modules/dashboard.js';
+import { DB } from './db.js?v=3';
+import { closeModal, formatDateID, todayISO, showToast } from './utils.js';
+import { renderDashboard } from './modules/dashboard.js?v=3';
 import { renderKalender } from './modules/kalender.js';
 import { renderDatabaseMaster } from './modules/database-master.js?v=2';
 import { renderKurikulum } from './modules/kurikulum.js';
@@ -76,16 +76,46 @@ export function navigateTo(route) {
   main.scrollTop = 0;
 }
 
-document.addEventListener('DOMContentLoaded', () => {
-  const db = DB.get();
+async function handleSyncSkemsa(silent = false) {
+  const badge = document.getElementById('topbar-sync-badge');
+  try {
+    if (window.SkemsaCloud && window.SkemsaCloud.isConfigured() && navigator.onLine) {
+      await Promise.all([
+        window.SkemsaCloud.pullSingleKey('kesiswaan_master_students').catch(() => false),
+        window.SkemsaCloud.pullSingleKey('smkm_portal_users_v1').catch(() => false),
+        window.SkemsaCloud.pullSingleKey('smkm_kurikulum_state_v1').catch(() => false),
+        window.SkemsaCloud.pullSingleKey('smkm_buku_guru_state_v1').catch(() => false)
+      ]);
+    }
+  } catch (_) {}
+
+  const db = DB.syncFromSkemsaMaster();
   const schoolNameEl = document.getElementById('topbar-school');
-  if (schoolNameEl) schoolNameEl.textContent = db.school.nama;
+  if (schoolNameEl) schoolNameEl.textContent = `${db.school.nama} • NPSN ${db.school.npsn}`;
+  if (badge) {
+    badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500"></span> ${db.teachers.length} Guru &bull; ${db.students.length} Siswa`;
+  }
+  navigateTo(currentRoute);
+  if (!silent) {
+    showToast(`Sinkronisasi selesai: ${db.teachers.length} guru & ${db.students.length} siswa aktif SKeMSA.`, 'success');
+  }
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  const db = DB.syncFromSkemsaMaster();
+  const schoolNameEl = document.getElementById('topbar-school');
+  if (schoolNameEl) schoolNameEl.textContent = `${db.school.nama} • NPSN ${db.school.npsn}`;
+
+  const badge = document.getElementById('topbar-sync-badge');
+  if (badge) {
+    badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500"></span> ${db.teachers.length} Guru &bull; ${db.students.length} Siswa`;
+  }
 
   const dateEl = document.getElementById('topbar-date');
   const updateClock = () => {
     const now = new Date();
     if (dateEl) {
-      dateEl.textContent = `${formatDateID(todayISO())} • ${now.toTimeString().slice(0, 8)}`;
+      dateEl.textContent = `${formatDateID(todayISO())} • ${now.toTimeString().slice(0, 8)} WITA`;
     }
   };
   updateClock();
@@ -99,6 +129,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const sidebar = document.getElementById('app-sidebar');
   const backdrop = document.getElementById('sidebar-backdrop');
   const toggleBtn = document.getElementById('btn-toggle-sidebar');
+  const closeBtn = document.getElementById('btn-close-sidebar');
   const toggleSidebar = (open) => {
     if (!sidebar || !backdrop) return;
     if (open) {
@@ -110,7 +141,12 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   };
   if (toggleBtn) toggleBtn.onclick = () => toggleSidebar(sidebar.classList.contains('-translate-x-full'));
+  if (closeBtn) closeBtn.onclick = () => toggleSidebar(false);
   if (backdrop) backdrop.onclick = () => toggleSidebar(false);
+
+  // Sync button
+  const syncBtn = document.getElementById('btn-sync-skemsa');
+  if (syncBtn) syncBtn.onclick = () => handleSyncSkemsa(false);
 
   // Modal close handlers
   const modalCloseBtn = document.getElementById('app-modal-close');
@@ -123,4 +159,6 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   navigateTo('dashboard');
+  // Auto-pull background dari Supabase bila online
+  handleSyncSkemsa(true);
 });

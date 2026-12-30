@@ -784,7 +784,187 @@ let prodiText = s.prodi;
         cardImg.src = s.foto || "logo-smk-300.png";
       }
 
+      // Generate QR Code Resmi Siswa (Format Terpadu Ekosistem SKeMSA: SMKM-<NIS>)
+      const qrCodeVal = s.qrCode || `SMKM-${s.nis}`;
+      s.qrCode = qrCodeVal;
+      const qrTextEl = document.getElementById('cardStudentQrCodeText');
+      if (qrTextEl) qrTextEl.textContent = qrCodeVal;
+      const qrBox = document.getElementById('cardStudentQrBox');
+      if (qrBox) {
+        qrBox.innerHTML = '';
+        if (typeof QRCode !== 'undefined') {
+          new QRCode(qrBox, {
+            text: qrCodeVal,
+            width: 54,
+            height: 54,
+            colorDark: "#0f172a",
+            colorLight: "#ffffff",
+            correctLevel: QRCode.CorrectLevel.M
+          });
+        } else {
+          qrBox.innerHTML = `<span class="text-[7px] font-mono font-bold text-center">${qrCodeVal}</span>`;
+        }
+      }
+
       openModal('modalPrintStudentCard');
+    }
+
+    function generateQrDataUrl(text, size = 96) {
+      return new Promise((resolve) => {
+        if (typeof QRCode === 'undefined') { resolve(''); return; }
+        const tmp = document.createElement('div');
+        tmp.style.position = 'fixed';
+        tmp.style.left = '-9999px';
+        document.body.appendChild(tmp);
+        try {
+          new QRCode(tmp, {
+            text: String(text),
+            width: size,
+            height: size,
+            colorDark: "#0f172a",
+            colorLight: "#ffffff",
+            correctLevel: QRCode.CorrectLevel.M
+          });
+          setTimeout(() => {
+            const canvas = tmp.querySelector('canvas');
+            const img = tmp.querySelector('img');
+            const url = canvas ? canvas.toDataURL('image/png') : (img ? img.src : '');
+            tmp.remove();
+            resolve(url);
+          }, 20);
+        } catch (_) {
+          tmp.remove();
+          resolve('');
+        }
+      });
+    }
+
+    async function printAllActiveStudentCardsWithQr() {
+      const INACTIVE = ['alumni', 'pindah', 'mengundurkan_diri', 'dikeluarkan', 'keluar', 'berhenti', 'nonaktif', 'lulus'];
+      const activeList = masterStudents
+        .filter(s => s && !INACTIVE.includes(String(s.status || 'aktif').toLowerCase()) && String(s.kelas || '').toLowerCase() !== 'alumni')
+        .sort((a, b) => String(a.kelas || '').localeCompare(String(b.kelas || '')) || String(a.nama || '').localeCompare(String(b.nama || ''), 'id'));
+
+      if (activeList.length === 0) {
+        alert('Tidak ada siswa aktif untuk dicetak.');
+        return;
+      }
+
+      const kelasFilter = prompt(
+        `Cetak Massal Kartu Pelajar + QR Code (${activeList.length} siswa aktif).\n\nKetik kelas tertentu (misal: XA, XB, XIA, XIB, XIIA, XIIB) atau ketik ALL untuk mencetak SEMUA ${activeList.length} siswa:`,
+        'ALL'
+      );
+      if (kelasFilter === null) return;
+      const kClean = String(kelasFilter || 'ALL').trim().toUpperCase();
+      const targetList = kClean === 'ALL' || !kClean
+        ? activeList
+        : activeList.filter(s => String(s.kelas || '').replace(/\s+/g, '').toUpperCase() === kClean);
+
+      if (targetList.length === 0) {
+        alert(`Tidak ditemukan siswa aktif pada kelas "${kelasFilter}".`);
+        return;
+      }
+
+      const qrMap = {};
+      for (const s of targetList) {
+        const code = s.qrCode || `SMKM-${s.nis}`;
+        s.qrCode = code;
+        qrMap[s.nis] = await generateQrDataUrl(code, 96);
+      }
+
+      const logoUrl = new URL('logo-smk.png', window.location.href).href;
+      const fallbackPhotoUrl = new URL('logo-smk-300.png', window.location.href).href;
+      const cardsHtml = targetList.map(s => {
+        const code = s.qrCode || `SMKM-${s.nis}`;
+        const normP = normalizeProdi(s.prodi);
+        const prodiText = normP === 'DKV' ? 'Desain Komunikasi Visual (DKV)' : normP === 'KUL' ? 'Kuliner / Tata Boga (KUL)' : normP === 'HTL' ? 'Perhotelan (HTL)' : (s.prodi || '-');
+        const photo = s.foto || fallbackPhotoUrl;
+        const qrImg = qrMap[s.nis] ? `<img src="${qrMap[s.nis]}" style="width:52px;height:52px;display:block;">` : `<div style="font-size:8px;font-family:monospace;">${code}</div>`;
+        return `
+          <div class="id-card">
+            <div class="card-hdr">
+              <img src="${logoUrl}" class="logo">
+              <div>
+                <div class="sub">MAJELIS DIKDASMEN PWM BALI</div>
+                <div class="sch">${schoolSettings.namaSekolah}</div>
+                <div class="meta">NPSN ${schoolSettings.npsn} &bull; Terakreditasi ${schoolSettings.akreditasi} &bull; KARTU PELAJAR</div>
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="top-row">
+                <img src="${photo}" class="photo">
+                <div class="bio">
+                  <div class="nm">${s.nama}</div>
+                  <div><strong>NIS:</strong> ${s.nis} &nbsp; <strong>Kelas:</strong> ${s.kelas}</div>
+                  <div><strong>Prodi:</strong> ${prodiText}</div>
+                  <div><strong>NISN:</strong> ${s.nisn || '-'}</div>
+                </div>
+              </div>
+              <div class="ftr">
+                <div class="qr-wrap">
+                  <div class="qr-box">${qrImg}</div>
+                  <div class="qr-txt">
+                    <div class="qr-code">${code}</div>
+                    <div>Absensi &bull; Perpus &bull; Lab</div>
+                    <div style="color:#64748b;">Berlaku selama siswa aktif</div>
+                  </div>
+                </div>
+                <div class="ttd">
+                  <div>Kepala Sekolah,</div>
+                  <div style="height:18px;"></div>
+                  <div style="font-weight:800;text-decoration:underline;">${schoolSettings.kepalaSekolah}</div>
+                  <div>NBM: ${schoolSettings.nbmKepsek}</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const win = window.open('', '_blank', 'width=960,height=760');
+      if (!win) { alert('Popup diblokir browser. Izinkan popup untuk mencetak kartu massal.'); return; }
+      win.document.write(`
+        <!DOCTYPE html>
+        <html lang="id">
+        <head>
+          <meta charset="UTF-8">
+          <title>Cetak Massal Kartu Pelajar + QR Code (${targetList.length} Siswa) — SKeMSA</title>
+          <style>
+            @page { size: A4 portrait; margin: 8mm; }
+            body { font-family: 'Segoe UI', Arial, sans-serif; margin: 0; padding: 12px; background: #f1f5f9; color: #0f172a; }
+            .toolbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; background: #0f172a; color: #fff; padding: 10px 14px; border-radius: 10px; font-size: 12px; }
+            .toolbar button { background: #fbbf24; color: #0f172a; border: none; padding: 7px 14px; border-radius: 8px; font-weight: 800; cursor: pointer; }
+            .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+            .id-card { background: #fff; border: 1px solid #cbd5e1; border-radius: 10px; overflow: hidden; break-inside: avoid; page-break-inside: avoid; }
+            .card-hdr { background: linear-gradient(90deg,#1e3a8a,#312e81); color: #fff; padding: 7px 10px; display: flex; align-items: center; gap: 8px; border-bottom: 2px solid #fbbf24; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+            .card-hdr .logo { width: 30px; height: 30px; object-fit: contain; }
+            .card-hdr .sub { font-size: 7px; color: #fde68a; letter-spacing: 0.6px; font-weight: 700; }
+            .card-hdr .sch { font-size: 10.5px; font-weight: 900; }
+            .card-hdr .meta { font-size: 7.5px; color: #e2e8f0; }
+            .card-body { padding: 8px 10px; }
+            .top-row { display: flex; gap: 9px; align-items: flex-start; }
+            .photo { width: 52px; height: 66px; object-fit: cover; border-radius: 6px; border: 1.5px solid #c7d2fe; background: #f8fafc; flex-shrink: 0; }
+            .bio { font-size: 9px; line-height: 1.45; flex: 1; }
+            .bio .nm { font-size: 11px; font-weight: 800; margin-bottom: 2px; color: #0f172a; }
+            .ftr { margin-top: 7px; padding-top: 6px; border-top: 1px solid #e2e8f0; display: flex; justify-content: space-between; align-items: flex-end; gap: 6px; }
+            .qr-wrap { display: flex; align-items: center; gap: 6px; }
+            .qr-box { padding: 2px; border: 1px solid #cbd5e1; border-radius: 6px; background: #fff; }
+            .qr-txt { font-size: 7.2px; line-height: 1.35; }
+            .qr-code { font-family: monospace; font-weight: 800; font-size: 8.5px; color: #1e3a8a; }
+            .ttd { text-align: right; font-size: 7.2px; line-height: 1.3; }
+            @media print { body { background: #fff; padding: 0; } .toolbar { display: none !important; } }
+          </style>
+        </head>
+        <body>
+          <div class="toolbar">
+            <div><strong>Kartu Tanda Pelajar + QR Code SKeMSA</strong> — ${targetList.length} Siswa Aktif (${kClean})</div>
+            <button onclick="window.print()">🖨️ Cetak / Simpan PDF (A4)</button>
+          </div>
+          <div class="grid">${cardsHtml}</div>
+        </body>
+        </html>
+      `);
+      win.document.close();
     }
 
     // ==========================================

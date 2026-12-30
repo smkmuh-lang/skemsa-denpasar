@@ -446,6 +446,52 @@ const PerpusApp = {
           <p class="text-xs text-slate-500">Pilih anggota (Siswa/Guru tersinkron) dan buku yang dipinjam. Stok dan denda keterlambatan dihitung otomatis.</p>
         </div>
 
+        <!-- SCAN QR KARTU PELAJAR SISWA (KAMERA / USB SCANNER) -->
+        <div class="bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 text-white rounded-2xl p-5 shadow-sm">
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div class="space-y-1">
+              <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/10 border border-white/15 text-amber-300 text-[10px] font-bold uppercase">
+                <i data-lucide="qr-code" class="w-3 h-3"></i> Sirkulasi Cepat QR Kartu Pelajar
+              </div>
+              <h3 class="text-sm font-extrabold">Scan QR Code Siswa untuk Catat Peminjaman Buku</h3>
+              <p class="text-[11px] text-slate-300">Gunakan Kamera HP/Webcam atau USB Scanner pada Kartu Pelajar (<span class="font-mono-num text-amber-200">SMKM-NIS</span>). Anggota peminjam otomatis terpilih.</p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" onclick="PerpusApp.toggleQrScanner()" id="perpusBtnQrCam" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold cursor-pointer">
+                <i data-lucide="camera" class="w-4 h-4"></i> <span>${this.qrScanning ? "Matikan Kamera QR" : "Scan Kamera QR"}</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="mt-4 grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+            <div class="lg:col-span-7 flex flex-col sm:flex-row gap-2">
+              <input id="perpusQrInput" type="text" autocomplete="off" placeholder="Arahkan USB Scanner atau ketik QR/NIS (cth: SMKM-1000 atau 1000) lalu Enter..." onkeydown="if(event.key==='Enter'){event.preventDefault();PerpusApp.lookupMemberByQr(this.value);}" class="flex-1 px-3.5 py-2.5 rounded-xl bg-white/10 border border-white/20 text-white placeholder-slate-400 text-xs font-mono-num outline-none focus:border-amber-300">
+              <button type="button" onclick="PerpusApp.lookupMemberByQr(document.getElementById('perpusQrInput').value)" class="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold cursor-pointer shrink-0">
+                Cari QR / NIS
+              </button>
+            </div>
+            <div class="lg:col-span-5">
+              ${this.scannedMember ? `
+                <div class="px-3.5 py-2.5 rounded-xl bg-emerald-500/20 border border-emerald-400/40 flex items-center justify-between gap-2 text-xs">
+                  <div>
+                    <div class="font-extrabold text-emerald-200">✓ ${this.esc(this.scannedMember.nama)}</div>
+                    <div class="text-[11px] text-slate-200 font-mono-num">QR: SMKM-${this.esc(this.scannedMember.kode)} &bull; ${this.esc(this.scannedMember.info)}</div>
+                  </div>
+                  <button type="button" onclick="PerpusApp.scannedMember=null;PerpusApp.preselectedMemberId='';PerpusApp.render();" class="text-slate-300 hover:text-white text-xs font-bold px-2">✕</button>
+                </div>
+              ` : `
+                <div class="px-3.5 py-2.5 rounded-xl bg-white/5 border border-white/10 text-[11px] text-slate-300">
+                  Belum ada kartu di-scan. Scan QR kartu pelajar untuk memilih peminjam otomatis.
+                </div>
+              `}
+            </div>
+          </div>
+
+          <div id="perpusQrReaderWrap" class="${this.qrScanning ? "" : "hidden"} mt-4 max-w-sm rounded-2xl overflow-hidden border border-white/20 bg-black">
+            <div id="perpusQrReader" class="w-full min-h-[220px]"></div>
+          </div>
+        </div>
+
         <!-- Form Transaksi Peminjaman Baru -->
         <div class="bg-white rounded-2xl border border-emerald-200/90 p-5 shadow-2xs">
           <h3 class="text-sm font-extrabold text-slate-900 mb-3.5 flex items-center gap-2">
@@ -454,9 +500,9 @@ const PerpusApp = {
           <form onsubmit="PerpusApp.handleBorrowSubmit(event)" class="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
             <div class="md:col-span-4">
               <label class="block text-[11px] font-bold text-slate-600 mb-1">Anggota Peminjam (Siswa / Guru) *</label>
-              <select name="memberId" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold bg-slate-50">
-                <option value="">-- Pilih Anggota --</option>
-                ${members.map((m) => `<option value="${this.esc(m.id)}">[${m.tipe}] ${this.esc(m.nama)} — ${this.esc(m.info)}</option>`).join("")}
+              <select id="perpusBorrowMemberSelect" name="memberId" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold bg-slate-50">
+                <option value="">-- Pilih Anggota (${members.length}) --</option>
+                ${members.map((m) => `<option value="${this.esc(m.id)}" ${this.preselectedMemberId === m.id ? "selected" : ""}>[${m.tipe}] ${this.esc(m.nama)} — ${this.esc(m.info)} (${this.esc(m.kode)})</option>`).join("")}
               </select>
             </div>
             <div class="md:col-span-4">
@@ -607,8 +653,11 @@ const PerpusApp = {
 
         <!-- Tabs -->
         <div class="inline-flex flex-wrap bg-slate-200/70 p-1 rounded-xl gap-1">
+          <button onclick="PerpusApp.tambahTab='gratis'; PerpusApp.editingBookId=null; PerpusApp.render();" class="px-3.5 py-2 rounded-lg text-xs font-bold ${this.tambahTab === "gratis" ? "bg-white text-slate-900 shadow-2xs" : "text-slate-600"}">
+            🌟 Portal E-Book 100% Gratis (Alternatif SIBI)
+          </button>
           <button onclick="PerpusApp.tambahTab='sibi'; PerpusApp.editingBookId=null; PerpusApp.render();" class="px-3.5 py-2 rounded-lg text-xs font-bold ${this.tambahTab === "sibi" ? "bg-white text-slate-900 shadow-2xs" : "text-slate-600"}">
-            📚 Katalog PDF Gratis SMK (1-Klik)
+            📚 Katalog PDF Resmi SMK (1-Klik)
           </button>
           <button onclick="PerpusApp.tambahTab='online'; PerpusApp.editingBookId=null; PerpusApp.render();" class="px-3.5 py-2 rounded-lg text-xs font-bold ${this.tambahTab === "online" ? "bg-white text-slate-900 shadow-2xs" : "text-slate-600"}">
             🌐 Cari E-Book Online (Archive.org &amp; Open Library)
@@ -618,7 +667,7 @@ const PerpusApp = {
           </button>
         </div>
 
-        ${this.tambahTab === "sibi" ? `
+        ${this.tambahTab === "gratis" ? this.renderFreeLibraryDirectory() : this.tambahTab === "sibi" ? `
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             ${sibiList.map((item, idx) => {
               const already = window.PerpusStore.state.books.some((b) => b.judul.toLowerCase() === item.judul.toLowerCase());
@@ -1092,6 +1141,156 @@ const PerpusApp = {
     window.PerpusStore.save();
     this.toast("Pengaturan perpustakaan berhasil disimpan!", "success");
     this.render();
+  },
+
+  // ==========================================================================
+  // 7. QR SCANNER SIRKULASI & DIREKTORI PERPUSTAKAAN DIGITAL 100% GRATIS
+  // ==========================================================================
+  qrScanning: false,
+  qrScannerInst: null,
+  scannedMember: null,
+  preselectedMemberId: "",
+
+  lookupMemberByQr(rawCode) {
+    const member = window.PerpusStore.findMemberByQrOrCode(rawCode);
+    if (!member) {
+      this.toast(`QR/NIS "${rawCode}" tidak ditemukan di daftar anggota aktif.`, "error");
+      return;
+    }
+    this.scannedMember = member;
+    this.preselectedMemberId = member.id;
+    this.stopQrScanner();
+    this.toast(`Kartu valid: ${member.nama} (${member.info}) siap meminjam buku!`, "success");
+    this.render();
+    setTimeout(() => {
+      const sel = document.getElementById("perpusBorrowMemberSelect");
+      if (sel) sel.value = member.id;
+    }, 60);
+  },
+
+  toggleQrScanner() {
+    if (this.qrScanning) {
+      this.stopQrScanner();
+      this.render();
+      return;
+    }
+    if (typeof Html5Qrcode === "undefined") {
+      this.toast("Library kamera QR belum termuat. Gunakan USB Scanner atau ketik NIS manual.", "error");
+      return;
+    }
+    this.qrScanning = true;
+    this.render();
+    setTimeout(() => {
+      try {
+        this.qrScannerInst = new Html5Qrcode("perpusQrReader");
+        this.qrScannerInst.start(
+          { facingMode: "environment" },
+          { fps: 10, qrbox: { width: 200, height: 200 } },
+          (decodedText) => {
+            this.lookupMemberByQr(decodedText);
+          },
+          () => {}
+        ).catch((err) => {
+          this.qrScanning = false;
+          this.toast("Kamera tidak dapat diakses: " + (err?.message || err), "error");
+          this.render();
+        });
+      } catch (e) {
+        this.qrScanning = false;
+        this.toast("Gagal membuka kamera QR.", "error");
+        this.render();
+      }
+    }, 100);
+  },
+
+  stopQrScanner() {
+    this.qrScanning = false;
+    if (this.qrScannerInst) {
+      try {
+        if (this.qrScannerInst.isScanning) this.qrScannerInst.stop().catch(() => {});
+      } catch (_) {}
+      this.qrScannerInst = null;
+    }
+  },
+
+  renderFreeLibraryDirectory() {
+    const portals = [
+      {
+        name: "iPusnas (Perpustakaan Nasional RI)",
+        badge: "100% GRATIS • RESMI RI",
+        badgeCls: "bg-emerald-50 text-emerald-700 border-emerald-200",
+        desc: "Aplikasi perpustakaan digital resmi Perpusnas RI. Puluhan ribu e-book populer, novel, buku kejuruan, bisnis, desain, & literasi gratis tanpa biaya langganan (Android, iOS, Windows).",
+        url: "https://ipusnas.id/",
+        tip: "Cocok untuk program Gerakan Literasi Sekolah (GLS) seluruh siswa SKeMSA."
+      },
+      {
+        name: "BintangPusnas Edu (Perpusnas RI)",
+        badge: "KHUSUS PELAJAR & GURU",
+        badgeCls: "bg-indigo-50 text-indigo-700 border-indigo-200",
+        desc: "Platform baca digital resmi Perpusnas khusus siswa SD–SMK & guru di Indonesia. Gratis penuh, berisi buku pelajaran, pengayaan vokasi, dan literasi sekolah.",
+        url: "https://bintangpusnas.perpusnas.go.id/",
+        tip: "Alternatif terbaik pendamping buku teks Kemendikdasmen — 100% gratis."
+      },
+      {
+        name: "e-Resources & Khastara Perpusnas RI",
+        badge: "JURNAL & E-BOOK AKADEMIK",
+        badgeCls: "bg-sky-50 text-sky-700 border-sky-200",
+        desc: "Akses gratis jurnal internasional, ProQuest, Sage, e-book akademik & referensi guru dengan pendaftaran nomor anggota SAKTI online gratis (5 menit).",
+        url: "https://e-resources.perpusnas.go.id/",
+        tip: "Sangat bagus untuk guru menyusun Modul Ajar, PTK, & materi vokasi."
+      },
+      {
+        name: "Let's Read Asia (The Asia Foundation)",
+        badge: "LITERASI & B. INGGRIS GRATIS",
+        badgeCls: "bg-amber-50 text-amber-800 border-amber-200",
+        desc: "Ribuan buku bacaan bergambar & cerita dwibahasa (Indonesia–Inggris) gratis tanpa login, bisa diunduh PDF/ePub untuk latihan reading Bahasa Inggris Vokasi.",
+        url: "https://www.letsreadasia.org/",
+        tip: "Bebas biaya & langsung bisa diunduh PDF untuk dibaca offline di lab."
+      },
+      {
+        name: "Open Library & Project Gutenberg",
+        badge: "E-BOOK INTERNASIONAL GRATIS",
+        badgeCls: "bg-violet-50 text-violet-700 border-violet-200",
+        desc: "Jutaan buku berbahasa Inggris (Hospitality, Culinary, Graphic Design, Classic Literature) gratis legal. Juga terhubung langsung di tab 'Cari E-Book Online' aplikasi ini.",
+        url: "https://openlibrary.org/",
+        tip: "Cocok untuk Prodi Perhotelan, Kuliner, dan DKV."
+      },
+      {
+        name: "SLiMS 9 Bulian (Open-Source Sekolah)",
+        badge: "APLIKASI PERPUS LOKAL GRATIS",
+        badgeCls: "bg-rose-50 text-rose-700 border-rose-200",
+        desc: "Jika sekolah ingin server perpustakaan fisik berskala penuh (barcode buku, OPAC, integrasi kartu pelajar, bebas lisensi selamanya), SLiMS 9 Bulian adalah standar nasional gratis.",
+        url: "https://slims.web.id/",
+        tip: "100% Open Source (GPLv3) tanpa biaya berlangganan tahunan."
+      }
+    ];
+
+    return `
+      <div class="space-y-4">
+        <div class="rounded-2xl bg-indigo-50 border border-indigo-200 p-4 text-xs text-indigo-900">
+          <strong>Catatan Penting Portal Buku Digital:</strong> Untuk portal resmi pemerintah (<strong>SIBI / buku.kemendikdasmen.go.id</strong>), buku versi <em>PDF</em> sebenarnya gratis diunduh, sedangkan versi cetak memang berbayar. Agar literasi siswa lebih maksimal tanpa biaya langganan, gunakan rekomendasi <strong>6 aplikasi &amp; portal 100% gratis</strong> di bawah ini!
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          ${portals.map((p) => `
+            <div class="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-2xs flex flex-col justify-between gap-3">
+              <div class="space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold border ${p.badgeCls}">${p.badge}</span>
+                </div>
+                <h3 class="text-sm font-extrabold text-slate-900">${p.name}</h3>
+                <p class="text-xs text-slate-600 leading-relaxed">${p.desc}</p>
+                <div class="text-[11px] font-semibold text-teal-700 bg-teal-50/70 border border-teal-200/70 px-3 py-1.5 rounded-xl">💡 ${p.tip}</div>
+              </div>
+              <div class="pt-3 border-t border-slate-100 flex justify-end">
+                <a href="${p.url}" target="_blank" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold">
+                  Buka Portal Gratis &rarr;
+                </a>
+              </div>
+            </div>
+          `).join("")}
+        </div>
+      </div>
+    `;
   }
 };
 

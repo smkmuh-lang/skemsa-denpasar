@@ -80,16 +80,37 @@ window.PerpusStore = {
       }
     };
 
-    // 1. Tarik Siswa dari SIM Kesiswaan (v3 / v1)
+    // 1. Tarik Siswa Aktif dari SIM Kesiswaan (v1 / v3 / fallback kesiswaan-data.js)
+    const INACTIVE_STATUSES = ["alumni", "pindah", "mengundurkan_diri", "dikeluarkan", "keluar", "berhenti", "nonaktif", "lulus"];
     try {
-      const kesV3 = JSON.parse(localStorage.getItem("kesiswaan_master_students_v3") || "[]");
       const kesOld = JSON.parse(localStorage.getItem("kesiswaan_master_students") || "[]");
-      const kesList = Array.isArray(kesV3) && kesV3.length ? kesV3 : Array.isArray(kesOld) ? kesOld : [];
+      const kesV3 = JSON.parse(localStorage.getItem("kesiswaan_master_students_v3") || "[]");
+      let kesList = Array.isArray(kesOld) && kesOld.length ? kesOld : Array.isArray(kesV3) && kesV3.length ? kesV3 : [];
+      if (kesList.length === 0 && typeof masterStudents !== "undefined" && Array.isArray(masterStudents)) {
+        kesList = masterStudents;
+      }
       kesList.forEach((s) => {
-        if (String(s.status || "").toLowerCase() === "alumni") return;
-        const nis = s.nis || s.nisn || s.id || "";
-        addSynced(`SISWA-${nis || s.nama}`, nis || "-", s.nama, "Siswa", s.kelas || s.prodi || "Aktif", "SIM Kesiswaan");
+        if (!s || !s.nama) return;
+        const st = String(s.status || "aktif").trim().toLowerCase();
+        const kls = String(s.kelas || "").trim().toLowerCase();
+        if (INACTIVE_STATUSES.includes(st) || kls === "alumni") return;
+        const nis = String(s.nis || s.nisn || s.id || "").trim();
+        addSynced(`SISWA-${nis || s.nama}`, nis || "-", s.nama, "Siswa", `${s.kelas || "Aktif"}${s.prodi ? " • " + s.prodi : ""}`, "SIM Kesiswaan");
       });
+    } catch (_) {}
+
+    // 1b. Tarik Guru Resmi dari Akun Portal SKeMSA
+    try {
+      const rawUsers = localStorage.getItem("smkm_portal_users_v1");
+      const users = rawUsers ? JSON.parse(rawUsers) : (typeof SKEMSA_REAL_TEACHER_ACCOUNTS !== "undefined" ? SKEMSA_REAL_TEACHER_ACCOUNTS : []);
+      if (Array.isArray(users)) {
+        users.forEach((u, idx) => {
+          if (!u || !u.nama) return;
+          if (u.staffCategory === "guru" || String(u.id || "").startsWith("usr-guru-")) {
+            addSynced(`GURU-${u.username || idx + 1}`, `GRU-${String(idx + 1).padStart(2, "0")}`, u.nama, "Guru", u.jabatan || "Guru SKeMSA", "Portal SKeMSA");
+          }
+        });
+      }
     } catch (_) {}
 
     // 2. Tarik Siswa & Guru dari Buku Guru SKeMSA
@@ -145,6 +166,18 @@ window.PerpusStore = {
       return { siswaCount, guruCount, total: this.state.members.length };
     }
     return { siswaCount, guruCount, total: this.state.members.length };
+  },
+
+  findMemberByQrOrCode(rawInput) {
+    const clean = String(rawInput || "").trim().toUpperCase();
+    if (!clean) return null;
+    // Mendukung format QR Kartu Pelajar: "SMKM-1000", "SKEMSA-1000", "SISWA-1000", atau NIS langsung "1000"
+    const stripped = clean.replace(/^(SMKM|SKEMSA|SISWA)[-_:]?/i, "").trim();
+    return this.state.members.find((m) => {
+      const kode = String(m.kode || "").trim().toUpperCase();
+      const id = String(m.id || "").trim().toUpperCase();
+      return kode === clean || kode === stripped || id === clean || id === `SISWA-${stripped}`;
+    }) || null;
   },
 
   addManualMember({ kode, nama, tipe, info }) {

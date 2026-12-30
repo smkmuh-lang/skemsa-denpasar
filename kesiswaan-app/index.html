@@ -9,6 +9,7 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <!-- SheetJS library for reading Google Form Excel files (.xlsx / .xls / .csv) -->
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <!-- Google Fonts: Plus Jakarta Sans -->
@@ -2478,8 +2479,15 @@
             <!-- Card Footer: Barcode & TTD Kepala Sekolah -->
             <div class="pt-2 border-t border-slate-200 flex items-end justify-between text-[8px] text-slate-600">
               <div>
-                <div class="font-mono text-[9px] tracking-widest text-slate-400 font-bold">|||| | ||||| || |||||| | |||</div>
-                <div class="text-[7.5px] text-slate-400">Berlaku selama menjadi siswa aktif</div>
+                <div class="flex items-center gap-2">
+                  <div id="cardStudentQrBox" class="w-[62px] h-[62px] p-1 bg-white border border-slate-300 rounded-lg flex items-center justify-center shrink-0"></div>
+                  <div class="leading-tight">
+                    <div class="font-mono text-[8.5px] font-extrabold text-indigo-900" id="cardStudentQrCodeText">SMKM-1000</div>
+                    <div class="text-[7px] text-slate-500 mt-0.5">Scan QR untuk:</div>
+                    <div class="text-[7px] font-bold text-slate-700">Absensi &bull; Perpus &bull; Lab</div>
+                    <div class="text-[6.5px] text-slate-400 mt-0.5">Berlaku selama siswa aktif</div>
+                  </div>
+                </div>
               </div>
               <div class="text-right leading-tight">
                 <div>Denpasar, <span id="cardTglTerbit">01 Juli 2026</span></div>
@@ -2498,9 +2506,10 @@
       <!-- Action Buttons Modal -->
       <div class="flex items-center justify-between pt-2 border-t border-slate-100 no-print">
         <label for="inputUploadCardPhoto" class="cursor-pointer text-xs font-bold text-indigo-600 hover:text-indigo-800 flex items-center gap-1">
-          <i data-lucide="image" class="w-4 h-4"></i> Ganti Foto Kartu
+          <i data-lucide="image" class="w-4 h-4"></i> Ganti Foto
           <input type="file" id="inputUploadCardPhoto" accept="image/*" class="hidden" onchange="handleStudentPhotoUpload(event)">
         </label>
+        <button type="button" onclick="printAllActiveStudentCardsWithQr()" class="text-xs font-bold text-emerald-700 hover:text-emerald-900 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 px-2.5 py-1.5 rounded-xl flex items-center gap-1 transition"><i data-lucide="qr-code" class="w-3.5 h-3.5"></i> Cetak Massal Kartu + QR</button>
         <div class="flex items-center gap-2">
           <button type="button" onclick="closeModal('modalPrintStudentCard')" class="px-4 py-2 border border-slate-300 text-slate-700 rounded-xl hover:bg-slate-50 font-bold transition">Tutup</button>
           <button type="button" onclick="window.print()" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-bold flex items-center gap-1.5 shadow-sm transition">

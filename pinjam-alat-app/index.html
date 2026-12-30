@@ -427,10 +427,16 @@
 
     function getStudentsMaster() {
       try {
-        const raw = localStorage.getItem('kesiswaan_master_students_v3') || localStorage.getItem('kesiswaan_master_students');
+        const raw = localStorage.getItem('kesiswaan_master_students') || localStorage.getItem('kesiswaan_master_students_v3');
         let list = raw ? JSON.parse(raw) : [];
         if ((!Array.isArray(list) || list.length === 0) && typeof masterStudents !== 'undefined') list = masterStudents;
-        return (Array.isArray(list) ? list : []).filter(s => s && s.status !== 'alumni' && String(s.kelas || '').toLowerCase() !== 'alumni');
+        const INACTIVE_STATUSES = ['alumni', 'pindah', 'mengundurkan_diri', 'dikeluarkan', 'keluar', 'berhenti', 'nonaktif', 'lulus'];
+        return (Array.isArray(list) ? list : []).filter(s => {
+          if (!s) return false;
+          const st = String(s.status || 'aktif').trim().toLowerCase();
+          const kls = String(s.kelas || '').trim().toLowerCase();
+          return !INACTIVE_STATUSES.includes(st) && kls !== 'alumni';
+        });
       } catch (_) { return []; }
     }
 
@@ -464,11 +470,15 @@
     async function syncCloudNow() {
       if (window.SkemsaCloud && window.SkemsaCloud.isConfigured() && navigator.onLine) {
         try {
-          const pulled = await window.SkemsaCloud.pullSingleKey(PINJAM_KEY);
+          const [pulled] = await Promise.all([
+            window.SkemsaCloud.pullSingleKey(PINJAM_KEY),
+            window.SkemsaCloud.pullSingleKey('kesiswaan_master_students').catch(() => false)
+          ]);
           if (pulled) loadState();
         } catch (_) {}
       }
       populateAlatDropdown();
+      populatePeminjamDropdown();
       renderAll();
     }
 
