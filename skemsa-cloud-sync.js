@@ -841,4 +841,52 @@ window.SkemsaCloud = {
   } else {
     renderLocalCloudTogglePill();
   }
+
+  // ==========================================================================
+  // UNIVERSAL LOGOUT BUTTON DI TOPBAR / SIDEBAR SEMUA APLIKASI INTERNAL SKeMSA
+  // ==========================================================================
+  function performUniversalLogout() {
+    if (!confirm("Keluar (Logout) dari akun SKeMSA sekarang?")) return;
+    try {
+      sessionStorage.removeItem("smkm_portal_active_session_v1");
+      localStorage.removeItem("smkm_portal_active_session_v1");
+      sessionStorage.removeItem("smkm_admin_verified");
+      sessionStorage.removeItem("smkm_bendahara_verified");
+    } catch (_) {}
+    window.location.href = "../index.html";
+  }
+
+  function mountUniversalLogoutButton() {
+    if (!document.body) return;
+    const p = String(window.location.pathname || "").toLowerCase();
+    // Hanya untuk aplikasi internal (bukan Portal Utama & bukan halaman publik siswa/SPMB)
+    const isInternalApp = /\/(excel-to-web-app|spp-app|sistem-seragam|kesiswaan-app|buku-guru-app|humas-app|kurikulum-app|sim-tu-muhammadiyah|resume-rapat-app|sarpras-app|kaprodi-app|komite-app|operasional-app|koperasi-app|kegiatan-sekolah-app|bk-konseling-app|perpustakaan-app|pinjam-alat-app|guru-ajar-smk-muhammadiyah|ijin-keluar-app|absensi-kegiatan-app|e-rapor-smk|prospek-spmb)\//i.test(p);
+    if (!isInternalApp) return;
+
+    // Jika halaman sudah punya tombol logout sendiri di header/topbar, tidak perlu duplikat
+    if (document.getElementById("skemsaUniversalLogoutTopBtn")) return;
+    const existingTopLogout = document.querySelector('header [onclick*="logout" i], header [onclick*="Logout"]');
+    if (existingTopLogout) return;
+
+    const header = document.querySelector("header");
+    if (header) {
+      // Cari container kanan di dalam header
+      const rightGroup = header.querySelector("div > div:last-child") || header.lastElementChild || header;
+      const btn = document.createElement("button");
+      btn.id = "skemsaUniversalLogoutTopBtn";
+      btn.type = "button";
+      btn.className = "no-print";
+      btn.style.cssText = "display:inline-flex;align-items:center;gap:5px;padding:6px 10px;border-radius:12px;background:#fff1f2;color:#be123c;border:1px solid #fecdd3;font-size:11.5px;font-weight:800;cursor:pointer;white-space:nowrap;flex-shrink:0;";
+      btn.innerHTML = "<span>🚪</span><span>Logout</span>";
+      btn.title = "Keluar (Logout) dari akun SKeMSA dan kembali ke layar login Portal";
+      btn.onclick = performUniversalLogout;
+      rightGroup.appendChild(btn);
+    }
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", () => setTimeout(mountUniversalLogoutButton, 150));
+  } else {
+    setTimeout(mountUniversalLogoutButton, 150);
+  }
 })();
