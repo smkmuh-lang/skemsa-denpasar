@@ -763,31 +763,31 @@
                 <div id="formSummaryNetto" class="text-xl font-black font-mono text-emerald-400">Rp 5.050.000</div>
               </div>
 
-              <!-- INPUT DP & RENCANA PEMBAYARAN -->
+              <!-- INPUT DP & RENCANA PEMBAYARAN (SIMPEL: PENDAFTARAN Rp 250.000 ATAU DP MINIMAL Rp 3.750.000) -->
               <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-4 space-y-3 mt-2">
                 <div class="flex items-center justify-between gap-2">
-                  <label class="font-black text-emerald-950 text-xs">Rencana Jumlah Pembayaran Awal (DP) *</label>
+                  <label class="font-black text-emerald-950 text-xs">Rencana Jumlah Pembayaran Awal *</label>
                   <span class="text-[10px] font-bold text-emerald-700 bg-white px-2 py-0.5 rounded border border-emerald-200">Estimasi &bull; Sah setelah kuitansi Kasir</span>
                 </div>
-                <div class="flex items-center gap-2">
-                  <span class="font-black text-lg text-emerald-800">Rp</span>
-                  <input type="number" id="regCustomDp" required min="0" step="50000" oninput="updateEstimasiSisaTagihan()" class="w-full px-3 py-2.5 border border-emerald-300 bg-white rounded-xl font-mono text-lg font-black text-emerald-900 focus:ring-2 focus:ring-emerald-500 shadow-sm transition">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <button type="button" id="btnPayOptDaftar" onclick="selectPaymentPlanOption('daftar')" class="p-3 rounded-xl border-2 border-slate-200 bg-white hover:border-emerald-400 text-left transition cursor-pointer">
+                    <div class="text-[10px] font-bold uppercase text-slate-500">Opsi 1 &bull; Booking Kursi</div>
+                    <div class="text-sm font-black text-slate-900 font-mono mt-0.5">Rp 250.000</div>
+                    <div class="text-[10px] text-slate-500">Uang Pendaftaran Saja</div>
+                  </button>
+                  <button type="button" id="btnPayOptMinimal" onclick="selectPaymentPlanOption('minimal')" class="p-3 rounded-xl border-2 border-emerald-600 bg-emerald-600/10 text-left transition cursor-pointer">
+                    <div class="text-[10px] font-extrabold uppercase text-emerald-800">Opsi 2 &bull; Minimal Pembayaran</div>
+                    <div class="text-sm font-black text-emerald-950 font-mono mt-0.5">Rp 3.750.000</div>
+                    <div class="text-[10px] text-emerald-800 font-semibold">Pendaftaran Rp 250.000 + DP Rp 3.500.000</div>
+                  </button>
                 </div>
-                <div class="flex flex-wrap items-center gap-2">
-                  <span class="text-[10px] text-slate-600 font-bold">Pilih Cepat:</span>
-                  <button type="button" onclick="setDpPresetValue('dp30')" class="px-3 py-1.5 bg-white hover:bg-emerald-100 text-emerald-800 border border-emerald-300 rounded-lg text-[10px] font-bold transition">
-                    DP Minimal 30% (<span id="txtBtnPresetDp">Rp 1.500.000</span>)
-                  </button>
-                  <button type="button" onclick="setDpPresetValue('dp50')" class="px-3 py-1.5 bg-white hover:bg-emerald-100 text-emerald-800 border border-emerald-300 rounded-lg text-[10px] font-bold transition">
-                    Cicilan 50% (<span id="txtBtnPresetDp50">Rp 2.500.000</span>)
-                  </button>
-                  <button type="button" onclick="setDpPresetValue('lunas')" class="px-3 py-1.5 bg-emerald-700 hover:bg-emerald-800 text-white rounded-lg text-[10px] font-black transition shadow-xs">
-                    Bayar Lunas (100%)
-                  </button>
+                <div class="flex items-center gap-2 pt-1">
+                  <span class="font-black text-base text-emerald-800">Rp</span>
+                  <input type="number" id="regCustomDp" required min="250000" step="50000" value="3750000" oninput="updateEstimasiSisaTagihan()" class="w-full px-3 py-2 border border-emerald-300 bg-white rounded-xl font-mono text-base font-black text-emerald-900 focus:ring-2 focus:ring-emerald-500 shadow-2xs transition">
                 </div>
                 <div class="pt-2 border-t border-emerald-200/80 flex items-center justify-between text-[11px]">
                   <span class="font-bold text-emerald-900">Estimasi Sisa Tagihan (dapat diangsur):</span>
-                  <span id="txtEstimasiSisaTagihan" class="font-mono font-black text-slate-900">Rp 0</span>
+                  <span id="txtEstimasiSisaTagihan" class="font-mono font-black text-slate-900">Rp 4.343.000</span>
                 </div>
               </div>
             </div>
@@ -1279,10 +1279,11 @@
         gel3Start: "2027-06-01", gel3End: "2027-07-31"
       },
       displayPricing: {
+        baseTotalNominal: 9393000,
         totalBiayaText: "Rp 8.093.000",
-        totalBiayaSub: "Gelombang 1: FREE Uang Gedung Rp 1.300.000",
-        dpText: "Rp 1.550.000",
-        dpSub: "Bisa dicicil sesuai kemampuan",
+        totalBiayaSub: "Normal Rp 9.393.000 • Gel. 1 FREE Uang Gedung Rp 1.300.000",
+        dpText: "Rp 3.750.000",
+        dpSub: "Pendaftaran Rp 250.000 + DP Minimal Rp 3.500.000",
         sppText: "Rp 375.000",
         sppSub: "Per bulan, belum termasuk UPP praktik"
       }
@@ -2138,21 +2139,27 @@
       return 0;
     }
 
-    function setDpPresetValue(type) {
+    function selectPaymentPlanOption(opt) {
       const inp = document.getElementById('regCustomDp');
-      if (!inp) return;
-      const total = Number(document.getElementById('regCustomTotalBiaya')?.value || 0);
-      const diskon = Number(document.getElementById('regCustomDiskon')?.value || 0);
-      const netto = Math.max(0, total - diskon);
-      if (type === 'dp30' || type === 'default') {
-        inp.value = Math.round((netto * 0.30) / 50000) * 50000;
-      } else if (type === 'dp50') {
-        inp.value = Math.round((netto * 0.50) / 50000) * 50000;
-      } else if (type === 'lunas') {
-        inp.value = netto;
+      const b1 = document.getElementById('btnPayOptDaftar');
+      const b2 = document.getElementById('btnPayOptMinimal');
+      const activeCls = 'p-3 rounded-xl border-2 border-emerald-600 bg-emerald-600/10 text-left transition cursor-pointer';
+      const idleCls = 'p-3 rounded-xl border-2 border-slate-200 bg-white hover:border-emerald-400 text-left transition cursor-pointer';
+      if (opt === 'daftar') {
+        if (inp) inp.value = 250000;
+        if (b1) b1.className = activeCls;
+        if (b2) b2.className = idleCls;
+      } else {
+        if (inp) inp.value = 3750000;
+        if (b1) b1.className = idleCls;
+        if (b2) b2.className = activeCls;
       }
-      inp.dataset.userEdited = 'true';
+      if (inp) inp.dataset.userEdited = 'true';
       updateEstimasiSisaTagihan();
+    }
+
+    function setDpPresetValue(type) {
+      selectPaymentPlanOption(type === 'daftar' ? 'daftar' : 'minimal');
     }
 
     function updateEstimasiSisaTagihan() {
@@ -2174,16 +2181,9 @@
       const elNetto = document.getElementById('formSummaryNetto');
       if (elNetto) elNetto.textContent = formatRp(netto);
 
-      const dp30 = Math.round((netto * 0.30) / 50000) * 50000;
-      const dp50 = Math.round((netto * 0.50) / 50000) * 50000;
-      const b30 = document.getElementById('txtBtnPresetDp');
-      const b50 = document.getElementById('txtBtnPresetDp50');
-      if (b30) b30.textContent = formatRp(dp30);
-      if (b50) b50.textContent = formatRp(dp50);
-
       const inpDp = document.getElementById('regCustomDp');
       if (inpDp && inpDp.dataset.userEdited !== 'true') {
-        inpDp.value = dp30;
+        inpDp.value = 3750000;
       }
       updateEstimasiSisaTagihan();
     }
@@ -2194,8 +2194,9 @@
       const mp = getMasterProdiLive(prodi);
       const mdList = getMasterDiskonLive();
 
-      // Hitung Total Biaya Masuk Awal langsung dari Master Data SPMB (smkm_master_prodi)
-      const totalBiaya = calcMasterTotalBiaya(prodi);
+      // Total Biaya Masuk Awal tetap di angka resmi sekolah (default Rp 9.393.000, bisa diatur Panitia)
+      const dpCfg = Object.assign({}, defaultOnlineConfig.displayPricing, (onlineConfig && onlineConfig.displayPricing) || {});
+      const totalBiaya = Number(dpCfg.baseTotalNominal) || 9393000;
 
       // Hitung Potongan resmi sesuai Master Diskon SPMB (smkm_master_diskon) + rincian dinamis
       const evalRuleDiskon = (ruleName) => {
@@ -2249,7 +2250,7 @@
 
       const infoEl = document.getElementById('txtFeeBreakdownInfo');
       if (infoEl) {
-        infoEl.textContent = `Master ${prodi}: Pend ${formatRp(mp.pendaftaran)} + Gedung ${formatRp(mp.gedung)} + SPP ${formatRp(mp.spp)} + Alat ${formatRp(mp.alat)} + Seragam ${formatRp(mp.seragam)} + UPP ${formatRp(mp.upp)}`;
+        infoEl.textContent = `Tarif resmi masuk awal SMK Muhammadiyah Denpasar (${prodi}) sebelum potongan beasiswa/gelombang.`;
       }
       const dInfoEl = document.getElementById('txtDiskonBreakdownInfo');
       if (dInfoEl) dInfoEl.textContent = diskonText;
