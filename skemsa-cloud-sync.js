@@ -739,9 +739,15 @@ window.SkemsaCloud = {
 
       if (changedCount > 0) {
         const ae = document.activeElement;
-        const isEditingForm = ae && ['INPUT', 'TEXTAREA', 'SELECT'].includes(ae.tagName);
-        if (isFocusTrigger && isEditingForm) {
-          showAutoSyncToast(`☁️ Sinkron dari Cloud (${changedCount} pembaruan tersimpan)`, "ok");
+        const isEditingForm = ae && (['INPUT', 'TEXTAREA', 'SELECT'].includes(ae.tagName) || ae.isContentEditable || (ae.closest && ae.closest('form')));
+        // Cek apakah ada modal / popup form yang sedang terbuka agar TIDAK PERNAH me-reload dan menghapus ketikan user!
+        const hasOpenModal = Array.from(document.querySelectorAll('[id*="modal"], [id*="Modal"], .modal-backdrop')).some((el) => {
+          if (!el || el.classList.contains('hidden')) return false;
+          const st = window.getComputedStyle(el);
+          return st.display !== 'none' && st.visibility !== 'hidden' && el.offsetWidth > 0 && el.offsetHeight > 0;
+        });
+        if (isEditingForm || hasOpenModal) {
+          showAutoSyncToast(`☁️ Pembaruan Cloud tersimpan di latar belakang (form input Anda aman)`, "ok");
           return;
         }
         sessionStorage.setItem("smkm_autopull_reloaded_at", String(Date.now()));

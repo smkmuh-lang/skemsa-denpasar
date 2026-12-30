@@ -99,7 +99,9 @@ function loadKurState() {
           aktifSabtu: p.aktifSabtu !== undefined ? !!p.aktifSabtu : true,
           days: Array.isArray(p.days) && p.days.length > 0 ? p.days : getDefaultSmkDays(),
           timeSlots: Array.isArray(p.timeSlots) && p.timeSlots.length > 0 ? p.timeSlots : getDefaultSmkTimeSlots(),
+          timeSlotsXI: Array.isArray(p.timeSlotsXI) && p.timeSlotsXI.length > 0 ? p.timeSlotsXI : null,
           timeSlotsXII: Array.isArray(p.timeSlotsXII) && p.timeSlotsXII.length > 0 ? p.timeSlotsXII : getDefaultSmkTimeSlotsXII(),
+          timeSlotsSabtu: Array.isArray(p.timeSlotsSabtu) && p.timeSlotsSabtu.length > 0 ? p.timeSlotsSabtu : null,
           tugas: Array.isArray(p.tugas) ? p.tugas : kurState.tugas,
           schedule: p.schedule || {},
           pekan: p.pekan || { total: 22, tidakEfektif: 4 },
@@ -209,13 +211,53 @@ function onSemesterChange(val) {
   renderAll();
 }
 
+const KUR_KELAS_X = ['XA', 'XB'];
+const KUR_KELAS_XI = ['XIA', 'XIB'];
 const KUR_KELAS_REGULER = ['XA', 'XB', 'XIA', 'XIB'];
 const KUR_KELAS_XII = ['XIIA', 'XIIB'];
-let activeSlotGroup = 'reguler';   // 'reguler' (X & XI) | 'xii' (XIIA & XIIB)
-let activeJadwalGroup = 'reguler'; // 'reguler' (X & XI) | 'xii' (XIIA & XIIB)
+let activeSlotGroup = 'x';   // 'x' | 'xi' | 'xii' | 'sabtu'
+let activeJadwalGroup = 'x'; // 'x' | 'xi' | 'xii'
+
+const DEFAULT_JUMAT_EKSKUL_SLOT = {
+  id: 'EK_JUMAT',
+  label: 'Ekstrakurikuler Jumat',
+  mulai: '13:30',
+  selesai: '15:00',
+  tipe: 'ekstra'
+};
+
+const DEFAULT_EKSKUL_JUMAT_OPTIONS = [
+  { id: 'EKS-HW', mapel: 'Ekskul Wajib: Hizbul Wathan (HW)', guru: 'Pembina HW' },
+  { id: 'EKS-TS', mapel: 'Ekskul: Tapak Suci Putera Muhammadiyah', guru: 'Pelatih Tapak Suci' },
+  { id: 'EKS-FUTSAL', mapel: 'Ekskul: Futsal & Olahraga', guru: 'Pembina Olahraga' },
+  { id: 'EKS-DKV', mapel: 'Ekskul: DKV / Fotografi & Multimedia Club', guru: 'Pembina DKV' },
+  { id: 'EKS-KUL', mapel: 'Ekskul: Kuliner & Pastry Club', guru: 'Pembina Kuliner' },
+  { id: 'EKS-ENG', mapel: 'Ekskul: English & Hospitality Club', guru: 'Pembina Bahasa Inggris' }
+];
 
 function getDefaultSmkTimeSlotsXII() {
   return getDefaultSmkTimeSlots().map(s => ({ ...s, id: 'XII_' + s.id }));
+}
+
+function getDefaultSmkTimeSlotsSabtu() {
+  return [
+    { id: 'SAB_S0', label: 'Apel / Tadarus Sabtu', mulai: '07:00', selesai: '07:15', tipe: 'non_kbm' },
+    { id: 'S1', label: 'Jam Ke-1 (Sabtu)', mulai: '07:15', selesai: '07:50', tipe: 'kbm' },
+    { id: 'S2', label: 'Jam Ke-2 (Sabtu)', mulai: '07:50', selesai: '08:25', tipe: 'kbm' },
+    { id: 'S3', label: 'Jam Ke-3 (Sabtu)', mulai: '08:25', selesai: '09:00', tipe: 'kbm' },
+    { id: 'SAB_SB1', label: 'Istirahat Khusus Sabtu', mulai: '09:00', selesai: '09:30', tipe: 'non_kbm' },
+    { id: 'S4', label: 'Jam Ke-4 (Sabtu)', mulai: '09:30', selesai: '10:05', tipe: 'kbm' },
+    { id: 'S5', label: 'Jam Ke-5 (Sabtu)', mulai: '10:05', selesai: '10:40', tipe: 'kbm' },
+    { id: 'S6', label: 'Jam Ke-6 (Sabtu)', mulai: '10:40', selesai: '11:15', tipe: 'kbm' },
+    { id: 'S7', label: 'Jam Ke-7 / Pembinaan Sabtu', mulai: '11:15', selesai: '12:00', tipe: 'kbm' }
+  ];
+}
+
+function ensureTimeSlotsXI() {
+  if (!Array.isArray(kurState.timeSlotsXI) || kurState.timeSlotsXI.length === 0) {
+    kurState.timeSlotsXI = JSON.parse(JSON.stringify(kurState.timeSlots || getDefaultSmkTimeSlots()));
+  }
+  return kurState.timeSlotsXI;
 }
 
 function ensureTimeSlotsXII() {
@@ -225,10 +267,20 @@ function ensureTimeSlotsXII() {
   return kurState.timeSlotsXII;
 }
 
+function ensureTimeSlotsSabtu() {
+  if (!Array.isArray(kurState.timeSlotsSabtu) || kurState.timeSlotsSabtu.length === 0) {
+    kurState.timeSlotsSabtu = getDefaultSmkTimeSlotsSabtu();
+  }
+  return kurState.timeSlotsSabtu;
+}
+
 function getAllCombinedSlotsMap() {
   const slotMap = {};
   (kurState.timeSlots || []).forEach(s => { slotMap[s.id] = s; });
+  ensureTimeSlotsXI().forEach(s => { if (!slotMap[s.id]) slotMap[s.id] = s; });
   ensureTimeSlotsXII().forEach(s => { slotMap[s.id] = s; });
+  ensureTimeSlotsSabtu().forEach(s => { if (!slotMap[s.id]) slotMap[s.id] = s; });
+  slotMap[DEFAULT_JUMAT_EKSKUL_SLOT.id] = DEFAULT_JUMAT_EKSKUL_SLOT;
   return slotMap;
 }
 
@@ -261,6 +313,7 @@ function detectAllConflicts() {
   const conflicts = [];
   const tugasMap = {};
   (kurState.tugas || []).forEach(t => { tugasMap[t.id] = t; });
+  DEFAULT_EKSKUL_JUMAT_OPTIONS.forEach(e => { tugasMap[e.id] = Object.assign({ ruang: 'Lapangan / Lab' }, e); });
   const slotMap = getAllCombinedSlotsMap();
 
   getActiveDays().forEach(day => {
@@ -420,24 +473,29 @@ function renderDashboard() {
 }
 
 // =========================================================================
-// 2. SETTING JAM PELAJARAN (TERPISAH: X & XI VS KHUSUS KELAS XII)
+// 2. SETTING JAM PELAJARAN (TERPISAH: KELAS X, XI, XII & KHUSUS SABTU)
 // =========================================================================
 function switchSlotGroup(grp) {
-  activeSlotGroup = grp === 'xii' ? 'xii' : 'reguler';
+  activeSlotGroup = ['x', 'xi', 'xii', 'sabtu'].includes(grp) ? grp : 'x';
   renderTimeSlotsView();
 }
 
 function getActiveTimeSlotsArray() {
-  return activeSlotGroup === 'xii' ? ensureTimeSlotsXII() : (kurState.timeSlots || []);
+  if (activeSlotGroup === 'xi') return ensureTimeSlotsXI();
+  if (activeSlotGroup === 'xii') return ensureTimeSlotsXII();
+  if (activeSlotGroup === 'sabtu') return ensureTimeSlotsSabtu();
+  return kurState.timeSlots || [];
 }
 
 function renderTimeSlotsView() {
-  ['reguler', 'xii'].forEach(g => {
+  ['x', 'xi', 'xii', 'sabtu'].forEach(g => {
     const btn = document.getElementById('slotGroupBtn-' + g);
     if (!btn) return;
     btn.className = g === activeSlotGroup
-      ? 'px-3.5 py-2 rounded-xl font-extrabold bg-indigo-600 text-white shadow-2xs transition'
-      : 'px-3.5 py-2 rounded-xl font-bold text-slate-600 hover:bg-white transition';
+      ? (g === 'sabtu'
+          ? 'px-3 py-2 rounded-xl font-extrabold bg-amber-600 text-white shadow-2xs transition'
+          : 'px-3 py-2 rounded-xl font-extrabold bg-indigo-600 text-white shadow-2xs transition')
+      : 'px-3 py-2 rounded-xl font-bold text-slate-600 hover:bg-white transition';
   });
 
   const daysBox = document.getElementById('editableDaysContainer');
@@ -513,10 +571,15 @@ function addCustomDayPrompt() {
 }
 
 function resetDefaultSmkScheduleSlots() {
-  const lbl = activeSlotGroup === 'xii' ? 'Khusus Kelas XII (XIIA & XIIB)' : 'Kelas X & XI (XA–XIB)';
-  if (!confirm(`Reset slot jam ${lbl} ke standar 07:00 – 14:00?`)) return;
+  const lblMap = { x: 'Kelas X (XA & XB)', xi: 'Kelas XI (XIA & XIB)', xii: 'Kelas XII (XIIA & XIIB)', sabtu: 'Khusus Hari Sabtu (Istirahat Sabtu)' };
+  const lbl = lblMap[activeSlotGroup] || 'Kelas X';
+  if (!confirm(`Reset slot jam ${lbl} ke standar bawaan?`)) return;
   if (activeSlotGroup === 'xii') {
     kurState.timeSlotsXII = getDefaultSmkTimeSlotsXII();
+  } else if (activeSlotGroup === 'xi') {
+    kurState.timeSlotsXI = getDefaultSmkTimeSlots();
+  } else if (activeSlotGroup === 'sabtu') {
+    kurState.timeSlotsSabtu = getDefaultSmkTimeSlotsSabtu();
   } else {
     kurState.days = getDefaultSmkDays();
     kurState.timeSlots = getDefaultSmkTimeSlots();
@@ -536,7 +599,7 @@ function updateTimeSlot(idx, field, val) {
 
 function addTimeSlot(tipe = 'kbm') {
   const arr = getActiveTimeSlotsArray();
-  const idPrefix = activeSlotGroup === 'xii' ? 'XII_' : '';
+  const idPrefix = activeSlotGroup === 'xii' ? 'XII_' : activeSlotGroup === 'xi' ? 'XI_' : activeSlotGroup === 'sabtu' ? 'SAB_' : '';
   const last = arr[arr.length - 1];
   const startTime = last && last.selesai ? last.selesai : '14:00';
   const [hh, mm] = startTime.split(':').map(Number);
@@ -750,18 +813,32 @@ function deleteTugas(id) {
 // 4. JADWAL PELAJARAN 1 SEMESTER (TERPISAH: X & XI VS KHUSUS KELAS XII)
 // =========================================================================
 function switchJadwalGroup(grp) {
-  activeJadwalGroup = grp === 'xii' ? 'xii' : 'reguler';
+  activeJadwalGroup = ['x', 'xi', 'xii'].includes(grp) ? grp : 'x';
   renderJadwalView();
+}
+
+function getSlotsForGradeAndDay(gradeGrp, dayName) {
+  const isSabtu = String(dayName || '').trim().toLowerCase() === 'sabtu';
+  const isJumat = String(dayName || '').trim().toLowerCase() === 'jumat';
+  let base = isSabtu
+    ? ensureTimeSlotsSabtu()
+    : (gradeGrp === 'xii' ? ensureTimeSlotsXII() : gradeGrp === 'xi' ? ensureTimeSlotsXI() : (kurState.timeSlots || []));
+  const slots = [...base];
+  // Otomatis tampilkan slot Ekstrakurikuler khusus Hari Jumat jika belum ada slot ekstra di daftar
+  if (isJumat && !slots.some(s => s.id === DEFAULT_JUMAT_EKSKUL_SLOT.id || s.tipe === 'ekstra')) {
+    slots.push(DEFAULT_JUMAT_EKSKUL_SLOT);
+  }
+  return slots;
 }
 
 function renderJadwalView() {
   const days = getActiveDays();
   const tabsEl = document.getElementById('jadwalDayTabs');
   tabsEl.innerHTML = days.map(d => `
-    <button type="button" onclick="activeJadwalDay='${d}'; renderJadwalView();" class="px-3 py-1.5 rounded-xl text-xs font-bold transition ${activeJadwalDay === d ? 'bg-indigo-600 text-white shadow-2xs' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}">${d}</button>
+    <button type="button" onclick="activeJadwalDay='${d}'; renderJadwalView();" class="px-3 py-1.5 rounded-xl text-xs font-bold transition ${activeJadwalDay === d ? 'bg-indigo-600 text-white shadow-2xs' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}">${d}${d === 'Jumat' ? ' (+Ekskul)' : (d === 'Sabtu' ? ' (Istirahat Khusus)' : '')}</button>
   `).join('');
 
-  ['reguler', 'xii'].forEach(g => {
+  ['x', 'xi', 'xii'].forEach(g => {
     const btn = document.getElementById('jadGroupBtn-' + g);
     if (!btn) return;
     btn.className = g === activeJadwalGroup
@@ -769,11 +846,19 @@ function renderJadwalView() {
       : 'px-3.5 py-2 rounded-xl font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition';
   });
 
-  const isXii = activeJadwalGroup === 'xii';
-  const activeKelasCols = isXii ? KUR_KELAS_XII : KUR_KELAS_REGULER;
-  const activeSlots = isXii ? ensureTimeSlotsXII() : (kurState.timeSlots || []);
+  const activeKelasCols = activeJadwalGroup === 'xii' ? KUR_KELAS_XII : activeJadwalGroup === 'xi' ? KUR_KELAS_XI : KUR_KELAS_X;
+  const activeSlots = getSlotsForGradeAndDay(activeJadwalGroup, activeJadwalDay);
+  const isSabtu = String(activeJadwalDay || '').trim().toLowerCase() === 'sabtu';
+  const isJumat = String(activeJadwalDay || '').trim().toLowerCase() === 'jumat';
   const infoLbl = document.getElementById('jadGroupInfoLbl');
-  if (infoLbl) infoLbl.textContent = isXii ? 'Menggunakan Slot Jam Khusus Kelas XII (XIIA & XIIB)' : 'Menggunakan Slot Jam Kelas X & XI (XA–XIB)';
+  if (infoLbl) {
+    const gTxt = activeJadwalGroup === 'xii' ? 'Kelas XII (XIIA & XIIB)' : activeJadwalGroup === 'xi' ? 'Kelas XI (XIA & XIB)' : 'Kelas X (XA & XB)';
+    infoLbl.textContent = isSabtu
+      ? `${gTxt} • Menggunakan Slot Khusus Hari Sabtu (Istirahat Sabtu)`
+      : isJumat
+        ? `${gTxt} • Termasuk Slot Ekstrakurikuler Hari Jumat (13:30–15:00)`
+        : `Menggunakan Slot Jam ${gTxt}`;
+  }
 
   const headRow = document.getElementById('jadwalMatrixHeadRow');
   if (headRow) {
@@ -813,7 +898,8 @@ function renderJadwalView() {
       const curIds = getCellTugasIds(rawCell);
       const displaySlots = Array.isArray(rawCell) ? (rawCell.length ? rawCell : ['']) : (rawCell ? [rawCell] : ['']);
       const isConflict = conflictCellSet.has(`${slot.id}|${kls}`);
-      const opts = (kurState.tugas || []).filter(t => getTargetKelasList(t.kelas).includes(kls));
+      const baseOpts = (kurState.tugas || []).filter(t => getTargetKelasList(t.kelas).includes(kls));
+      const opts = isEkstra ? [...DEFAULT_EKSKUL_JUMAT_OPTIONS, ...baseOpts] : baseOpts;
 
       const selectsHtml = displaySlots.map((curId, sIdx) => `
         <div class="flex items-center gap-1 ${sIdx > 0 ? 'mt-1' : ''}">
@@ -1373,6 +1459,7 @@ function exportDapodikCsv() {
 function printJadwalMode(mode, filterVal) {
   const tugasMap = {};
   (kurState.tugas || []).forEach(t => { tugasMap[t.id] = t; });
+  DEFAULT_EKSKUL_JUMAT_OPTIONS.forEach(e => { tugasMap[e.id] = Object.assign({ ruang: 'Lapangan / Lab' }, e); });
   const days = getActiveDays();
   let html = '';
 

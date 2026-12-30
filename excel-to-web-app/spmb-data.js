@@ -515,6 +515,9 @@
         // Terapkan diskon khusus untuk pos terkait
         let netVal = baseVal;
         let potVal = 0;
+        const isTidakMampu = Boolean(s.tm || String(s.tidakMampu || '').toLowerCase() === 'ya');
+        const isAnakGuru = Boolean(s.ag || String(s.anakGuru || '').toLowerCase() === 'ya');
+        const isSumatifPos = p.key === 'ujian' || /sumatif|ujian/i.test(String(p.name || ''));
         if (p.key === 'pendaftaran') {
           netVal = Math.round(baseVal * (1 - discPend / 100));
           potVal = baseVal - netVal;
@@ -526,6 +529,11 @@
           potVal = baseVal - netVal;
         } else if (p.key === 'upp') {
           netVal = Math.round(baseVal * (1 - discUpp / 100));
+          potVal = baseVal - netVal;
+        } else if (isSumatifPos && (isTidakMampu || isAnakGuru)) {
+          // Siswa Tidak Mampu & Anak Guru sama-sama mendapat potongan 50% untuk biaya Sumatif Akhir / Ujian (misal 600.000 -> 300.000)
+          const discSumatif = Math.max(50, Number(discUpp) || 50);
+          netVal = Math.round(baseVal * (1 - discSumatif / 100));
           potVal = baseVal - netVal;
         }
 
