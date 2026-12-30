@@ -10,7 +10,7 @@ const PORTAL_SESSION_KEY = "smkm_portal_active_session_v1";
 
 const ALL_APP_IDS = [
   "spmb", "prospek_spmb", "spmb_online", "dikdasmen", "spp", "tutup_buku", "rab_spmb", "komite", "operasional", "koperasi", "kegiatan_sekolah",
-  "kesiswaan", "bk", "seragam",
+  "kesiswaan", "bk", "seragam", "perlengkapan",
   "humas", "simtu", "ijin_keluar", "absensi_kegiatan", "rapat", "sarpras",
   "kurikulum", "kaprodi", "pinjam_alat", "buku_guru", "media_ajar", "perpustakaan", "siswa_hub", "siswa_mobile", "erapor", "guru_ajar", "penilaian_ai", "sertifikat",
   "doc_panduan", "doc_teknis"

@@ -139,9 +139,37 @@ window.SkemsaCloud = {
     return next;
   },
 
-  isConfigured() {
+  hasCredentials() {
     const c = this.getConfig();
     return Boolean(c.url && c.anonKey);
+  },
+
+  isLocalTestEnv() {
+    try {
+      const proto = String(window.location.protocol || "").toLowerCase();
+      const host = String(window.location.hostname || "").toLowerCase();
+      return proto === "file:" || host === "localhost" || host === "127.0.0.1";
+    } catch (_) {
+      return false;
+    }
+  },
+
+  isLocalCloudEnabled() {
+    try { return sessionStorage.getItem("smkm_local_cloud_enabled") === "1"; } catch (_) { return false; }
+  },
+
+  setLocalCloudEnabled(enabled) {
+    try {
+      if (enabled) sessionStorage.setItem("smkm_local_cloud_enabled", "1");
+      else sessionStorage.removeItem("smkm_local_cloud_enabled");
+    } catch (_) {}
+    if (typeof window._renderSkemsaLocalCloudPill === "function") window._renderSkemsaLocalCloudPill();
+  },
+
+  isConfigured() {
+    if (!this.hasCredentials()) return false;
+    if (this.isLocalTestEnv() && !this.isLocalCloudEnabled()) return false;
+    return true;
   },
 
   async _fetch(path, options = {}, cfgOverride = null) {
@@ -767,4 +795,50 @@ window.SkemsaCloud = {
   window.addEventListener("focus", () => {
     setTimeout(() => runAutoPullOnLoad(true), 500);
   });
+
+  // ==========================================================================
+  // PIL MANUAL TOGGLE CLOUD KHUSUS MODE TES LOKAL (DRIVE C / D / LOCALHOST)
+  // Di Internet (https://...), Cloud otomatis AKTIF dan pil ini tidak tampil.
+  // ==========================================================================
+  function renderLocalCloudTogglePill() {
+    if (!window.SkemsaCloud || !window.SkemsaCloud.isLocalTestEnv()) return;
+    if (!document.body) return;
+    let btn = document.getElementById("skemsaLocalCloudTogglePill");
+    if (!btn) {
+      btn = document.createElement("button");
+      btn.id = "skemsaLocalCloudTogglePill";
+      btn.type = "button";
+      btn.className = "no-print";
+      btn.style.cssText = "position:fixed;bottom:14px;left:14px;z-index:99990;padding:7px 12px;border-radius:999px;font-family:'Plus Jakarta Sans',system-ui,sans-serif;font-size:11px;font-weight:800;cursor:pointer;box-shadow:0 8px 20px rgba(15,23,42,0.22);display:inline-flex;align-items:center;gap:6px;transition:all 0.2s;";
+      btn.onclick = () => {
+        const next = !window.SkemsaCloud.isLocalCloudEnabled();
+        if (next && !confirm("Aktifkan sinkronisasi Supabase Cloud dari Drive C untuk sesi tes ini?\n\nPerhatian: perubahan data di sesi ini akan ikut tersinkron ke database online.")) {
+          return;
+        }
+        window.SkemsaCloud.setLocalCloudEnabled(next);
+        showAutoSyncToast(
+          next ? "☁️ Cloud Supabase AKTIF sementara untuk sesi tes lokal ini" : "🧪 Cloud Supabase DIJEDA — Mode Tes Lokal aman",
+          next ? "ok" : "warn"
+        );
+      };
+      document.body.appendChild(btn);
+    }
+    const on = window.SkemsaCloud.isLocalCloudEnabled();
+    btn.style.background = on ? "#047857" : "#92400e";
+    btn.style.color = "#ffffff";
+    btn.style.border = on ? "1px solid #34d399" : "1px solid #fbbf24";
+    btn.innerHTML = on
+      ? "<span>☁️</span><span>Tes Lokal: Cloud ON (Klik Jeda)</span>"
+      : "<span>🧪</span><span>Tes Lokal: Cloud OFF (Klik Aktifkan)</span>";
+    btn.title = on
+      ? "Cloud Supabase sedang AKTIF di Drive C. Klik untuk menjeda kembali."
+      : "Mode Tes Lokal Aman (Drive C): Supabase dijeda agar tidak mengotori database online. Klik untuk mengaktifkan sementara.";
+  }
+
+  window._renderSkemsaLocalCloudPill = renderLocalCloudTogglePill;
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", renderLocalCloudTogglePill);
+  } else {
+    renderLocalCloudTogglePill();
+  }
 })();

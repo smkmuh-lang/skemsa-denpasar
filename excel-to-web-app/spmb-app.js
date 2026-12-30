@@ -539,18 +539,47 @@
         'operator': 'Operator Pendaftaran (SPMB)',
         'bendahara': 'Operator Bendahara',
         'manajemen': 'Manajemen / Pimpinan',
-        'perlengkapan': 'Koord. Perlengkapan'
+        'perlengkapan': 'Koord. Perlengkapan',
+        'anggota_perlengkapan': 'Anggota Perlengkapan'
       };
       const lbl = document.getElementById('currentUserLabel');
       const bdg = document.getElementById('headerRoleBadge');
       if (lbl) lbl.textContent = labels[currentRole] || 'Admin';
-      if (bdg) bdg.textContent = (currentRole || 'ADMIN').toUpperCase();
+      if (bdg) bdg.textContent = currentRole === 'anggota_perlengkapan' ? 'ANGGOTA PERLP' : (currentRole || 'ADMIN').toUpperCase();
+
+      applyPerlengkapanRolePermissions();
 
       if (currentRole === 'operator') switchTab('spmb');
       else if (currentRole === 'bendahara') switchTab('bendahara');
       else if (currentRole === 'perlengkapan') switchTab('perlengkapan');
+      else if (currentRole === 'anggota_perlengkapan') {
+        switchTab('perlengkapan');
+        if (typeof switchPerlengkapanTab === 'function') switchPerlengkapanTab('tanda-terima-buku');
+      }
       else if (currentRole === 'manajemen') switchTab('manajemen');
       else switchTab('spmb');
+    }
+
+    function applyPerlengkapanRolePermissions() {
+      const isAnggotaPerlp = currentRole === 'anggota_perlengkapan';
+
+      // Dashboard Ringkas Keuangan (Omzet, HPP, Laba, Hutang Vendor) hanya untuk Koordinator/Pimpinan/Admin
+      const dashPanel = document.getElementById('manajemenSeragamBukuPanel');
+      if (dashPanel) dashPanel.classList.toggle('hidden', isAnggotaPerlp);
+
+      // Tab Master Harga RAB Seragam & Katalog Buku (Edit Modal/Harga) disembunyikan dari Anggota Perlengkapan
+      const btnMasterSer = document.getElementById('btn-per-master-seragam');
+      const btnBukuMaster = document.getElementById('btn-per-buku');
+      const btnAddBuku = document.getElementById('btnPerTambahBuku');
+      if (btnMasterSer) btnMasterSer.classList.toggle('hidden', isAnggotaPerlp);
+      if (btnBukuMaster) btnBukuMaster.classList.toggle('hidden', isAnggotaPerlp);
+      if (btnAddBuku) btnAddBuku.classList.toggle('hidden', isAnggotaPerlp);
+
+      // Menu sidebar sensitif (Keuangan/Pengaturan/Master) disembunyikan saat login sebagai Anggota Perlengkapan
+      ['tab-btn-manajemen', 'tab-btn-bendahara', 'tab-btn-kas-spmb', 'tab-btn-master', 'tab-btn-pengaturan'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.toggle('hidden', isAnggotaPerlp);
+      });
     }
 
     function toggleAppSidebar(forceClose) {
@@ -626,6 +655,8 @@
           else if (tab === 'kas-spmb') renderManajemenDashboard();
           else if (tab === 'manajemen') renderManajemenDashboard();
           else if (tab === 'perlengkapan') {
+            try { if (typeof renderManajemenDashboard === 'function') renderManajemenDashboard(); } catch(e) { console.warn(e); }
+            try { applyPerlengkapanRolePermissions(); } catch(e) { console.warn(e); }
             try { syncSeragamFromPaidStudents(true); } catch(e) { console.warn(e); }
             try { renderSeragamTable(); } catch(e) { console.warn(e); }
             try { calculateSeragamSummary(); } catch(e) { console.warn(e); }
@@ -15323,7 +15354,13 @@ DATA HARI INI AMAN
       }
     }
 
-    // Auto-cek jumlah antrean pendaftar online di latar belakang saat Kasir dibuka
+    // Auto-cek jumlah antrean pendaftar online & dukung deep-link #perlengkapan dari Portal Utama
     window.addEventListener('DOMContentLoaded', () => {
+      if (window.location.hash === '#perlengkapan') {
+        setTimeout(() => {
+          try { closeLoginOverlay(); } catch (_) {}
+          try { switchTab('perlengkapan'); } catch (_) {}
+        }, 250);
+      }
       setTimeout(() => { fetchOnlineRegistrationsQueue().catch(() => {}); }, 1200);
     });
