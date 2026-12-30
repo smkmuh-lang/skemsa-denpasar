@@ -2378,6 +2378,16 @@
 
       <!-- BANNER STATUS BACKUP HARIAN SPMB (SOP WAJIB HARIAN) -->
       <div id="bannerBackupSpmb" class="rounded-2xl border p-4 transition-all"></div>
+      <div id="bannerOnlineQueueAlert" class="hidden rounded-2xl border-2 border-sky-300 bg-sky-50 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-sky-600 text-white flex items-center justify-center font-black text-base shrink-0">🌐</div>
+          <div>
+            <div id="bannerOnlineQueueTitle" class="text-sm font-black text-sky-950">Ada Pendaftar Online Baru Menunggu Verifikasi</div>
+            <div class="text-xs text-sky-800">Klik tombol di samping untuk melihat biodata lengkap &amp; tarik ke Kasir dalam 1 klik (tanpa input ulang).</div>
+          </div>
+        </div>
+        <button type="button" onclick="openOnlineRegistrationsQueueModal()" class="px-4 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-extrabold shadow-xs cursor-pointer shrink-0">Lihat &amp; Tarik ke Kasir &rarr;</button>
+      </div>
 
       <!-- FILTER BAR & VIEW MODE TOGGLE -->
       <div class="bg-white p-4 rounded-3xl border border-slate-200 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -6259,7 +6269,7 @@
   <script src="../skemsa-cloud-sync.js?v=20261228del"></script>
   <script src="shared-config.js"></script>
   <script src="spmb-data.js"></script>
-  <script src="spmb-app.js"></script>
+  <script src="spmb-app.js?v=20261230"></script>
 </body>
 </html>
 

@@ -15055,40 +15055,58 @@ DATA HARI INI AMAN
 
     function updateOnlineQueueBadge() {
       const badge = document.getElementById('badgeOnlineQueueCount');
-      if (!badge) return;
       const pendingCount = cachedOnlineQueue.filter(r => !isOnlineRegAlreadyInKasir(r)).length;
-      badge.textContent = String(pendingCount);
-      badge.className = pendingCount > 0
-        ? 'px-1.5 py-0.5 rounded-full text-[9px] font-black bg-rose-600 text-white animate-pulse'
-        : 'px-1.5 py-0.5 rounded-full text-[9px] font-black bg-sky-600 text-white';
+      if (badge) {
+        badge.textContent = String(pendingCount);
+        badge.className = pendingCount > 0
+          ? 'px-1.5 py-0.5 rounded-full text-[9px] font-black bg-rose-600 text-white animate-pulse'
+          : 'px-1.5 py-0.5 rounded-full text-[9px] font-black bg-sky-600 text-white';
+      }
+      const banner = document.getElementById('bannerOnlineQueueAlert');
+      const bTitle = document.getElementById('bannerOnlineQueueTitle');
+      if (banner) {
+        if (pendingCount > 0) {
+          banner.classList.remove('hidden');
+          if (bTitle) bTitle.textContent = `${pendingCount} Pendaftar Online Baru Menunggu Verifikasi Kasir`;
+        } else {
+          banner.classList.add('hidden');
+        }
+      }
     }
 
     async function openOnlineRegistrationsQueueModal() {
+      try { if (typeof toggleSidebar === 'function' && window.innerWidth < 1024) toggleSidebar(true); } catch (_) {}
       let ov = document.getElementById('modalOnlineQueueSpmb');
       if (ov) ov.remove();
       ov = document.createElement('div');
       ov.id = 'modalOnlineQueueSpmb';
-      ov.className = 'fixed inset-0 z-[90] bg-slate-900/70 backdrop-blur-xs flex items-center justify-center p-4';
+      ov.style.cssText = 'position:fixed;top:0;left:0;right:0;bottom:0;z-index:99999;background:rgba(15,23,42,0.75);display:flex;align-items:center;justify-content:center;padding:16px;';
       ov.onclick = (e) => { if (e.target === ov) ov.remove(); };
       ov.innerHTML = `
-        <div class="bg-white rounded-3xl max-w-4xl w-full max-h-[90vh] flex flex-col overflow-hidden shadow-2xl border border-slate-200">
-          <div class="px-6 py-4 bg-gradient-to-r from-sky-900 via-indigo-900 to-slate-900 text-white flex items-center justify-between gap-3">
+        <div style="background:#ffffff;border-radius:24px;width:100%;max-width:860px;max-height:90vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 25px 50px -12px rgba(0,0,0,0.4);border:1px solid #cbd5e1;">
+          <div style="padding:16px 24px;background:linear-gradient(90deg,#0c4a6e,#312e81,#0f172a);color:#ffffff;display:flex;align-items:center;justify-content:space-between;gap:12px;">
             <div>
-              <h3 class="text-base font-black">🌐 Antrean Pendaftar Online (SPMB Online &rarr; Kasir)</h3>
-              <p class="text-[11px] text-sky-200">Tarik biodata pendaftar dari HP/Online ke Kasir dalam 1 klik tanpa mengetik ulang.</p>
+              <h3 style="margin:0;font-size:16px;font-weight:900;">🌐 Antrean Pendaftar Online (SPMB Online &rarr; Kasir)</h3>
+              <p style="margin:2px 0 0 0;font-size:11px;color:#bae6fd;">Tarik biodata pendaftar dari HP/Online ke Kasir dalam 1 klik tanpa mengetik ulang.</p>
             </div>
-            <div class="flex items-center gap-2">
-              <button type="button" onclick="refreshOnlineQueueModalBody()" class="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-bold text-white cursor-pointer">🔄 Refresh Cloud</button>
-              <button type="button" onclick="document.getElementById('modalOnlineQueueSpmb').remove()" class="p-1.5 rounded-lg hover:bg-white/15 text-white font-bold">✕</button>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <button type="button" onclick="refreshOnlineQueueModalBody()" style="padding:6px 12px;border-radius:10px;background:rgba(255,255,255,0.18);color:#fff;border:none;font-size:11px;font-weight:800;cursor:pointer;">🔄 Refresh Cloud</button>
+              <button type="button" onclick="document.getElementById('modalOnlineQueueSpmb').remove()" style="padding:6px 10px;border-radius:10px;background:rgba(255,255,255,0.15);color:#fff;border:none;font-size:13px;font-weight:900;cursor:pointer;">✕</button>
             </div>
           </div>
-          <div id="onlineQueueModalBody" class="p-5 overflow-y-auto flex-1 space-y-3 text-xs">
-            <div class="py-10 text-center text-slate-400 font-semibold">Memuat antrean pendaftar online dari Cloud Supabase...</div>
+          <div id="onlineQueueModalBody" style="padding:20px;overflow-y:auto;flex:1;font-size:12px;" class="space-y-3">
+            <div style="padding:40px 0;text-align:center;color:#64748b;font-weight:600;">Memuat antrean pendaftar online dari Cloud Supabase...</div>
           </div>
         </div>
       `;
       document.body.appendChild(ov);
       await refreshOnlineQueueModalBody();
+    }
+
+    if (typeof window !== 'undefined') {
+      window.openOnlineRegistrationsQueueModal = openOnlineRegistrationsQueueModal;
+      window.refreshOnlineQueueModalBody = refreshOnlineQueueModalBody;
+      window.importSingleOnlineRegToKasir = importSingleOnlineRegToKasir;
     }
 
     async function refreshOnlineQueueModalBody() {
