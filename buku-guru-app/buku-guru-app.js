@@ -113,7 +113,7 @@ function buildKurJadwalTextForBukuGuru(kur, tugasId) {
     const hitSlots = [];
     allSlots.forEach(sl => {
       const kObj = dayObj[sl.id] || {};
-      const found = Object.values(kObj).includes(tugasId);
+      const found = Object.values(kObj).some(v => Array.isArray(v) ? v.includes(tugasId) : v === tugasId);
       if (found) hitSlots.push(sl.mulai || sl.label);
     });
     if (hitSlots.length > 0) parts.push(`${day} (${hitSlots[0]})`);

@@ -241,6 +241,20 @@ function getTargetKelasList(kelasVal) {
 }
 
 // =========================================================================
+// HELPER MULTI-PRODI / PARALEL PER SEL JADWAL (mendukung 1 string atau array [DKV, KUL, HTL])
+function getCellTugasIds(cellVal) {
+  if (!cellVal) return [];
+  if (Array.isArray(cellVal)) return cellVal.filter(Boolean);
+  return [String(cellVal)];
+}
+
+function writeCellTugasIds(cellMap, kls, arr) {
+  const clean = Array.from(new Set((arr || []).filter(Boolean)));
+  if (clean.length === 0) delete cellMap[kls];
+  else if (clean.length === 1) cellMap[kls] = clean[0];
+  else cellMap[kls] = clean;
+}
+
 // DETEKSI BENTROK JADWAL (GURU & RUANG LAB)
 // =========================================================================
 function detectAllConflicts() {
@@ -255,50 +269,53 @@ function detectAllConflicts() {
       const slot = slotMap[slotId];
       if (!slot || slot.tipe === 'non_kbm') return;
       const kelasObj = dayObj[slotId] || {};
-      const guruUsage = {}; // guruName -> { guru, kelas: [], tugasIds: Set }
-      const labUsage = {};  // labName -> { kelas: [], tugasIds: Set }
+      const guruUsage = {}; // guruName -> { guru, kelas: Set, tugasIds: Set }
+      const labUsage = {};  // labName -> { kelas: Set, tugasIds: Set }
 
       KUR_KELAS_LIST.forEach(kls => {
-        const tId = kelasObj[kls];
-        const t = tId ? tugasMap[tId] : null;
-        if (!t) return;
-        const gKey = String(t.guru || '').trim().toLowerCase();
-        if (gKey) {
-          if (!guruUsage[gKey]) guruUsage[gKey] = { guru: t.guru, kelas: [], tugasIds: new Set() };
-          guruUsage[gKey].kelas.push(kls);
-          guruUsage[gKey].tugasIds.add(t.id);
-        }
-        const rName = String(t.ruang || 'Ruang Kelas').trim();
-        if (rName && rName !== 'Ruang Kelas') {
-          if (!labUsage[rName]) labUsage[rName] = { kelas: [], tugasIds: new Set() };
-          labUsage[rName].kelas.push(kls);
-          labUsage[rName].tugasIds.add(t.id);
-        }
+        getCellTugasIds(kelasObj[kls]).forEach(tId => {
+          const t = tugasMap[tId];
+          if (!t) return;
+          const gKey = String(t.guru || '').trim().toLowerCase();
+          if (gKey) {
+            if (!guruUsage[gKey]) guruUsage[gKey] = { guru: t.guru, kelas: new Set(), tugasIds: new Set() };
+            guruUsage[gKey].kelas.add(kls);
+            guruUsage[gKey].tugasIds.add(t.id);
+          }
+          const rName = String(t.ruang || 'Ruang Kelas').trim();
+          if (rName && rName !== 'Ruang Kelas') {
+            if (!labUsage[rName]) labUsage[rName] = { kelas: new Set(), tugasIds: new Set() };
+            labUsage[rName].kelas.add(kls);
+            labUsage[rName].tugasIds.add(t.id);
+          }
+        });
       });
 
       Object.values(guruUsage).forEach(u => {
         // Kelas gabungan (XA+XB) memakai 1 tugas.id yang sama -> BUKAN bentrok!
         if (u.tugasIds.size > 1) {
+          const kList = Array.from(u.kelas);
           conflicts.push({
             type: 'guru',
             day,
             slotId,
             slotLabel: `${slot.label} (${slot.mulai})`,
-            kelasList: u.kelas,
-            msg: `Bentrok Guru: ${u.guru} terjadwal bersamaan di ${u.kelas.join(' & ')} pada ${day}, ${slot.label}`
+            kelasList: kList,
+            msg: `Bentrok Guru: ${u.guru} terjadwal bersamaan di ${kList.join(' & ')} pada ${day}, ${slot.label}`
           });
         }
       });
 
       Object.keys(labUsage).forEach(lab => {
         if (labUsage[lab].tugasIds.size > 1) {
+          const kList = Array.from(labUsage[lab].kelas);
           conflicts.push({
             type: 'ruang',
             day,
             slotId,
             slotLabel: `${slot.label} (${slot.mulai})`,
-            kelasList: labUsage[lab].kelas,
-            msg: `Bentrok Ruang: ${lab} dipakai bersamaan oleh ${labUsage[lab].kelas.join(' & ')} pada ${day}, ${slot.label}`
+            kelasList: kList,
+            msg: `Bentrok Ruang: ${lab} dipakai bersamaan oleh ${kList.join(' & ')} pada ${day}, ${slot.label}`
           });
         }
       });
@@ -317,11 +334,12 @@ function countScheduledJpByTugas() {
       // 1 tugas kelas gabungan (misal XA+XB) pada slot yang sama dihitung 1 JP (bukan 2 JP!)
       const seenInSlot = new Set();
       KUR_KELAS_LIST.forEach(kls => {
-        const tId = kelasObj[kls];
-        if (tId && !seenInSlot.has(tId)) {
-          seenInSlot.add(tId);
-          counts[tId] = (counts[tId] || 0) + 1;
-        }
+        getCellTugasIds(kelasObj[kls]).forEach(tId => {
+          if (tId && !seenInSlot.has(tId)) {
+            seenInSlot.add(tId);
+            counts[tId] = (counts[tId] || 0) + 1;
+          }
+        });
       });
     });
   });
@@ -719,7 +737,8 @@ function deleteTugas(id) {
   Object.keys(kurState.schedule || {}).forEach(day => {
     Object.keys(kurState.schedule[day] || {}).forEach(sId => {
       KUR_KELAS_LIST.forEach(kls => {
-        if (kurState.schedule[day][sId][kls] === id) delete kurState.schedule[day][sId][kls];
+        const rem = getCellTugasIds(kurState.schedule[day][sId][kls]).filter(x => x !== id);
+        writeCellTugasIds(kurState.schedule[day][sId], kls, rem);
       });
     });
   });
@@ -790,15 +809,30 @@ function renderJadwalView() {
     }
     const isEkstra = slot.tipe === 'ekstra';
     const rowCells = activeKelasCols.map(kls => {
-      const curId = (dayObj[slot.id] && dayObj[slot.id][kls]) || '';
+      const rawCell = dayObj[slot.id] ? dayObj[slot.id][kls] : null;
+      const curIds = getCellTugasIds(rawCell);
+      const displaySlots = Array.isArray(rawCell) ? (rawCell.length ? rawCell : ['']) : (rawCell ? [rawCell] : ['']);
       const isConflict = conflictCellSet.has(`${slot.id}|${kls}`);
       const opts = (kurState.tugas || []).filter(t => getTargetKelasList(t.kelas).includes(kls));
-      return `
-        <td class="py-1.5 px-1.5 align-top ${isConflict ? 'bg-rose-100' : (isEkstra ? 'bg-violet-50/40' : '')}">
-          <select onchange="setScheduleCell('${activeJadwalDay}','${slot.id}','${kls}',this.value)" class="w-full px-1.5 py-1.5 rounded-xl border text-[11px] font-semibold ${isConflict ? 'border-rose-500 bg-rose-50 text-rose-900 font-bold' : (curId ? (isEkstra ? 'border-violet-300 bg-violet-50 text-violet-900' : 'border-indigo-200 bg-indigo-50/50 text-slate-900') : 'border-slate-200 bg-white text-slate-400')}">
+
+      const selectsHtml = displaySlots.map((curId, sIdx) => `
+        <div class="flex items-center gap-1 ${sIdx > 0 ? 'mt-1' : ''}">
+          <select onchange="setScheduleCell('${activeJadwalDay}','${slot.id}','${kls}',this.value,${sIdx})" class="flex-1 min-w-0 px-1.5 py-1.5 rounded-xl border text-[11px] font-semibold ${isConflict ? 'border-rose-500 bg-rose-50 text-rose-900 font-bold' : (curId ? (isEkstra ? 'border-violet-300 bg-violet-50 text-violet-900' : (sIdx > 0 ? 'border-emerald-300 bg-emerald-50/70 text-emerald-950' : 'border-indigo-200 bg-indigo-50/50 text-slate-900')) : 'border-slate-200 bg-white text-slate-400')}">
             <option value="">— Kosong —</option>
             ${opts.map(t => `<option value="${t.id}" ${curId === t.id ? 'selected' : ''}>${t.mapel} (${t.guru})${String(t.kelas || '').includes('+') ? ' [Gabung ' + t.kelas + ']' : ''}</option>`).join('')}
           </select>
+          ${sIdx > 0 ? `<button type="button" onclick="removeParallelSlot('${activeJadwalDay}','${slot.id}','${kls}',${sIdx})" title="Hapus baris prodi paralel ini" class="px-1.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-[10px] font-black shrink-0 cursor-pointer">✕</button>` : ''}
+        </div>
+      `).join('');
+
+      const addBtnHtml = curIds.length > 0 && curIds.length < 4
+        ? `<button type="button" onclick="addParallelSlot('${activeJadwalDay}','${slot.id}','${kls}')" title="Tambah guru/prodi paralel (misal DKV + Kuliner + Perhotelan di jam yang sama)" class="mt-1 w-full py-0.5 px-2 rounded-lg border border-dashed border-emerald-300 bg-emerald-50/40 hover:bg-emerald-100/70 text-[10px] font-bold text-emerald-700 transition cursor-pointer">+ Prodi / Paralel</button>`
+        : '';
+
+      return `
+        <td class="py-1.5 px-1.5 align-top ${isConflict ? 'bg-rose-100' : (isEkstra ? 'bg-violet-50/40' : '')}">
+          ${selectsHtml}
+          ${addBtnHtml}
         </td>
       `;
     }).join('');
@@ -811,18 +845,58 @@ function renderJadwalView() {
   }).join('');
 }
 
-function setScheduleCell(day, slotId, kls, tugasId) {
+function addParallelSlot(day, slotId, kls) {
+  if (!kurState.schedule[day]) kurState.schedule[day] = {};
+  if (!kurState.schedule[day][slotId]) kurState.schedule[day][slotId] = {};
+  const cellMap = kurState.schedule[day][slotId];
+  const cur = getCellTugasIds(cellMap[kls]);
+  if (cur.length >= 4) return;
+  // Buka slot kosong sementara di UI dengan menambahkan placeholder '' pada array
+  cellMap[kls] = [...cur, ''];
+  renderJadwalView();
+}
+
+function removeParallelSlot(day, slotId, kls, sIdx) {
+  if (!kurState.schedule[day] || !kurState.schedule[day][slotId]) return;
+  const cellMap = kurState.schedule[day][slotId];
+  const rawArr = Array.isArray(cellMap[kls]) ? [...cellMap[kls]] : getCellTugasIds(cellMap[kls]);
+  const removedId = rawArr[sIdx];
+  rawArr.splice(sIdx, 1);
+  writeCellTugasIds(cellMap, kls, rawArr);
+
+  // Jika yang dihapus adalah tugas gabungan (misal XA+XB), hapus juga dari kelas pasangannya
+  if (removedId) {
+    const prevT = (kurState.tugas || []).find(t => t.id === removedId);
+    if (prevT && String(prevT.kelas || '').includes('+')) {
+      getTargetKelasList(prevT.kelas).forEach(tk => {
+        if (tk === kls) return;
+        const other = getCellTugasIds(cellMap[tk]).filter(x => x !== removedId);
+        writeCellTugasIds(cellMap, tk, other);
+      });
+    }
+  }
+
+  saveKurState();
+  renderDashboard();
+  renderTugasView();
+  renderJadwalView();
+}
+
+function setScheduleCell(day, slotId, kls, tugasId, slotIdx = 0) {
   if (!kurState.schedule[day]) kurState.schedule[day] = {};
   if (!kurState.schedule[day][slotId]) kurState.schedule[day][slotId] = {};
   const cellMap = kurState.schedule[day][slotId];
 
-  // Jika sebelumnya terisi tugas gabungan (misal XA+XB), bersihkan pasangannya dulu
-  const prevId = cellMap[kls];
-  if (prevId) {
+  const curArr = Array.isArray(cellMap[kls]) ? [...cellMap[kls]] : (cellMap[kls] ? [cellMap[kls]] : ['']);
+  const prevId = curArr[slotIdx] || '';
+
+  // Bersihkan pasangan kelas gabungan lama bila prevId adalah tugas gabungan (misal XA+XB)
+  if (prevId && prevId !== tugasId) {
     const prevT = (kurState.tugas || []).find(t => t.id === prevId);
     if (prevT && String(prevT.kelas || '').includes('+')) {
       getTargetKelasList(prevT.kelas).forEach(tk => {
-        if (cellMap[tk] === prevId) delete cellMap[tk];
+        const cleaned = getCellTugasIds(cellMap[tk]).filter(x => x !== prevId);
+        writeCellTugasIds(cellMap, tk, cleaned);
       });
     }
   }
@@ -830,11 +904,22 @@ function setScheduleCell(day, slotId, kls, tugasId) {
   if (tugasId) {
     const newT = (kurState.tugas || []).find(t => t.id === tugasId);
     const targets = newT ? getTargetKelasList(newT.kelas) : [kls];
-    // Jika kelas gabungan (XA+XB), otomatis mengisi kedua kelas (XA & XB) pada slot yang sama
-    targets.forEach(tk => { cellMap[tk] = tugasId; });
+    if (targets.length > 1) {
+      // Kelas gabungan (XA+XB): tambahkan ke kedua kelas TANPA menimpa prodi paralel lain!
+      targets.forEach(tk => {
+        const list = getCellTugasIds(cellMap[tk]).filter(x => x !== prevId);
+        if (!list.includes(tugasId)) list.push(tugasId);
+        writeCellTugasIds(cellMap, tk, list);
+      });
+    } else {
+      curArr[slotIdx] = tugasId;
+      writeCellTugasIds(cellMap, kls, curArr);
+    }
   } else {
-    delete cellMap[kls];
+    curArr.splice(slotIdx, 1);
+    writeCellTugasIds(cellMap, kls, curArr);
   }
+
   saveKurState();
   renderDashboard();
   renderTugasView();
@@ -852,7 +937,7 @@ function buildJadwalSummaryForTugas(tugasId) {
     const slotsFound = [];
     allSlots.forEach(slot => {
       const kObj = dayObj[slot.id] || {};
-      const matched = KUR_KELAS_LIST.some(kls => kObj[kls] === tugasId);
+      const matched = KUR_KELAS_LIST.some(kls => getCellTugasIds(kObj[kls]).includes(tugasId));
       if (matched) slotsFound.push(slot.label.replace('Jam Ke-', 'J'));
     });
     if (slotsFound.length > 0) parts.push(`${day} (${slotsFound.join(',')})`);
@@ -1298,8 +1383,8 @@ function printJadwalMode(mode, filterVal) {
         if (slot.tipe === 'non_kbm') return `<tr style="background:#fef3c7;"><td style="border:1px solid #475569;padding:3px;"><strong>${slot.label}</strong> (${slot.mulai}-${slot.selesai})</td><td colspan="6" style="border:1px solid #475569;padding:3px;text-align:center;font-weight:bold;">${slot.label}</td></tr>`;
         return `<tr><td style="border:1px solid #475569;padding:3px;"><strong>${slot.label}</strong><br>${slot.mulai}-${slot.selesai}</td>` +
           KUR_KELAS_LIST.map(kls => {
-            const t = tugasMap[(dayObj[slot.id] && dayObj[slot.id][kls]) || ''];
-            return `<td style="border:1px solid #475569;padding:3px;font-size:9.5px;">${t ? `<strong>${t.mapel}</strong><br>${t.guru}` : '-'}</td>`;
+            const list = getCellTugasIds(dayObj[slot.id] && dayObj[slot.id][kls]).map(id => tugasMap[id]).filter(Boolean);
+            return `<td style="border:1px solid #475569;padding:3px;font-size:9.5px;">${list.length ? list.map(t => `<div><strong>${t.mapel}</strong><br>${t.guru}</div>`).join('<hr style="border:0;border-top:1px dashed #cbd5e1;margin:2px 0;">') : '-'}</td>`;
           }).join('') + `</tr>`;
       }).join('');
       return `<div style="margin-bottom:14px;"><div style="font-weight:bold;background:#e2e8f0;padding:4px 8px;border:1px solid #475569;">HARI ${day.toUpperCase()}</div><table style="width:100%;border-collapse:collapse;font-size:10px;"><thead><tr><th style="border:1px solid #475569;padding:3px;width:110px;">Jam</th>${KUR_KELAS_LIST.map(k => `<th style="border:1px solid #475569;padding:3px;">${k}</th>`).join('')}</tr></thead><tbody>${bodyRows}</tbody></table></div>`;
@@ -1310,8 +1395,8 @@ function printJadwalMode(mode, filterVal) {
       if (slot.tipe === 'non_kbm') return `<tr style="background:#fef3c7;"><td style="border:1px solid #475569;padding:4px;"><strong>${slot.label}</strong> (${slot.mulai}-${slot.selesai})</td><td colspan="${days.length}" style="border:1px solid #475569;padding:4px;text-align:center;font-weight:bold;">${slot.label}</td></tr>`;
       return `<tr><td style="border:1px solid #475569;padding:4px;"><strong>${slot.label}</strong><br>${slot.mulai}-${slot.selesai}</td>` +
         days.map(d => {
-          const t = tugasMap[(kurState.schedule[d]?.[slot.id]?.[kls]) || ''];
-          return `<td style="border:1px solid #475569;padding:4px;">${t ? `<strong>${t.mapel}</strong><br><span style="font-size:9px;">${t.guru} (${t.ruang})</span>` : '-'}</td>`;
+          const list = getCellTugasIds(kurState.schedule[d]?.[slot.id]?.[kls]).map(id => tugasMap[id]).filter(Boolean);
+          return `<td style="border:1px solid #475569;padding:4px;">${list.length ? list.map(t => `<div><strong>${t.mapel}</strong><br><span style="font-size:9px;">${t.guru} (${t.ruang})</span></div>`).join('<hr style="border:0;border-top:1px dashed #cbd5e1;margin:2px 0;">') : '-'}</td>`;
         }).join('') + `</tr>`;
     }).join('');
     html = `<h3 style="text-align:center;margin-bottom:8px;">JADWAL PELAJARAN KELAS ${kls} — SEMESTER ${kurState.semester.toUpperCase()} TA ${getGlobalTA()}</h3><table style="width:100%;border-collapse:collapse;font-size:10.5px;"><thead><tr style="background:#e2e8f0;"><th style="border:1px solid #475569;padding:4px;">Jam</th>${days.map(d => `<th style="border:1px solid #475569;padding:4px;">${d}</th>`).join('')}</tr></thead><tbody>${bodyRows}</tbody></table>`;
@@ -1323,8 +1408,10 @@ function printJadwalMode(mode, filterVal) {
         days.map(d => {
           const matches = [];
           KUR_KELAS_LIST.forEach(kls => {
-            const t = tugasMap[(kurState.schedule[d]?.[slot.id]?.[kls]) || ''];
-            if (t && t.guru === guru) matches.push(`<strong>${kls}</strong>: ${t.mapel}`);
+            getCellTugasIds(kurState.schedule[d]?.[slot.id]?.[kls]).forEach(id => {
+              const t = tugasMap[id];
+              if (t && t.guru === guru) matches.push(`<strong>${kls}</strong>: ${t.mapel}`);
+            });
           });
           return `<td style="border:1px solid #475569;padding:4px;">${matches.join('<br>') || '-'}</td>`;
         }).join('') + `</tr>`;
