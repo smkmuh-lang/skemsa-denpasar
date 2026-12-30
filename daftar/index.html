@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pendaftaran SPMB — SMK Muhammadiyah Denpasar</title>
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <style>
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+      background: linear-gradient(135deg, #0f172a, #1e3a8a);
+      color: #ffffff;
+      text-align: center;
+      padding: 20px;
+    }
+    .box {
+      max-width: 360px;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.16);
+      border-radius: 20px;
+      padding: 24px;
+    }
+    a { color: #fbbf24; font-weight: 700; text-decoration: none; }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <div style="font-size:18px;font-weight:900;margin-bottom:6px;">SMK Muhammadiyah Denpasar</div>
+    <div style="font-size:13px;color:#cbd5e1;margin-bottom:14px;">Mengarahkan ke Formulir Pendaftaran SPMB...</div>
+    <a id="fallbackLink" href="../spmb-smk/index.html#form-daftar">Klik di sini jika tidak berpindah otomatis &rarr;</a>
+  </div>
+  <script>
+    (function () {
+      const sp = new URLSearchParams(window.location.search);
+      const out = new URLSearchParams();
+      const g = sp.get('g') || sp.get('agen') || sp.get('ref');
+      const s = sp.get('s');
+      const cek = sp.get('cek') || sp.get('verifikasi');
+      if (g) out.set('g', g.trim());
+      if (s) out.set('s', s.trim());
+      if (cek) out.set('cek', cek.trim());
+      const qs = out.toString() ? ('?' + out.toString()) : '';
+      const hash = cek ? '#cek-status' : (window.location.hash || '#form-daftar');
+      const target = '../spmb-smk/index.html' + qs + hash;
+      const a = document.getElementById('fallbackLink');
+      if (a) a.href = target;
+      window.location.replace(target);
+    })();
+  </script>
+</body>
+</html>

@@ -680,6 +680,12 @@
     }
 
     // --- TAB 2: QR CODE AGEN GURU ---
+    function buildDirectDaftarShortUrl(agent) {
+      const code = (agent && agent.username) ? agent.username : String(agent?.nama || '').trim();
+      const base = new URL('../daftar/', window.location.href).href.replace(/\/index\.html$/, '');
+      return `${base}?g=${encodeURIComponent(code)}`;
+    }
+
     function renderAgentQrCards() {
       const grid = document.getElementById('agentQrGrid');
       if (!grid) return;
@@ -687,7 +693,8 @@
       grid.innerHTML = agents.map((ag, idx) => {
         const totalProspek = leadsData.filter(l => (l.agenRef || '').toLowerCase() === ag.nama.toLowerCase()).length;
         const totalResmi = leadsData.filter(l => (l.agenRef || '').toLowerCase() === ag.nama.toLowerCase() && l.status === 'Daftar Resmi').length;
-        const url = buildAgentUrl(ag.nama);
+        const urlProspek = buildAgentUrl(ag.nama);
+        const urlDaftarPendek = buildDirectDaftarShortUrl(ag);
         return `
         <div class="qr-print-card bg-white rounded-3xl border border-slate-200 p-5 flex flex-col items-center text-center gap-3 shadow-xs">
           <div class="space-y-0.5">
@@ -696,14 +703,18 @@
             <p class="text-[11px] text-slate-500">${esc(ag.jabatan)}</p>
           </div>
           <div id="qrCanvas-${idx}" class="p-3 bg-white rounded-2xl border border-slate-200 shadow-2xs"></div>
+          <div class="text-[10px] font-mono text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-lg max-w-full truncate" title="${esc(urlDaftarPendek)}">
+            /daftar?g=${esc(ag.username || ag.nama)}
+          </div>
           <div class="flex items-center gap-3 text-[11px] font-bold">
             <span class="text-indigo-700">${totalProspek} Prospek</span>
             <span class="text-slate-300">&bull;</span>
             <span class="text-emerald-700">${totalResmi} Daftar Resmi</span>
           </div>
-          <div class="flex items-center gap-2 w-full pt-1 no-print">
-            <button type="button" data-url="${esc(url)}" onclick="copyAgentLink(this.dataset.url)" class="flex-1 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-[11px] font-bold">Salin Link</button>
-            <button type="button" data-idx="${idx}" data-name="${esc(ag.nama)}" onclick="downloadAgentQrPng(this.dataset.idx, this.dataset.name)" class="flex-1 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-bold">Unduh PNG</button>
+          <div class="grid grid-cols-2 gap-1.5 w-full pt-1 no-print">
+            <button type="button" data-url="${esc(urlDaftarPendek)}" onclick="copyAgentLink(this.dataset.url)" class="py-2 px-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[10.5px] font-extrabold">🔗 Link Pendek Daftar</button>
+            <button type="button" data-idx="${idx}" data-name="${esc(ag.nama)}" onclick="downloadAgentQrPng(this.dataset.idx, this.dataset.name)" class="py-2 px-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-[10.5px] font-bold">⬇️ Unduh QR PNG</button>
+            <button type="button" data-url="${esc(urlProspek)}" onclick="copyAgentLink(this.dataset.url)" class="col-span-2 py-1.5 px-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-[10px] font-bold">Salin Link Form Prospek 30 Detik</button>
           </div>
         </div>`;
       }).join('');
@@ -713,12 +724,12 @@
         if (box && typeof QRCode !== 'undefined') {
           box.innerHTML = '';
           new QRCode(box, {
-            text: buildAgentUrl(ag.nama),
+            text: buildDirectDaftarShortUrl(ag),
             width: 156,
             height: 156,
-            colorDark: '#0b1220',
+            colorDark: '#000000',
             colorLight: '#ffffff',
-            correctLevel: QRCode.CorrectLevel.M
+            correctLevel: QRCode.CorrectLevel.L
           });
         }
       });
