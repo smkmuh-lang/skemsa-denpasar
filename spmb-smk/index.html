@@ -199,6 +199,9 @@
           <button onclick="copySpmbCloudShareLink()" id="btnCopySpmbLink" class="hidden flex items-center gap-1 text-sky-200 font-bold bg-sky-500/20 hover:bg-sky-500/30 px-2 py-0.5 rounded-lg border border-sky-400/30 transition" title="Salin link publik yang tersambung ke Cloud Supabase (logo, biaya, &amp; pendaftar otomatis sinkron)">
             <i data-lucide="link" class="w-3 h-3 text-sky-300"></i> <span>Salin Link WA</span>
           </button>
+          <button onclick="openGelombangConfigModal()" id="btnConfigGelombang" class="hidden flex items-center gap-1 text-amber-200 font-bold bg-amber-500/20 hover:bg-amber-500/30 px-2 py-0.5 rounded-lg border border-amber-400/30 transition" title="Atur Gelombang Aktif &amp; Rentang Tanggal (Dinamis &amp; Sinkron Cloud)">
+            <i data-lucide="calendar-range" class="w-3 h-3 text-amber-300"></i> <span>Atur Gelombang</span>
+          </button>
           <button onclick="openChangePanitiaPinModal()" id="btnChangePanitiaPin" class="hidden flex items-center gap-1 text-rose-200 font-bold bg-rose-500/20 hover:bg-rose-500/30 px-2 py-0.5 rounded-lg border border-rose-400/30 transition" title="Ubah PIN Keamanan Panitia (tersinkron ke Cloud)">
             <i data-lucide="key-round" class="w-3 h-3 text-rose-300"></i> <span>Ubah PIN</span>
           </button>
@@ -653,14 +656,21 @@
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
               <div>
-                <label class="block font-bold text-slate-700 mb-1">Jalur Pendaftaran *</label>
+                <label class="block font-bold text-slate-700 mb-1">Jalur &amp; Gelombang Pendaftaran *</label>
+                <div id="badgeActiveGelombang" class="mb-1.5 px-2.5 py-1 rounded-lg bg-emerald-50 border border-emerald-200 text-[10.5px] font-extrabold text-emerald-800 flex items-center justify-between gap-2">
+                  <span>🔒 Gelombang Aktif: Gelombang 1 (Prioritas)</span>
+                  <span class="text-[9.5px] font-mono text-emerald-700">Terkunci Panitia</span>
+                </div>
                 <select id="regJalur" onchange="handleJalurChange()" required class="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl text-slate-900 font-bold focus:ring-2 focus:ring-emerald-500 bg-slate-50 focus:bg-white transition">
-                  <option value="Reguler Gelombang 1">Reguler (Gelombang 1 – Prioritas)</option>
-                  <option value="Reguler Gelombang 2">Reguler (Gelombang 2)</option>
+                  <option value="Reguler Gelombang 1">Gelombang 1 (Prioritas)</option>
+                  <option value="Reguler Gelombang 2">Gelombang 2</option>
+                  <option value="Reguler Gelombang 3">Gelombang 3 (Normal)</option>
+                  <option value="Keluarga Muhammadiyah">Siswa / Keluarga Muhammadiyah</option>
+                  <option value="Anak Guru">Anak Guru / Karyawan</option>
+                  <option value="Siswa Tidak Mampu">Beasiswa Siswa Tidak Mampu</option>
                   <option value="Golden Ticket ASEC">Prestasi / Golden Ticket ASEC</option>
-                  <option value="Keluarga Muhammadiyah">Kader / Keluarga Muhammadiyah</option>
-                  <option value="Kemitraan SMP">Rekomendasi Guru / Kemitraan SMP</option>
                 </select>
+                <span id="txtGelombangHint" class="text-[10px] text-emerald-700 font-semibold block mt-1">Gelombang &amp; potongan diverifikasi otomatis sesuai Master Data &amp; jadwal aktif.</span>
               </div>
               <div>
                 <label class="block font-bold text-slate-700 mb-1">Ukuran Seragam *</label>
@@ -725,7 +735,7 @@
                     <span class="font-bold text-slate-500">Rp</span>
                     <input type="number" id="regCustomDiskon" min="0" step="50000" readonly class="w-full px-3 py-2 border border-slate-200 rounded-xl font-mono font-bold text-emerald-700 bg-slate-100 cursor-not-allowed" placeholder="0">
                   </div>
-                  <span class="text-[10px] text-slate-400">Otomatis sesuai jalur resmi (diverifikasi panitia)</span>
+                  <span id="txtDiskonBreakdownInfo" class="text-[10px] text-emerald-700 font-semibold block mt-0.5">Otomatis sinkron Master Diskon SPMB</span>
                 </div>
               </div>
 
@@ -738,24 +748,31 @@
                 <div id="formSummaryNetto" class="text-xl font-black font-mono text-emerald-400">Rp 5.050.000</div>
               </div>
 
-              <!-- INPUT DP -->
+              <!-- INPUT DP & RENCANA PEMBAYARAN -->
               <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-4 space-y-3 mt-2">
-                <div class="flex items-center justify-between">
-                  <label class="font-black text-emerald-950 text-xs">Rencana Uang Muka (DP) yang Akan Dibayar *</label>
-                  <span class="text-[10px] font-bold text-emerald-700 bg-white px-2 py-0.5 rounded border border-emerald-200">Bisa Diedit Bebas</span>
+                <div class="flex items-center justify-between gap-2">
+                  <label class="font-black text-emerald-950 text-xs">Rencana Jumlah Pembayaran Awal (DP) *</label>
+                  <span class="text-[10px] font-bold text-emerald-700 bg-white px-2 py-0.5 rounded border border-emerald-200">Estimasi &bull; Sah setelah kuitansi Kasir</span>
                 </div>
                 <div class="flex items-center gap-2">
                   <span class="font-black text-lg text-emerald-800">Rp</span>
-                  <input type="number" id="regCustomDp" required min="0" step="50000" class="w-full px-3 py-2.5 border border-emerald-300 bg-white rounded-xl font-mono text-lg font-black text-emerald-900 focus:ring-2 focus:ring-emerald-500 shadow-sm transition">
+                  <input type="number" id="regCustomDp" required min="0" step="50000" oninput="updateEstimasiSisaTagihan()" class="w-full px-3 py-2.5 border border-emerald-300 bg-white rounded-xl font-mono text-lg font-black text-emerald-900 focus:ring-2 focus:ring-emerald-500 shadow-sm transition">
                 </div>
                 <div class="flex flex-wrap items-center gap-2">
-                  <span class="text-[10px] text-slate-500 font-bold">Pilihan Cepat:</span>
-                  <button type="button" onclick="setDpPresetValue('default')" class="px-3 py-1.5 bg-white hover:bg-emerald-100 text-emerald-800 border border-emerald-300 rounded-lg text-[10px] font-bold transition">
-                    DP Standar (<span id="txtBtnPresetDp">Rp 1.550.000</span>)
+                  <span class="text-[10px] text-slate-600 font-bold">Pilih Cepat:</span>
+                  <button type="button" onclick="setDpPresetValue('dp30')" class="px-3 py-1.5 bg-white hover:bg-emerald-100 text-emerald-800 border border-emerald-300 rounded-lg text-[10px] font-bold transition">
+                    DP Minimal 30% (<span id="txtBtnPresetDp">Rp 1.500.000</span>)
+                  </button>
+                  <button type="button" onclick="setDpPresetValue('dp50')" class="px-3 py-1.5 bg-white hover:bg-emerald-100 text-emerald-800 border border-emerald-300 rounded-lg text-[10px] font-bold transition">
+                    Cicilan 50% (<span id="txtBtnPresetDp50">Rp 2.500.000</span>)
                   </button>
                   <button type="button" onclick="setDpPresetValue('lunas')" class="px-3 py-1.5 bg-emerald-700 hover:bg-emerald-800 text-white rounded-lg text-[10px] font-black transition shadow-xs">
                     Bayar Lunas (100%)
                   </button>
+                </div>
+                <div class="pt-2 border-t border-emerald-200/80 flex items-center justify-between text-[11px]">
+                  <span class="font-bold text-emerald-900">Estimasi Sisa Tagihan (dapat diangsur):</span>
+                  <span id="txtEstimasiSisaTagihan" class="font-mono font-black text-slate-900">Rp 0</span>
                 </div>
               </div>
             </div>
@@ -1170,10 +1187,10 @@
     };
 
     const DEFAULT_MASTER_DISKON_SPMB = [
-      { id: 1, nama: "Gelombang 1", pend: 0, gedung: 50, spp: 0, upp: 0 },
+      { id: 1, nama: "Gelombang 1", pend: 0, gedung: 100, spp: 0, upp: 0 },
       { id: 2, nama: "Gelombang 2", pend: 0, gedung: 25, spp: 0, upp: 0 },
       { id: 3, nama: "Gelombang 3", pend: 0, gedung: 0, spp: 0, upp: 0 },
-      { id: 4, nama: "Siswa Muhammadiyah", pend: 0, gedung: 75, spp: 0, upp: 0 },
+      { id: 4, nama: "Siswa Muhammadiyah", pend: 0, gedung: 50, spp: 0, upp: 0 },
       { id: 5, nama: "Anak Guru", pend: 0, gedung: 100, spp: 50, upp: 50 },
       { id: 6, nama: "Siswa Tidak Mampu", pend: 0, gedung: 100, spp: 50, upp: 50 }
     ];
@@ -1238,8 +1255,145 @@
       hadiahJuara1: 1300000,
       hadiahJuara2: 1000000,
       hadiahJuara3: 750000,
-      hadiahPeserta: 500000
+      hadiahPeserta: 500000,
+      gelombangConfig: {
+        mode: "lock", // 'lock' = terkunci di gelombang terpilih (default sementara: Gelombang 1) | 'auto' = otomatis sesuai rentang tanggal
+        lockedGel: 1,
+        gel1Start: "2026-11-01", gel1End: "2027-02-28",
+        gel2Start: "2027-03-01", gel2End: "2027-05-31",
+        gel3Start: "2027-06-01", gel3End: "2027-07-31"
+      }
     };
+
+    function getGelombangConfigLive() {
+      const def = defaultOnlineConfig.gelombangConfig;
+      const cur = (onlineConfig && onlineConfig.gelombangConfig) ? onlineConfig.gelombangConfig : {};
+      return Object.assign({}, def, cur);
+    }
+
+    function detectActiveGelombangInfo() {
+      const g = getGelombangConfigLive();
+      if (g.mode === "auto") {
+        const today = new Date().toISOString().slice(0, 10);
+        if (today >= g.gel1Start && today <= g.gel1End) return { gel: 1, mode: "auto", range: `${g.gel1Start} s/d ${g.gel1End}` };
+        if (today >= g.gel2Start && today <= g.gel2End) return { gel: 2, mode: "auto", range: `${g.gel2Start} s/d ${g.gel2End}` };
+        if (today >= g.gel3Start && today <= g.gel3End) return { gel: 3, mode: "auto", range: `${g.gel3Start} s/d ${g.gel3End}` };
+        if (today < g.gel1Start) return { gel: 1, mode: "auto", range: `${g.gel1Start} s/d ${g.gel1End}` };
+        return { gel: 3, mode: "auto", range: `${g.gel3Start} s/d ${g.gel3End}` };
+      }
+      const lk = Number(g.lockedGel) || 1;
+      const range = lk === 1 ? `${g.gel1Start} s/d ${g.gel1End}` : lk === 2 ? `${g.gel2Start} s/d ${g.gel2End}` : `${g.gel3Start} s/d ${g.gel3End}`;
+      return { gel: lk, mode: "lock", range };
+    }
+
+    function applyGelombangLockToForm() {
+      const info = detectActiveGelombangInfo();
+      const sel = document.getElementById('regJalur');
+      const badge = document.getElementById('badgeActiveGelombang');
+      const hint = document.getElementById('txtGelombangHint');
+      const activeVal = `Reguler Gelombang ${info.gel}`;
+
+      if (sel) {
+        Array.from(sel.options).forEach(opt => {
+          if (opt.value.startsWith('Reguler Gelombang ')) {
+            const optGel = Number(opt.value.replace('Reguler Gelombang ', '')) || 1;
+            const isAct = optGel === info.gel;
+            opt.disabled = !isAct;
+            const baseLabel = optGel === 1 ? 'Gelombang 1 (Prioritas)' : optGel === 2 ? 'Gelombang 2' : 'Gelombang 3 (Normal)';
+            opt.textContent = isAct ? `${baseLabel} — AKTIF` : `${baseLabel} (Terkunci / Belum Dibuka)`;
+          }
+        });
+        // Jika pilihan saat ini adalah gelombang yang terkunci, otomatis alihkan ke gelombang aktif
+        if (sel.value.startsWith('Reguler Gelombang ') && sel.value !== activeVal) {
+          sel.value = activeVal;
+        }
+      }
+
+      if (badge) {
+        badge.innerHTML = `
+          <span>🔒 Gelombang Aktif: <strong>Gelombang ${info.gel}</strong></span>
+          <span class="text-[9.5px] font-mono text-emerald-700">${info.mode === 'auto' ? 'Auto Tanggal' : 'Terkunci Panitia'}</span>
+        `;
+      }
+      if (hint) {
+        hint.textContent = `Jadwal Gelombang ${info.gel}: ${info.range} • Jalur khusus (Muhammadiyah/Anak Guru/Tidak Mampu/ASEC) tetap tersedia & diverifikasi panitia.`;
+      }
+    }
+
+    function openGelombangConfigModal() {
+      if (!isAdminAuthenticated) { openPanitiaLoginModal(); return; }
+      let ov = document.getElementById('modalGelombangConfig');
+      if (ov) ov.remove();
+      const g = getGelombangConfigLive();
+      ov = document.createElement('div');
+      ov.id = 'modalGelombangConfig';
+      ov.className = 'fixed inset-0 z-[999] bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-4';
+      ov.onclick = (e) => { if (e.target === ov) ov.remove(); };
+      ov.innerHTML = `
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <div>
+              <h3 class="font-black text-slate-900 text-base">📅 Pengaturan Gelombang &amp; Rentang Tanggal</h3>
+              <p class="text-[11px] text-slate-500">Dinamis &amp; tersinkron ke Cloud Supabase untuk semua calon pendaftar.</p>
+            </div>
+            <button type="button" onclick="document.getElementById('modalGelombangConfig').remove()" class="text-slate-400 hover:text-slate-700 font-bold p-1">✕</button>
+          </div>
+          <form id="formGelombangConfig" class="space-y-3 text-xs">
+            <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
+              <label class="block font-extrabold text-slate-800">Mode Penentuan Gelombang</label>
+              <select id="cfgGelMode" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-bold">
+                <option value="lock" ${g.mode === 'lock' ? 'selected' : ''}>🔒 Kunci Manual ke Gelombang Terpilih (Direkomendasikan)</option>
+                <option value="auto" ${g.mode === 'auto' ? 'selected' : ''}>📅 Otomatis Berpindah Sesuai Rentang Tanggal</option>
+              </select>
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">Gelombang yang Dikunci (jika Mode Kunci Manual)</label>
+                <select id="cfgGelLocked" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-bold">
+                  <option value="1" ${Number(g.lockedGel) === 1 ? 'selected' : ''}>Gelombang 1 (Prioritas)</option>
+                  <option value="2" ${Number(g.lockedGel) === 2 ? 'selected' : ''}>Gelombang 2</option>
+                  <option value="3" ${Number(g.lockedGel) === 3 ? 'selected' : ''}>Gelombang 3 (Normal)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="space-y-2">
+              <div class="font-extrabold text-slate-800">Rentang Tanggal Gelombang (Editable)</div>
+              <div class="grid grid-cols-2 gap-2">
+                <div><label class="text-[10px] font-bold text-slate-500">Gel 1 Mulai</label><input id="cfgG1S" type="date" value="${g.gel1Start}" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 font-mono"></div>
+                <div><label class="text-[10px] font-bold text-slate-500">Gel 1 Selesai</label><input id="cfgG1E" type="date" value="${g.gel1End}" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 font-mono"></div>
+                <div><label class="text-[10px] font-bold text-slate-500">Gel 2 Mulai</label><input id="cfgG2S" type="date" value="${g.gel2Start}" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 font-mono"></div>
+                <div><label class="text-[10px] font-bold text-slate-500">Gel 2 Selesai</label><input id="cfgG2E" type="date" value="${g.gel2End}" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 font-mono"></div>
+                <div><label class="text-[10px] font-bold text-slate-500">Gel 3 Mulai</label><input id="cfgG3S" type="date" value="${g.gel3Start}" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 font-mono"></div>
+                <div><label class="text-[10px] font-bold text-slate-500">Gel 3 Selesai</label><input id="cfgG3E" type="date" value="${g.gel3End}" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 font-mono"></div>
+              </div>
+            </div>
+
+            <div class="flex justify-end gap-2 pt-2">
+              <button type="button" onclick="document.getElementById('modalGelombangConfig').remove()" class="px-4 py-2 rounded-xl border border-slate-200 text-slate-600 font-bold">Batal</button>
+              <button type="submit" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold">Simpan &amp; Sinkron Cloud</button>
+            </div>
+          </form>
+        </div>
+      `;
+      document.body.appendChild(ov);
+      document.getElementById('formGelombangConfig').onsubmit = (e) => {
+        e.preventDefault();
+        onlineConfig.gelombangConfig = {
+          mode: document.getElementById('cfgGelMode').value,
+          lockedGel: Number(document.getElementById('cfgGelLocked').value) || 1,
+          gel1Start: document.getElementById('cfgG1S').value,
+          gel1End: document.getElementById('cfgG1E').value,
+          gel2Start: document.getElementById('cfgG2S').value,
+          gel2End: document.getElementById('cfgG2E').value,
+          gel3Start: document.getElementById('cfgG3S').value,
+          gel3End: document.getElementById('cfgG3E').value
+        };
+        saveOnlineConfig();
+        applyGelombangLockToForm();
+        updateLiveFeeSummary();
+        ov.remove();
+        showToast('✅ Pengaturan Gelombang & Tanggal berhasil disimpan & disinkron ke Cloud!', 'emerald');
+      };
+    }
 
     // ========== OTENTIKASI & KEAMANAN PANITIA (SHA-256 HASH + ANTI BRUTE-FORCE + UBAH PIN) ==========
     let isAdminAuthenticated = false;
@@ -1431,6 +1585,7 @@
         if (btnEdit) btnEdit.classList.remove('hidden');
         document.getElementById('btnSyncMasterBiaya')?.classList.remove('hidden');
         document.getElementById('btnCopySpmbLink')?.classList.remove('hidden');
+        document.getElementById('btnConfigGelombang')?.classList.remove('hidden');
         document.getElementById('btnChangePanitiaPin')?.classList.remove('hidden');
         document.getElementById('btnOpenKasirSpmb')?.classList.remove('hidden');
         if (badgeSmk) { badgeSmk.classList.remove('hidden'); badgeSmk.classList.add('flex'); }
@@ -1446,6 +1601,7 @@
         if (btnEdit) btnEdit.classList.add('hidden');
         document.getElementById('btnSyncMasterBiaya')?.classList.add('hidden');
         document.getElementById('btnCopySpmbLink')?.classList.add('hidden');
+        document.getElementById('btnConfigGelombang')?.classList.add('hidden');
         document.getElementById('btnChangePanitiaPin')?.classList.add('hidden');
         document.getElementById('btnOpenKasirSpmb')?.classList.add('hidden');
         if (badgeSmk) { badgeSmk.classList.add('hidden'); badgeSmk.classList.remove('flex'); }
@@ -1760,19 +1916,19 @@
       const elHtl = document.getElementById('cardKuotaHtl');
       if (elHtl) elHtl.textContent = onlineConfig.kuotaHtl;
 
-      // Harga simpel — selalu utamakan kalkulasi Master Data SPMB (smkm_master_prodi)
-      const ov = onlineConfig._displayOverrides || {};
+      // Harga simpel — selalu sinkron langsung dengan Master Data SPMB (smkm_master_prodi)
       const masterDkv = getMasterProdiLive('DKV');
       const totalBiaya = calcMasterTotalBiaya('DKV');
       const elTotalBiaya = document.getElementById('txtTotalBiaya');
-      if (elTotalBiaya) elTotalBiaya.textContent = ov['totalBiayaMasuk'] || formatRp(totalBiaya);
+      if (elTotalBiaya) elTotalBiaya.textContent = formatRp(totalBiaya);
 
+      const dp30Default = Math.round((totalBiaya * 0.30) / 50000) * 50000;
       const elDp = document.getElementById('txtBiayaDp');
-      if (elDp) elDp.textContent = ov['rekomendasiDp'] || formatRp(onlineConfig.rekomendasiDp);
+      if (elDp) elDp.textContent = formatRp(dp30Default);
       const elHeroDp = document.getElementById('heroDpText');
-      if (elHeroDp) elHeroDp.textContent = ov['rekomendasiDp'] || formatRp(onlineConfig.rekomendasiDp);
+      if (elHeroDp) elHeroDp.textContent = formatRp(dp30Default);
       const elSpp = document.getElementById('txtBiayaSpp');
-      if (elSpp) elSpp.textContent = ov['biayaSppDkv'] || formatRp(masterDkv.spp || onlineConfig.biayaSppDkv);
+      if (elSpp) elSpp.textContent = formatRp(masterDkv.spp || onlineConfig.biayaSppDkv);
 
       // ASEC
       const elJ2 = document.getElementById('asecJuara2');
@@ -1790,6 +1946,7 @@
       const btnPresetDp = document.getElementById('txtBtnPresetDp');
       if (btnPresetDp) btnPresetDp.textContent = formatRp(onlineConfig.rekomendasiDp);
 
+      applyGelombangLockToForm();
       updateLiveFeeSummary();
       safeCreateIcons();
     }
@@ -1869,12 +2026,29 @@
     function setDpPresetValue(type) {
       const inp = document.getElementById('regCustomDp');
       if (!inp) return;
-      if (type === 'default') {
-        inp.value = onlineConfig.rekomendasiDp;
+      const total = Number(document.getElementById('regCustomTotalBiaya')?.value || 0);
+      const diskon = Number(document.getElementById('regCustomDiskon')?.value || 0);
+      const netto = Math.max(0, total - diskon);
+      if (type === 'dp30' || type === 'default') {
+        inp.value = Math.round((netto * 0.30) / 50000) * 50000;
+      } else if (type === 'dp50') {
+        inp.value = Math.round((netto * 0.50) / 50000) * 50000;
       } else if (type === 'lunas') {
-        const total = Number(document.getElementById('regCustomTotalBiaya')?.value || 0);
-        const diskon = Number(document.getElementById('regCustomDiskon')?.value || 0);
-        inp.value = Math.max(0, total - diskon);
+        inp.value = netto;
+      }
+      inp.dataset.userEdited = 'true';
+      updateEstimasiSisaTagihan();
+    }
+
+    function updateEstimasiSisaTagihan() {
+      const total = Number(document.getElementById('regCustomTotalBiaya')?.value || 0);
+      const diskon = Number(document.getElementById('regCustomDiskon')?.value || 0);
+      const netto = Math.max(0, total - diskon);
+      const dp = Math.max(0, Number(document.getElementById('regCustomDp')?.value || 0));
+      const sisa = Math.max(0, netto - dp);
+      const elSisa = document.getElementById('txtEstimasiSisaTagihan');
+      if (elSisa) {
+        elSisa.textContent = sisa === 0 ? 'Rp 0 (LUNAS)' : formatRp(sisa);
       }
     }
 
@@ -1884,6 +2058,19 @@
       const netto = Math.max(0, total - diskon);
       const elNetto = document.getElementById('formSummaryNetto');
       if (elNetto) elNetto.textContent = formatRp(netto);
+
+      const dp30 = Math.round((netto * 0.30) / 50000) * 50000;
+      const dp50 = Math.round((netto * 0.50) / 50000) * 50000;
+      const b30 = document.getElementById('txtBtnPresetDp');
+      const b50 = document.getElementById('txtBtnPresetDp50');
+      if (b30) b30.textContent = formatRp(dp30);
+      if (b50) b50.textContent = formatRp(dp50);
+
+      const inpDp = document.getElementById('regCustomDp');
+      if (inpDp && inpDp.dataset.userEdited !== 'true') {
+        inpDp.value = dp30;
+      }
+      updateEstimasiSisaTagihan();
     }
 
     function updateLiveFeeSummary() {
@@ -1895,27 +2082,49 @@
       // Hitung Total Biaya Masuk Awal langsung dari Master Data SPMB (smkm_master_prodi)
       const totalBiaya = calcMasterTotalBiaya(prodi);
 
-      // Hitung Potongan resmi sesuai Master Diskon SPMB (smkm_master_diskon)
-      const calcRuleDiskon = (ruleName) => {
+      // Hitung Potongan resmi sesuai Master Diskon SPMB (smkm_master_diskon) + rincian dinamis
+      const evalRuleDiskon = (ruleName) => {
         const r = mdList.find(x => String(x.nama || '').toLowerCase() === ruleName.toLowerCase());
-        if (!r) return 0;
-        return Math.round(
-          (mp.pendaftaran * (Number(r.pend) || 0) / 100) +
-          (mp.gedung * (Number(r.gedung) || 0) / 100) +
-          (mp.spp * (Number(r.spp) || 0) / 100) +
-          (mp.upp * (Number(r.upp) || 0) / 100)
+        if (!r) return { amount: 0, text: `${ruleName}: Tidak ada potongan (0%)` };
+        const pPend = Number(r.pend) || 0;
+        const pGed = Number(r.gedung) || 0;
+        const pSpp = Number(r.spp) || 0;
+        const pUpp = Number(r.upp) || 0;
+        const amt = Math.round(
+          (mp.pendaftaran * pPend / 100) +
+          (mp.gedung * pGed / 100) +
+          (mp.spp * pSpp / 100) +
+          (mp.upp * pUpp / 100)
         );
+        const parts = [];
+        if (pPend > 0) parts.push(`Pend ${pPend}%`);
+        if (pGed > 0) parts.push(`Gedung ${pGed}%`);
+        if (pSpp > 0) parts.push(`SPP ${pSpp}%`);
+        if (pUpp > 0) parts.push(`UPP ${pUpp}%`);
+        const txt = parts.length > 0
+          ? `Master ${r.nama}: Diskon ${parts.join(' + ')} = ${formatRp(amt)}`
+          : `Master ${r.nama}: Biaya Normal (Potongan 0%)`;
+        return { amount: amt, text: txt };
       };
 
       let diskon = 0;
+      let diskonText = 'Potongan Rp 0 (Biaya Normal)';
       if (jalur === 'Golden Ticket ASEC') {
         diskon = getAsecDiskon();
+        const preset = document.getElementById('regAsecPrestasi')?.value || 'Juara 1';
+        diskonText = `Golden Ticket ASEC (${preset}): Potongan ${formatRp(diskon)}`;
       } else if (jalur === 'Reguler Gelombang 1') {
-        diskon = calcRuleDiskon('Gelombang 1');
+        const res = evalRuleDiskon('Gelombang 1'); diskon = res.amount; diskonText = res.text;
       } else if (jalur === 'Reguler Gelombang 2') {
-        diskon = calcRuleDiskon('Gelombang 2');
+        const res = evalRuleDiskon('Gelombang 2'); diskon = res.amount; diskonText = res.text;
+      } else if (jalur === 'Reguler Gelombang 3') {
+        const res = evalRuleDiskon('Gelombang 3'); diskon = res.amount; diskonText = res.text;
       } else if (jalur === 'Keluarga Muhammadiyah') {
-        diskon = calcRuleDiskon('Siswa Muhammadiyah');
+        const res = evalRuleDiskon('Siswa Muhammadiyah'); diskon = res.amount; diskonText = res.text;
+      } else if (jalur === 'Anak Guru') {
+        const res = evalRuleDiskon('Anak Guru'); diskon = res.amount; diskonText = res.text;
+      } else if (jalur === 'Siswa Tidak Mampu') {
+        const res = evalRuleDiskon('Siswa Tidak Mampu'); diskon = res.amount; diskonText = res.text;
       }
 
       const inpTotal = document.getElementById('regCustomTotalBiaya');
@@ -1927,6 +2136,8 @@
       if (infoEl) {
         infoEl.textContent = `Master ${prodi}: Pend ${formatRp(mp.pendaftaran)} + Gedung ${formatRp(mp.gedung)} + SPP ${formatRp(mp.spp)} + Alat ${formatRp(mp.alat)} + Seragam ${formatRp(mp.seragam)} + UPP ${formatRp(mp.upp)}`;
       }
+      const dInfoEl = document.getElementById('txtDiskonBreakdownInfo');
+      if (dInfoEl) dInfoEl.textContent = diskonText;
 
       calculateNettoFromInputs();
     }
