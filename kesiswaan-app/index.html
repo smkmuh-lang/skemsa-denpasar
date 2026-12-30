@@ -2424,7 +2424,7 @@
 
       <!-- Container Area Kartu Pelajar (Format Standar SIM / CR80: 85.6mm x 54mm) -->
       <div class="flex flex-col items-center gap-2 p-3 bg-slate-100/80 rounded-2xl">
-        <div id="printableCardArea" style="width:428px;height:270px;" class="bg-white rounded-xl shadow-xl border border-slate-300 overflow-hidden relative text-slate-900 font-sans flex flex-col justify-between">
+        <div id="printableCardArea" style="width:428px;min-height:270px;" class="bg-white rounded-xl shadow-xl border border-slate-300 overflow-hidden relative text-slate-900 font-sans flex flex-col justify-between">
           <!-- Card Header Editable Global (Berlaku untuk Semua Siswa) -->
           <div class="bg-gradient-to-r from-blue-900 via-indigo-900 to-blue-950 text-white px-3 py-2 flex items-center gap-2.5 border-b-2 border-amber-400 shrink-0">
             <img src="logo-smk.png" alt="Logo SMK" class="w-10 h-10 object-contain drop-shadow shrink-0">
@@ -2437,7 +2437,7 @@
           </div>
 
           <!-- Card Body (Layout Ringkas Standar SIM + QR di Kanan Atas) -->
-          <div class="px-3 py-2.5 flex-1 flex flex-col justify-between bg-gradient-to-b from-white to-slate-50">
+          <div class="px-3 py-2 flex-1 flex flex-col justify-between gap-1.5 bg-gradient-to-b from-white to-slate-50">
             <div class="flex items-start gap-2.5">
               <!-- Foto Siswa 3x4 -->
               <div class="w-[70px] h-[92px] rounded-lg border-2 border-indigo-200 overflow-hidden bg-slate-100 shadow-2xs shrink-0">
@@ -2447,7 +2447,7 @@
               <!-- Biodata Ringkas Tanpa Caption Berlebih -->
               <div class="flex-1 min-w-0 space-y-0.5 leading-snug pt-0.5">
                 <div class="font-black text-slate-900 text-[12.5px] leading-tight truncate" id="cardStudentNama">Nama Lengkap Siswa</div>
-                <div class="font-mono font-bold text-[10px] text-slate-700" id="cardStudentIdLine">1000</div>
+                <div class="font-mono font-bold text-[9.5px] text-slate-700" id="cardStudentIdLine">NIS: <span id="cardStudentNis">1000</span> &bull; NISN: <span id="cardStudentNisn" contenteditable="true" onblur="saveStudentNisnInline(this)" title="Klik untuk isi/ubah NISN siswa ini" class="outline-none focus:bg-amber-100 rounded px-0.5">-</span></div>
                 <div class="font-extrabold text-[9.5px] text-indigo-800 leading-tight" id="cardStudentProdi">Desain Komunikasi Visual (DKV)</div>
                 <div class="text-[9px] text-slate-700 leading-tight" id="cardStudentTtl">Denpasar, Bali</div>
                 <div class="text-[8.5px] text-slate-500 leading-tight line-clamp-2" id="cardStudentAlamat">Denpasar, Bali</div>
@@ -2469,7 +2469,7 @@
               <div class="text-right leading-tight shrink-0">
                 <div><span id="cardTglTerbit" contenteditable="true" onblur="saveCardHeaderFromInline()" title="Klik untuk edit kota &amp; tanggal terbit" class="outline-none focus:bg-amber-100 rounded px-0.5">Denpasar, 01 Juli 2026</span></div>
                 <div class="font-bold text-slate-700">Kepala Sekolah,</div>
-                <div id="cardKepsekTtdBox" class="h-8 flex items-center justify-end my-0.5">
+                <div id="cardKepsekTtdBox" class="h-7 flex items-center justify-end">
                   <span class="text-[6.5px] italic text-slate-400">[ TTD &amp; Stempel ]</span>
                 </div>
                 <div class="font-extrabold text-slate-900 underline text-[8px]" id="cardKepsek">( DM. Edy Suprayitno, S.Pd.,Gr )</div>

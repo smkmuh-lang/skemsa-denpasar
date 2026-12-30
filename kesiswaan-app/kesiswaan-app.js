@@ -870,24 +870,52 @@
       };
     }
 
+    function loadImageAsDataUrl(src, cropRatio = null) {
+      return new Promise((resolve) => {
+        if (!src) { resolve(''); return; }
+        const img = new Image();
+        img.crossOrigin = 'anonymous';
+        img.onload = () => {
+          try {
+            const c = document.createElement('canvas');
+            let sx = 0, sy = 0, sw = img.naturalWidth || img.width, sh = img.naturalHeight || img.height;
+            if (cropRatio && sw > 0 && sh > 0) {
+              const curRatio = sw / sh;
+              if (curRatio > cropRatio) {
+                const newW = sh * cropRatio;
+                sx = (sw - newW) / 2;
+                sw = newW;
+              } else {
+                const newH = sw / cropRatio;
+                sy = (sh - newH) / 2;
+                sh = newH;
+              }
+            }
+            const targetW = cropRatio ? 300 : Math.min(400, sw);
+            const targetH = cropRatio ? Math.round(300 / cropRatio) : Math.round(targetW * (sh / sw));
+            c.width = Math.max(1, targetW);
+            c.height = Math.max(1, targetH);
+            const ctx = c.getContext('2d');
+            ctx.drawImage(img, sx, sy, sw, sh, 0, 0, c.width, c.height);
+            resolve(c.toDataURL('image/png'));
+          } catch (_) {
+            resolve(src.startsWith('data:') ? src : '');
+          }
+        };
+        img.onerror = () => resolve('');
+        img.src = src;
+      });
+    }
+
     async function downloadStudentCardPdf() {
       const s = masterStudents.find(x => x.nis.toString() === String(currentDetailNis));
-      const cardEl = document.getElementById('printableCardArea');
-      if (!cardEl || !s) return;
+      if (!s) return;
 
       const safeName = String(s.nama || 'Siswa').replace(/[^a-zA-Z0-9]+/g, '_').replace(/^_|_$/g, '');
       const fileName = `Kartu_Pelajar_${s.nis}_${safeName}.pdf`;
 
-      if (typeof html2canvas !== 'undefined' && window.jspdf && window.jspdf.jsPDF) {
+      if (window.jspdf && window.jspdf.jsPDF) {
         try {
-          const canvas = await html2canvas(cardEl, {
-            scale: 4,
-            useCORS: true,
-            allowTaint: true,
-            backgroundColor: '#ffffff',
-            logging: false
-          });
-          const imgData = canvas.toDataURL('image/png');
           const { jsPDF } = window.jspdf;
           // Ukuran tepat standar kartu SIM / KTP / CR80: 85.6mm x 54mm (landscape)
           const pdf = new jsPDF({
@@ -895,15 +923,181 @@
             unit: 'mm',
             format: [85.6, 54]
           });
-          pdf.addImage(imgData, 'PNG', 0, 0, 85.6, 54);
+
+          const hdr = getCardHeaderConfig();
+          const code = s.qrCode || `SMKM-${s.nis}`;
+          const normP = normalizeProdi(s.prodi);
+          const prodiText = normP === 'DKV' ? 'Desain Komunikasi Visual (DKV)' : normP === 'KUL' ? 'Kuliner / Tata Boga (KUL)' : normP === 'HTL' ? 'Perhotelan (HTL / PH)' : (s.prodi || '-');
+          const nisnRaw = String(s.nisn || s.NISN || '').trim();
+          const nisnDisp = nisnRaw ? nisnRaw : '-';
+          const idLine = `NIS: ${s.nis}  •  NISN: ${nisnDisp}`;
+          const ttlText = s.ttl || (s.tempatLahir ? `${s.tempatLahir}, ${s.tanggalLahir || ''}` : 'Denpasar, Bali');
+          const alamatText = s.alamat || 'Denpasar, Bali';
+
+          const [logoData, photoData, qrData] = await Promise.all([
+            loadImageAsDataUrl(new URL('logo-smk.png', window.location.href).href),
+            loadImageAsDataUrl(s.foto || new URL('logo-smk-300.png', window.location.href).href, 3 / 4),
+            generateQrDataUrl(code, 240)
+          ]);
+          const ttdData = getKepsekTtdDataUrl();
+
+          // Background putih kartu
+          pdf.setFillColor(255, 255, 255);
+          pdf.rect(0, 0, 85.6, 54, 'F');
+
+          // Header Biru Tua Resmi Muhammadiyah + Garis Emas
+          pdf.setFillColor(30, 52, 132);
+          pdf.rect(0, 0, 85.6, 13.8, 'F');
+          pdf.setFillColor(245, 180, 24);
+          pdf.rect(0, 13.8, 85.6, 0.7, 'F');
+
+          // Logo SMK di Header
+          if (logoData) {
+            pdf.addImage(logoData, 'PNG', 2.8, 1.9, 10, 10);
+          }
+
+          // Teks Header (Vektor Tajam 100% Tanpa Terpotong)
+          pdf.setFont('helvetica', 'bold');
+          pdf.setTextColor(253, 224, 71);
+          pdf.setFontSize(5.4);
+          pdf.text(String(hdr.line1 || '').toUpperCase(), 14.3, 4.3, { maxWidth: 69 });
+
+          pdf.setTextColor(255, 255, 255);
+          pdf.setFontSize(8.8);
+          pdf.text(String(hdr.line2 || '').toUpperCase(), 14.3, 7.6, { maxWidth: 69 });
+
+          pdf.setFont('helvetica', 'normal');
+          pdf.setTextColor(226, 232, 240);
+          pdf.setFontSize(5.4);
+          pdf.text(String(hdr.line3 || ''), 14.3, 10.1, { maxWidth: 69 });
+
+          pdf.setFont('helvetica', 'bold');
+          pdf.setTextColor(251, 191, 36);
+          pdf.setFontSize(6.2);
+          pdf.text(String(hdr.line4 || '').toUpperCase(), 14.3, 12.6, { maxWidth: 69 });
+
+          // Foto Siswa 3x4 (Kiri, Center-Cropped Tanpa Gepeng)
+          const px = 3.0, py = 16.4, pw = 14.5, ph = 19.3;
+          pdf.setDrawColor(199, 210, 254);
+          pdf.setLineWidth(0.35);
+          pdf.roundedRect(px - 0.3, py - 0.3, pw + 0.6, ph + 0.6, 1.2, 1.2, 'S');
+          if (photoData) {
+            pdf.addImage(photoData, 'PNG', px, py, pw, ph);
+          }
+
+          // Biodata Ringkas (Tengah, Tanpa Caption Berlebih)
+          const bx = 19.6;
+          const bMaxW = 45.2;
+          pdf.setFont('helvetica', 'bold');
+          pdf.setTextColor(15, 23, 42);
+          pdf.setFontSize(9.2);
+          const nameLines = pdf.splitTextToSize(String(s.nama || ''), bMaxW).slice(0, 2);
+          pdf.text(nameLines, bx, 19.6);
+          let curY = 19.6 + (nameLines.length * 3.7);
+
+          pdf.setFont('courier', 'bold');
+          pdf.setTextColor(51, 65, 85);
+          pdf.setFontSize(7.2);
+          pdf.text(idLine, bx, curY);
+          curY += 3.5;
+
+          pdf.setFont('helvetica', 'bold');
+          pdf.setTextColor(55, 48, 163);
+          pdf.setFontSize(6.8);
+          const prodiLines = pdf.splitTextToSize(prodiText, bMaxW).slice(0, 2);
+          pdf.text(prodiLines, bx, curY);
+          curY += (prodiLines.length * 3.0) + 0.4;
+
+          pdf.setFont('helvetica', 'normal');
+          pdf.setTextColor(51, 65, 85);
+          pdf.setFontSize(6.4);
+          pdf.text(String(ttlText), bx, curY, { maxWidth: bMaxW });
+          curY += 3.0;
+
+          pdf.setTextColor(100, 116, 139);
+          pdf.setFontSize(6.0);
+          const addrLines = pdf.splitTextToSize(String(alamatText), bMaxW).slice(0, 2);
+          pdf.text(addrLines, bx, curY);
+
+          // QR Code di Kanan Atas (Tajam & Mudah Di-scan HP)
+          const qx = 66.4, qy = 16.0, qs = 16.2;
+          pdf.setFillColor(255, 255, 255);
+          pdf.setDrawColor(203, 213, 225);
+          pdf.setLineWidth(0.25);
+          pdf.roundedRect(qx - 0.6, qy - 0.6, qs + 1.2, qs + 1.2, 1.4, 1.4, 'FD');
+          if (qrData) {
+            pdf.addImage(qrData, 'PNG', qx, qy, qs, qs);
+          }
+          pdf.setFont('courier', 'bold');
+          pdf.setTextColor(30, 58, 138);
+          pdf.setFontSize(5.8);
+          pdf.text(code, qx + qs / 2, qy + qs + 2.6, { align: 'center' });
+
+          // Garis Pemisah Footer
+          pdf.setDrawColor(226, 232, 240);
+          pdf.setLineWidth(0.25);
+          pdf.line(3.0, 38.2, 82.6, 38.2);
+
+          // Footer Kiri
+          pdf.setFont('helvetica', 'bold');
+          pdf.setTextColor(51, 65, 85);
+          pdf.setFontSize(5.8);
+          pdf.text('Absensi • Perpustakaan • Lab', 3.0, 49.4);
+          pdf.setFont('helvetica', 'normal');
+          pdf.setTextColor(148, 163, 184);
+          pdf.setFontSize(5.2);
+          pdf.text('Berlaku selama menjadi siswa aktif', 3.0, 51.8);
+
+          // Footer Kanan: Tanggal Terbit + Kepala Sekolah + TTD + Nama + NBM
+          const rx = 82.6;
+          pdf.setFont('helvetica', 'normal');
+          pdf.setTextColor(71, 85, 105);
+          pdf.setFontSize(5.4);
+          pdf.text(String(hdr.tglTerbit || 'Denpasar, 01 Juli 2026'), rx, 40.6, { align: 'right' });
+
+          pdf.setFont('helvetica', 'bold');
+          pdf.setTextColor(51, 65, 85);
+          pdf.text('Kepala Sekolah,', rx, 42.8, { align: 'right' });
+
+          if (ttdData) {
+            pdf.addImage(ttdData, 'PNG', 58.6, 42.6, 24, 6.8);
+          } else {
+            pdf.setFont('helvetica', 'italic');
+            pdf.setTextColor(148, 163, 184);
+            pdf.setFontSize(5.0);
+            pdf.text('[ TTD & Stempel ]', rx, 46.8, { align: 'right' });
+          }
+
+          const kepsekTxt = `( ${schoolSettings.kepalaSekolah} )`;
+          pdf.setFont('helvetica', 'bold');
+          pdf.setTextColor(15, 23, 42);
+          pdf.setFontSize(5.8);
+          pdf.text(kepsekTxt, rx, 50.3, { align: 'right' });
+          const kw = pdf.getTextWidth(kepsekTxt);
+          pdf.setDrawColor(15, 23, 42);
+          pdf.setLineWidth(0.18);
+          pdf.line(rx - kw, 50.7, rx, 50.7);
+
+          pdf.setFont('courier', 'normal');
+          pdf.setTextColor(100, 116, 139);
+          pdf.setFontSize(5.0);
+          pdf.text(`NBM: ${schoolSettings.nbmKepsek || ''}`, rx, 52.5, { align: 'right' });
+
+          // Border tipis pinggir kartu
+          pdf.setDrawColor(203, 213, 225);
+          pdf.setLineWidth(0.25);
+          pdf.roundedRect(0.2, 0.2, 85.2, 53.6, 2.2, 2.2, 'S');
+
           pdf.save(fileName);
           return;
         } catch (err) {
-          console.warn('Direct jsPDF capture fallback to print PDF:', err);
+          console.warn('Vector jsPDF error, fallback to print window:', err);
         }
       }
 
       // Fallback offline: buka jendela cetak tepat ukuran 85.6mm x 54mm untuk Save as PDF
+      const cardEl = document.getElementById('printableCardArea');
+      if (!cardEl) return;
       const win = window.open('', '_blank', 'width=560,height=420');
       if (!win) { window.print(); return; }
       win.document.write(`
@@ -913,6 +1107,21 @@
         </head><body>${cardEl.outerHTML}<script>setTimeout(()=>window.print(),450);<\/script></body></html>
       `);
       win.document.close();
+    }
+
+    function saveStudentNisnInline(el) {
+      const s = masterStudents.find(x => x.nis.toString() === String(currentDetailNis));
+      if (!s || !el) return;
+      const val = String(el.textContent || '').trim();
+      s.nisn = (val && val !== '-') ? val : '';
+      try {
+        const json = JSON.stringify(masterStudents);
+        localStorage.setItem('kesiswaan_master_students', json);
+        localStorage.setItem('kesiswaan_master_students_v3', json);
+        if (window.SkemsaCloud && window.SkemsaCloud.isConfigured() && navigator.onLine) {
+          window.SkemsaCloud.pushSingleKey('kesiswaan_master_students', json).catch(() => {});
+        }
+      } catch (_) {}
     }
 
     function openPrintCardModal(nis) {
@@ -925,9 +1134,10 @@
       document.getElementById('cardNbmKepsek').textContent = schoolSettings.nbmKepsek;
 
       document.getElementById('cardStudentNama').textContent = s.nama;
-      const nisnVal = s.nisn && String(s.nisn).trim() !== '-' ? ` / ${s.nisn}` : '';
-      const idLineEl = document.getElementById('cardStudentIdLine');
-      if (idLineEl) idLineEl.textContent = `${s.nis}${nisnVal} • ${s.kelas || ''}`.replace(/\s*•\s*$/, '');
+      const nisEl = document.getElementById('cardStudentNis');
+      const nisnEl = document.getElementById('cardStudentNisn');
+      if (nisEl) nisEl.textContent = s.nis || '-';
+      if (nisnEl) nisnEl.textContent = (s.nisn || s.NISN || '').toString().trim() || '-';
 
       let prodiText = s.prodi;
       const normP = normalizeProdi(s.prodi);
@@ -1296,7 +1506,7 @@
         const normP = normalizeProdi(s.prodi);
         const prodiText = normP === 'DKV' ? 'Desain Komunikasi Visual (DKV)' : normP === 'KUL' ? 'Kuliner / Tata Boga (KUL)' : normP === 'HTL' ? 'Perhotelan (HTL)' : (s.prodi || '-');
         const photo = s.foto || fallbackPhotoUrl;
-        const nisnVal = s.nisn && String(s.nisn).trim() !== '-' ? ` / ${s.nisn}` : '';
+        const nisnDisp = String(s.nisn || s.NISN || '').trim() || '-';
         const ttlText = s.ttl || (s.tempatLahir ? `${s.tempatLahir}, ${s.tanggalLahir || ''}` : 'Denpasar, Bali');
         const alamatText = s.alamat || 'Denpasar, Bali';
         const qrImg = qrMap[s.nis] ? `<img src="${qrMap[s.nis]}" style="width:15.5mm;height:15.5mm;display:block;image-rendering:pixelated;">` : `<div style="font-size:6.5px;font-family:monospace;">${code}</div>`;
@@ -1316,7 +1526,7 @@
                 <img src="${photo}" class="photo">
                 <div class="bio">
                   <div class="nm">${s.nama}</div>
-                  <div class="idline">${s.nis}${nisnVal} &bull; ${s.kelas || ''}</div>
+                  <div class="idline">NIS: ${s.nis} &bull; NISN: ${nisnDisp}</div>
                   <div class="prodi">${prodiText}</div>
                   <div class="subinfo">${ttlText}</div>
                   <div class="addr">${alamatText}</div>
