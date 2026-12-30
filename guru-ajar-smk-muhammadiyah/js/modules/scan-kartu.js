@@ -37,9 +37,13 @@ export function renderScanKartu(container) {
             <div id="qr-reader" class="w-full min-h-[220px] bg-slate-900 rounded-xl overflow-hidden flex items-center justify-center text-slate-400 text-xs">
               Klik "Aktifkan Kamera" untuk mulai scan kartu pelajar
             </div>
-            <div class="flex gap-2">
-              <button id="btn-start-cam" class="flex-1 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl cursor-pointer">Aktifkan Kamera</button>
-              <button id="btn-stop-cam" class="px-4 py-2.5 bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold rounded-xl cursor-pointer">Matikan</button>
+            <div class="flex flex-wrap gap-2">
+              <button id="btn-start-cam" class="flex-1 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl cursor-pointer">Aktifkan Kamera Live</button>
+              <label class="px-3.5 py-2.5 bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold rounded-xl cursor-pointer flex items-center gap-1" title="Scan QR lewat foto kamera HP (bekerja tanpa HTTPS)">
+                📷 Foto QR (HP)
+                <input id="input-qr-photo" type="file" accept="image/*" capture="environment" class="hidden">
+              </label>
+              <button id="btn-stop-cam" class="px-3.5 py-2.5 bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold rounded-xl cursor-pointer">Matikan</button>
             </div>
 
             <div class="pt-3 border-t border-slate-100">
@@ -113,10 +117,15 @@ export function renderScanKartu(container) {
   });
 
   const processScanCode = (rawCode, metode = 'Scan Kartu QR') => {
-    const code = rawCode.trim().toUpperCase();
+    const code = String(rawCode || '').trim().toUpperCase();
     if (!code) return;
+    const stripped = code.replace(/^(SMKM|SKEMSA|SISWA)[-_:]?/i, '').trim();
     const latestDb = DB.get();
-    const student = latestDb.students.find(s => s.qrCode.toUpperCase() === code || s.nis === code);
+    const student = latestDb.students.find(s =>
+      String(s.qrCode || '').toUpperCase() === code ||
+      String(s.nis || '').toUpperCase() === code ||
+      String(s.nis || '').toUpperCase() === stripped
+    );
 
     if (!student) {
       beepAudio(300, 220);
@@ -181,21 +190,69 @@ export function renderScanKartu(container) {
       return;
     }
     try {
+      stopScannerIfRunning();
       const readerEl = document.getElementById('qr-reader');
       readerEl.innerHTML = '';
       html5QrScanner = new window.Html5Qrcode('qr-reader');
-      await html5QrScanner.start(
-        { facingMode: 'environment' },
-        { fps: 10, qrbox: { width: 200, height: 200 } },
-        (decodedText) => {
-          processScanCode(decodedText, 'Kamera QR');
-        }
-      );
+      const scanCfg = {
+        fps: 12,
+        qrbox: (vw, vh) => {
+          const s = Math.floor(Math.min(vw, vh) * 0.72);
+          const clamped = Math.max(150, Math.min(250, s));
+          return { width: clamped, height: clamped };
+        },
+        aspectRatio: 1.0
+      };
+      const onOk = (decodedText) => processScanCode(decodedText, 'Kamera QR');
+      try {
+        await html5QrScanner.start({ facingMode: 'environment' }, scanCfg, onOk);
+      } catch (firstErr) {
+        const cams = await window.Html5Qrcode.getCameras();
+        if (!cams || cams.length === 0) throw firstErr;
+        const backCam = cams.find(c => /back|rear|environment|belakang/i.test(c.label || '')) || cams[0];
+        await html5QrScanner.start(backCam.id, scanCfg, onOk);
+      }
       showToast('Kamera QR aktif! Arahkan kartu pelajar ke kamera.', 'info');
     } catch (err) {
-      showToast('Kamera tidak tersedia atau izin ditolak browser.', 'error');
+      const isInsecure = location.protocol !== 'https:' && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1';
+      showToast(
+        isInsecure
+          ? 'Kamera live butuh HTTPS di HP. Gunakan tombol "📷 Foto QR (HP)"!'
+          : 'Kamera tidak tersedia atau izin ditolak. Coba tombol "📷 Foto QR (HP)".',
+        'error'
+      );
     }
   };
+
+  const photoInp = document.getElementById('input-qr-photo');
+  if (photoInp) {
+    photoInp.onchange = async (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      if (!window.Html5Qrcode) {
+        showToast('Library QR belum termuat.', 'warning');
+        return;
+      }
+      try {
+        stopScannerIfRunning();
+        let tmp = document.getElementById('guru-qr-file-tmp');
+        if (!tmp) {
+          tmp = document.createElement('div');
+          tmp.id = 'guru-qr-file-tmp';
+          tmp.style.display = 'none';
+          document.body.appendChild(tmp);
+        }
+        const sc = new window.Html5Qrcode('guru-qr-file-tmp');
+        const decoded = await sc.scanFile(file, false);
+        try { sc.clear(); } catch (_) {}
+        e.target.value = '';
+        processScanCode(decoded, 'Foto Kamera HP');
+      } catch (_) {
+        e.target.value = '';
+        showToast('QR tidak terbaca pada foto. Pastikan QR terang, fokus, dan tidak terpotong.', 'error');
+      }
+    };
+  }
 
   document.getElementById('btn-stop-cam').onclick = () => {
     stopScannerIfRunning();

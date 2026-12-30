@@ -793,13 +793,19 @@ let prodiText = s.prodi;
       if (qrBox) {
         qrBox.innerHTML = '';
         if (typeof QRCode !== 'undefined') {
-          new QRCode(qrBox, {
-            text: qrCodeVal,
-            width: 54,
-            height: 54,
-            colorDark: "#0f172a",
-            colorLight: "#ffffff",
-            correctLevel: QRCode.CorrectLevel.M
+          generateQrDataUrl(qrCodeVal, 200).then((dataUrl) => {
+            if (dataUrl) {
+              qrBox.innerHTML = `<img src="${dataUrl}" alt="QR ${qrCodeVal}" title="Klik untuk perbesar QR" onclick="openQrZoomOverlay('${qrCodeVal}', '${String(s.nama || '').replace(/'/g, "\\'")}')" style="width:74px;height:74px;display:block;image-rendering:pixelated;cursor:zoom-in;">`;
+            } else {
+              new QRCode(qrBox, {
+                text: qrCodeVal,
+                width: 74,
+                height: 74,
+                colorDark: "#000000",
+                colorLight: "#ffffff",
+                correctLevel: QRCode.CorrectLevel.L
+              });
+            }
           });
         } else {
           qrBox.innerHTML = `<span class="text-[7px] font-mono font-bold text-center">${qrCodeVal}</span>`;
@@ -809,7 +815,31 @@ let prodiText = s.prodi;
       openModal('modalPrintStudentCard');
     }
 
-    function generateQrDataUrl(text, size = 96) {
+    function openQrZoomOverlay(qrCodeVal, studentName) {
+      let overlay = document.getElementById('skemsaQrZoomOverlay');
+      if (!overlay) {
+        overlay = document.createElement('div');
+        overlay.id = 'skemsaQrZoomOverlay';
+        overlay.className = 'no-print fixed inset-0 z-[80] bg-slate-900/80 backdrop-blur-xs flex items-center justify-center p-4';
+        overlay.onclick = (e) => { if (e.target === overlay) overlay.remove(); };
+        document.body.appendChild(overlay);
+      }
+      generateQrDataUrl(qrCodeVal, 260).then((dataUrl) => {
+        overlay.innerHTML = `
+          <div class="bg-white rounded-3xl p-6 max-w-xs w-full text-center shadow-2xl space-y-3">
+            <div class="text-xs font-extrabold text-slate-900">${studentName || 'QR Kartu Pelajar'}</div>
+            <div class="inline-block p-4 bg-white border-2 border-slate-200 rounded-2xl">
+              <img src="${dataUrl}" alt="${qrCodeVal}" style="width:220px;height:220px;display:block;image-rendering:pixelated;">
+            </div>
+            <div class="font-mono text-sm font-black text-indigo-900">${qrCodeVal}</div>
+            <div class="text-[11px] text-slate-500">Arahkan kamera HP / Scanner Perpustakaan &amp; Absensi ke QR ini.</div>
+            <button type="button" onclick="document.getElementById('skemsaQrZoomOverlay').remove()" class="w-full py-2 rounded-xl bg-slate-900 text-white text-xs font-bold cursor-pointer">Tutup</button>
+          </div>
+        `;
+      });
+    }
+
+    function generateQrDataUrl(text, size = 200) {
       return new Promise((resolve) => {
         if (typeof QRCode === 'undefined') { resolve(''); return; }
         const tmp = document.createElement('div');
@@ -821,17 +851,32 @@ let prodiText = s.prodi;
             text: String(text),
             width: size,
             height: size,
-            colorDark: "#0f172a",
+            colorDark: "#000000",
             colorLight: "#ffffff",
-            correctLevel: QRCode.CorrectLevel.M
+            correctLevel: QRCode.CorrectLevel.L
           });
           setTimeout(() => {
             const canvas = tmp.querySelector('canvas');
             const img = tmp.querySelector('img');
-            const url = canvas ? canvas.toDataURL('image/png') : (img ? img.src : '');
+            let url = '';
+            if (canvas) {
+              // Tambahkan quiet zone putih 16px agar kamera HP sangat mudah membaca QR
+              const pad = Math.max(12, Math.round(size * 0.08));
+              const out = document.createElement('canvas');
+              out.width = canvas.width + pad * 2;
+              out.height = canvas.height + pad * 2;
+              const ctx = out.getContext('2d');
+              ctx.fillStyle = '#ffffff';
+              ctx.fillRect(0, 0, out.width, out.height);
+              ctx.imageSmoothingEnabled = false;
+              ctx.drawImage(canvas, pad, pad);
+              url = out.toDataURL('image/png');
+            } else if (img) {
+              url = img.src;
+            }
             tmp.remove();
             resolve(url);
-          }, 20);
+          }, 35);
         } catch (_) {
           tmp.remove();
           resolve('');
@@ -869,7 +914,7 @@ let prodiText = s.prodi;
       for (const s of targetList) {
         const code = s.qrCode || `SMKM-${s.nis}`;
         s.qrCode = code;
-        qrMap[s.nis] = await generateQrDataUrl(code, 96);
+        qrMap[s.nis] = await generateQrDataUrl(code, 200);
       }
 
       const logoUrl = new URL('logo-smk.png', window.location.href).href;
@@ -879,7 +924,7 @@ let prodiText = s.prodi;
         const normP = normalizeProdi(s.prodi);
         const prodiText = normP === 'DKV' ? 'Desain Komunikasi Visual (DKV)' : normP === 'KUL' ? 'Kuliner / Tata Boga (KUL)' : normP === 'HTL' ? 'Perhotelan (HTL)' : (s.prodi || '-');
         const photo = s.foto || fallbackPhotoUrl;
-        const qrImg = qrMap[s.nis] ? `<img src="${qrMap[s.nis]}" style="width:52px;height:52px;display:block;">` : `<div style="font-size:8px;font-family:monospace;">${code}</div>`;
+        const qrImg = qrMap[s.nis] ? `<img src="${qrMap[s.nis]}" style="width:66px;height:66px;display:block;image-rendering:pixelated;">` : `<div style="font-size:8px;font-family:monospace;">${code}</div>`;
         return `
           <div class="id-card">
             <div class="card-hdr">

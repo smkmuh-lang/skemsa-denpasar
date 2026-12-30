@@ -458,8 +458,12 @@ const PerpusApp = {
             </div>
             <div class="flex flex-wrap gap-2">
               <button type="button" onclick="PerpusApp.toggleQrScanner()" id="perpusBtnQrCam" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold cursor-pointer">
-                <i data-lucide="camera" class="w-4 h-4"></i> <span>${this.qrScanning ? "Matikan Kamera QR" : "Scan Kamera QR"}</span>
+                <i data-lucide="camera" class="w-4 h-4"></i> <span>${this.qrScanning ? "Matikan Kamera QR" : "Scan Kamera Live"}</span>
               </button>
+              <label class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-slate-950 text-xs font-extrabold cursor-pointer" title="Cocok untuk HP jika kamera live diblokir (HTTP/file lokal)">
+                <i data-lucide="image-plus" class="w-4 h-4"></i> <span>Foto / Scan QR (HP)</span>
+                <input type="file" accept="image/*" capture="environment" class="hidden" onchange="PerpusApp.scanQrFromFile(this)">
+              </label>
             </div>
           </div>
 
@@ -1175,32 +1179,76 @@ const PerpusApp = {
       return;
     }
     if (typeof Html5Qrcode === "undefined") {
-      this.toast("Library kamera QR belum termuat. Gunakan USB Scanner atau ketik NIS manual.", "error");
+      this.toast("Library kamera QR belum termuat. Gunakan tombol 'Foto / Scan QR (HP)' atau ketik NIS manual.", "error");
       return;
     }
     this.qrScanning = true;
     this.render();
-    setTimeout(() => {
+    setTimeout(async () => {
       try {
+        const readerEl = document.getElementById("perpusQrReader");
+        if (readerEl) readerEl.innerHTML = "";
         this.qrScannerInst = new Html5Qrcode("perpusQrReader");
-        this.qrScannerInst.start(
-          { facingMode: "environment" },
-          { fps: 10, qrbox: { width: 200, height: 200 } },
-          (decodedText) => {
-            this.lookupMemberByQr(decodedText);
+        const scanCfg = {
+          fps: 12,
+          qrbox: (vw, vh) => {
+            const s = Math.floor(Math.min(vw, vh) * 0.72);
+            const clamped = Math.max(150, Math.min(250, s));
+            return { width: clamped, height: clamped };
           },
-          () => {}
-        ).catch((err) => {
-          this.qrScanning = false;
-          this.toast("Kamera tidak dapat diakses: " + (err?.message || err), "error");
-          this.render();
-        });
-      } catch (e) {
+          aspectRatio: 1.0
+        };
+        const onOk = (decodedText) => this.lookupMemberByQr(decodedText);
+        const onErr = () => {};
+
+        try {
+          await this.qrScannerInst.start({ facingMode: "environment" }, scanCfg, onOk, onErr);
+        } catch (firstErr) {
+          // Fallback: pilih kamera belakang atau kamera pertama yang tersedia
+          const cams = await Html5Qrcode.getCameras();
+          if (!cams || cams.length === 0) throw firstErr;
+          const backCam = cams.find((c) => /back|rear|environment|belakang/i.test(c.label || "")) || cams[0];
+          await this.qrScannerInst.start(backCam.id, scanCfg, onOk, onErr);
+        }
+      } catch (err) {
         this.qrScanning = false;
-        this.toast("Gagal membuka kamera QR.", "error");
+        const isInsecure = location.protocol !== "https:" && location.hostname !== "localhost" && location.hostname !== "127.0.0.1";
+        this.toast(
+          isInsecure
+            ? "Kamera live butuh HTTPS di HP. Gunakan tombol hijau 'Foto / Scan QR (HP)' di sebelah kanan!"
+            : "Kamera live tidak dapat dibuka: " + (err?.message || err) + ". Coba tombol 'Foto / Scan QR (HP)'.",
+          "error"
+        );
         this.render();
       }
-    }, 100);
+    }, 120);
+  },
+
+  async scanQrFromFile(inputEl) {
+    const file = inputEl && inputEl.files && inputEl.files[0];
+    if (!file) return;
+    if (typeof Html5Qrcode === "undefined") {
+      this.toast("Library QR belum termuat (butuh koneksi internet saat pertama buka).", "error");
+      return;
+    }
+    try {
+      this.stopQrScanner();
+      let tmpDiv = document.getElementById("perpusQrFileTmp");
+      if (!tmpDiv) {
+        tmpDiv = document.createElement("div");
+        tmpDiv.id = "perpusQrFileTmp";
+        tmpDiv.style.display = "none";
+        document.body.appendChild(tmpDiv);
+      }
+      const scanner = new Html5Qrcode("perpusQrFileTmp");
+      const decodedText = await scanner.scanFile(file, false);
+      try { scanner.clear(); } catch (_) {}
+      inputEl.value = "";
+      this.lookupMemberByQr(decodedText);
+    } catch (err) {
+      inputEl.value = "";
+      this.toast("QR Code tidak terbaca pada foto. Pastikan QR jelas, terang, dan tidak terpotong.", "error");
+    }
   },
 
   stopQrScanner() {
