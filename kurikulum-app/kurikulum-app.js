@@ -101,6 +101,9 @@ function loadKurState() {
           timeSlots: Array.isArray(p.timeSlots) && p.timeSlots.length > 0 ? p.timeSlots : getDefaultSmkTimeSlots(),
           timeSlotsXI: Array.isArray(p.timeSlotsXI) && p.timeSlotsXI.length > 0 ? p.timeSlotsXI : null,
           timeSlotsXII: Array.isArray(p.timeSlotsXII) && p.timeSlotsXII.length > 0 ? p.timeSlotsXII : getDefaultSmkTimeSlotsXII(),
+          timeSlotsJumatX: Array.isArray(p.timeSlotsJumatX) && p.timeSlotsJumatX.length > 0 ? p.timeSlotsJumatX : null,
+          timeSlotsJumatXI: Array.isArray(p.timeSlotsJumatXI) && p.timeSlotsJumatXI.length > 0 ? p.timeSlotsJumatXI : null,
+          timeSlotsJumatXII: Array.isArray(p.timeSlotsJumatXII) && p.timeSlotsJumatXII.length > 0 ? p.timeSlotsJumatXII : null,
           timeSlotsSabtu: Array.isArray(p.timeSlotsSabtu) && p.timeSlotsSabtu.length > 0 ? p.timeSlotsSabtu : null,
           tugas: Array.isArray(p.tugas) ? p.tugas : kurState.tugas,
           schedule: p.schedule || {},
@@ -267,6 +270,49 @@ function ensureTimeSlotsXII() {
   return kurState.timeSlotsXII;
 }
 
+function getDefaultSmkTimeSlotsJumat(gradeTag, withEkstra = true) {
+  const pfx = `JUM_${gradeTag}_`;
+  const list = [
+    { id: pfx + 'S0', label: `Apel / Dhuha Jumat (${gradeTag})`, mulai: '07:00', selesai: '07:30', tipe: 'non_kbm' },
+    { id: pfx + 'S1', label: 'Jam Ke-1 (Jumat)', mulai: '07:30', selesai: '08:05', tipe: 'kbm' },
+    { id: pfx + 'S2', label: 'Jam Ke-2 (Jumat)', mulai: '08:05', selesai: '08:40', tipe: 'kbm' },
+    { id: pfx + 'S3', label: 'Jam Ke-3 (Jumat)', mulai: '08:40', selesai: '09:15', tipe: 'kbm' },
+    { id: pfx + 'SB1', label: 'Istirahat Jumat', mulai: '09:15', selesai: '09:35', tipe: 'non_kbm' },
+    { id: pfx + 'S4', label: 'Jam Ke-4 (Jumat)', mulai: '09:35', selesai: '10:10', tipe: 'kbm' },
+    { id: pfx + 'S5', label: 'Jam Ke-5 (Jumat)', mulai: '10:10', selesai: '10:45', tipe: 'kbm' },
+    { id: pfx + 'S6', label: 'Jam Ke-6 (Jumat)', mulai: '10:45', selesai: '11:20', tipe: 'kbm' }
+  ];
+  if (withEkstra) {
+    list.push({ id: pfx + 'SB2', label: 'Ishoma / Sholat Jumat', mulai: '11:20', selesai: '13:15', tipe: 'non_kbm' });
+    list.push({ id: pfx + 'EK1', label: `Pelajaran Ekstra / Ekskul (${gradeTag})`, mulai: '13:15', selesai: '14:45', tipe: 'ekstra' });
+  } else {
+    // Kelas XII: jam berbeda (selesai sebelum/sesuai jadwal khusus XII, editable bebas)
+    list.push({ id: pfx + 'S7', label: 'Jam Ke-7 Khusus XII (Jumat)', mulai: '11:20', selesai: '11:55', tipe: 'kbm' });
+  }
+  return list;
+}
+
+function ensureTimeSlotsJumatX() {
+  if (!Array.isArray(kurState.timeSlotsJumatX) || kurState.timeSlotsJumatX.length === 0) {
+    kurState.timeSlotsJumatX = getDefaultSmkTimeSlotsJumat('X', true);
+  }
+  return kurState.timeSlotsJumatX;
+}
+
+function ensureTimeSlotsJumatXI() {
+  if (!Array.isArray(kurState.timeSlotsJumatXI) || kurState.timeSlotsJumatXI.length === 0) {
+    kurState.timeSlotsJumatXI = getDefaultSmkTimeSlotsJumat('XI', true);
+  }
+  return kurState.timeSlotsJumatXI;
+}
+
+function ensureTimeSlotsJumatXII() {
+  if (!Array.isArray(kurState.timeSlotsJumatXII) || kurState.timeSlotsJumatXII.length === 0) {
+    kurState.timeSlotsJumatXII = getDefaultSmkTimeSlotsJumat('XII', false);
+  }
+  return kurState.timeSlotsJumatXII;
+}
+
 function ensureTimeSlotsSabtu() {
   if (!Array.isArray(kurState.timeSlotsSabtu) || kurState.timeSlotsSabtu.length === 0) {
     kurState.timeSlotsSabtu = getDefaultSmkTimeSlotsSabtu();
@@ -279,6 +325,9 @@ function getAllCombinedSlotsMap() {
   (kurState.timeSlots || []).forEach(s => { slotMap[s.id] = s; });
   ensureTimeSlotsXI().forEach(s => { if (!slotMap[s.id]) slotMap[s.id] = s; });
   ensureTimeSlotsXII().forEach(s => { slotMap[s.id] = s; });
+  ensureTimeSlotsJumatX().forEach(s => { slotMap[s.id] = s; });
+  ensureTimeSlotsJumatXI().forEach(s => { slotMap[s.id] = s; });
+  ensureTimeSlotsJumatXII().forEach(s => { slotMap[s.id] = s; });
   ensureTimeSlotsSabtu().forEach(s => { if (!slotMap[s.id]) slotMap[s.id] = s; });
   slotMap[DEFAULT_JUMAT_EKSKUL_SLOT.id] = DEFAULT_JUMAT_EKSKUL_SLOT;
   return slotMap;
@@ -473,29 +522,34 @@ function renderDashboard() {
 }
 
 // =========================================================================
-// 2. SETTING JAM PELAJARAN (TERPISAH: KELAS X, XI, XII & KHUSUS SABTU)
+// 2. SETTING JAM PELAJARAN (TERPISAH: X, XI, XII, JUMAT X/XI/XII, & SABTU)
 // =========================================================================
 function switchSlotGroup(grp) {
-  activeSlotGroup = ['x', 'xi', 'xii', 'sabtu'].includes(grp) ? grp : 'x';
+  const valid = ['x', 'xi', 'xii', 'jumat_x', 'jumat_xi', 'jumat_xii', 'sabtu'];
+  activeSlotGroup = valid.includes(grp) ? grp : 'x';
   renderTimeSlotsView();
 }
 
 function getActiveTimeSlotsArray() {
   if (activeSlotGroup === 'xi') return ensureTimeSlotsXI();
   if (activeSlotGroup === 'xii') return ensureTimeSlotsXII();
+  if (activeSlotGroup === 'jumat_x') return ensureTimeSlotsJumatX();
+  if (activeSlotGroup === 'jumat_xi') return ensureTimeSlotsJumatXI();
+  if (activeSlotGroup === 'jumat_xii') return ensureTimeSlotsJumatXII();
   if (activeSlotGroup === 'sabtu') return ensureTimeSlotsSabtu();
   return kurState.timeSlots || [];
 }
 
 function renderTimeSlotsView() {
-  ['x', 'xi', 'xii', 'sabtu'].forEach(g => {
+  ['x', 'xi', 'xii', 'jumat_x', 'jumat_xi', 'jumat_xii', 'sabtu'].forEach(g => {
     const btn = document.getElementById('slotGroupBtn-' + g);
     if (!btn) return;
-    btn.className = g === activeSlotGroup
-      ? (g === 'sabtu'
-          ? 'px-3 py-2 rounded-xl font-extrabold bg-amber-600 text-white shadow-2xs transition'
-          : 'px-3 py-2 rounded-xl font-extrabold bg-indigo-600 text-white shadow-2xs transition')
-      : 'px-3 py-2 rounded-xl font-bold text-slate-600 hover:bg-white transition';
+    if (g === activeSlotGroup) {
+      const actBg = g === 'sabtu' ? 'bg-amber-600' : g.startsWith('jumat_') ? 'bg-emerald-600' : 'bg-indigo-600';
+      btn.className = `px-2.5 py-2 rounded-xl font-extrabold ${actBg} text-white shadow-2xs transition`;
+    } else {
+      btn.className = 'px-2.5 py-2 rounded-xl font-bold text-slate-600 hover:bg-white transition';
+    }
   });
 
   const daysBox = document.getElementById('editableDaysContainer');
@@ -571,16 +625,24 @@ function addCustomDayPrompt() {
 }
 
 function resetDefaultSmkScheduleSlots() {
-  const lblMap = { x: 'Kelas X (XA & XB)', xi: 'Kelas XI (XIA & XIB)', xii: 'Kelas XII (XIIA & XIIB)', sabtu: 'Khusus Hari Sabtu (Istirahat Sabtu)' };
+  const lblMap = {
+    x: 'Kelas X (Sen–Kam)',
+    xi: 'Kelas XI (Sen–Kam)',
+    xii: 'Kelas XII (Sen–Kam)',
+    jumat_x: 'Khusus Jumat Kelas X (+Ekstra)',
+    jumat_xi: 'Khusus Jumat Kelas XI (+Ekstra)',
+    jumat_xii: 'Khusus Jumat Kelas XII',
+    sabtu: 'Khusus Hari Sabtu (Istirahat Sabtu)'
+  };
   const lbl = lblMap[activeSlotGroup] || 'Kelas X';
   if (!confirm(`Reset slot jam ${lbl} ke standar bawaan?`)) return;
-  if (activeSlotGroup === 'xii') {
-    kurState.timeSlotsXII = getDefaultSmkTimeSlotsXII();
-  } else if (activeSlotGroup === 'xi') {
-    kurState.timeSlotsXI = getDefaultSmkTimeSlots();
-  } else if (activeSlotGroup === 'sabtu') {
-    kurState.timeSlotsSabtu = getDefaultSmkTimeSlotsSabtu();
-  } else {
+  if (activeSlotGroup === 'xii') kurState.timeSlotsXII = getDefaultSmkTimeSlotsXII();
+  else if (activeSlotGroup === 'xi') kurState.timeSlotsXI = getDefaultSmkTimeSlots();
+  else if (activeSlotGroup === 'jumat_x') kurState.timeSlotsJumatX = getDefaultSmkTimeSlotsJumat('X', true);
+  else if (activeSlotGroup === 'jumat_xi') kurState.timeSlotsJumatXI = getDefaultSmkTimeSlotsJumat('XI', true);
+  else if (activeSlotGroup === 'jumat_xii') kurState.timeSlotsJumatXII = getDefaultSmkTimeSlotsJumat('XII', false);
+  else if (activeSlotGroup === 'sabtu') kurState.timeSlotsSabtu = getDefaultSmkTimeSlotsSabtu();
+  else {
     kurState.days = getDefaultSmkDays();
     kurState.timeSlots = getDefaultSmkTimeSlots();
     activeJadwalDay = 'Senin';
@@ -599,7 +661,7 @@ function updateTimeSlot(idx, field, val) {
 
 function addTimeSlot(tipe = 'kbm') {
   const arr = getActiveTimeSlotsArray();
-  const idPrefix = activeSlotGroup === 'xii' ? 'XII_' : activeSlotGroup === 'xi' ? 'XI_' : activeSlotGroup === 'sabtu' ? 'SAB_' : '';
+  const idPrefix = activeSlotGroup === 'xii' ? 'XII_' : activeSlotGroup === 'xi' ? 'XI_' : activeSlotGroup === 'jumat_x' ? 'JUM_X_' : activeSlotGroup === 'jumat_xi' ? 'JUM_XI_' : activeSlotGroup === 'jumat_xii' ? 'JUM_XII_' : activeSlotGroup === 'sabtu' ? 'SAB_' : '';
   const last = arr[arr.length - 1];
   const startTime = last && last.selesai ? last.selesai : '14:00';
   const [hh, mm] = startTime.split(':').map(Number);
@@ -820,22 +882,22 @@ function switchJadwalGroup(grp) {
 function getSlotsForGradeAndDay(gradeGrp, dayName) {
   const isSabtu = String(dayName || '').trim().toLowerCase() === 'sabtu';
   const isJumat = String(dayName || '').trim().toLowerCase() === 'jumat';
-  let base = isSabtu
-    ? ensureTimeSlotsSabtu()
-    : (gradeGrp === 'xii' ? ensureTimeSlotsXII() : gradeGrp === 'xi' ? ensureTimeSlotsXI() : (kurState.timeSlots || []));
-  const slots = [...base];
-  // Otomatis tampilkan slot Ekstrakurikuler khusus Hari Jumat jika belum ada slot ekstra di daftar
-  if (isJumat && !slots.some(s => s.id === DEFAULT_JUMAT_EKSKUL_SLOT.id || s.tipe === 'ekstra')) {
-    slots.push(DEFAULT_JUMAT_EKSKUL_SLOT);
+  if (isSabtu) return [...ensureTimeSlotsSabtu()];
+  if (isJumat) {
+    if (gradeGrp === 'xii') return [...ensureTimeSlotsJumatXII()];
+    if (gradeGrp === 'xi') return [...ensureTimeSlotsJumatXI()];
+    return [...ensureTimeSlotsJumatX()];
   }
-  return slots;
+  if (gradeGrp === 'xii') return [...ensureTimeSlotsXII()];
+  if (gradeGrp === 'xi') return [...ensureTimeSlotsXI()];
+  return [...(kurState.timeSlots || [])];
 }
 
 function renderJadwalView() {
   const days = getActiveDays();
   const tabsEl = document.getElementById('jadwalDayTabs');
   tabsEl.innerHTML = days.map(d => `
-    <button type="button" onclick="activeJadwalDay='${d}'; renderJadwalView();" class="px-3 py-1.5 rounded-xl text-xs font-bold transition ${activeJadwalDay === d ? 'bg-indigo-600 text-white shadow-2xs' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}">${d}${d === 'Jumat' ? ' (+Ekskul)' : (d === 'Sabtu' ? ' (Istirahat Khusus)' : '')}</button>
+    <button type="button" onclick="activeJadwalDay='${d}'; renderJadwalView();" class="px-3 py-1.5 rounded-xl text-xs font-bold transition ${activeJadwalDay === d ? 'bg-indigo-600 text-white shadow-2xs' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}">${d}${d === 'Jumat' ? ' (Terpisah X/XI/XII)' : (d === 'Sabtu' ? ' (Istirahat Khusus)' : '')}</button>
   `).join('');
 
   ['x', 'xi', 'xii'].forEach(g => {
@@ -856,7 +918,9 @@ function renderJadwalView() {
     infoLbl.textContent = isSabtu
       ? `${gTxt} • Menggunakan Slot Khusus Hari Sabtu (Istirahat Sabtu)`
       : isJumat
-        ? `${gTxt} • Termasuk Slot Ekstrakurikuler Hari Jumat (13:30–15:00)`
+        ? (activeJadwalGroup === 'xii'
+            ? `Jumat Khusus ${gTxt} • Slot Jam Terpisah (Editable di Setting Jam → Jumat Kelas XII)`
+            : `Jumat Khusus ${gTxt} • Termasuk Slot Pelajaran Ekstra/Ekskul (Terpisah per Angkatan)`)
         : `Menggunakan Slot Jam ${gTxt}`;
   }
 
@@ -1017,7 +1081,7 @@ function setScheduleCell(day, slotId, kls, tugasId, slotIdx = 0) {
 // =========================================================================
 function buildJadwalSummaryForTugas(tugasId) {
   const parts = [];
-  const allSlots = [...(kurState.timeSlots || []), ...ensureTimeSlotsXII()];
+  const allSlots = Object.values(getAllCombinedSlotsMap());
   getActiveDays().forEach(day => {
     const dayObj = kurState.schedule[day] || {};
     const slotsFound = [];

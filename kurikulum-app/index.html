@@ -215,12 +215,15 @@
             </div>
           </div>
 
-          <!-- PILIH KELOMPOK JAM PELAJARAN: KELAS X, XI, XII, & KHUSUS HARI SABTU -->
+          <!-- PILIH KELOMPOK JAM PELAJARAN: SEN-KAM (X, XI, XII), JUMAT TERPISAH (X, XI, XII), & SABTU -->
           <div class="flex flex-wrap items-center gap-1.5 p-1.5 rounded-2xl bg-slate-100 border border-slate-200 text-xs">
-            <button type="button" id="slotGroupBtn-x" onclick="switchSlotGroup('x')" class="px-3 py-2 rounded-xl font-extrabold bg-indigo-600 text-white shadow-2xs transition">1. Jam Kelas X (XA–XB)</button>
-            <button type="button" id="slotGroupBtn-xi" onclick="switchSlotGroup('xi')" class="px-3 py-2 rounded-xl font-bold text-slate-600 hover:bg-white transition">2. Jam Kelas XI (XIA–XIB)</button>
-            <button type="button" id="slotGroupBtn-xii" onclick="switchSlotGroup('xii')" class="px-3 py-2 rounded-xl font-bold text-slate-600 hover:bg-white transition">3. Jam Kelas XII (XIIA–XIIB)</button>
-            <button type="button" id="slotGroupBtn-sabtu" onclick="switchSlotGroup('sabtu')" class="px-3 py-2 rounded-xl font-bold text-amber-800 hover:bg-amber-50 transition">4. Khusus Hari Sabtu (Istirahat Sabtu)</button>
+            <button type="button" id="slotGroupBtn-x" onclick="switchSlotGroup('x')" class="px-2.5 py-2 rounded-xl font-extrabold bg-indigo-600 text-white shadow-2xs transition">1. Kelas X (Sen–Kam)</button>
+            <button type="button" id="slotGroupBtn-xi" onclick="switchSlotGroup('xi')" class="px-2.5 py-2 rounded-xl font-bold text-slate-600 hover:bg-white transition">2. Kelas XI (Sen–Kam)</button>
+            <button type="button" id="slotGroupBtn-xii" onclick="switchSlotGroup('xii')" class="px-2.5 py-2 rounded-xl font-bold text-slate-600 hover:bg-white transition">3. Kelas XII (Sen–Kam)</button>
+            <button type="button" id="slotGroupBtn-jumat_x" onclick="switchSlotGroup('jumat_x')" class="px-2.5 py-2 rounded-xl font-bold text-emerald-800 hover:bg-emerald-50 transition">4. Jumat Kelas X (+Ekstra)</button>
+            <button type="button" id="slotGroupBtn-jumat_xi" onclick="switchSlotGroup('jumat_xi')" class="px-2.5 py-2 rounded-xl font-bold text-emerald-800 hover:bg-emerald-50 transition">5. Jumat Kelas XI (+Ekstra)</button>
+            <button type="button" id="slotGroupBtn-jumat_xii" onclick="switchSlotGroup('jumat_xii')" class="px-2.5 py-2 rounded-xl font-bold text-teal-800 hover:bg-teal-50 transition">6. Jumat Kelas XII</button>
+            <button type="button" id="slotGroupBtn-sabtu" onclick="switchSlotGroup('sabtu')" class="px-2.5 py-2 rounded-xl font-bold text-amber-800 hover:bg-amber-50 transition">7. Khusus Sabtu</button>
           </div>
 
           <!-- Pengaturan Hari Aktif (Editable) -->
@@ -713,6 +716,6 @@
   <script src="../skemsa-cloud-sync.js?v=20261228d"></script>
   <script src="../skemsa-portal-auth.js?v=20261228d"></script>
   <script src="./kurikulum-seed-skemsa.js?v=20261228d"></script>
-  <script src="./kurikulum-app.js?v=20261230b"></script>
+  <script src="./kurikulum-app.js?v=20261230c"></script>
 </body>
 </html>
