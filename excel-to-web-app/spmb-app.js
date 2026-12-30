@@ -15001,35 +15001,84 @@ DATA HARI INI AMAN
 
     async function fetchOnlineRegistrationsQueue() {
       const byKey = new Map();
-      const addRec = (r) => {
+      const addRec = (r, sourceTag) => {
         if (!r || !r.nama) return;
-        const k = String(r.noReg || r.nisn || r.nama).trim().toUpperCase();
-        if (!byKey.has(k)) byKey.set(k, r);
+        const cleanNama = String(r.nama || '').trim();
+        const cleanNisn = String(r.nisn || '').trim();
+        const k = cleanNisn ? `NISN:${cleanNisn}` : `NAMA:${cleanNama.toLowerCase()}`;
+        if (!byKey.has(k)) {
+          byKey.set(k, Object.assign({}, r, { _source: sourceTag || r._source || 'online' }));
+        }
       };
 
-      // 1. Dari localStorage lokal (jika mendaftar di perangkat sama)
+      // 1. Dari localStorage lokal (Form SPMB Online)
       try {
         const localArr = JSON.parse(localStorage.getItem('smkm_online_registrations') || '[]');
-        if (Array.isArray(localArr)) localArr.forEach(addRec);
+        if (Array.isArray(localArr)) localArr.forEach(r => addRec(r, 'online_local'));
       } catch (_) {}
 
-      // 2. Tarik dari Supabase Cloud (seluruh baris smkm_online_reg_*)
+      // 2. Dari localStorage lokal (Prospek QR Agen Guru: smkm_prospek_spmb_v1)
+      const ingestLeads = (leadsArr, src) => {
+        if (!Array.isArray(leadsArr)) return;
+        leadsArr.forEach(l => {
+          if (!l || !l.nama) return;
+          addRec({
+            id: l.id || Date.now(),
+            noReg: l.id || `PROSPEK-${String(l.nama).slice(0, 6).toUpperCase()}`,
+            tglDaftar: (l.createdAt || '').slice(0, 10) || new Date().toISOString().slice(0, 10),
+            nama: l.nama,
+            nisn: l.nisn || '',
+            smp: l.asalSmp || l.smp || '-',
+            waSiswa: l.wa || '',
+            waOrtu: l.wa || '',
+            namaOrtu: l.namaOrtu || '-',
+            prodi: l.prodi || 'DKV',
+            jalur: l.jalur || 'Reguler Gelombang 1',
+            ukuranSeragam: l.ukuranSeragam || 'M',
+            agenRef: l.agenRef || 'Agen QR Guru',
+            totalBiaya: 9393000,
+            diskon: 1300000,
+            estimasiDp: 3750000,
+            _leadId: l.id,
+            _source: src
+          }, src);
+        });
+      };
+      try {
+        ingestLeads(JSON.parse(localStorage.getItem('smkm_prospek_spmb_v1') || '[]'), 'prospek');
+      } catch (_) {}
+
+      // 3. Tarik dari Supabase Cloud (seluruh baris smkm_online_reg_* DAN smkm_prospek_spmb_v1)
       try {
         const cfg = JSON.parse(localStorage.getItem('smkm_global_supabase_config_v1') || '{}');
         if (cfg && cfg.url && cfg.anonKey && navigator.onLine) {
           const url = String(cfg.url).replace(/\/+$/, '');
           const headers = { apikey: String(cfg.anonKey).trim(), 'Content-Type': 'application/json' };
           if (String(cfg.anonKey).trim().startsWith('eyJ')) headers.Authorization = `Bearer ${String(cfg.anonKey).trim()}`;
-          const res = await fetch(`${url}/rest/v1/skemsa_cloud_store?storage_key=like.smkm_online_reg_*&select=storage_key,storage_value,updated_at&order=updated_at.desc`, { headers });
-          if (res.ok) {
-            const rows = await res.json();
+          const [resReg, resProspek] = await Promise.all([
+            fetch(`${url}/rest/v1/skemsa_cloud_store?storage_key=like.smkm_online_reg_*&select=storage_key,storage_value,updated_at&order=updated_at.desc`, { headers }),
+            fetch(`${url}/rest/v1/skemsa_cloud_store?storage_key=eq.smkm_prospek_spmb_v1&select=storage_key,storage_value`, { headers })
+          ]);
+          if (resReg && resReg.ok) {
+            const rows = await resReg.json();
             if (Array.isArray(rows)) {
               rows.forEach(row => {
                 try {
                   const parsed = JSON.parse(row.storage_value);
-                  addRec(parsed);
+                  parsed._cloudKey = row.storage_key;
+                  addRec(parsed, 'online_cloud');
                 } catch (_) {}
               });
+            }
+          }
+          if (resProspek && resProspek.ok) {
+            const pRows = await resProspek.json();
+            if (Array.isArray(pRows) && pRows[0] && pRows[0].storage_value) {
+              try {
+                const leadsCloud = JSON.parse(pRows[0].storage_value);
+                localStorage.setItem('smkm_prospek_spmb_v1', pRows[0].storage_value);
+                ingestLeads(leadsCloud, 'prospek');
+              } catch (_) {}
             }
           }
         }
@@ -15037,9 +15086,59 @@ DATA HARI INI AMAN
         console.warn('Gagal menarik antrean online dari Cloud:', e);
       }
 
-      cachedOnlineQueue = Array.from(byKey.values()).sort((a, b) => (Number(b.id) || 0) - (Number(a.id) || 0));
+      cachedOnlineQueue = Array.from(byKey.values()).sort((a, b) => String(b.tglDaftar || '').localeCompare(String(a.tglDaftar || '')));
       updateOnlineQueueBadge();
       return cachedOnlineQueue;
+    }
+
+    async function deleteOnlineQueueItem(idx) {
+      const r = cachedOnlineQueue[idx];
+      if (!r) return;
+      if (!confirm(`Hapus permanen data antrean "${r.nama}" (${r.noReg || '-'}) dari daftar antrean & Cloud?`)) return;
+
+      // 1. Hapus dari localStorage smkm_online_registrations
+      try {
+        const arr = JSON.parse(localStorage.getItem('smkm_online_registrations') || '[]');
+        if (Array.isArray(arr)) {
+          const filtered = arr.filter(x =>
+            String(x.noReg || '') !== String(r.noReg || '') &&
+            String(x.nama || '').trim().toLowerCase() !== String(r.nama || '').trim().toLowerCase()
+          );
+          localStorage.setItem('smkm_online_registrations', JSON.stringify(filtered));
+        }
+      } catch (_) {}
+
+      // 2. Jika berasal dari Prospek QR Agen, hapus juga dari smkm_prospek_spmb_v1 (lokal + Cloud)
+      if (r._source === 'prospek' || r._leadId) {
+        try {
+          const leads = JSON.parse(localStorage.getItem('smkm_prospek_spmb_v1') || '[]');
+          if (Array.isArray(leads)) {
+            const nextLeads = leads.filter(l =>
+              String(l.id || '') !== String(r._leadId || r.noReg || '') &&
+              String(l.nama || '').trim().toLowerCase() !== String(r.nama || '').trim().toLowerCase()
+            );
+            const jsonLeads = JSON.stringify(nextLeads);
+            localStorage.setItem('smkm_prospek_spmb_v1', jsonLeads);
+            if (window.SkemsaCloud && window.SkemsaCloud.isConfigured() && navigator.onLine) {
+              await window.SkemsaCloud.pushSingleKey('smkm_prospek_spmb_v1', jsonLeads).catch(() => {});
+            }
+          }
+        } catch (_) {}
+      }
+
+      // 3. Hapus baris smkm_online_reg_* di Supabase Cloud bila ada
+      try {
+        const cfg = JSON.parse(localStorage.getItem('smkm_global_supabase_config_v1') || '{}');
+        const cloudKey = r._cloudKey || (r.noReg ? `smkm_online_reg_${String(r.noReg).replace(/[^a-zA-Z0-9_-]/g, '')}` : '');
+        if (cfg && cfg.url && cfg.anonKey && cloudKey && navigator.onLine) {
+          const url = String(cfg.url).replace(/\/+$/, '');
+          const headers = { apikey: String(cfg.anonKey).trim() };
+          if (String(cfg.anonKey).trim().startsWith('eyJ')) headers.Authorization = `Bearer ${String(cfg.anonKey).trim()}`;
+          await fetch(`${url}/rest/v1/skemsa_cloud_store?storage_key=eq.${encodeURIComponent(cloudKey)}`, { method: 'DELETE', headers });
+        }
+      } catch (_) {}
+
+      await refreshOnlineQueueModalBody();
     }
 
     function isOnlineRegAlreadyInKasir(rec) {
@@ -15107,6 +15206,7 @@ DATA HARI INI AMAN
       window.openOnlineRegistrationsQueueModal = openOnlineRegistrationsQueueModal;
       window.refreshOnlineQueueModalBody = refreshOnlineQueueModalBody;
       window.importSingleOnlineRegToKasir = importSingleOnlineRegToKasir;
+      window.deleteOnlineQueueItem = deleteOnlineQueueItem;
     }
 
     async function refreshOnlineQueueModalBody() {
@@ -15134,6 +15234,7 @@ DATA HARI INI AMAN
                 <span class="font-mono font-extrabold text-[11px] px-2 py-0.5 rounded bg-slate-900 text-amber-300">${r.noReg || '-'}</span>
                 <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-indigo-50 text-indigo-700 border border-indigo-200">${r.prodi || 'DKV'}</span>
                 <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-700">${r.jalur || 'Reguler'}</span>
+                ${r.agenRef ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-50 text-amber-800 border border-amber-200">🤝 Agen: ${r.agenRef}</span>` : ''}
                 ${imported
                   ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-100 text-emerald-800 border border-emerald-300">✓ Sudah di Kasir</span>'
                   : '<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-rose-100 text-rose-700 border border-rose-200">Menunggu Verifikasi Kasir</span>'}
@@ -15157,6 +15258,9 @@ DATA HARI INI AMAN
                   + Tarik ke Kasir &amp; Bayar
                 </button>
               `}
+              <button type="button" onclick="deleteOnlineQueueItem(${idx})" title="Hapus data tes / antrean ini secara permanen" class="px-2.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold cursor-pointer">
+                🗑️ Hapus
+              </button>
             </div>
           </div>
         `;

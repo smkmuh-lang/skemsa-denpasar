@@ -657,13 +657,26 @@
         tglDaftar: rec.tglDaftar || new Date().toISOString().slice(0, 10),
         jalur: rec.jalur || 'Reguler',
         muh: String(rec.jalur || '').toLowerCase().includes('muhammadiyah') || String(rec.smp || '').toLowerCase().includes('muhammadiyah'),
+        prodi: rec.prodi || 'DKV',
+        gel: 1,
+        muhammadiyah: 'Tidak',
+        anakGuru: 'Tidak',
+        tidakMampu: 'Tidak',
+        smp: rec.asalSmp || '',
+        wa: rec.wa || '',
         asec: String(rec.jalur || '').toLowerCase().includes('asec'),
+        agen: rec.agenRef || 'Agen QR Guru',
         agenRef: rec.agenRef || '',
-        statusSiswa: 'aktif',
+        statusSiswa: 'Daftar',
+        tglDaftar: (rec.createdAt || '').slice(0, 10) || new Date().toISOString().slice(0, 10),
         pemb1: 0, pemb2: 0, pemb3: 0,
         catatan: `Konversi dari Prospek QR (Agen: ${rec.agenRef || 'Mandiri'})${rec.catatan ? ' - ' + rec.catatan : ''}`
       });
-      localStorage.setItem('smkm_spmb_students_data', JSON.stringify(spmbStudents));
+      const spmbJson = JSON.stringify(spmbStudents);
+      localStorage.setItem('smkm_spmb_students_data', spmbJson);
+      if (window.SkemsaCloud && window.SkemsaCloud.isConfigured() && navigator.onLine) {
+        window.SkemsaCloud.pushSingleKey('smkm_spmb_students_data', spmbJson).catch(() => {});
+      }
       rec.convertedToSpmb = true;
       rec.status = 'Daftar Resmi';
       saveLeads();
