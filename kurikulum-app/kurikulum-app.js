@@ -117,6 +117,43 @@ function loadKurState() {
   if (!kurState.realExcelSeeded && window.SKEMSA_REAL_TUGAS) {
     applyRealExcelSeed(true);
   }
+  migrateLegacyJumatScheduleIfNeeded();
+}
+
+function migrateLegacyJumatScheduleIfNeeded() {
+  const jum = kurState.schedule && kurState.schedule['Jumat'];
+  if (!jum || typeof jum !== 'object') return;
+  let migrated = false;
+  for (let i = 1; i <= 7; i++) {
+    const oldReg = jum['S' + i];
+    if (oldReg && typeof oldReg === 'object') {
+      ['XA', 'XB'].forEach(kls => {
+        if (oldReg[kls] && !(jum['JUM_X_S' + i] && jum['JUM_X_S' + i][kls])) {
+          if (!jum['JUM_X_S' + i]) jum['JUM_X_S' + i] = {};
+          jum['JUM_X_S' + i][kls] = oldReg[kls];
+          migrated = true;
+        }
+      });
+      ['XIA', 'XIB'].forEach(kls => {
+        if (oldReg[kls] && !(jum['JUM_XI_S' + i] && jum['JUM_XI_S' + i][kls])) {
+          if (!jum['JUM_XI_S' + i]) jum['JUM_XI_S' + i] = {};
+          jum['JUM_XI_S' + i][kls] = oldReg[kls];
+          migrated = true;
+        }
+      });
+    }
+    const oldXii = jum['XII_S' + i];
+    if (oldXii && typeof oldXii === 'object') {
+      ['XIIA', 'XIIB'].forEach(kls => {
+        if (oldXii[kls] && !(jum['JUM_XII_S' + i] && jum['JUM_XII_S' + i][kls])) {
+          if (!jum['JUM_XII_S' + i]) jum['JUM_XII_S' + i] = {};
+          jum['JUM_XII_S' + i][kls] = oldXii[kls];
+          migrated = true;
+        }
+      });
+    }
+  }
+  if (migrated) saveKurState(true);
 }
 
 function saveKurState(skipCloud) {
@@ -427,11 +464,23 @@ function detectAllConflicts() {
   return conflicts;
 }
 
+function getValidSlotIdsForDay(day) {
+  const set = new Set();
+  ['x', 'xi', 'xii'].forEach(g => {
+    getSlotsForGradeAndDay(g, day).forEach(s => {
+      if (s && s.id && s.tipe !== 'non_kbm') set.add(s.id);
+    });
+  });
+  return set;
+}
+
 function countScheduledJpByTugas() {
   const counts = {};
   getActiveDays().forEach(day => {
     const dayObj = kurState.schedule[day] || {};
+    const validIds = getValidSlotIdsForDay(day);
     Object.keys(dayObj).forEach(slotId => {
+      if (!validIds.has(slotId)) return;
       const kelasObj = dayObj[slotId] || {};
       // 1 tugas kelas gabungan (misal XA+XB) pada slot yang sama dihitung 1 JP (bukan 2 JP!)
       const seenInSlot = new Set();
@@ -785,13 +834,21 @@ function renderTugasView() {
     const tgt = Number(t.jp) || 0;
     const nbm = getGuruNbmResolved(t);
     const cls = sch === tgt ? 'bg-emerald-100 text-emerald-800' : (sch > tgt ? 'bg-rose-100 text-rose-800' : 'bg-amber-100 text-amber-800');
+    const schDetail = sch > 0 ? buildJadwalSummaryForTugas(t.id) : 'Belum masuk jadwal';
     return `
       <tr class="hover:bg-slate-50">
         <td class="py-2.5 px-3"><div class="font-bold text-slate-900">${t.guru}</div><div class="text-[10px] font-mono text-slate-500">${nbm ? 'NBM: ' + nbm + ' • ' : ''}${t.username ? '@' + t.username : 'Manual'}</div></td>
         <td class="py-2.5 px-3 font-semibold text-slate-800">${t.mapel}</td>
         <td class="py-2.5 px-3 text-center"><span class="px-2 py-0.5 rounded bg-indigo-50 text-indigo-800 font-bold text-[10.5px]">${t.kelas}</span> <span class="text-[10px] text-slate-500">${t.prodi}</span></td>
         <td class="py-2.5 px-3 text-slate-600">${t.ruang || 'Ruang Kelas'}</td>
-        <td class="py-2.5 px-3 text-center"><span class="px-2 py-0.5 rounded-full font-mono font-bold text-[10.5px] ${cls}">${sch} / ${tgt} JP</span></td>
+        <td class="py-2.5 px-3 text-center">
+          <div class="inline-flex items-center gap-1">
+            <span class="px-2 py-0.5 rounded-full font-mono font-bold text-[10.5px] ${cls}" title="Terjadwal ${sch} JP dari Target ${tgt} JP">${sch} /</span>
+            <input type="number" min="1" max="40" value="${tgt}" onchange="updateTugasTargetJp('${t.id}', this.value)" title="Ubah langsung Target JP/minggu di sini" class="w-12 px-1.5 py-0.5 rounded-lg border border-slate-300 bg-white text-center font-mono font-bold text-[11px] text-slate-800">
+            <span class="text-[10px] font-bold text-slate-500">JP</span>
+          </div>
+          <div class="text-[9.5px] text-slate-400 mt-0.5 truncate max-w-[170px] mx-auto" title="${schDetail}">${schDetail}</div>
+        </td>
         <td class="py-2.5 px-3 text-right space-x-1">
           <button type="button" onclick="openTugasModal('${t.id}')" class="px-2 py-1 bg-slate-100 text-slate-700 rounded-lg text-[10.5px] font-bold">Edit</button>
           <button type="button" onclick="deleteTugas('${t.id}')" class="px-2 py-1 bg-rose-50 text-rose-700 rounded-lg text-[10.5px] font-bold">Hapus</button>
@@ -799,6 +856,14 @@ function renderTugasView() {
       </tr>
     `;
   }).join('');
+}
+
+function updateTugasTargetJp(id, val) {
+  const item = (kurState.tugas || []).find(t => t.id === id);
+  if (!item) return;
+  item.jp = Math.max(1, Number(val) || 1);
+  saveKurState();
+  renderAll();
 }
 
 function openTugasModal(id) {
