@@ -374,9 +374,9 @@ function getAllExternalStudents(scope = 'SPMB_ONLY') {
   } else if (rawSp && rawSp !== '[]') {
     sources.push({ key: 'spmbStudents', type: 'spmb_raw', label: 'SPMB Raw' });
   } else if (!rawLive && !rawExport && !rawSp) {
-    // Hanya periksa pendaftaran online / Google Form jika aplikasi SPMB belum pernah dijalankan sama sekali
+    // Hanya periksa pendaftaran online jika aplikasi SPMB belum pernah dijalankan sama sekali
     sources.push({ key: 'smkm_online_registrations', type: 'online', label: 'Pendaftaran Online' });
-    sources.push({ key: 'smkm_calon_siswa_2027', type: 'spmb_form', label: 'SPMB Google Form' });
+    sources.push({ key: 'smkm_calon_siswa_2027', type: 'spmb_form', label: 'SPMB Online' });
   }
 
   // Hanya tambahkan database siswa aktif sekolah dari Kesiswaan jika diminta secara eksplisit (mode ALL_STUDENTS)

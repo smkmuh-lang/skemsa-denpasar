@@ -2380,19 +2380,29 @@
     <!-- ========================================== -->
     <section id="view-spmb" class="hidden space-y-4">
       <!-- HEADER OPERATOR PENDAFTARAN -->
-      <div class="bg-white p-5 rounded-3xl border border-slate-200 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
-          <h2 class="text-lg font-black text-slate-900 mt-1">PENDAFTARAN SISWA BARU (SPMB <span class="js-spmb-year">2026</span>)</h2>
-          <p class="text-xs text-slate-500">Pencatatan biodata calon siswa, pemilihan jurusan, gelombang pendaftaran, dan verifikasi kriteria.</p>
+      <div class="bg-white p-4 sm:p-5 rounded-3xl border border-slate-200 shadow-xs space-y-3.5">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-lg font-black text-slate-900">PENDAFTARAN SISWA BARU (SPMB <span class="js-spmb-year">2026</span>)</h2>
+            <p class="text-xs text-slate-500">Pencatatan biodata calon siswa, pemilihan jurusan, gelombang pendaftaran, dan verifikasi kriteria.</p>
+          </div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <button type="button" onclick="openOnlineRegistrationsQueueModal()" class="px-3.5 py-2 bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 rounded-xl text-xs font-extrabold flex items-center gap-1.5 transition" title="Lihat & tarik pendaftar dari formulir online /daftar">
+              <i data-lucide="globe" class="w-4 h-4 text-sky-600"></i>
+              <span>Antrean Online</span>
+              <span id="badgeHeaderOnlineQueue" class="px-1.5 py-0.5 rounded-full text-[10px] font-black bg-sky-600 text-white">0</span>
+            </button>
+            <button type="button" onclick="copyShortDaftarLinkFromKasir(this)" class="px-3.5 py-2 bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 rounded-xl text-xs font-bold flex items-center gap-1.5 transition" title="Salin link pendek pendaftaran online (/daftar) untuk dibagikan ke WhatsApp">
+              <i data-lucide="link-2" class="w-4 h-4 text-indigo-600"></i>
+              <span>Salin Link /daftar</span>
+            </button>
+            <button type="button" onclick="openModal('studentModal')" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-extrabold flex items-center gap-1.5 shadow-sm transition hover:shadow-md">
+              <i data-lucide="user-plus" class="w-4 h-4"></i> + Tambah Calon Siswa Baru
+            </button>
+          </div>
         </div>
-        <div class="flex items-center gap-2 flex-wrap">
-                    <button onclick="openModalImportGoogleForm()" class="px-3.5 py-2.5 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-sm transition hover:shadow-md" title="Impor otomatis pendaftar dari Google Form / Excel QR Code Brosur">
-            <i data-lucide="file-spreadsheet" class="w-4 h-4"></i> Impor dari Google Form
-          </button>
-          <button onclick="openModal('studentModal')" class="px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold flex items-center gap-2 shadow-sm transition hover:shadow-md">
-            <i data-lucide="user-plus" class="w-4 h-4"></i> + Tambah Calon Siswa Baru
-          </button>
-        </div>
+        <!-- MINI KPI RINGKAS FRONT OFFICE -->
+        <div id="spmbHeaderKpiStrip" class="pt-3 border-t border-slate-100 flex flex-wrap items-center gap-2 text-[11px]"></div>
       </div>
 
       <!-- BANNER STATUS BACKUP HARIAN SPMB (SOP WAJIB HARIAN) -->
@@ -6288,7 +6298,7 @@
   <script src="../skemsa-cloud-sync.js?v=20261230b"></script>
   <script src="shared-config.js"></script>
   <script src="spmb-data.js?v=20261231a"></script>
-  <script src="spmb-app.js?v=20261230c"></script>
+  <script src="spmb-app.js?v=20261231a"></script>
 </body>
 </html>
 

@@ -10262,7 +10262,7 @@ ${buildOfficialDocumentKopHtml()}
         catatanFinal += ` | ${matchedS.goldenTicketDesc}`;
       }
       if (!catatanFinal.includes('Dapodik')) {
-        catatanFinal += ' | Info: Mohon lengkapi Biodata Dapodik Tahap 2 (NIK, NISN, Alamat, Data Ortu) melalui Google Form Sekolah.';
+        catatanFinal += ' | Info: Mohon lengkapi Biodata Dapodik Tahap 2 (NIK, NISN, Alamat, Data Ortu) melalui Portal / Formulir Online Sekolah.';
       }
       document.getElementById('rcptCatatan').textContent = catatanFinal;
 
@@ -11138,69 +11138,107 @@ DATA HARI INI AMAN
       safeCreateIcons();
     }
 
+    function renderSpmbHeaderKpiStrip() {
+      const strip = document.getElementById('spmbHeaderKpiStrip');
+      if (!strip) return;
+      const all = Array.isArray(spmbStudents) ? spmbStudents : [];
+      const active = all.filter(s => String(s.statusSiswa || '').toLowerCase() !== 'mundur');
+      let dkv = 0, kul = 0, htl = 0, muh = 0;
+      active.forEach(s => {
+        const p = String(s.prodi || '').toUpperCase();
+        if (p.includes('DKV') || p.includes('DESAIN')) dkv++;
+        else if (p.includes('KUL') || p.includes('BOGA')) kul++;
+        else if (p.includes('HTL') || p.includes('HOTEL') || p.includes('PH')) htl++;
+        if (typeof isStudentMuhammadiyah === 'function' ? isStudentMuhammadiyah(s) : Boolean(s.muh)) muh++;
+      });
+      strip.innerHTML = `
+        <span class="px-2.5 py-1 rounded-xl bg-slate-900 text-white font-extrabold">Total Aktif: ${active.length} Siswa</span>
+        <span class="px-2.5 py-1 rounded-xl bg-indigo-50 text-indigo-800 border border-indigo-200 font-bold">DKV: ${dkv}</span>
+        <span class="px-2.5 py-1 rounded-xl bg-amber-50 text-amber-800 border border-amber-200 font-bold">Kuliner: ${kul}</span>
+        <span class="px-2.5 py-1 rounded-xl bg-rose-50 text-rose-800 border border-rose-200 font-bold">Perhotelan: ${htl}</span>
+        <span class="px-2.5 py-1 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-200 font-bold">Alumni Muh.: ${muh}</span>
+        <span class="ml-auto px-2.5 py-1 rounded-xl bg-sky-50 text-sky-800 border border-sky-200 font-bold">Gelombang 1 Aktif</span>
+      `;
+    }
+
+    function copyShortDaftarLinkFromKasir(btnEl) {
+      const origin = (window.location.origin && window.location.origin !== 'null' && !window.location.protocol.startsWith('file'))
+        ? window.location.origin + window.location.pathname.replace(/\/excel-to-web-app\/.*$/i, '')
+        : 'https://smkmuh-lang.github.io/skemsa-denpasar';
+      const url = origin.replace(/\/+$/, '') + '/daftar/';
+      const done = () => {
+        if (btnEl) {
+          const old = btnEl.innerHTML;
+          btnEl.innerHTML = '<i data-lucide="check" class="w-4 h-4 text-emerald-600"></i> <span class="text-emerald-700">Link Tersalin!</span>';
+          safeCreateIcons();
+          setTimeout(() => { btnEl.innerHTML = old; safeCreateIcons(); }, 2200);
+        } else {
+          alert('Link pendaftaran tersalin:\n' + url);
+        }
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).then(done).catch(() => {
+          prompt('Salin link pendaftaran online:', url);
+        });
+      } else {
+        prompt('Salin link pendaftaran online:', url);
+      }
+    }
+
     function renderBannerBackupSpmb() {
+      renderSpmbHeaderKpiStrip();
       const el = document.getElementById('bannerBackupSpmb');
       if (!el) return;
       const status = getBackupStatus('spmb');
       const dateStr = getIndonesianDateStr();
 
       if (!status.isToday) {
-        el.className = "rounded-2xl border-2 border-amber-300 bg-gradient-to-r from-amber-50 via-orange-50 to-amber-50 p-4 transition-all shadow-xs";
+        el.className = "rounded-2xl border border-amber-300 bg-amber-50/90 px-3.5 py-2.5 transition-all shadow-2xs";
         el.innerHTML = `
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div class="flex items-start gap-3">
-              <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0 border border-amber-300">
-                <i data-lucide="shield-alert" class="w-5 h-5 text-amber-600"></i>
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <div class="w-8 h-8 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0 border border-amber-300">
+                <i data-lucide="shield-alert" class="w-4 h-4 text-amber-600"></i>
               </div>
-              <div>
-                <div class="flex items-center gap-2">
-                  <span class="px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-amber-500 text-white animate-pulse">
-WAJIB HARIAN: BELUM DIBACKUP
-                  </span>
-                  <span class="text-[11px] font-semibold text-amber-800">${dateStr}</span>
+              <div class="min-w-0">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="px-2 py-0.5 rounded-full text-[9.5px] font-black uppercase tracking-wider bg-amber-500 text-white">BELUM BACKUP HARI INI</span>
+                  <span class="text-xs font-extrabold text-amber-950 truncate">Cadangkan data SPMB sebelum tutup kerja</span>
+                  <span class="text-[11px] font-medium text-amber-700 hidden md:inline">• ${dateStr}</span>
                 </div>
-                <h4 class="text-sm font-black text-amber-950 mt-0.5">Data Calon Siswa Baru (SPMB) Hari Ini Belum Dicadangkan!</h4>
-                <p class="text-[11px] text-amber-800 leading-tight mt-0.5">
-                  Operator SPMB diwajibkan mengunduh file cadangan data biodata dan pendaftaran setiap hari sebelum menutup pekerjaan.
-                </p>
               </div>
             </div>
             <div class="flex items-center gap-2 shrink-0">
-              <button onclick="executeDailyBackup('spmb')" class="px-3.5 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-black flex items-center gap-1.5 shadow-sm transition hover:shadow-md">
-                <i data-lucide="download" class="w-4 h-4"></i> Backup Harian Sekarang
+              <button type="button" onclick="executeDailyBackup('spmb')" class="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-[11px] font-extrabold flex items-center gap-1.5 shadow-2xs transition">
+                <i data-lucide="download" class="w-3.5 h-3.5"></i> Backup Sekarang
               </button>
-              <button onclick="openModalBackupCenter('spmb')" class="px-3 py-2 bg-white hover:bg-amber-100 text-amber-900 border border-amber-300 rounded-xl text-xs font-bold flex items-center gap-1.5 transition">
-                <i data-lucide="settings" class="w-3.5 h-3.5"></i> Opsi & Pulihkan
+              <button type="button" onclick="openModalBackupCenter('spmb')" class="px-2.5 py-1.5 bg-white hover:bg-amber-100 text-amber-900 border border-amber-300 rounded-xl text-[11px] font-bold flex items-center gap-1 transition">
+                <i data-lucide="settings" class="w-3.5 h-3.5"></i> Pulihkan
               </button>
             </div>
           </div>
         `;
       } else {
-        el.className = "rounded-2xl border-2 border-emerald-300 bg-gradient-to-r from-emerald-50 via-teal-50 to-emerald-50 p-4 transition-all shadow-xs";
+        el.className = "rounded-2xl border border-emerald-300 bg-emerald-50/90 px-3.5 py-2.5 transition-all shadow-2xs";
         el.innerHTML = `
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div class="flex items-start gap-3">
-              <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0 border border-emerald-300">
-                <i data-lucide="shield-check" class="w-5 h-5 text-emerald-600"></i>
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <div class="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0 border border-emerald-300">
+                <i data-lucide="shield-check" class="w-4 h-4 text-emerald-600"></i>
               </div>
-              <div>
-                <div class="flex items-center gap-2">
-                  <span class="px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-emerald-600 text-white">
-DATA HARI INI AMAN
-                  </span>
-                  <span class="text-[11px] font-semibold text-emerald-800">${dateStr}</span>
+              <div class="min-w-0">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="px-2 py-0.5 rounded-full text-[9.5px] font-black uppercase tracking-wider bg-emerald-600 text-white">BACKUP AMAN</span>
+                  <span class="text-xs font-extrabold text-emerald-950 truncate">Tercadang Pukul ${status.time} WITA (${status.studentCount || 0} siswa)</span>
+                  <span class="text-[11px] font-mono text-emerald-700 hidden lg:inline truncate">${status.filename}</span>
                 </div>
-                <h4 class="text-sm font-black text-emerald-950 mt-0.5">Data SPMB Telah Dicadangkan Hari Ini (Pukul ${status.time} WITA)</h4>
-                <p class="text-[11px] text-emerald-800 leading-tight mt-0.5 font-mono">
-                  File: <strong class="text-emerald-950">${status.filename}</strong> (${status.studentCount || 0} calon siswa terarsip)
-                </p>
               </div>
             </div>
             <div class="flex items-center gap-2 shrink-0">
-              <button onclick="executeDailyBackup('spmb')" class="px-3 py-2 bg-blue-700 hover:bg-blue-800 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-2xs transition" title="Unduh backup terbaru jika ada pendaftar baru">
-                <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Unduh Cadangan Terbaru
+              <button type="button" onclick="executeDailyBackup('spmb')" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-[11px] font-bold flex items-center gap-1.5 transition" title="Unduh backup terbaru jika ada pendaftar baru">
+                <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Backup Ulang
               </button>
-              <button onclick="openModalBackupCenter('spmb')" class="px-3 py-2 bg-white hover:bg-emerald-100 text-emerald-900 border border-emerald-300 rounded-xl text-xs font-bold flex items-center gap-1.5 transition">
+              <button type="button" onclick="openModalBackupCenter('spmb')" class="px-2.5 py-1.5 bg-white hover:bg-emerald-100 text-emerald-900 border border-emerald-300 rounded-xl text-[11px] font-bold flex items-center gap-1 transition">
                 <i data-lucide="folder-archive" class="w-3.5 h-3.5"></i> Pusat Cadangan
               </button>
             </div>
@@ -15192,6 +15230,14 @@ DATA HARI INI AMAN
           ? 'px-1.5 py-0.5 rounded-full text-[9px] font-black bg-rose-600 text-white animate-pulse'
           : 'px-1.5 py-0.5 rounded-full text-[9px] font-black bg-sky-600 text-white';
       }
+      const headerBadge = document.getElementById('badgeHeaderOnlineQueue');
+      if (headerBadge) {
+        headerBadge.textContent = String(pendingCount);
+        headerBadge.className = pendingCount > 0
+          ? 'px-1.5 py-0.5 rounded-full text-[10px] font-black bg-rose-600 text-white animate-pulse'
+          : 'px-1.5 py-0.5 rounded-full text-[10px] font-black bg-sky-600 text-white';
+      }
+      renderSpmbHeaderKpiStrip();
       const banner = document.getElementById('bannerOnlineQueueAlert');
       const bTitle = document.getElementById('bannerOnlineQueueTitle');
       if (banner) {
