@@ -305,9 +305,10 @@
     }
 
     function isMuhammadiyahStudent(s) {
-      if (s.muh === true || String(s.muh).toLowerCase() === 'true') return true;
-      const text = `${s.asalSekolah || ''} ${s.smp || ''} ${s.sekolahAsal || ''} ${s.jalur || ''} ${s.alasanDiskon || ''} ${s.kriteriaPotongan || ''}`.toLowerCase();
-      return text.includes('muhammadiyah') || text.includes('smp muh') || text.includes('mts muh');
+      if (!s) return false;
+      if (s.muh === true || s.muh === 1 || String(s.muh).toLowerCase() === 'true') return true;
+      const text = `${s.sekolah || ''} ${s.asalSekolah || ''} ${s.smpAsal || ''} ${s.smp || ''} ${s.sekolahAsal || ''} ${s.jalur || ''} ${s.alasanDiskon || ''} ${s.kriteriaPotongan || ''} ${s.keterangan || ''}`.toLowerCase();
+      return /muhammadiyah|smp\s*muh|mts\s*muh|\bmuh\b/i.test(text);
     }
 
     function extractMonthLabel(rawDate) {
@@ -356,7 +357,7 @@
         const ml = extractMonthLabel(s.tglDaftar);
         monthMap[ml] = (monthMap[ml] || 0) + 1;
 
-        const smpRaw = String(s.asalSekolah || s.smp || s.sekolahAsal || '').trim();
+        const smpRaw = String(s.sekolah || s.asalSekolah || s.smpAsal || s.smp || s.sekolahAsal || '').trim();
         if (smpRaw && smpRaw !== '-') {
           const cleanSmp = smpRaw.replace(/\s+/g, ' ').toUpperCase();
           smpMap[cleanSmp] = (smpMap[cleanSmp] || 0) + 1;
@@ -559,7 +560,8 @@
     }
 
     function pickStudentsFromMap(getter) {
-      const keys = ['smkm_spmb_students', 'smkm_spmb_students_data', 'smkm_calon_siswa_2027', 'spmbStudents'];
+      // Prioritaskan smkm_spmb_students_data (data lengkap beserta flag muh/tm/ag/asec/tglDaftar/sekolah)
+      const keys = ['smkm_spmb_students_data', 'smkm_spmb_students', 'smkm_calon_siswa_2027', 'spmbStudents'];
       for (const k of keys) {
         try {
           const raw = getter(k);
