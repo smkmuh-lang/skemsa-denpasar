@@ -36,6 +36,7 @@
           <div class="flex items-center gap-2">
             <h1 class="font-extrabold text-slate-900 text-sm sm:text-[15px] tracking-tight truncate">SKeMSA</h1>
             <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-bold bg-indigo-50 text-indigo-700 ring-1 ring-indigo-200/70">Aplikasi Terpadu</span>
+            <span id="portalEnvBadge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200/80" title="Mode lingkungan berjalan">ONLINE LIVE</span>
           </div>
           <p class="text-[11px] text-slate-500 truncate">SMK Muhammadiyah Denpasar &bull; Terakreditasi A</p>
         </div>
@@ -102,6 +103,13 @@
                 <span class="block text-[10.5px] text-slate-500">SOP backup &amp; catatan versi</span>
               </span>
             </button>
+            <button type="button" onclick="closeAllPortalDropdowns(); openCleanupDummyModal();" id="btnPortalCleanupData" class="hidden w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl hover:bg-rose-50 text-left transition border-t border-slate-100 mt-1 pt-2.5">
+              <span class="w-8 h-8 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center shrink-0"><i data-lucide="sparkles" class="w-4 h-4"></i></span>
+              <span class="min-w-0">
+                <span class="block text-xs font-bold text-rose-800">Bersih-Bersih Dummy Guru</span>
+                <span class="block text-[10.5px] text-rose-600/80">Reset uji coba guru (SPMB aman)</span>
+              </span>
+            </button>
           </div>
           <input type="file" id="restoreAllDataInput" accept=".json" class="hidden" onchange="importAllSkemsaData(this)">
         </div>
@@ -117,6 +125,10 @@
             <button type="button" onclick="closeAllPortalDropdowns(); openUserManagerModal();" id="btnPortalUsers" class="hidden w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl hover:bg-amber-50 text-amber-900 text-xs font-bold text-left transition">
               <i data-lucide="user-cog" class="w-4 h-4 text-amber-600"></i>
               <span>Kelola Akun Guru</span>
+            </button>
+            <button type="button" onclick="closeAllPortalDropdowns(); openCleanupDummyModal();" id="btnPortalCleanupAcc" class="hidden w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl hover:bg-rose-50 text-rose-800 text-xs font-bold text-left transition">
+              <i data-lucide="eraser" class="w-4 h-4 text-rose-600"></i>
+              <span>Bersih-Bersih Dummy Guru</span>
             </button>
             <button type="button" onclick="closeAllPortalDropdowns(); handlePortalLogout();" id="btnPortalLogout" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl hover:bg-rose-50 text-rose-700 text-xs font-bold text-left transition">
               <i data-lucide="log-out" class="w-4 h-4"></i>
@@ -532,6 +544,24 @@
             ✓ Saya Sudah Membaca
           </button>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL PUSAT BERSIH-BERSIH DATA DUMMY & UJI COBA GURU (KHUSUS ADMIN) -->
+  <div id="modalCleanupDummy" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl shadow-xl border border-slate-200 max-w-2xl w-full max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="px-6 py-4 bg-gradient-to-r from-slate-900 to-rose-950 text-white flex items-center justify-between shrink-0">
+        <div>
+          <h3 class="font-black text-sm tracking-tight">🧹 Pusat Bersih-Bersih Data Dummy &amp; Uji Coba Guru</h3>
+          <p class="text-[11px] text-rose-200">Khusus Admin — Data SPMB, SPP, Seragam, Kas, Master Siswa &amp; Admin 100% AMAN tidak tersentuh.</p>
+        </div>
+        <button type="button" onclick="closeCleanupDummyModal()" class="p-1.5 rounded-lg hover:bg-white/15 text-slate-300 hover:text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div id="cleanupDummyBody" class="p-5 overflow-y-auto space-y-4 text-xs"></div>
+      <div class="px-6 py-3 bg-slate-50 border-t border-slate-200 flex items-center justify-between gap-2 text-[11px] text-slate-500 shrink-0">
+        <span>Setiap aksi pembersihan otomatis mengunduh Safety Backup (.json) terlebih dahulu.</span>
+        <button type="button" onclick="closeCleanupDummyModal()" class="px-4 py-1.5 rounded-xl bg-slate-900 text-white font-bold">Tutup</button>
       </div>
     </div>
   </div>
@@ -1465,13 +1495,18 @@
         hasCheckedAutoPopup = false;
         gate?.classList.remove('hidden');
         btnUsers?.classList.add('hidden');
+        document.getElementById('btnPortalCleanupData')?.classList.add('hidden');
+        document.getElementById('btnPortalCleanupAcc')?.classList.add('hidden');
       } else {
         gate?.classList.add('hidden');
         if (btnUsers) btnUsers.classList.toggle('hidden', !user.isAdmin);
+        document.getElementById('btnPortalCleanupData')?.classList.toggle('hidden', !user.isAdmin);
+        document.getElementById('btnPortalCleanupAcc')?.classList.toggle('hidden', !user.isAdmin);
         document.getElementById('btnEditHero')?.classList.toggle('hidden', !user.isAdmin);
         if (userLbl) userLbl.textContent = user.username;
         checkAndPopupAnnouncements(user);
       }
+      updatePortalEnvBadge();
 
       // Sembunyikan tab kategori yang tidak punya aplikasi yang diizinkan untuk akun ini
       ['kaur', 'guru', 'spmb', 'tools', 'dokumentasi'].forEach(grp => {
@@ -1890,6 +1925,232 @@
       else location.reload();
       alert(`Catatan Alpha uji coba berhasil dibersihkan (${cleaned.length} akun Buku Guru). Dashboard Portal Utama sekarang bersih!`);
     }
+
+    // =========================================================================
+    // PENANDA MODE (LOKAL/DEV vs ONLINE LIVE) & PUSAT BERSIH-BERSIH DUMMY GURU
+    // =========================================================================
+    function updatePortalEnvBadge() {
+      const el = document.getElementById('portalEnvBadge');
+      if (!el) return;
+      const proto = String(window.location.protocol || '').toLowerCase();
+      const host = String(window.location.hostname || '').toLowerCase();
+      const isLocal = proto === 'file:' || host === 'localhost' || host === '127.0.0.1';
+      if (isLocal) {
+        el.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-amber-100 text-amber-900 ring-1 ring-amber-300';
+        el.textContent = 'LOKAL / DEV';
+        el.title = 'Mode Lokal — aman untuk uji coba & perbaikan bug (Cloud Supabase tidak auto-sync).';
+      } else {
+        el.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200/80';
+        el.textContent = 'ONLINE LIVE';
+        el.title = 'Mode Online Live — terhubung ke database produksi SKeMSA.';
+      }
+    }
+
+    function downloadQuickSafetyBackup(tagPrefix) {
+      try {
+        const allData = {};
+        for (let i = 0; i < localStorage.length; i++) {
+          const k = localStorage.key(i);
+          if (k) allData[k] = localStorage.getItem(k);
+        }
+        const now = new Date();
+        const pad = n => String(n).padStart(2, '0');
+        const stamp = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}_${pad(now.getHours())}${pad(now.getMinutes())}${pad(now.getSeconds())}`;
+        const payload = {
+          app: 'SKeMSA Aplikasi Terpadu — SMK Muhammadiyah Denpasar',
+          version: '1.0',
+          exportedAt: now.toISOString(),
+          note: 'AUTO SAFETY BACKUP SEBELUM ' + tagPrefix,
+          keyCount: Object.keys(allData).length,
+          data: allData
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `SAFETY_BACKUP_${tagPrefix}_${stamp}.json`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+      } catch (_) {}
+    }
+
+    function openCleanupDummyModal() {
+      renderCleanupDummyBody();
+      document.getElementById('modalCleanupDummy')?.classList.remove('hidden');
+      if (typeof lucide !== 'undefined') lucide.createIcons();
+    }
+
+    function closeCleanupDummyModal() {
+      document.getElementById('modalCleanupDummy')?.classList.add('hidden');
+    }
+
+    function renderCleanupDummyBody() {
+      const box = document.getElementById('cleanupDummyBody');
+      if (!box) return;
+      const buckets = collectAllBukuGuruBuckets();
+      const users = window.SkemsaAuth ? window.SkemsaAuth.getUsers() : [];
+      const nonAdminUsers = users.filter(u => String(u.username || '').toLowerCase() !== 'admin');
+      const isCloudReady = Boolean(window.SkemsaCloud && window.SkemsaCloud.isConfigured() && navigator.onLine);
+
+      let totalAbsenEntries = 0;
+      let totalNilaiEntries = 0;
+      const bucketMeta = buckets.map(b => {
+        const absCount = Object.values(b.data.absensi || {}).reduce((acc, dObj) => acc + Object.keys(dObj || {}).length, 0);
+        const nilCount = Object.keys(b.data.nilai || {}).length;
+        totalAbsenEntries += absCount;
+        totalNilaiEntries += nilCount;
+        const uname = b.key === 'smkm_buku_guru_state_v1' ? 'Default / Umum' : b.key.replace('smkm_buku_guru_user_', '');
+        return { key: b.key, uname, absCount, nilCount };
+      });
+
+      const esc = s => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+      box.innerHTML = `
+        <div class="grid grid-cols-3 gap-2.5 text-center">
+          <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200">
+            <div class="text-[10px] font-bold uppercase text-slate-500">Bucket Buku Guru</div>
+            <div class="text-lg font-black font-mono text-slate-900 mt-0.5">${buckets.length}</div>
+          </div>
+          <div class="p-3 rounded-2xl bg-amber-50 border border-amber-200">
+            <div class="text-[10px] font-bold uppercase text-amber-800">Absensi / Nilai</div>
+            <div class="text-lg font-black font-mono text-amber-900 mt-0.5">${totalAbsenEntries} / ${totalNilaiEntries}</div>
+          </div>
+          <div class="p-3 rounded-2xl ${isCloudReady ? 'bg-emerald-50 border-emerald-200' : 'bg-slate-100 border-slate-200'} border">
+            <div class="text-[10px] font-bold uppercase ${isCloudReady ? 'text-emerald-700' : 'text-slate-500'}">Auto-Sync Cloud</div>
+            <div class="text-xs font-black ${isCloudReady ? 'text-emerald-800' : 'text-slate-700'} mt-1.5">${isCloudReady ? 'AKTIF (Live)' : 'LOKAL Saja'}</div>
+          </div>
+        </div>
+
+        <!-- 1. RESET DATA PER 1 GURU TERTENTU -->
+        <div class="p-4 rounded-2xl border border-slate-200 space-y-2.5">
+          <div class="font-extrabold text-slate-900">1. Bersihkan Data Uji Coba Per 1 Akun Guru</div>
+          <p class="text-[11px] text-slate-500">Mengosongkan absensi, nilai, &amp; jurnal milik 1 guru yang selesai latihan (daftar siswa &amp; akun login tetap aman).</p>
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="cleanupSingleGuruKey" class="flex-1 min-w-[200px] px-3 py-2 rounded-xl border border-slate-300 bg-white font-semibold">
+              ${bucketMeta.length ? bucketMeta.map(m => `<option value="${esc(m.key)}">${esc(m.uname)} — ${m.absCount} absensi, ${m.nilCount} nilai</option>`).join('') : '<option value="">Belum ada data Buku Guru tersimpan</option>'}
+            </select>
+            <button type="button" onclick="cleanupSingleGuruData()" ${bucketMeta.length ? '' : 'disabled'} class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 disabled:opacity-40 text-slate-950 font-extrabold">Bersihkan Guru Ini</button>
+          </div>
+        </div>
+
+        <!-- 2. CUT-OFF SEMUA DATA UJI COBA BUKU GURU -->
+        <div class="p-4 rounded-2xl border border-rose-200 bg-rose-50/40 space-y-2.5">
+          <div class="font-extrabold text-rose-950">2. Cut-Off Uji Coba Semua Buku Guru (Sebelum Semester Efektif)</div>
+          <p class="text-[11px] text-rose-800">Bersihkan seluruh catatan absensi, nilai, &amp; jurnal uji coba pada semua guru sekaligus. Data Master Siswa, SPMB, SPP, dan akun login guru <strong>tidak terhapus</strong>.</p>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="clearDummyAlphaFromPortal()" class="px-3 py-2 rounded-xl bg-white hover:bg-rose-50 text-rose-700 border border-rose-300 font-bold">Bersihkan Absensi/Alpha Saja</button>
+            <button type="button" onclick="cleanupAllGuruDummyData()" class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-extrabold">Reset Semua Absensi, Nilai &amp; Jurnal Guru</button>
+          </div>
+        </div>
+
+        <!-- 3. HAPUS MASSAL AKUN LOGIN GURU DUMMY / TEST -->
+        <div class="p-4 rounded-2xl border border-slate-200 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <div class="font-extrabold text-slate-900">3. Bersihkan Akun Login Guru Dummy / Tidak Dipakai</div>
+              <p class="text-[11px] text-slate-500">Centang akun yang ingin dihapus permanen (otomatis masuk daftar blokir agar tidak muncul lagi saat update &amp; langsung sync ke Supabase).</p>
+            </div>
+            <button type="button" onclick="cleanupSelectedDummyUsers()" class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-extrabold shrink-0">Hapus Tercentang</button>
+          </div>
+          <div class="max-h-52 overflow-y-auto divide-y divide-slate-100 border border-slate-200 rounded-xl">
+            ${nonAdminUsers.map(u => {
+              const hay = `${u.username} ${u.nama} ${u.jabatan}`.toLowerCase();
+              const isLikelyDummy = /test|tes\b|dummy|coba/.test(hay) || String(u.username || '').toLowerCase() === 'guru';
+              return `
+                <label class="flex items-center justify-between gap-2 px-3 py-2 hover:bg-slate-50 cursor-pointer">
+                  <span class="flex items-center gap-2 min-w-0">
+                    <input type="checkbox" class="chk-dummy-user rounded border-slate-300" value="${esc(u.id)}" ${isLikelyDummy ? 'checked' : ''}>
+                    <span class="min-w-0">
+                      <span class="font-bold text-slate-900">${esc(u.nama)}</span>
+                      <span class="font-mono text-[10.5px] text-slate-500 ml-1">(@${esc(u.username)})</span>
+                    </span>
+                  </span>
+                  ${isLikelyDummy ? '<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[9.5px] font-extrabold shrink-0">Terindikasi Test/Generik</span>' : '<span class="text-[10px] text-slate-400 shrink-0">' + esc(u.jabatan || 'Guru') + '</span>'}
+                </label>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    async function cleanupSingleGuruData() {
+      const key = document.getElementById('cleanupSingleGuruKey')?.value;
+      if (!key) return;
+      if (!confirm(`Kosongkan absensi, nilai, dan jurnal uji coba untuk bucket "${key}"?\n\nDaftar siswa & akun login tetap aman. Safety Backup akan diunduh otomatis.`)) return;
+      downloadQuickSafetyBackup('CLEANUP_GURU');
+      try {
+        const parsed = JSON.parse(localStorage.getItem(key) || 'null');
+        if (parsed && typeof parsed === 'object') {
+          parsed.absensi = {};
+          parsed.nilai = {};
+          if (parsed.jurnal) parsed.jurnal = [];
+          if (parsed.journals) parsed.journals = [];
+          const nextJson = JSON.stringify(parsed);
+          localStorage.setItem(key, nextJson);
+          if (window.SkemsaCloud && window.SkemsaCloud.isConfigured() && navigator.onLine) {
+            await window.SkemsaCloud.pushSingleKey(key, nextJson);
+          }
+        }
+        loadPortalLiveStats();
+        renderCleanupDummyBody();
+        alert(`Data uji coba pada "${key}" berhasil dibersihkan!`);
+      } catch (e) {
+        alert('Gagal membersihkan data guru: ' + e.message);
+      }
+    }
+
+    async function cleanupAllGuruDummyData() {
+      if (!confirm('RESET SEMUA absensi, nilai, dan jurnal uji coba di seluruh akun Buku Guru?\n\nData SPMB, SPP, Seragam, Master Siswa, dan Akun Login tetap 100% AMAN.\nSafety Backup akan diunduh otomatis sebelum proses berjalan.')) return;
+      downloadQuickSafetyBackup('CUTOFF_BUKU_GURU');
+      const cleaned = [];
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (!k || (k !== 'smkm_buku_guru_state_v1' && !k.startsWith('smkm_buku_guru_user_'))) continue;
+        try {
+          const parsed = JSON.parse(localStorage.getItem(k) || 'null');
+          if (parsed && typeof parsed === 'object') {
+            parsed.absensi = {};
+            parsed.nilai = {};
+            if (parsed.jurnal) parsed.jurnal = [];
+            if (parsed.journals) parsed.journals = [];
+            const nextJson = JSON.stringify(parsed);
+            localStorage.setItem(k, nextJson);
+            cleaned.push({ key: k, val: nextJson });
+          }
+        } catch (_) {}
+      }
+      if (window.SkemsaCloud && window.SkemsaCloud.isConfigured() && navigator.onLine) {
+        for (const item of cleaned) {
+          try { await window.SkemsaCloud.pushSingleKey(item.key, item.val); } catch (_) {}
+        }
+      }
+      loadPortalLiveStats();
+      renderCleanupDummyBody();
+      alert(`Berhasil Cut-Off! ${cleaned.length} bucket Buku Guru sudah bersih dan siap dipakai resmi.`);
+    }
+
+    async function cleanupSelectedDummyUsers() {
+      const checked = Array.from(document.querySelectorAll('.chk-dummy-user:checked')).map(el => el.value);
+      if (checked.length === 0) return alert('Pilih minimal 1 akun yang ingin dihapus.');
+      if (!confirm(`Hapus permanen ${checked.length} akun login guru tercentang?\n\nAkun yang dihapus tidak akan muncul lagi setelah update dan langsung disinkronkan ke Cloud Supabase.`)) return;
+      downloadQuickSafetyBackup('CLEANUP_USERS');
+      let deletedCount = 0;
+      checked.forEach(id => {
+        try {
+          window.SkemsaAuth.deleteUser(id);
+          deletedCount++;
+        } catch (_) {}
+      });
+      const synced = await pushPortalUsersToCloudSafe();
+      loadPortalLiveStats();
+      renderCleanupDummyBody();
+      alert(`Berhasil menghapus permanen ${deletedCount} akun guru${synced ? ' dan langsung tersinkron ke Cloud Supabase!' : ' (lokal).'}`);
+    }
+
+    updatePortalEnvBadge();
   </script>
 </body>
 </html>
