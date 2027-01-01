@@ -191,6 +191,7 @@
         <div class="flex items-center gap-1.5 py-2 overflow-x-auto">
           <button type="button" onclick="switchAdminTab('qr')" id="atab-qr" class="asec-tab-btn px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-slate-900 text-white">📱 Generator QR Brosur &amp; Per-Guru</button>
           <button type="button" onclick="switchAdminTab('pendaftar')" id="atab-pendaftar" class="asec-tab-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-white text-slate-600 border border-slate-200">📋 Daftar Pendaftar &amp; Verifikasi Bayar</button>
+          <button type="button" onclick="switchAdminTab('keuangan')" id="atab-keuangan" class="asec-tab-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-white text-slate-600 border border-slate-200">💰 Laporan Keuangan &amp; Neraca ASEC</button>
           <button type="button" onclick="switchAdminTab('lomba')" id="atab-lomba" class="asec-tab-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-white text-slate-600 border border-slate-200">⚙️ Pengaturan Cabang Lomba</button>
         </div>
       </div>
@@ -267,7 +268,7 @@
           <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
             <div>
               <h3 class="text-sm font-black text-slate-900">Daftar Pendaftar SKeMSA ASEC 2027 (Real-Time)</h3>
-              <p class="text-xs text-slate-500">Verifikasi pembayaran 1 pintu (Bank Muamalat 7510035364) &amp; tarik peserta berminat ke Prospek Golden Ticket SPMB.</p>
+              <p class="text-xs text-slate-500">Klik <strong>Menunggu Bayar &rarr; ✓ Lunas</strong> setelah transfer masuk di Bank Muamalat 7510035364. <strong>Hanya peserta berstatus Lunas</strong> yang otomatis tercatat masuk ke halaman Event ASEC di SPMB/Kasir.</p>
             </div>
             <div class="flex flex-wrap gap-2 text-xs">
               <button type="button" onclick="exportAsecCsv()" class="px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 font-bold">Export CSV</button>
@@ -306,6 +307,85 @@
               </thead>
               <tbody id="asecTableBody" class="divide-y divide-slate-100"></tbody>
             </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: LAPORAN KEUANGAN & NERACA KHUSUS EVENT ASEC 2027 (TERPISAH DARI SPMB/SPP) -->
+      <section id="aview-keuangan" class="hidden space-y-5">
+        <div class="bg-white rounded-3xl border border-slate-200 shadow-xs p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
+            <div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <h3 class="text-sm font-black text-slate-900">Laporan Keuangan &amp; Neraca Khusus Event SKeMSA ASEC 2027</h3>
+                <span class="px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-800 border border-indigo-200 text-[10px] font-extrabold">Keterangan Terpisah dari Kas SPMB / SPP</span>
+              </div>
+              <p class="text-xs text-slate-500 mt-0.5">Rekap otomatis pemasukan kontribusi peserta Lunas (dipisah Transfer Bank Muamalat 7510035364 vs Tunai Kasir) + Sponsorship/Belanja Event ASEC.</p>
+            </div>
+            <div class="flex flex-wrap gap-2 text-xs">
+              <button type="button" onclick="addAsecKeuTx('masuk')" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold">+ Dana Sponsor / Sekolah</button>
+              <button type="button" onclick="addAsecKeuTx('keluar')" class="px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-extrabold">+ Belanja Event ASEC</button>
+              <button type="button" onclick="printAsecNeraca()" class="px-3.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-extrabold">🖨️ Cetak Neraca ASEC (A4)</button>
+            </div>
+          </div>
+
+          <!-- 4 Kartu Neraca -->
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+            <div class="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200">
+              <div class="text-[10px] font-bold uppercase text-emerald-700">Total Pemasukan ASEC</div>
+              <div id="keuTotalMasuk" class="text-lg font-black font-mono-num text-emerald-900 mt-1">Rp 0</div>
+              <div id="keuSubMasuk" class="text-[10px] text-emerald-800 mt-0.5">Kontribusi Rp 0 • Lain Rp 0</div>
+            </div>
+            <div class="p-3.5 rounded-2xl bg-rose-50 border border-rose-200">
+              <div class="text-[10px] font-bold uppercase text-rose-700">Total Pengeluaran ASEC</div>
+              <div id="keuTotalKeluar" class="text-lg font-black font-mono-num text-rose-900 mt-1">Rp 0</div>
+              <div id="keuSubKeluar" class="text-[10px] text-rose-800 mt-0.5">0 item belanja event</div>
+            </div>
+            <div class="p-3.5 rounded-2xl bg-indigo-50 border border-indigo-200">
+              <div class="text-[10px] font-bold uppercase text-indigo-700">Saldo Bersih (Surplus/Defisit)</div>
+              <div id="keuSaldoBersih" class="text-lg font-black font-mono-num text-indigo-900 mt-1">Rp 0</div>
+              <div class="text-[10px] text-indigo-700 mt-0.5">Khusus Kas Event ASEC 2027</div>
+            </div>
+            <div class="p-3.5 rounded-2xl bg-sky-50 border border-sky-200">
+              <div class="text-[10px] font-bold uppercase text-sky-800">Rekonsiliasi 1 Pintu</div>
+              <div id="keuBankTotal" class="text-xs font-black font-mono text-sky-950 mt-1">Muamalat: Rp 0</div>
+              <div id="keuTunaiTotal" class="text-xs font-bold font-mono text-slate-700 mt-0.5">Tunai Kasir: Rp 0</div>
+            </div>
+          </div>
+
+          <!-- Rincian Pemasukan Per Cabang Lomba + Transaksi Lain -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <div class="border border-slate-200 rounded-2xl overflow-hidden">
+              <div class="bg-slate-900 text-white px-3.5 py-2 text-[11px] font-extrabold uppercase">1. Rekap Pemasukan Kontribusi Lunas per Cabang</div>
+              <div class="overflow-x-auto">
+                <table class="w-full text-xs">
+                  <thead>
+                    <tr class="bg-slate-50 text-slate-500 border-b border-slate-200 text-[10px] uppercase">
+                      <th class="py-2 px-3 text-left">Cabang Lomba</th>
+                      <th class="py-2 px-2 text-center">Lunas</th>
+                      <th class="py-2 px-3 text-right">Total (Rp)</th>
+                    </tr>
+                  </thead>
+                  <tbody id="keuCabangBody" class="divide-y divide-slate-100"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="border border-slate-200 rounded-2xl overflow-hidden">
+              <div class="bg-slate-900 text-white px-3.5 py-2 text-[11px] font-extrabold uppercase">2. Pemasukan Tambahan &amp; Pengeluaran Event ASEC</div>
+              <div class="overflow-x-auto">
+                <table class="w-full text-xs">
+                  <thead>
+                    <tr class="bg-slate-50 text-slate-500 border-b border-slate-200 text-[10px] uppercase">
+                      <th class="py-2 px-2.5 text-left">Tgl &amp; Keterangan</th>
+                      <th class="py-2 px-2.5 text-right">Nominal</th>
+                      <th class="py-2 px-2 text-center w-14">Aksi</th>
+                    </tr>
+                  </thead>
+                  <tbody id="keuTxBody" class="divide-y divide-slate-100"></tbody>
+                </table>
+              </div>
+            </div>
           </div>
         </div>
       </section>
@@ -400,6 +480,31 @@
     </div>
   </div>
 
+  <!-- MODAL PREVIEW & CETAK KUITANSI KHUSUS ASEC 2027 -->
+  <div id="modalAsecReceipt" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-3xl max-w-xl w-full p-5 space-y-4 shadow-2xl max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+        <div>
+          <h3 class="text-sm font-black text-slate-900">🧾 Kuitansi Resmi Pembayaran SKeMSA ASEC 2027</h3>
+          <p class="text-[11px] text-slate-500">Nomor seri terpisah dari Kasir SPMB (1 pintu Bank Muamalat 7510035364 / Tunai Kasir).</p>
+        </div>
+        <button type="button" onclick="closeAsecReceiptModal()" class="p-1 rounded-lg hover:bg-slate-100 text-slate-500">&times;</button>
+      </div>
+      <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-50 p-2.5 rounded-2xl border border-slate-200 text-xs">
+        <label class="font-bold text-slate-700">Metode Pembayaran:</label>
+        <select id="rcptMetodeSel" onchange="updateReceiptMetode(this.value)" class="px-3 py-1.5 rounded-xl border border-slate-300 bg-white font-bold text-xs">
+          <option value="Transfer Bank Muamalat 7510035364">Transfer Bank Muamalat 7510035364</option>
+          <option value="Tunai Kasir Sekolah">Tunai Kasir Sekolah</option>
+        </select>
+      </div>
+      <div id="asecReceiptPreview" class="border-2 border-slate-800 rounded-2xl p-4 bg-white"></div>
+      <div class="flex flex-wrap items-center justify-end gap-2 pt-2 border-t border-slate-100 text-xs">
+        <a id="btnShareWaReceipt" href="#" target="_blank" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold">Kirim Bukti Lunas via WA</a>
+        <button type="button" onclick="printActiveAsecReceipt()" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-extrabold">🖨️ Cetak / Simpan PDF</button>
+      </div>
+    </div>
+  </div>
+
   <!-- AREA CETAK DAFTAR PESERTA -->
   <div id="printAsecArea" class="hidden"></div>
 
@@ -411,6 +516,7 @@
     const ASEC_DATA_KEY = 'smkm_asec_2027_registrations_v1';
     const ASEC_CUSTOM_REFS_KEY = 'smkm_asec_2027_custom_refs_v1';
     const ASEC_BRANCHES_KEY = 'smkm_asec_2027_branches_v1';
+    const ASEC_KEU_KEY = 'smkm_asec_2027_keuangan_v1';
     const SCHOOL_WA = '085119308504';
     const SCHOOL_BANK_NAME = 'Bank Muamalat';
     const SCHOOL_BANK_REK = '7510035364';
@@ -481,6 +587,7 @@
 
     let asecBranches = [];
     let asecRegs = [];
+    let asecKeuTxs = [];
     let customRefs = [];
     let activeRefParam = '';
 
@@ -541,6 +648,8 @@
       }
       try { asecRegs = JSON.parse(localStorage.getItem(ASEC_DATA_KEY) || '[]'); } catch (_) { asecRegs = []; }
       if (!Array.isArray(asecRegs)) asecRegs = [];
+      try { asecKeuTxs = JSON.parse(localStorage.getItem(ASEC_KEU_KEY) || '[]'); } catch (_) { asecKeuTxs = []; }
+      if (!Array.isArray(asecKeuTxs)) asecKeuTxs = [];
       try { customRefs = JSON.parse(localStorage.getItem(ASEC_CUSTOM_REFS_KEY) || '[]'); } catch (_) { customRefs = []; }
       if (!Array.isArray(customRefs) || customRefs.length === 0) {
         customRefs = [
@@ -553,6 +662,7 @@
     function saveAsecLocal() {
       localStorage.setItem(ASEC_BRANCHES_KEY, JSON.stringify(asecBranches));
       localStorage.setItem(ASEC_DATA_KEY, JSON.stringify(asecRegs));
+      localStorage.setItem(ASEC_KEU_KEY, JSON.stringify(asecKeuTxs));
       localStorage.setItem(ASEC_CUSTOM_REFS_KEY, JSON.stringify(customRefs));
     }
 
@@ -561,6 +671,7 @@
         try {
           await window.SkemsaCloud.pushSingleKey(ASEC_BRANCHES_KEY, JSON.stringify(asecBranches));
           await window.SkemsaCloud.pushSingleKey(ASEC_DATA_KEY, JSON.stringify(asecRegs));
+          await window.SkemsaCloud.pushSingleKey(ASEC_KEU_KEY, JSON.stringify(asecKeuTxs));
           await window.SkemsaCloud.pushSingleKey(ASEC_CUSTOM_REFS_KEY, JSON.stringify(customRefs));
           return true;
         } catch (_) {}
@@ -573,6 +684,7 @@
         try {
           await window.SkemsaCloud.pullSingleKey(ASEC_BRANCHES_KEY);
           await window.SkemsaCloud.pullSingleKey(ASEC_DATA_KEY);
+          await window.SkemsaCloud.pullSingleKey(ASEC_KEU_KEY);
           await window.SkemsaCloud.pullSingleKey(ASEC_CUSTOM_REFS_KEY);
           loadAsecLocal();
           populateBranchSelects();
@@ -670,7 +782,6 @@
       asecRegs.unshift(rec);
       saveAsecLocal();
       await pushAsecCloudSafe();
-      await syncRegToSpmbAsecEventList(rec);
 
       // Tampilkan layar sukses + tombol WA 1-klik ke nomor sekolah
       document.getElementById('publicAsecForm').classList.add('hidden');
@@ -728,14 +839,14 @@
           smp: rec.smp,
           peserta: rec.anggota ? `${rec.namaUtama} (Tim)` : rec.namaUtama,
           wa: rec.wa,
-          prestasi: 'Peserta Terdaftar (QR Online)',
+          prestasi: 'Terdaftar & Lunas (QR Online)',
           tiket: rec.goldenTicket ? 'Golden Ticket' : 'Peserta',
           hadiahTipe: 'none',
           hadiahNominal: 0,
           hadiahFormulir: false,
           minat: rec.goldenTicket ? 'Tinggi' : 'Sedang',
           prodiMinat: 'DKV',
-          follow: `Daftar QR [${rec.id}] • Ref: ${rec.ref || 'Brosur'} • Biaya ${fmtRp(rec.biaya)}`,
+          follow: `LUNAS [${rec.id}] • Ref: ${rec.ref || 'Brosur'} • ${fmtRp(rec.biaya)} (Muamalat 7510035364)`,
           claimedToSpmb: false,
           spmbNis: null
         });
@@ -747,11 +858,26 @@
       } catch (_) {}
     }
 
+    async function removeRegFromSpmbAsecEventList(regId) {
+      try {
+        const list = JSON.parse(localStorage.getItem('smkm_asec_event_list') || '[]');
+        if (!Array.isArray(list)) return;
+        const filtered = list.filter(x => !(String(x.follow || '').includes(regId) && !x.claimedToSpmb));
+        if (filtered.length !== list.length) {
+          const json = JSON.stringify(filtered);
+          localStorage.setItem('smkm_asec_event_list', json);
+          if (window.SkemsaCloud && window.SkemsaCloud.isConfigured() && navigator.onLine) {
+            await window.SkemsaCloud.pushSingleKey('smkm_asec_event_list', json);
+          }
+        }
+      } catch (_) {}
+    }
+
     // =========================================================================
     // MODE B: DASHBOARD PANITIA & GENERATOR QR
     // =========================================================================
     function switchAdminTab(tab) {
-      ['qr', 'pendaftar', 'lomba'].forEach(t => {
+      ['qr', 'pendaftar', 'keuangan', 'lomba'].forEach(t => {
         document.getElementById('aview-' + t)?.classList.toggle('hidden', t !== tab);
         const btn = document.getElementById('atab-' + t);
         if (btn) {
@@ -761,8 +887,147 @@
         }
       });
       if (tab === 'pendaftar') renderParticipantsTable();
+      if (tab === 'keuangan') renderAsecKeuangan();
       if (tab === 'lomba') renderBranchesAdmin();
       if (typeof lucide !== 'undefined') lucide.createIcons();
+    }
+
+    function renderAsecKeuangan() {
+      const lunasList = asecRegs.filter(r => r.statusBayar === 'Lunas');
+      const kontribusiTotal = lunasList.reduce((a, x) => a + (Number(x.biaya) || 0), 0);
+      const bankKontrib = lunasList.filter(r => !String(r.metodeBayar || '').toLowerCase().includes('tunai')).reduce((a, x) => a + (Number(x.biaya) || 0), 0);
+      const tunaiKontrib = kontribusiTotal - bankKontrib;
+
+      const masukLain = asecKeuTxs.filter(t => t.jenis === 'masuk').reduce((a, x) => a + (Number(x.nominal) || 0), 0);
+      const keluarTxs = asecKeuTxs.filter(t => t.jenis === 'keluar');
+      const totalKeluar = keluarTxs.reduce((a, x) => a + (Number(x.nominal) || 0), 0);
+      const totalMasuk = kontribusiTotal + masukLain;
+      const saldo = totalMasuk - totalKeluar;
+
+      document.getElementById('keuTotalMasuk').textContent = fmtRp(totalMasuk);
+      document.getElementById('keuSubMasuk').textContent = `Kontribusi ${fmtRp(kontribusiTotal)} • Sponsor/Lain ${fmtRp(masukLain)}`;
+      document.getElementById('keuTotalKeluar').textContent = fmtRp(totalKeluar);
+      document.getElementById('keuSubKeluar').textContent = `${keluarTxs.length} item belanja event`;
+      document.getElementById('keuSaldoBersih').textContent = fmtRp(saldo);
+      document.getElementById('keuBankTotal').textContent = `Muamalat: ${fmtRp(bankKontrib)}`;
+      document.getElementById('keuTunaiTotal').textContent = `Tunai Kasir: ${fmtRp(tunaiKontrib)}`;
+
+      const cabBody = document.getElementById('keuCabangBody');
+      if (cabBody) {
+        cabBody.innerHTML = asecBranches.map(b => {
+          const items = lunasList.filter(r => r.cabang === b.code);
+          const sum = items.reduce((a, x) => a + (Number(x.biaya) || 0), 0);
+          return `
+            <tr class="hover:bg-slate-50">
+              <td class="py-2 px-3 font-semibold text-slate-800">${esc(b.nama)}</td>
+              <td class="py-2 px-2 text-center font-mono font-bold text-slate-600">${items.length}</td>
+              <td class="py-2 px-3 text-right font-mono font-extrabold ${sum > 0 ? 'text-emerald-700' : 'text-slate-400'}">${fmtRp(sum)}</td>
+            </tr>
+          `;
+        }).join('') + `
+          <tr class="bg-emerald-50/70 font-black">
+            <td class="py-2 px-3 text-emerald-950">TOTAL KONTRIBUSI LUNAS</td>
+            <td class="py-2 px-2 text-center font-mono text-emerald-950">${lunasList.length}</td>
+            <td class="py-2 px-3 text-right font-mono text-emerald-800">${fmtRp(kontribusiTotal)}</td>
+          </tr>
+        `;
+      }
+
+      const txBody = document.getElementById('keuTxBody');
+      if (txBody) {
+        txBody.innerHTML = asecKeuTxs.length ? asecKeuTxs.map(t => `
+          <tr class="hover:bg-slate-50">
+            <td class="py-2 px-2.5">
+              <div class="font-bold text-slate-900">${esc(t.ket)}</div>
+              <div class="text-[10px] text-slate-400">${esc(t.tgl)} • ${t.jenis === 'masuk' ? 'Pemasukan Tambahan ASEC' : 'Belanja Event ASEC'}</div>
+            </td>
+            <td class="py-2 px-2.5 text-right font-mono font-extrabold whitespace-nowrap ${t.jenis === 'masuk' ? 'text-emerald-700' : 'text-rose-700'}">${t.jenis === 'masuk' ? '+' : '-'}${fmtRp(t.nominal)}</td>
+            <td class="py-2 px-2 text-center"><button type="button" onclick="deleteAsecKeuTx('${esc(t.id)}')" class="text-rose-600 font-bold text-[10.5px]">Hapus</button></td>
+          </tr>
+        `).join('') : '<tr><td colspan="3" class="py-6 text-center text-slate-400">Belum ada catatan sponsor/dana sekolah atau belanja event ASEC.</td></tr>';
+      }
+    }
+
+    async function addAsecKeuTx(jenis) {
+      const label = jenis === 'masuk' ? 'Pemasukan Tambahan ASEC (Sponsor / Dana Sekolah)' : 'Pengeluaran / Belanja Event ASEC';
+      const ket = prompt(`Keterangan ${label}:`);
+      if (!ket || !ket.trim()) return;
+      const nomStr = prompt(`Nominal (Rp) untuk "${ket.trim()}":`, '100000');
+      const nominal = Math.max(0, Number(String(nomStr || '').replace(/[^0-9]/g, '')) || 0);
+      if (nominal <= 0) return alert('Nominal harus lebih dari 0.');
+      asecKeuTxs.unshift({
+        id: 'ASEC-KEU-' + Date.now().toString(36).toUpperCase(),
+        tgl: new Date().toISOString().split('T')[0],
+        jenis,
+        ket: ket.trim(),
+        nominal
+      });
+      saveAsecLocal();
+      await pushAsecCloudSafe();
+      renderAsecKeuangan();
+      showToast('Transaksi keuangan ASEC berhasil dicatat!');
+    }
+
+    async function deleteAsecKeuTx(id) {
+      if (!confirm('Hapus catatan transaksi keuangan ASEC ini?')) return;
+      asecKeuTxs = asecKeuTxs.filter(x => x.id !== id);
+      saveAsecLocal();
+      await pushAsecCloudSafe();
+      renderAsecKeuangan();
+    }
+
+    function printAsecNeraca() {
+      const area = document.getElementById('printAsecArea');
+      if (!area) return;
+      const lunasList = asecRegs.filter(r => r.statusBayar === 'Lunas');
+      const kontribusiTotal = lunasList.reduce((a, x) => a + (Number(x.biaya) || 0), 0);
+      const bankKontrib = lunasList.filter(r => !String(r.metodeBayar || '').toLowerCase().includes('tunai')).reduce((a, x) => a + (Number(x.biaya) || 0), 0);
+      const tunaiKontrib = kontribusiTotal - bankKontrib;
+      const masukLain = asecKeuTxs.filter(t => t.jenis === 'masuk').reduce((a, x) => a + (Number(x.nominal) || 0), 0);
+      const totalKeluar = asecKeuTxs.filter(t => t.jenis === 'keluar').reduce((a, x) => a + (Number(x.nominal) || 0), 0);
+      const totalMasuk = kontribusiTotal + masukLain;
+      const saldo = totalMasuk - totalKeluar;
+
+      area.innerHTML = `
+        <div style="text-align:center; border-bottom:3px double #0f172a; padding-bottom:10px; margin-bottom:14px;">
+          <div style="font-size:15px; font-weight:900;">LAPORAN KEUANGAN &amp; NERACA KHUSUS EVENT SKeMSA ASEC 2027</div>
+          <div style="font-size:11px; color:#475569;">SMK Muhammadiyah Denpasar • Keterangan Terpisah dari Kas Pendaftaran SPMB &amp; SPP</div>
+        </div>
+        <table style="width:100%; border-collapse:collapse; font-size:11px; margin-bottom:14px;">
+          <thead><tr>
+            <th style="border:1px solid #334155; background:#0f172a; color:#fff; padding:6px; text-align:left;">Pos Keuangan Khusus Event ASEC 2027</th>
+            <th style="border:1px solid #334155; background:#0f172a; color:#fff; padding:6px; text-align:right; width:170px;">Nominal (Rp)</th>
+          </tr></thead>
+          <tbody>
+            <tr><td style="border:1px solid #cbd5e1; padding:5px;"><strong>1. Pemasukan Kontribusi Peserta Lunas (${lunasList.length} Tim/Peserta)</strong><br><span style="font-size:10px;color:#475569;">Rekonsiliasi 1 Pintu: Transfer Bank Muamalat 7510035364 (${fmtRp(bankKontrib)}) • Tunai Kasir (${fmtRp(tunaiKontrib)})</span></td><td style="border:1px solid #cbd5e1; padding:5px; text-align:right; font-weight:700;">${fmtRp(kontribusiTotal)}</td></tr>
+            <tr><td style="border:1px solid #cbd5e1; padding:5px;"><strong>2. Pemasukan Tambahan Event ASEC (Sponsor / Dana Sekolah)</strong></td><td style="border:1px solid #cbd5e1; padding:5px; text-align:right; font-weight:700;">${fmtRp(masukLain)}</td></tr>
+            <tr style="background:#f0fdf4;"><td style="border:1px solid #cbd5e1; padding:5px;"><strong>TOTAL PEMASUKAN EVENT ASEC 2027</strong></td><td style="border:1px solid #cbd5e1; padding:5px; text-align:right; font-weight:900;">${fmtRp(totalMasuk)}</td></tr>
+            <tr><td style="border:1px solid #cbd5e1; padding:5px;"><strong>3. Total Pengeluaran / Belanja Event ASEC 2027</strong></td><td style="border:1px solid #cbd5e1; padding:5px; text-align:right; font-weight:700; color:#be123c;">- ${fmtRp(totalKeluar)}</td></tr>
+            <tr style="background:#eef2ff;"><td style="border:1px solid #334155; padding:6px;"><strong>SALDO BERSIH (SURPLUS / DEFISIT) EVENT SKeMSA ASEC 2027</strong></td><td style="border:1px solid #334155; padding:6px; text-align:right; font-weight:900; font-size:12.5px;">${fmtRp(saldo)}</td></tr>
+          </tbody>
+        </table>
+        ${asecKeuTxs.length ? `
+          <div style="font-size:11px; font-weight:800; margin-bottom:6px;">Rincian Pemasukan Tambahan &amp; Pengeluaran Event ASEC:</div>
+          <table style="width:100%; border-collapse:collapse; font-size:10.5px; margin-bottom:14px;">
+            <thead><tr>
+              <th style="border:1px solid #334155; background:#f8fafc; padding:5px; text-align:left;">Tanggal</th>
+              <th style="border:1px solid #334155; background:#f8fafc; padding:5px; text-align:left;">Keterangan</th>
+              <th style="border:1px solid #334155; background:#f8fafc; padding:5px; text-align:right;">Nominal</th>
+            </tr></thead>
+            <tbody>
+              ${asecKeuTxs.map(t => `<tr>
+                <td style="border:1px solid #cbd5e1; padding:4px;">${esc(t.tgl)}</td>
+                <td style="border:1px solid #cbd5e1; padding:4px;">${esc(t.ket)} (${t.jenis === 'masuk' ? 'Masuk' : 'Keluar'})</td>
+                <td style="border:1px solid #cbd5e1; padding:4px; text-align:right; font-weight:700;">${t.jenis === 'masuk' ? '+' : '-'}${fmtRp(t.nominal)}</td>
+              </tr>`).join('')}
+            </tbody>
+          </table>
+        ` : ''}
+        <div style="font-size:9.5px; color:#475569; margin-top:10px;">* Catatan: Laporan keuangan &amp; neraca ini khusus untuk kegiatan Event SKeMSA ASEC 2027 dan dicatat terpisah dari laporan Kas Pendaftaran SPMB / SPP.</div>
+      `;
+      document.body.classList.add('print-table-mode');
+      window.print();
+      setTimeout(() => document.body.classList.remove('print-table-mode'), 500);
     }
 
     function renderBranchesAdmin() {
@@ -1038,8 +1303,10 @@
           </td>
           <td class="py-2.5 px-2.5 text-center">
             <button type="button" onclick="toggleBayarStatus('${esc(r.id)}')" class="px-2.5 py-1 rounded-full text-[10.5px] font-extrabold ${r.statusBayar === 'Lunas' ? 'bg-emerald-100 text-emerald-800 border border-emerald-300' : 'bg-amber-100 text-amber-900 border border-amber-300'}">${r.statusBayar === 'Lunas' ? '✓ Lunas' : 'Menunggu Bayar'}</button>
+            ${r.statusBayar === 'Lunas' && r.noKuitansi ? `<div class="font-mono text-[9.5px] font-bold text-emerald-700 mt-1">${esc(r.noKuitansi)}</div>` : ''}
           </td>
           <td class="py-2.5 px-2.5 text-center whitespace-nowrap space-x-1">
+            ${r.statusBayar === 'Lunas' ? `<button type="button" onclick="openAsecReceiptModal('${esc(r.id)}')" class="px-2 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-300 font-extrabold text-[10.5px]" title="Cetak Kuitansi Khusus ASEC">🧾 Kuitansi</button>` : ''}
             <a href="https://wa.me/${fmtWa62(r.wa)}?text=${encodeURIComponent('Assalamu\'alaikum ' + r.namaUtama + ' (' + r.smp + '), terima kasih sudah mendaftar SKeMSA ASEC 2027 cabang ' + r.cabangNama + ' (Kode ' + r.id + ').')}" target="_blank" class="inline-block px-2 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold text-[10.5px]">WA</a>
             ${!r.convertedToProspek ? `<button type="button" onclick="convertAsecToProspek('${esc(r.id)}')" class="px-2 py-1 rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-200 font-bold text-[10.5px]" title="Tarik ke Prospek Golden Ticket SPMB">+SPMB</button>` : '<span class="text-[10px] font-bold text-slate-400">Di SPMB</span>'}
             <button type="button" onclick="deleteAsecReg('${esc(r.id)}')" class="px-2 py-1 rounded-lg bg-rose-50 text-rose-700 font-bold text-[10.5px]">Hapus</button>
@@ -1048,15 +1315,153 @@
       `).join('');
     }
 
+    let activeReceiptRegId = '';
+
+    function generateNextAsecReceiptNo() {
+      let maxNum = 0;
+      asecRegs.forEach(x => {
+        const m = String(x.noKuitansi || '').match(/KWT-ASEC27-(\d+)/);
+        if (m) maxNum = Math.max(maxNum, parseInt(m[1], 10) || 0);
+      });
+      return 'KWT-ASEC27-' + String(maxNum + 1).padStart(4, '0');
+    }
+
+    function terbilangId(n) {
+      const angka = ['', 'Satu', 'Dua', 'Tiga', 'Empat', 'Lima', 'Enam', 'Tujuh', 'Delapan', 'Sembilan', 'Sepuluh', 'Sebelas'];
+      n = Math.floor(Math.abs(Number(n) || 0));
+      if (n < 12) return angka[n];
+      if (n < 20) return terbilangId(n - 10) + ' Belas';
+      if (n < 100) return terbilangId(Math.floor(n / 10)) + ' Puluh ' + terbilangId(n % 10);
+      if (n < 200) return 'Seratus ' + terbilangId(n - 100);
+      if (n < 1000) return terbilangId(Math.floor(n / 100)) + ' Ratus ' + terbilangId(n % 100);
+      if (n < 2000) return 'Seribu ' + terbilangId(n - 1000);
+      if (n < 1000000) return terbilangId(Math.floor(n / 1000)) + ' Ribu ' + terbilangId(n % 1000);
+      if (n < 1000000000) return terbilangId(Math.floor(n / 1000000)) + ' Juta ' + terbilangId(n % 1000000);
+      return String(n);
+    }
+
+    function buildAsecReceiptHtml(r) {
+      const noKwt = r.noKuitansi || 'KWT-ASEC27-0001';
+      const tglBayar = r.tglBayar || new Date().toISOString().split('T')[0];
+      const metode = r.metodeBayar || 'Transfer Bank Muamalat 7510035364';
+      const kasir = r.kasirNama || 'Bendahara / Panitia ASEC 2027';
+      const terbilang = (terbilangId(r.biaya).replace(/\s+/g, ' ').trim() || 'Nol') + ' Rupiah';
+      return `
+        <div style="font-family:'Plus Jakarta Sans',sans-serif; color:#0f172a; font-size:11.5px; line-height:1.45;">
+          <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:2.5px double #0f172a; padding-bottom:8px; margin-bottom:10px;">
+            <div>
+              <div style="font-size:10px; font-weight:800; color:#1e3a8a; letter-spacing:0.6px;">PANITIA SKeMSA ASEC 2027</div>
+              <div style="font-size:14px; font-weight:900;">SMK MUHAMMADIYAH DENPASAR</div>
+              <div style="font-size:9.5px; color:#475569;">Jl. Batanta No. 80, Denpasar • WA Resmi: ${SCHOOL_WA}</div>
+            </div>
+            <div style="text-align:right;">
+              <div style="display:inline-block; padding:3px 10px; border:2px solid #047857; color:#047857; border-radius:8px; font-weight:900; font-size:11px; letter-spacing:1px;">✓ LUNAS</div>
+              <div style="font-family:monospace; font-weight:800; font-size:11px; margin-top:4px;">${esc(noKwt)}</div>
+            </div>
+          </div>
+
+          <div style="text-align:center; font-size:13px; font-weight:900; letter-spacing:0.5px; margin-bottom:10px;">KUITANSI PEMBAYARAN KONTRIBUSI LOMBA ASEC 2027</div>
+
+          <table style="width:100%; border-collapse:collapse; font-size:11px; margin-bottom:10px;">
+            <tr><td style="padding:3px 0; width:34%; color:#475569;">Telah Terima Dari</td><td style="padding:3px 0; font-weight:800;">: ${esc(r.namaUtama)} (${esc(r.smp)})</td></tr>
+            <tr><td style="padding:3px 0; color:#475569;">Kode Pendaftaran</td><td style="padding:3px 0; font-family:monospace; font-weight:700;">: ${esc(r.id)}</td></tr>
+            <tr><td style="padding:3px 0; color:#475569;">Untuk Pembayaran</td><td style="padding:3px 0; font-weight:700;">: Kontribusi Lomba ${esc(r.cabangNama)}</td></tr>
+            ${r.anggota ? `<tr><td style="padding:3px 0; color:#475569; vertical-align:top;">Anggota Tim</td><td style="padding:3px 0;">: ${esc(r.anggota)}</td></tr>` : ''}
+            <tr><td style="padding:3px 0; color:#475569;">Metode / Rekening</td><td style="padding:3px 0;">: ${esc(metode)}</td></tr>
+            <tr><td style="padding:3px 0; color:#475569;">Terbilang</td><td style="padding:3px 0; font-style:italic; font-weight:700; color:#1e3a8a;">: # ${esc(terbilang)} #</td></tr>
+          </table>
+
+          <div style="display:flex; justify-content:space-between; align-items:flex-end; margin-top:12px; padding-top:8px; border-top:1px dashed #cbd5e1;">
+            <div style="background:#f0fdf4; border:1.5px solid #16a34a; border-radius:10px; padding:8px 14px;">
+              <div style="font-size:9.5px; color:#166534; font-weight:700; text-transform:uppercase;">Jumlah Dibayar</div>
+              <div style="font-family:monospace; font-size:16px; font-weight:900; color:#14532d;">${fmtRp(r.biaya)}</div>
+            </div>
+            <div style="text-align:center; font-size:10.5px;">
+              <div>Denpasar, ${esc(tglBayar)}</div>
+              <div style="font-weight:700;">Bendahara / Panitia ASEC</div>
+              <div style="height:36px;"></div>
+              <div style="font-weight:800; text-decoration:underline;">${esc(kasir)}</div>
+            </div>
+          </div>
+          <div style="margin-top:8px; font-size:9px; color:#64748b; text-align:center;">Kuitansi resmi Event SKeMSA ASEC 2027 (terpisah dari kuitansi SPMB). Simpan sebagai bukti daftar ulang hari-H.</div>
+        </div>
+      `;
+    }
+
+    function openAsecReceiptModal(id) {
+      const r = asecRegs.find(x => x.id === id);
+      if (!r) return;
+      activeReceiptRegId = id;
+      if (!r.noKuitansi) {
+        r.noKuitansi = generateNextAsecReceiptNo();
+        saveAsecLocal();
+        pushAsecCloudSafe();
+      }
+      document.getElementById('rcptMetodeSel').value = r.metodeBayar || 'Transfer Bank Muamalat 7510035364';
+      renderActiveReceiptPreview(r);
+      document.getElementById('modalAsecReceipt').classList.remove('hidden');
+    }
+
+    function renderActiveReceiptPreview(r) {
+      document.getElementById('asecReceiptPreview').innerHTML = buildAsecReceiptHtml(r);
+      const waTxt =
+        `Assalamu'alaikum ${r.namaUtama} (${r.smp}),\n` +
+        `Pembayaran kontribusi *SKeMSA ASEC 2027* Anda telah kami terima & diverifikasi *LUNAS* ✅\n\n` +
+        `• No. Kuitansi: *${r.noKuitansi}*\n` +
+        `• Kode Daftar: ${r.id}\n` +
+        `• Cabang Lomba: ${r.cabangNama}\n` +
+        `• Nominal: *${fmtRp(r.biaya)}*\n` +
+        `• Metode: ${r.metodeBayar || 'Transfer Bank Muamalat 7510035364'}\n\n` +
+        `Mohon simpan bukti ini untuk daftar ulang di SMK Muhammadiyah Denpasar. Sampai jumpa di SKeMSA ASEC 2027!`;
+      document.getElementById('btnShareWaReceipt').href = `https://wa.me/${fmtWa62(r.wa)}?text=${encodeURIComponent(waTxt)}`;
+    }
+
+    async function updateReceiptMetode(val) {
+      const r = asecRegs.find(x => x.id === activeReceiptRegId);
+      if (!r) return;
+      r.metodeBayar = val;
+      saveAsecLocal();
+      await pushAsecCloudSafe();
+      renderActiveReceiptPreview(r);
+    }
+
+    function closeAsecReceiptModal() {
+      document.getElementById('modalAsecReceipt').classList.add('hidden');
+    }
+
+    function printActiveAsecReceipt() {
+      const r = asecRegs.find(x => x.id === activeReceiptRegId);
+      if (!r) return;
+      const area = document.getElementById('printAsecArea');
+      if (!area) return;
+      area.innerHTML = `<div style="border:2px solid #0f172a; border-radius:12px; padding:18px; max-width:680px; margin:0 auto;">${buildAsecReceiptHtml(r)}</div>`;
+      document.body.classList.add('print-table-mode');
+      window.print();
+      setTimeout(() => document.body.classList.remove('print-table-mode'), 500);
+    }
+
     async function toggleBayarStatus(id) {
       const r = asecRegs.find(x => x.id === id);
       if (!r) return;
       r.statusBayar = r.statusBayar === 'Lunas' ? 'Menunggu' : 'Lunas';
+      if (r.statusBayar === 'Lunas') {
+        if (!r.noKuitansi) r.noKuitansi = generateNextAsecReceiptNo();
+        r.tglBayar = new Date().toISOString().split('T')[0];
+        if (!r.metodeBayar) r.metodeBayar = 'Transfer Bank Muamalat 7510035364';
+        const sess = window.SkemsaAuth ? window.SkemsaAuth.getSession() : null;
+        r.kasirNama = (sess && sess.nama) ? sess.nama : 'Bendahara / Panitia ASEC 2027';
+      }
       saveAsecLocal();
       await pushAsecCloudSafe();
+      if (r.statusBayar === 'Lunas') {
+        await syncRegToSpmbAsecEventList(r);
+        showToast(`${r.id} LUNAS (${r.noKuitansi}) — kuitansi siap dicetak & masuk SPMB!`);
+      } else {
+        await removeRegFromSpmbAsecEventList(r.id);
+        showToast(`${r.id} dikembalikan ke Menunggu Bayar (dikeluarkan dari daftar Lunas SPMB).`);
+      }
       renderAdminKpis();
       renderParticipantsTable();
-      showToast(`Status ${r.id} diubah menjadi ${r.statusBayar}`);
     }
 
     async function convertAsecToProspek(id) {
@@ -1151,6 +1556,7 @@
       renderAdminKpis();
       renderQrCards();
       renderParticipantsTable();
+      renderAsecKeuangan();
       renderBranchesAdmin();
       if (typeof lucide !== 'undefined') lucide.createIcons();
     }
