@@ -190,6 +190,7 @@
         <div class="flex items-center gap-1.5 py-2 overflow-x-auto">
           <button type="button" onclick="switchAdminTab('qr')" id="atab-qr" class="asec-tab-btn px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-slate-900 text-white">📱 Generator QR Brosur &amp; Per-Guru</button>
           <button type="button" onclick="switchAdminTab('pendaftar')" id="atab-pendaftar" class="asec-tab-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-white text-slate-600 border border-slate-200">📋 Daftar Pendaftar &amp; Verifikasi Bayar</button>
+          <button type="button" onclick="switchAdminTab('lomba')" id="atab-lomba" class="asec-tab-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-white text-slate-600 border border-slate-200">⚙️ Pengaturan Cabang Lomba</button>
         </div>
       </div>
     </header>
@@ -308,7 +309,94 @@
         </div>
       </section>
 
+      <!-- TAB 3: PENGATURAN CABANG LOMBA (EDITABLE & AUTO-SYNC KE FORM QR) -->
+      <section id="aview-lomba" class="hidden space-y-4">
+        <div class="bg-white rounded-3xl border border-slate-200 shadow-xs p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
+            <div>
+              <h3 class="text-sm font-black text-slate-900">Pengaturan Cabang Lomba &amp; Keterangan (Editable)</h3>
+              <p class="text-xs text-slate-500">Ubah nama lomba (misal ganti Futsal jadi E-Sport), biaya, kuota, atau tambah lomba baru. <strong>QR yang sudah dicetak tidak perlu diganti</strong> — form pendaftaran siswa otomatis ikut berubah!</p>
+            </div>
+            <div class="flex flex-wrap gap-2 text-xs">
+              <button type="button" onclick="resetDefaultBranches()" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold">Reset Default Brosur</button>
+              <button type="button" onclick="openBranchModal()" class="px-3.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold">+ Tambah Cabang Lomba</button>
+            </div>
+          </div>
+
+          <div id="branchAdminList" class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs"></div>
+        </div>
+      </section>
+
     </main>
+  </div>
+
+  <!-- MODAL TAMBAH / EDIT CABANG LOMBA -->
+  <div id="modalBranchEdit" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-5 space-y-4 shadow-2xl max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+        <h3 id="modalBranchTitle" class="text-sm font-black text-slate-900">Edit Cabang Lomba ASEC 2027</h3>
+        <button type="button" onclick="closeBranchModal()" class="p-1 rounded-lg hover:bg-slate-100 text-slate-500">&times;</button>
+      </div>
+      <form onsubmit="saveBranchForm(event)" class="space-y-3 text-xs">
+        <input type="hidden" id="brOrigCode">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <div class="sm:col-span-2">
+            <label class="block font-bold mb-1">Nama Cabang Lomba *</label>
+            <input type="text" id="brNama" required placeholder="Contoh: ESPORT — Turnamen Mobile Legends" class="w-full px-3 py-2 border border-slate-300 rounded-xl font-bold">
+          </div>
+          <div>
+            <label class="block font-bold mb-1">Kode Singkat *</label>
+            <input type="text" id="brCode" required placeholder="esport" class="w-full px-3 py-2 border border-slate-300 rounded-xl font-mono">
+          </div>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+          <div>
+            <label class="block font-bold mb-1">Jenis Peserta *</label>
+            <select id="brIsTim" class="w-full px-3 py-2 border border-slate-300 rounded-xl bg-white font-bold">
+              <option value="false">Individu</option>
+              <option value="true">Tim / Kelompok</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-bold mb-1">Biaya (Rp) *</label>
+            <input type="number" id="brBiaya" required min="0" step="5000" class="w-full px-3 py-2 border border-slate-300 rounded-xl font-mono font-bold">
+          </div>
+          <div class="col-span-2 sm:col-span-1">
+            <label class="block font-bold mb-1">Satuan *</label>
+            <select id="brSatuan" class="w-full px-3 py-2 border border-slate-300 rounded-xl bg-white font-bold">
+              <option value="peserta">/peserta</option>
+              <option value="tim">/tim</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div>
+            <label class="block font-bold mb-1">Label Tipe Peserta *</label>
+            <input type="text" id="brTipe" required placeholder="Contoh: Tim (5 Inti + 1 Cadangan)" class="w-full px-3 py-2 border border-slate-300 rounded-xl">
+          </div>
+          <div>
+            <label class="block font-bold mb-1">Ketentuan Kuota *</label>
+            <input type="text" id="brKuota" required placeholder="Contoh: Maks. 2 tim / sekolah" class="w-full px-3 py-2 border border-slate-300 rounded-xl">
+          </div>
+        </div>
+        <div>
+          <label class="block font-bold mb-1">Tema &amp; Keterangan Teknis Pelaksanaan *</label>
+          <textarea id="brInfo" rows="2" required placeholder="Tema lomba, durasi, sistem pertandingan, & kriteria penilaian..." class="w-full px-3 py-2 border border-slate-300 rounded-xl"></textarea>
+        </div>
+        <div>
+          <label class="block font-bold mb-1">Petunjuk Input Anggota Tim (khusus Tim)</label>
+          <input type="text" id="brAnggotaHint" placeholder="Contoh: Tuliskan nama + ID game 4 anggota lainnya..." class="w-full px-3 py-2 border border-slate-300 rounded-xl">
+        </div>
+        <label class="inline-flex items-center gap-2 font-bold text-slate-700 cursor-pointer">
+          <input type="checkbox" id="brAktif" checked class="rounded border-slate-300">
+          Tampilkan cabang lomba ini di Formulir Pendaftaran Siswa (Aktif)
+        </label>
+        <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
+          <button type="button" onclick="closeBranchModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 font-bold">Batal</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold">Simpan &amp; Sinkron ke Form QR</button>
+        </div>
+      </form>
+    </div>
   </div>
 
   <!-- AREA CETAK DAFTAR PESERTA -->
@@ -321,22 +409,27 @@
   <script>
     const ASEC_DATA_KEY = 'smkm_asec_2027_registrations_v1';
     const ASEC_CUSTOM_REFS_KEY = 'smkm_asec_2027_custom_refs_v1';
+    const ASEC_BRANCHES_KEY = 'smkm_asec_2027_branches_v1';
     const SCHOOL_WA = '085119308504';
     const SCHOOL_BANK_NAME = 'Bank Muamalat';
     const SCHOOL_BANK_REK = '7510035364';
     const SCHOOL_BANK_AN = 'SMK Muhammadiyah Penerimaan SPP';
 
-    const ASEC_BRANCHES = {
-      jajanan: {
+    const DEFAULT_ASEC_BRANCHES = [
+      {
+        code: 'jajanan',
         nama: 'ART — Penataan Jajanan Bali',
         tipe: 'Individu',
         biaya: 50000,
         satuan: 'peserta',
         kuota: 'Maks. 2 peserta / sekolah',
         info: 'Tema: Penyajian Jajanan Bali • Durasi 60 menit • Penilaian: kreativitas, estetika, kebersihan, penyajian.',
-        isTim: false
+        isTim: false,
+        anggotaHint: '',
+        aktif: true
       },
-      towel: {
+      {
+        code: 'towel',
         nama: 'ART — Towel Art',
         tipe: 'Tim (2 Orang)',
         biaya: 100000,
@@ -344,18 +437,23 @@
         kuota: 'Maks. 2 tim / sekolah (2 orang/tim)',
         info: 'Tema: Indahnya Burung dan Bebungaan • Durasi 60 menit • Karya seni dari handuk + presentasi konsep.',
         isTim: true,
-        anggotaHint: 'Tuliskan nama Anggota ke-2 (1 tim terdiri dari 2 orang)...'
+        anggotaHint: 'Tuliskan nama Anggota ke-2 (1 tim terdiri dari 2 orang)...',
+        aktif: true
       },
-      poster: {
+      {
+        code: 'poster',
         nama: 'ART — Poster Digital',
         tipe: 'Individu',
         biaya: 50000,
         satuan: 'peserta',
         kuota: 'Maks. 2 peserta / sekolah',
         info: 'Tema: Cita-citaku • Durasi 120 menit • Peserta membuat poster digital dan mempresentasikan hasil karya.',
-        isTim: false
+        isTim: false,
+        anggotaHint: '',
+        aktif: true
       },
-      futsal: {
+      {
+        code: 'futsal',
         nama: 'SPORT — Turnamen Futsal',
         tipe: 'Tim (5 Inti + maks. 5 Cadangan)',
         biaya: 350000,
@@ -363,9 +461,11 @@
         kuota: 'Maks. 1 tim / sekolah',
         info: 'Peserta: SMP/MTs • Sistem: Fase grup & sistem gugur • Penghargaan: Top Scorer & Best Player.',
         isTim: true,
-        anggotaHint: 'Tuliskan nama pemain lainnya (total 5 inti + maks. 5 cadangan)...'
+        anggotaHint: 'Tuliskan nama pemain lainnya (total 5 inti + maks. 5 cadangan)...',
+        aktif: true
       },
-      bisnis: {
+      {
+        code: 'bisnis',
         nama: 'ENTREPRENEUR — Proposal Bisnis',
         tipe: 'Individu / Tim (maks. 3 Orang)',
         biaya: 250000,
@@ -373,13 +473,19 @@
         kuota: 'Maks. 2 tim / sekolah',
         info: 'Proposal bisnis dengan 12 komponen wajib • Presentasi 10 menit + Tanya jawab 5 menit • Fasilitasi Investor Pemodal.',
         isTim: true,
-        anggotaHint: 'Tuliskan nama Anggota Tim (jika berkelompok, maks. total 3 orang termasuk ketua)...'
+        anggotaHint: 'Tuliskan nama Anggota Tim (jika berkelompok, maks. total 3 orang termasuk ketua)...',
+        aktif: true
       }
-    };
+    ];
 
+    let asecBranches = [];
     let asecRegs = [];
     let customRefs = [];
     let activeRefParam = '';
+
+    function getBranchByCode(code) {
+      return asecBranches.find(b => b.code === code) || asecBranches.find(b => b.aktif !== false) || DEFAULT_ASEC_BRANCHES[0];
+    }
 
     function esc(s) {
       return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
@@ -428,6 +534,10 @@
     }
 
     function loadAsecLocal() {
+      try { asecBranches = JSON.parse(localStorage.getItem(ASEC_BRANCHES_KEY) || 'null'); } catch (_) { asecBranches = null; }
+      if (!Array.isArray(asecBranches) || asecBranches.length === 0) {
+        asecBranches = JSON.parse(JSON.stringify(DEFAULT_ASEC_BRANCHES));
+      }
       try { asecRegs = JSON.parse(localStorage.getItem(ASEC_DATA_KEY) || '[]'); } catch (_) { asecRegs = []; }
       if (!Array.isArray(asecRegs)) asecRegs = [];
       try { customRefs = JSON.parse(localStorage.getItem(ASEC_CUSTOM_REFS_KEY) || '[]'); } catch (_) { customRefs = []; }
@@ -440,6 +550,7 @@
     }
 
     function saveAsecLocal() {
+      localStorage.setItem(ASEC_BRANCHES_KEY, JSON.stringify(asecBranches));
       localStorage.setItem(ASEC_DATA_KEY, JSON.stringify(asecRegs));
       localStorage.setItem(ASEC_CUSTOM_REFS_KEY, JSON.stringify(customRefs));
     }
@@ -447,6 +558,7 @@
     async function pushAsecCloudSafe() {
       if (window.SkemsaCloud && window.SkemsaCloud.isConfigured() && navigator.onLine) {
         try {
+          await window.SkemsaCloud.pushSingleKey(ASEC_BRANCHES_KEY, JSON.stringify(asecBranches));
           await window.SkemsaCloud.pushSingleKey(ASEC_DATA_KEY, JSON.stringify(asecRegs));
           await window.SkemsaCloud.pushSingleKey(ASEC_CUSTOM_REFS_KEY, JSON.stringify(customRefs));
           return true;
@@ -458,11 +570,13 @@
     async function syncAsecCloud(silent = true) {
       if (window.SkemsaCloud && window.SkemsaCloud.isConfigured() && navigator.onLine) {
         try {
+          await window.SkemsaCloud.pullSingleKey(ASEC_BRANCHES_KEY);
           await window.SkemsaCloud.pullSingleKey(ASEC_DATA_KEY);
           await window.SkemsaCloud.pullSingleKey(ASEC_CUSTOM_REFS_KEY);
           loadAsecLocal();
+          populateBranchSelects();
           renderAdminAll();
-          if (!silent) showToast('Data ASEC 2027 tersinkron dari Cloud Supabase!');
+          if (!silent) showToast('Data ASEC 2027 & Cabang Lomba tersinkron dari Cloud Supabase!');
         } catch (e) {
           if (!silent) alert('Gagal sinkron Cloud: ' + e.message);
         }
@@ -471,12 +585,31 @@
       }
     }
 
+    function populateBranchSelects() {
+      const pubSel = document.getElementById('asecCabang');
+      if (pubSel) {
+        const prev = pubSel.value;
+        const activeList = asecBranches.filter(b => b.aktif !== false);
+        pubSel.innerHTML = activeList.map(b =>
+          `<option value="${esc(b.code)}">${esc(b.nama)} (${esc(b.tipe)} • ${fmtRp(b.biaya)}/${esc(b.satuan)})</option>`
+        ).join('');
+        if (activeList.some(b => b.code === prev)) pubSel.value = prev;
+      }
+      const fltSel = document.getElementById('filterAsecCabang');
+      if (fltSel) {
+        const prevF = fltSel.value;
+        fltSel.innerHTML = '<option value="">Semua Cabang Lomba</option>' +
+          asecBranches.map(b => `<option value="${esc(b.code)}">${esc(b.nama)}</option>`).join('');
+        fltSel.value = prevF;
+      }
+    }
+
     // =========================================================================
     // MODE A: FORMULIR PENDAFTARAN PUBLIK
     // =========================================================================
     function onCabangChange() {
       const code = document.getElementById('asecCabang').value;
-      const b = ASEC_BRANCHES[code] || ASEC_BRANCHES.jajanan;
+      const b = getBranchByCode(code);
       document.getElementById('cabangInfoBox').innerHTML =
         `<div><strong>${esc(b.nama)}</strong> &bull; Biaya: <strong class="font-mono text-indigo-800">${fmtRp(b.biaya)}/${esc(b.satuan)}</strong></div>` +
         `<div>${esc(b.info)}</div>` +
@@ -494,7 +627,7 @@
     async function submitPublicAsec(e) {
       e.preventDefault();
       const cabang = document.getElementById('asecCabang').value;
-      const b = ASEC_BRANCHES[cabang] || ASEC_BRANCHES.jajanan;
+      const b = getBranchByCode(cabang);
       const smp = document.getElementById('asecSmp').value.trim();
       const kelas = document.getElementById('asecKelas').value;
       const namaUtama = document.getElementById('asecNamaUtama').value.trim();
@@ -577,7 +710,7 @@
     // MODE B: DASHBOARD PANITIA & GENERATOR QR
     // =========================================================================
     function switchAdminTab(tab) {
-      ['qr', 'pendaftar'].forEach(t => {
+      ['qr', 'pendaftar', 'lomba'].forEach(t => {
         document.getElementById('aview-' + t)?.classList.toggle('hidden', t !== tab);
         const btn = document.getElementById('atab-' + t);
         if (btn) {
@@ -587,7 +720,118 @@
         }
       });
       if (tab === 'pendaftar') renderParticipantsTable();
+      if (tab === 'lomba') renderBranchesAdmin();
       if (typeof lucide !== 'undefined') lucide.createIcons();
+    }
+
+    function renderBranchesAdmin() {
+      const box = document.getElementById('branchAdminList');
+      if (!box) return;
+      box.innerHTML = asecBranches.map(b => `
+        <div class="p-4 rounded-2xl border ${b.aktif !== false ? 'border-slate-200 bg-slate-50/70' : 'border-rose-200 bg-rose-50/40 opacity-75'} flex flex-col justify-between gap-3">
+          <div class="space-y-1.5">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <span class="font-mono text-[10px] font-bold px-2 py-0.5 rounded bg-indigo-100 text-indigo-800">${esc(b.code)}</span>
+                <span class="ml-1 text-[10px] font-extrabold px-2 py-0.5 rounded-full ${b.aktif !== false ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-700'}">${b.aktif !== false ? 'Aktif di Form' : 'Disembunyikan'}</span>
+                <h4 class="font-black text-slate-900 text-sm mt-1">${esc(b.nama)}</h4>
+              </div>
+              <div class="text-right font-mono font-black text-emerald-700 shrink-0">${fmtRp(b.biaya)}<div class="text-[10px] font-normal text-slate-500">/${esc(b.satuan)}</div></div>
+            </div>
+            <div class="text-[11px] font-bold text-amber-800">${esc(b.tipe)} &bull; ${esc(b.kuota)}</div>
+            <p class="text-[11.5px] text-slate-600">${esc(b.info)}</p>
+          </div>
+          <div class="flex flex-wrap items-center justify-end gap-1.5 pt-2 border-t border-slate-200/80">
+            <button type="button" onclick="toggleBranchActive('${esc(b.code)}')" class="px-2.5 py-1 rounded-lg bg-white border border-slate-300 text-slate-700 font-bold text-[11px]">${b.aktif !== false ? 'Nonaktifkan' : 'Aktifkan'}</button>
+            <button type="button" onclick="openBranchModal('${esc(b.code)}')" class="px-2.5 py-1 rounded-lg bg-indigo-600 text-white font-bold text-[11px]">Edit Lomba</button>
+            <button type="button" onclick="deleteBranch('${esc(b.code)}')" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 font-bold text-[11px]">Hapus</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function openBranchModal(code = '') {
+      const b = code ? asecBranches.find(x => x.code === code) : null;
+      document.getElementById('modalBranchTitle').textContent = b ? `Edit Cabang: ${b.nama}` : 'Tambah Cabang Lomba Baru';
+      document.getElementById('brOrigCode').value = b ? b.code : '';
+      document.getElementById('brCode').value = b ? b.code : '';
+      document.getElementById('brNama').value = b ? b.nama : '';
+      document.getElementById('brIsTim').value = b ? String(Boolean(b.isTim)) : 'true';
+      document.getElementById('brBiaya').value = b ? b.biaya : 100000;
+      document.getElementById('brSatuan').value = b ? b.satuan : 'tim';
+      document.getElementById('brTipe').value = b ? b.tipe : 'Tim (5 Orang)';
+      document.getElementById('brKuota').value = b ? b.kuota : 'Maks. 2 tim / sekolah';
+      document.getElementById('brInfo').value = b ? b.info : '';
+      document.getElementById('brAnggotaHint').value = b ? (b.anggotaHint || '') : '';
+      document.getElementById('brAktif').checked = b ? (b.aktif !== false) : true;
+      document.getElementById('modalBranchEdit').classList.remove('hidden');
+    }
+
+    function closeBranchModal() {
+      document.getElementById('modalBranchEdit').classList.add('hidden');
+    }
+
+    async function saveBranchForm(e) {
+      e.preventDefault();
+      const orig = document.getElementById('brOrigCode').value.trim();
+      const code = document.getElementById('brCode').value.trim().toLowerCase().replace(/[^a-z0-9_-]/g, '');
+      if (!code) return alert('Kode singkat tidak valid.');
+      const payload = {
+        code,
+        nama: document.getElementById('brNama').value.trim(),
+        isTim: document.getElementById('brIsTim').value === 'true',
+        biaya: Math.max(0, Number(document.getElementById('brBiaya').value) || 0),
+        satuan: document.getElementById('brSatuan').value,
+        tipe: document.getElementById('brTipe').value.trim(),
+        kuota: document.getElementById('brKuota').value.trim(),
+        info: document.getElementById('brInfo').value.trim(),
+        anggotaHint: document.getElementById('brAnggotaHint').value.trim(),
+        aktif: document.getElementById('brAktif').checked
+      };
+      if (orig) {
+        const idx = asecBranches.findIndex(x => x.code === orig);
+        if (idx >= 0) asecBranches[idx] = payload;
+      } else {
+        if (asecBranches.some(x => x.code === code)) return alert(`Kode "${code}" sudah dipakai cabang lain.`);
+        asecBranches.push(payload);
+      }
+      saveAsecLocal();
+      await pushAsecCloudSafe();
+      populateBranchSelects();
+      renderBranchesAdmin();
+      closeBranchModal();
+      showToast('Cabang lomba disimpan & langsung tersinkron ke Form QR Siswa!');
+    }
+
+    async function toggleBranchActive(code) {
+      const b = asecBranches.find(x => x.code === code);
+      if (!b) return;
+      b.aktif = b.aktif === false;
+      saveAsecLocal();
+      await pushAsecCloudSafe();
+      populateBranchSelects();
+      renderBranchesAdmin();
+      showToast(`${b.nama} ${b.aktif ? 'diaktifkan' : 'disembunyikan'} di Form Siswa.`);
+    }
+
+    async function deleteBranch(code) {
+      if (asecBranches.length <= 1) return alert('Minimal harus ada 1 cabang lomba.');
+      if (!confirm('Hapus cabang lomba ini dari daftar pilihan pendaftaran?')) return;
+      asecBranches = asecBranches.filter(x => x.code !== code);
+      saveAsecLocal();
+      await pushAsecCloudSafe();
+      populateBranchSelects();
+      renderBranchesAdmin();
+    }
+
+    async function resetDefaultBranches() {
+      if (!confirm('Kembalikan daftar 5 cabang lomba ke default brosur ASEC 2027?')) return;
+      asecBranches = JSON.parse(JSON.stringify(DEFAULT_ASEC_BRANCHES));
+      saveAsecLocal();
+      await pushAsecCloudSafe();
+      populateBranchSelects();
+      renderBranchesAdmin();
+      showToast('Daftar cabang lomba dikembalikan ke default brosur.');
     }
 
     function openPublicPreview() {
@@ -862,9 +1106,11 @@
     }
 
     function renderAdminAll() {
+      populateBranchSelects();
       renderAdminKpis();
       renderQrCards();
       renderParticipantsTable();
+      renderBranchesAdmin();
       if (typeof lucide !== 'undefined') lucide.createIcons();
     }
 
@@ -873,13 +1119,20 @@
     // =========================================================================
     document.addEventListener('DOMContentLoaded', async () => {
       loadAsecLocal();
+      if (window.SkemsaCloud && window.SkemsaCloud.isConfigured() && navigator.onLine) {
+        try {
+          await window.SkemsaCloud.pullSingleKey(ASEC_BRANCHES_KEY);
+          loadAsecLocal();
+        } catch (_) {}
+      }
+      populateBranchSelects();
       const params = new URLSearchParams(window.location.search);
       const ref = (params.get('ref') || params.get('agen') || '').trim();
       const daftar = params.get('daftar');
       const cabang = params.get('cabang');
       const hasSession = Boolean(window.SkemsaAuth && window.SkemsaAuth.getSession());
 
-      if (cabang && ASEC_BRANCHES[cabang]) {
+      if (cabang && asecBranches.some(b => b.code === cabang)) {
         document.getElementById('asecCabang').value = cabang;
       }
 
