@@ -458,11 +458,15 @@
             <option value="media_ajar">Media Ajar &amp; LKPD Interaktif</option>
             <option value="perpustakaan">Perpustakaan Digital</option>
             <option value="bk">BK &amp; Konseling SMK</option>
-            <option value="kesiswaan">SIM Kesiswaan &amp; Merit System</option>
+            <option value="kesiswaan">SIM Kesiswaan, Merit System &amp; PR IPM</option>
+            <option value="ipm">SIM PR IPM (Proker, Pengurus &amp; Kas IPM)</option>
+            <option value="kurikulum">SIM Kaur Kurikulum &amp; Jadwal</option>
+            <option value="humas">SIM Kaur Humas &amp; Hubin</option>
+            <option value="sarpras">SIM Kaur Sarpras (Inventaris &amp; Aset)</option>
             <option value="spmb">SPMB &amp; Kasir Bendahara</option>
             <option value="spp">SPP Bulanan &amp; Piutang</option>
             <option value="seragam">Logistik &amp; Sistem Seragam</option>
-            <option value="manajemen">SIM-TU, Sarpras, Rapat &amp; E-Rapor</option>
+            <option value="manajemen">SIM-TU, Rapat, Izin Keluar &amp; E-Rapor</option>
           </select>
         </div>
         <div id="cloudSyncStatusBox" class="hidden p-2.5 rounded-xl text-xs font-semibold"></div>
@@ -591,7 +595,6 @@
         items: [
           { id: 'kurikulum', title: 'Kaur Kurikulum', desc: 'Setting jam 07.00–14.00, SK & JP guru, jadwal 1 semester anti-bentrok, & supervisi.', href: './kurikulum-app/index.html', icon: 'calendar-range', color: 'bg-indigo-50 text-indigo-700 border-indigo-200', badge: 'Kaur' },
           { id: 'kesiswaan', title: 'Kaur Kesiswaan', desc: 'Database siswa, Merit System 1.000 poin, ekskul, pantauan alpha, & raport karakter.', href: './kesiswaan-app/index.html', icon: 'shield-check', color: 'bg-rose-50 text-rose-700 border-rose-200', badge: 'Kaur' },
-          { id: 'ipm', title: 'SIM PR IPM (Siswa)', desc: 'Draf Raker & pantauan proker, pengurus & anggota (auto +poin Kesiswaan), buku kas, & iuran kas.', href: './ipm-app/index.html', icon: 'award', color: 'bg-amber-50 text-amber-700 border-amber-200', badge: 'IPM' },
           { id: 'sarpras', title: 'Kaur Sarpras', desc: 'Inventaris aset sekolah, kondisi ruang & lab praktik, pemeliharaan, & peminjaman.', href: './sarpras-app/index.html', icon: 'wrench', color: 'bg-orange-50 text-orange-700 border-orange-200', badge: 'Kaur' },
           { id: 'humas', title: 'Kaur Humas', desc: 'Mitra DUDIKA & MoU, PKL, Link & Match, BKK & Tracer Alumni (BMW), publikasi.', href: './humas-app/index.html', icon: 'handshake', color: 'bg-sky-50 text-sky-700 border-sky-200', badge: 'Kaur' },
           { id: 'kaprodi', title: 'Kaprodi & Dana Praktik', desc: 'DKV, Kuliner & Perhotelan: pagu uang praktik tahun ajaran baru & rincian RAB.', href: './kaprodi-app/index.html', icon: 'layers', color: 'bg-violet-50 text-violet-700 border-violet-200', badge: '3 Prodi' },
@@ -600,7 +603,7 @@
       },
       {
         group: 'guru',
-        groupTitle: 'Aplikasi Tugas Guru, BK & Pembelajaran',
+        groupTitle: 'Aplikasi Tugas Guru, BK, Siswa & IPM',
         items: [
           { id: 'buku_guru', title: 'Buku Guru: Absensi & Nilai', desc: 'Absensi 1-klik, nilai konversi otomatis, perangkat akreditasi, & auto-sync cloud.', href: './buku-guru-app/index.html', icon: 'book-open-check', color: 'bg-teal-50 text-teal-700 border-teal-200', badge: 'Utama' },
           { id: 'erapor', title: 'E-Rapor SMK', desc: 'Pengelolaan nilai mata pelajaran vokasi, capaian kompetensi, & cetak paket rapor.', href: './e-rapor-smk/index.html', icon: 'book-open', color: 'bg-indigo-50 text-indigo-700 border-indigo-200', badge: 'Rapor' },
@@ -608,7 +611,8 @@
           { id: 'guru_ajar', title: 'Guru Ajar (Modul & ATP)', desc: 'Penyusunan perangkat pembelajaran, CP/ATP, modul ajar, & administrasi guru.', href: './guru-ajar-smk-muhammadiyah/index.html', icon: 'graduation-cap', color: 'bg-emerald-50 text-emerald-700 border-emerald-200', badge: 'Modul' },
           { id: 'bk', title: 'BK & Konseling (POP BK)', desc: 'Deteksi dini (EWS), layanan 4 bidang BK, karier BMW, & cetak surat panggilan ortu.', href: './bk-konseling-app/index.html', icon: 'heart-handshake', color: 'bg-pink-50 text-pink-700 border-pink-200', badge: 'BK' },
           { id: 'siswa_hub', title: 'Portal Lab Siswa (3 Prodi)', desc: 'Lab DKV Asset Vault, Hotel PMS Simulator, & Kitchen Food Costing Planner.', href: './siswa/index.html', icon: 'laptop', color: 'bg-emerald-50 text-emerald-700 border-emerald-200', badge: 'Siswa' },
-          { id: 'siswa_mobile', title: 'Aplikasi HP Siswa & Ortu', desc: 'Install di HP siswa/ortu: jadwal, guru tersedia, absensi, poin & SP, izin keluar, WA sekolah, & opsi SPP.', href: './siswa-app/index.html', icon: 'smartphone', color: 'bg-indigo-50 text-indigo-700 border-indigo-200', badge: 'Siswa & Ortu' }
+          { id: 'siswa_mobile', title: 'Aplikasi HP Siswa & Ortu', desc: 'Install di HP siswa/ortu: jadwal, guru tersedia, absensi, poin & SP, izin keluar, WA sekolah, & opsi SPP.', href: './siswa-app/index.html', icon: 'smartphone', color: 'bg-indigo-50 text-indigo-700 border-indigo-200', badge: 'Siswa & Ortu' },
+          { id: 'ipm', title: 'SIM PR IPM (Siswa)', desc: 'Draf Raker & pantauan proker, pengurus & anggota (auto +poin Kesiswaan), buku kas, & iuran kas.', href: './ipm-app/index.html', icon: 'award', color: 'bg-amber-50 text-amber-700 border-amber-200', badge: 'IPM' }
         ]
       },
       {
@@ -1642,7 +1646,7 @@
         kaprodi: ['kaprodi'],
         kaur: ['kurikulum', 'kesiswaan', 'sarpras', 'humas'],
         bendahara: ['spmb', 'spp', 'tutup_buku', 'rab_spmb', 'absensi_kegiatan', 'operasional', 'koperasi', 'kegiatan_sekolah'],
-        tu: ['simtu', 'rapat', 'perpustakaan', 'sarpras'],
+        tu: ['simtu', 'rapat', 'perpustakaan'],
         bk: ['bk', 'kesiswaan']
       };
       const addList = presetMap[preset] || [];

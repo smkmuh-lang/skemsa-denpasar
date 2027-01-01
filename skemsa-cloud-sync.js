@@ -54,11 +54,12 @@ const SYNC_MODULES = [
   { id: "seragam", label: "Logistik & Sistem Seragam", prefixes: ["smkm_seragam_"] },
   { id: "humas", label: "SIM Humas & Hubin (DUDIKA, PKL, BKK)", prefixes: ["smkm_humas_"] },
   { id: "kurikulum", label: "SIM Kaur Kurikulum & Jadwal Pelajaran", prefixes: ["smkm_kurikulum_"] },
+  { id: "sarpras", label: "SIM Kaur Sarpras (Inventaris & Aset)", prefixes: ["sarpras_"] },
   { id: "kaprodi", label: "SIM Kaprodi, RAB Praktik & Pinjam Alat Lab (3 Prodi)", prefixes: ["smkm_kaprodi_", "smkm_pinjam_alat_"] },
   { id: "komite", label: "SIM Komite Sekolah (Permendikbud 75/2016)", prefixes: ["smkm_komite_"] },
   { id: "keuangan_ops", label: "Kas Operasional, Koperasi & Panitia Kegiatan", prefixes: ["smkm_kas_operasional_", "smkm_koperasi_", "smkm_kegiatan_sekolah_"] },
   { id: "erapor", label: "E-Rapor SMK (Nilai & Rapor)", prefixes: ["smk_muh_", "erapor_"] },
-  { id: "manajemen", label: "SIM-TU, Izin Keluar, App Siswa, Sarpras, Rapat, Absen Kegiatan & E-Rapor", prefixes: ["simtu_", "smkm_ijin_keluar_", "smkm_wa_security_", "smkm_siswa_app_", "sarpras_", "rapat_", "smkm_absen_kegiatan_", "erapor_", "smk_muhammadiyah_"] }
+  { id: "manajemen", label: "SIM-TU, Izin Keluar, App Siswa, Rapat, Absen Kegiatan & E-Rapor", prefixes: ["simtu_", "smkm_ijin_keluar_", "smkm_wa_security_", "smkm_siswa_app_", "rapat_", "smkm_absen_kegiatan_", "erapor_", "smk_muhammadiyah_"] }
 ];
 
 function normalizeSupabaseUrl(raw) {
@@ -690,11 +691,13 @@ window.SkemsaCloud = {
     if (p.includes("sistem-seragam")) return "seragam";
     if (p.includes("humas-app")) return "humas";
     if (p.includes("kurikulum-app")) return "kurikulum";
+    if (p.includes("sarpras-app")) return "sarpras";
+    if (p.includes("ipm-app")) return "ipm";
     if (p.includes("kaprodi-app")) return "kaprodi";
     if (p.includes("komite-app")) return "komite";
     if (p.includes("operasional-app") || p.includes("koperasi-app") || p.includes("kegiatan-sekolah-app")) return "keuangan_ops";
     if (p.includes("e-rapor-smk")) return "erapor";
-    if (p.includes("sim-tu-muhammadiyah") || p.includes("sarpras-app") || p.includes("resume-rapat-app") || p.includes("absensi-kegiatan-app")) return "manajemen";
+    if (p.includes("sim-tu-muhammadiyah") || p.includes("resume-rapat-app") || p.includes("absensi-kegiatan-app")) return "manajemen";
     return "all";
   }
 

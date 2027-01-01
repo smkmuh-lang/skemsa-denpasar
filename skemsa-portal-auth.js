@@ -86,7 +86,7 @@ const DEFAULT_PORTAL_USERS = [
     jabatan: "Tata Usaha & Perpus",
     accountType: "admin",
     isAdmin: false,
-    allowedApps: ["perpustakaan", "simtu", "rapat", "sarpras"]
+    allowedApps: ["perpustakaan", "simtu", "rapat"]
   },
   {
     id: "usr-kaprodi-dkv",
