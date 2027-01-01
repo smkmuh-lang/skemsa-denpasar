@@ -1115,24 +1115,35 @@
       const tbodyGel = document.getElementById('manRekapGelombangBody');
       if (tbodyGel) {
         tbodyGel.innerHTML = '';
+        const activeSpmb = (spmbStudents || []).filter(s => String(s.statusSiswa || '').toLowerCase() !== 'mundur');
+        const isAfirmasiOrGuru = s => Boolean(s.tm || s.ag);
+        const isKhususLain = s => !isAfirmasiOrGuru(s) && Boolean(s.muh || s.pindahan || s.asec || s.goldenTicketAsec);
+        const isRegulerMurni = s => !isAfirmasiOrGuru(s) && !isKhususLain(s);
+
+        // Kelompok saling lepas (mutually exclusive): setiap siswa hanya masuk 1 baris agar tidak dobel hitung
         const groups = [
-          { label: 'Gelombang 1 (Early Bird)', filter: s => s.gelombang === '1' },
-          { label: 'Gelombang 2', filter: s => s.gelombang === '2' },
-          { label: 'Gelombang 3 / Reguler', filter: s => s.gelombang === '3' || !s.gelombang },
-          { label: 'Jalur Khusus (Muh / Afirmasi / Guru / Pindahan)', filter: s => s.muh || s.tm || s.ag || s.pindahan }
+          { label: 'Gelombang 1 (Reguler — Early Bird)', filter: s => isRegulerMurni(s) && String(s.gelombang) === '1' },
+          { label: 'Gelombang 2 (Reguler)', filter: s => isRegulerMurni(s) && String(s.gelombang) === '2' },
+          { label: 'Gelombang 3 / Normal (Reguler)', filter: s => isRegulerMurni(s) && String(s.gelombang) !== '1' && String(s.gelombang) !== '2' },
+          { label: 'Jalur Afirmasi (Tidak Mampu) & Anak Guru', filter: isAfirmasiOrGuru },
+          { label: 'Jalur Persyarikatan (Muhammadiyah / ASEC / Pindahan)', filter: isKhususLain }
         ];
 
+        let totalSiswaGel = 0, totalTagihanGel = 0, totalBayarGel = 0;
         groups.forEach(g => {
-          const list = spmbStudents.filter(g.filter);
+          const list = activeSpmb.filter(g.filter);
           let sumTagihan = 0;
           let sumBayar = 0;
           list.forEach(s => {
             const calc = calculateStudentTagihan(s);
             const tagihan = calc.total;
-            const bayar = (s.pemb1 || 0) + (s.pemb2 || 0) + (s.pemb3 || 0);
+            const bayar = (Number(s.pemb1) || 0) + (Number(s.pemb2) || 0) + (Number(s.pemb3) || 0);
             sumTagihan += tagihan;
             sumBayar += bayar;
           });
+          totalSiswaGel += list.length;
+          totalTagihanGel += sumTagihan;
+          totalBayarGel += sumBayar;
 
           const tr = document.createElement('tr');
           tr.className = "hover:bg-slate-50";
@@ -1144,6 +1155,16 @@
           `;
           tbodyGel.appendChild(tr);
         });
+
+        const trTot = document.createElement('tr');
+        trTot.className = "bg-slate-50 border-t-2 border-slate-200 font-black";
+        trTot.innerHTML = `
+          <td class="py-2.5 px-3 uppercase text-xs text-slate-900">Total Keseluruhan (Tanpa Dobel Hitung)</td>
+          <td class="py-2.5 px-2 text-center font-mono text-slate-900">${totalSiswaGel} Siswa</td>
+          <td class="py-2.5 px-3 text-right font-mono-num text-indigo-900">${formatRupiah(totalTagihanGel)}</td>
+          <td class="py-2.5 px-3 text-right font-mono-num text-emerald-800">${formatRupiah(totalBayarGel)}</td>
+        `;
+        tbodyGel.appendChild(trTot);
       }
 
       // 4. Render Dashboard Khusus Siswa Asal Sekolah Muhammadiyah
@@ -1225,7 +1246,7 @@
                 ${s.prodi}
               </span>
             </td>
-            <td class="py-2.5 px-2 text-center font-mono font-bold text-slate-500 text-[11px]">${s.gelombang ? 'Gel ' + s.gelombang : 'Reguler'}</td>
+            <td class="py-2.5 px-2 text-center font-mono font-bold text-slate-500 text-[11px]">${s.tm ? 'Afirmasi' : (s.ag ? 'Anak Guru' : (s.gelombang ? 'Gel ' + s.gelombang : 'Reguler'))}</td>
             <td class="py-2.5 px-3 text-right font-mono-num text-slate-500 text-[11px]">${formatRupiah(normal)}</td>
             <td class="py-2.5 px-3 text-right font-mono-num font-bold text-indigo-700 text-[11px]">${formatRupiah(diskon)}</td>
             <td class="py-2.5 px-3 text-right font-mono-num font-black text-slate-900 text-xs">${formatRupiah(netto)}</td>
