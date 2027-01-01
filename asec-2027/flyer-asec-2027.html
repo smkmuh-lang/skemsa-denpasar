@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Flyer Utama SKeMSA ASEC 2027 (A4 1 Halaman + QR Pendaftaran)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800;900&family=JetBrains+Mono:wght@700&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+    body { font-family: 'Plus Jakarta Sans', sans-serif; background: #0f172a; margin: 0; padding: 0; }
+    .a4-sheet {
+      width: 297mm;
+      height: 210mm;
+      margin: 18px auto 28px;
+      position: relative;
+      overflow: hidden;
+      background: #0b1d45;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+    .a4-bg {
+      width: 100%;
+      height: 100%;
+      object-fit: fill;
+      display: block;
+    }
+    .qr-overlay {
+      position: absolute;
+      z-index: 10;
+      background: rgba(255, 255, 255, 0.97);
+      border: 3px solid #0b1d45;
+      border-radius: 14px;
+      padding: 8px 10px 7px;
+      box-shadow: 0 10px 28px rgba(11, 29, 69, 0.45);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 4px;
+    }
+    .qr-pos-br { right: 9mm; bottom: 13mm; }
+    .qr-pos-tr { right: 8mm; top: 8mm; }
+    .qr-pos-bl { left: 9mm; bottom: 13mm; }
+    .qr-pos-bc { left: 50%; transform: translateX(-50%); bottom: 13mm; }
+    .qr-badge-top {
+      background: #0b1d45;
+      color: #fde047;
+      font-size: 8.5pt;
+      font-weight: 900;
+      letter-spacing: 0.4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+    .qr-sub {
+      font-size: 7.5pt;
+      font-weight: 800;
+      color: #0f172a;
+      line-height: 1.2;
+      white-space: nowrap;
+    }
+    .qr-ref-tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 7pt;
+      font-weight: 700;
+      color: #1d4ed8;
+    }
+    @media print {
+      @page { size: A4 landscape; margin: 0; }
+      html, body { width: 297mm; height: 210mm; margin: 0; padding: 0; background: #fff !important; overflow: hidden; }
+      .no-print { display: none !important; }
+      .a4-sheet { width: 297mm; height: 210mm; margin: 0; box-shadow: none; page-break-after: avoid; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- TOOLBAR KONTROL (TIDAK IKUT TERCETAK) -->
+  <div class="no-print bg-slate-900 border-b border-slate-700 text-white px-4 py-3 sticky top-0 z-40">
+    <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-3 text-xs">
+      <div class="flex items-center gap-2.5">
+        <a href="./index.html" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 font-bold">&larr; Kembali ke ASEC 2027</a>
+        <div>
+          <div class="font-black text-amber-300">FLYER UTAMA SKeMSA ASEC 2027 — UKURAN A4 (1 HALAMAN LANDSCAPE)</div>
+          <div class="text-[11px] text-slate-400">Saat cetak/Save as PDF: pilih <strong>Landscape</strong>, Paper <strong>A4</strong>, Margins <strong>None</strong>, centang <strong>Background graphics</strong>.</div>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <select id="flyerRefSelect" onchange="rebuildFlyerQr()" class="px-2.5 py-1.5 rounded-xl bg-slate-800 border border-slate-600 text-white font-bold">
+          <option value="">QR Utama Brosur (Umum)</option>
+        </select>
+        <select id="flyerPosSelect" onchange="updateQrStyle()" class="px-2.5 py-1.5 rounded-xl bg-slate-800 border border-slate-600 text-white font-bold">
+          <option value="qr-pos-br">Posisi: Kanan Bawah</option>
+          <option value="qr-pos-bc">Posisi: Tengah Bawah</option>
+          <option value="qr-pos-bl">Posisi: Kiri Bawah</option>
+          <option value="qr-pos-tr">Posisi: Kanan Atas</option>
+        </select>
+        <select id="flyerSizeSelect" onchange="rebuildFlyerQr()" class="px-2.5 py-1.5 rounded-xl bg-slate-800 border border-slate-600 text-white font-bold">
+          <option value="110">QR Sedang (Ideal A4)</option>
+          <option value="92">QR Kecil (Ringkas)</option>
+          <option value="132">QR Besar (Spanduk)</option>
+        </select>
+        <button type="button" onclick="window.print()" class="px-4 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black shadow-sm">
+          🖨️ Cetak / Simpan PDF A4
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- LEMBAR FLYER A4 1 HALAMAN (297mm x 210mm) -->
+  <div class="a4-sheet">
+    <img src="./flyer-asec-2027-bg.jpg" alt="Flyer SKeMSA ASEC 2027" class="a4-bg">
+
+    <!-- KOTAK QR UTAMA ASEC 2027 -->
+    <div id="qrOverlayCard" class="qr-overlay qr-pos-br">
+      <div class="qr-badge-top">SCAN DAFTAR ASEC 2027</div>
+      <div id="flyerQrBox" style="background:#fff; padding:3px; border-radius:8px;"></div>
+      <div class="qr-sub">WA Panitia: 0851-1930-8504</div>
+      <div id="flyerRefLabel" class="qr-ref-tag hidden">Ref: -</div>
+    </div>
+  </div>
+
+  <script src="../skemsa-portal-auth.js"></script>
+  <script>
+    function getAsecFormBaseUrl() {
+      try {
+        const u = new URL('./index.html', window.location.href);
+        if (u.protocol === 'http:' || u.protocol === 'https:') return u.origin + u.pathname;
+      } catch (_) {}
+      return 'https://smkmuh-lang.github.io/skemsa-denpasar/asec-2027/index.html';
+    }
+
+    function populateRefDropdown() {
+      const sel = document.getElementById('flyerRefSelect');
+      if (!sel) return;
+      const opts = ['<option value="">QR Utama Brosur (Umum)</option>'];
+      if (window.SkemsaAuth && typeof window.SkemsaAuth.getUsers === 'function') {
+        const skip = new Set(['admin', 'bendahara', 'bendahara_ops', 'koperasi', 'tu', 'bk', 'guru', 'kaprodi_dkv', 'kaprodi_kul', 'kaprodi_htl']);
+        window.SkemsaAuth.getUsers().forEach(u => {
+          const uname = String(u.username || '').trim().toLowerCase();
+          if (!uname || skip.has(uname)) return;
+          opts.push(`<option value="${uname}">QR Guru: ${u.nama || uname}</option>`);
+        });
+      }
+      opts.push('<option value="ipm">QR Tim PR IPM</option>');
+      opts.push('<option value="roadshow">QR Tim Roadshow SMP</option>');
+      sel.innerHTML = opts.join('');
+    }
+
+    function updateQrStyle() {
+      const card = document.getElementById('qrOverlayCard');
+      const pos = document.getElementById('flyerPosSelect')?.value || 'qr-pos-br';
+      if (card) card.className = 'qr-overlay ' + pos;
+    }
+
+    function rebuildFlyerQr() {
+      const ref = document.getElementById('flyerRefSelect')?.value || '';
+      const size = parseInt(document.getElementById('flyerSizeSelect')?.value || '110', 10) || 110;
+      const base = getAsecFormBaseUrl();
+      const targetUrl = ref ? `${base}?ref=${encodeURIComponent(ref)}` : `${base}?daftar=1`;
+
+      const box = document.getElementById('flyerQrBox');
+      if (box) {
+        box.innerHTML = '';
+        new QRCode(box, {
+          text: targetUrl,
+          width: size,
+          height: size,
+          colorDark: '#0b1d45',
+          colorLight: '#ffffff',
+          correctLevel: QRCode.CorrectLevel.M
+        });
+      }
+
+      const refLbl = document.getElementById('flyerRefLabel');
+      if (refLbl) {
+        if (ref) {
+          refLbl.textContent = 'Ref: ' + ref.toUpperCase();
+          refLbl.classList.remove('hidden');
+        } else {
+          refLbl.classList.add('hidden');
+        }
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      populateRefDropdown();
+      const params = new URLSearchParams(window.location.search);
+      const refParam = (params.get('ref') || '').trim().toLowerCase();
+      if (refParam) {
+        const sel = document.getElementById('flyerRefSelect');
+        if (sel && Array.from(sel.options).some(o => o.value === refParam)) sel.value = refParam;
+      }
+      updateQrStyle();
+      rebuildFlyerQr();
+    });
+  </script>
+</body>
+</html>
