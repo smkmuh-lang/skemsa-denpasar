@@ -576,68 +576,66 @@
     <!-- ========================================== -->
     <!-- VIEW 2: DATABASE POKOK SISWA -->
     <!-- ========================================== -->
-    <section id="view-database-siswa" class="hidden space-y-5">
-      <div class="bg-white p-5 rounded-3xl border border-slate-200 shadow-xs flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+    <section id="view-database-siswa" class="hidden space-y-4">
+      <div class="bg-white px-5 py-4 rounded-3xl border border-slate-200 shadow-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
         <div>
           <span class="bg-indigo-100 text-indigo-800 text-[10px] font-bold px-2.5 py-0.5 rounded-full uppercase">Database Pokok Siswa</span>
           <h2 class="text-lg font-black text-slate-900 mt-1" id="dbViewTitle">PEMANTAUAN SALDO POIN KESISWAAN</h2>
-          <p class="text-xs text-slate-500">Lengkap dengan riwayat kelas (X, XI, XII), program keahlian, saldo awal, plus prestasi, minus pelanggaran, dan status semester.</p>
         </div>
-                <div class="flex items-center gap-2 flex-wrap">
-          <button onclick="openImportSpmbModal()" class="px-3 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-sm transition" title="Impor calon siswa baru dari pendaftaran SPMB">
-            <i data-lucide="download-cloud" class="w-4 h-4"></i> Impor SPMB
-          </button>
-                    <button onclick="openModalImportBiodataLengkap()" class="px-3 py-2 bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-emerald-700 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-sm transition" title="Impor biodata lengkap siswa baru dari Excel / CSV Dapodik">
-            <i data-lucide="file-text" class="w-4 h-4"></i> Impor Biodata Excel / Dapodik
-          </button>
-          <button onclick="openBackupRestoreModal()" class="px-3 py-2 bg-amber-600 hover:bg-amber-700 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-sm transition" title="Impor / ekspor data dari berkas Excel atau CSV">
-            <i data-lucide="file-spreadsheet" class="w-4 h-4"></i> Impor / Ekspor CSV
-          </button>
-          <button onclick="luluskanKelasXII()" class="px-3 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-sm transition" title="Pindahkan siswa Kelas XII ke status Alumni">
-            <i data-lucide="graduation-cap" class="w-4 h-4"></i> Luluskan Kelas XII
-          </button>
-          <button onclick="pulihkanSemuaAlumniKeKelasXII()" class="px-3 py-2 bg-purple-50 hover:bg-purple-100 text-purple-700 border border-purple-200 rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-2xs transition" title="Kembalikan siswa yang tidak sengaja pindah ke Alumni kembali menjadi siswa aktif Kelas XII">
-            <i data-lucide="rotate-ccw" class="w-4 h-4"></i> Pulihkan Alumni ke XII
-          </button>
-          <button onclick="openEditStudentModal(null)" class="px-3 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-sm transition">
-            <i data-lucide="user-plus" class="w-4 h-4"></i> + Tambah Siswa Manual
+        <div class="flex items-center gap-2 shrink-0">
+          <details class="relative group">
+            <summary class="list-none cursor-pointer px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 rounded-xl text-xs font-bold flex items-center gap-1.5 transition select-none">
+              <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i> Aksi Lainnya <i data-lucide="chevron-down" class="w-3.5 h-3.5"></i>
+            </summary>
+            <div class="absolute right-0 mt-1.5 w-52 bg-white border border-slate-200 rounded-2xl shadow-xl py-1.5 z-30 text-xs">
+              <button type="button" onclick="this.closest('details').open=false; openBackupRestoreModal()" class="w-full text-left px-3.5 py-2 hover:bg-slate-50 text-slate-700 font-semibold flex items-center gap-2">
+                <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5 text-amber-600"></i> Impor / Ekspor CSV
+              </button>
+              <button type="button" onclick="this.closest('details').open=false; luluskanKelasXII()" class="w-full text-left px-3.5 py-2 hover:bg-slate-50 text-slate-700 font-semibold flex items-center gap-2">
+                <i data-lucide="graduation-cap" class="w-3.5 h-3.5 text-purple-600"></i> Luluskan Kelas XII
+              </button>
+              <button type="button" onclick="this.closest('details').open=false; pulihkanSemuaAlumniKeKelasXII()" class="w-full text-left px-3.5 py-2 hover:bg-slate-50 text-slate-700 font-semibold flex items-center gap-2">
+                <i data-lucide="rotate-ccw" class="w-3.5 h-3.5 text-slate-500"></i> Pulihkan Alumni ke XII
+              </button>
+            </div>
+          </details>
+          <button onclick="openEditStudentModal(null)" class="px-3.5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-sm transition">
+            <i data-lucide="user-plus" class="w-4 h-4"></i> + Tambah Siswa
           </button>
         </div>
       </div>
 
-      <!-- FILTER & PENCARIAN -->
-      <div class="bg-white p-4 rounded-3xl border border-slate-200 shadow-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+      <!-- FILTER & PENCARIAN (RINGKAS & SEJAJAR) -->
+      <div class="bg-white px-4 py-3 rounded-2xl border border-slate-200 shadow-xs flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-2.5">
         <!-- Filter Kategori Kelas -->
         <div class="flex flex-wrap items-center gap-1.5">
-          <span class="text-xs font-bold text-slate-500 mr-1">Kelas:</span>
-          <button onclick="filterDatabaseCategory('ALL')" id="filter-btn-ALL" class="px-3 py-1.5 bg-indigo-600 text-white rounded-xl text-xs font-bold transition">Semua (<span id="filterBtnAllCount">-</span>)</button>
-          <button onclick="filterDatabaseCategory('X')" id="filter-btn-X" class="px-3 py-1.5 bg-white text-slate-700 border border-slate-200 rounded-xl text-xs font-bold transition">Kelas X</button>
-          <button onclick="filterDatabaseCategory('XI')" id="filter-btn-XI" class="px-3 py-1.5 bg-white text-slate-700 border border-slate-200 rounded-xl text-xs font-bold transition">Kelas XI</button>
-          <button onclick="filterDatabaseCategory('XII')" id="filter-btn-XII" class="px-3 py-1.5 bg-white text-slate-700 border border-slate-200 rounded-xl text-xs font-bold transition">Kelas XII</button>
-          <button onclick="filterDatabaseCategory('ALUMNI')" id="filter-btn-ALUMNI" class="px-3 py-1.5 bg-white text-slate-700 border border-slate-200 rounded-xl text-xs font-bold transition">Alumni</button>
-          <button onclick="filterDatabaseCategory('MUTASI')" id="filter-btn-MUTASI" class="px-3 py-1.5 bg-white text-rose-700 border border-rose-200 rounded-xl text-xs font-bold transition">Mutasi / Keluar</button>
+          <button onclick="filterDatabaseCategory('ALL')" id="filter-btn-ALL" class="px-2.5 py-1.5 bg-indigo-600 text-white rounded-xl text-xs font-bold transition">Semua (<span id="filterBtnAllCount">-</span>)</button>
+          <button onclick="filterDatabaseCategory('X')" id="filter-btn-X" class="px-2.5 py-1.5 bg-white text-slate-700 border border-slate-200 rounded-xl text-xs font-bold transition">X</button>
+          <button onclick="filterDatabaseCategory('XI')" id="filter-btn-XI" class="px-2.5 py-1.5 bg-white text-slate-700 border border-slate-200 rounded-xl text-xs font-bold transition">XI</button>
+          <button onclick="filterDatabaseCategory('XII')" id="filter-btn-XII" class="px-2.5 py-1.5 bg-white text-slate-700 border border-slate-200 rounded-xl text-xs font-bold transition">XII</button>
+          <button onclick="filterDatabaseCategory('ALUMNI')" id="filter-btn-ALUMNI" class="px-2.5 py-1.5 bg-white text-slate-700 border border-slate-200 rounded-xl text-xs font-bold transition">Alumni</button>
+          <button onclick="filterDatabaseCategory('MUTASI')" id="filter-btn-MUTASI" class="px-2.5 py-1.5 bg-white text-rose-700 border border-rose-200 rounded-xl text-xs font-bold transition">Mutasi</button>
         </div>
 
-        <!-- Filter Status Poin & Jurusan & Search -->
-        <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
-          <select id="filterJurusan" onchange="renderDatabaseStudents()" class="px-2.5 py-1.5 text-xs font-medium border border-slate-300 rounded-xl bg-white">
-            <option value="ALL">Semua Jurusan</option>
+        <!-- Filter Dropdown Ringkas & Search -->
+        <div class="flex flex-wrap sm:flex-nowrap items-center gap-2">
+          <select id="filterJurusan" onchange="renderDatabaseStudents()" class="px-2.5 py-1.5 text-xs font-semibold border border-slate-300 rounded-xl bg-white text-slate-700 w-32 shrink-0">
+            <option value="ALL">Jurusan</option>
             <option value="DKV">DKV</option>
             <option value="KUL">Kuliner</option>
-            <option value="HTL">Perhotelan (HTL / PH)</option>
+            <option value="HTL">Perhotelan</option>
           </select>
 
-          <select id="filterStatusPoin" onchange="renderDatabaseStudents()" class="px-2.5 py-1.5 text-xs font-medium border border-slate-300 rounded-xl bg-white">
-            <option value="ALL">Semua Status Poin</option>
-            <option value="PRESTASI">⭐ Bintang Merit (> 1000 Poin)</option>
-            <option value="AMAN">🟢 Aman / Bersih (1000 Poin)</option>
-            <option value="PENGAWASAN">⚠️ Pengawasan / Pelanggaran (< 1000 Poin)</option>
+          <select id="filterStatusPoin" onchange="renderDatabaseStudents()" class="px-2.5 py-1.5 text-xs font-semibold border border-slate-300 rounded-xl bg-white text-slate-700 w-36 shrink-0">
+            <option value="ALL">Status Poin</option>
+            <option value="PRESTASI">⭐ Prestasi (&gt;1000)</option>
+            <option value="AMAN">🟢 Aman (1000)</option>
+            <option value="PENGAWASAN">⚠️ Pelanggaran (&lt;1000)</option>
           </select>
 
-          <input type="text" id="searchDbInput" oninput="renderDatabaseStudents()" placeholder="Cari nama siswa / NIS..." class="px-3 py-1.5 text-xs border border-slate-300 rounded-xl w-48 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-indigo-500">
+          <input type="text" id="searchDbInput" oninput="renderDatabaseStudents()" placeholder="Cari nama / NIS..." class="px-3 py-1.5 text-xs border border-slate-300 rounded-xl flex-1 sm:w-44 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-indigo-500">
         </div>
       </div>
-
       <!-- TABEL DATA SISWA & PEMANTAUAN SALDO POIN -->
       <div class="bg-white rounded-3xl border border-slate-200 shadow-xs overflow-hidden">
         <div class="overflow-x-auto">
@@ -698,7 +696,7 @@
             <button onclick="openModalTambahCalonSiswaManual()" class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-bold shadow-md transition flex items-center gap-1.5">
               <i data-lucide="user-plus" class="w-4 h-4"></i> + Tambah Calon Manual
             </button>
-            <button onclick="openModalImportCalonSiswa()" class="px-3.5 py-2 bg-emerald-500 hover:bg-emerald-400 text-slate-950 rounded-xl text-xs font-extrabold shadow-sm transition flex items-center gap-1.5">
+            <button onclick="syncCalonSiswaFromCloud(true)" class="px-3.5 py-2 bg-emerald-500 hover:bg-emerald-400 text-slate-950 rounded-xl text-xs font-extrabold shadow-sm transition flex items-center gap-1.5">
               <i data-lucide="download-cloud" class="w-4 h-4"></i> Tarik dari SPMB
             </button>
             <button onclick="exportCalonSiswaUntukSeragam()" class="hidden px-3.5 py-2 bg-sky-600 hover:bg-sky-500 text-white rounded-xl text-xs font-bold shadow-md transition flex items-center gap-1.5" title="Ekspor file data calon siswa untuk dikirim ke Laptop Tim Seragam">

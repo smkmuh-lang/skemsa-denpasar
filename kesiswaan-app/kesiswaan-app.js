@@ -4030,7 +4030,7 @@ if (jurusan !== 'ALL') {
         const savedNote = getRaportNoteForStudent(s.nis) || defaultNote;
 
         docHtml = `
-          ${renderKopHeaderHtml(true, docId, qrImgUrl)}
+          ${renderKopHeaderHtml(true, docId, null)}
 
           <!-- BIODATA SISWA + PASFOTO 3x4 -->
           <div class="flex flex-col sm:flex-row items-center sm:items-stretch gap-4 mb-4 p-3.5 rounded-xl bg-slate-50/80 border border-slate-200">
@@ -4038,7 +4038,6 @@ if (jurusan !== 'ALL') {
               <div class="w-[84px] h-[112px] rounded-lg border-2 border-slate-300 bg-white overflow-hidden shadow-2xs flex items-center justify-center">
                 <img src="${studentPhoto}" alt="Foto ${s.nama}" class="w-full h-full ${hasRealPhoto ? 'object-cover object-top' : 'object-contain p-2 opacity-60'}">
               </div>
-              <span class="text-[8px] font-bold uppercase tracking-wider text-slate-500 mt-1">${hasRealPhoto ? 'Pasfoto Siswa' : 'Belum Ada Foto'}</span>
             </div>
             <div class="flex-1 grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-1.5 text-[11px] content-center w-full">
               <div class="flex border-b border-slate-200/80 pb-1"><span class="w-28 text-slate-500 font-medium shrink-0">Nama Lengkap</span><strong class="text-slate-950 font-extrabold">: ${s.nama}</strong></div>
@@ -4046,7 +4045,6 @@ if (jurusan !== 'ALL') {
               <div class="flex border-b border-slate-200/80 pb-1"><span class="w-28 text-slate-500 font-medium shrink-0">Kelas / Prodi</span><strong class="text-slate-900">: ${s.kelas} (${s.prodi || '-'})</strong></div>
               <div class="flex border-b border-slate-200/80 pb-1"><span class="w-28 text-slate-500 font-medium shrink-0">Tahun Ajaran</span><span class="text-slate-800 font-semibold">: ${schoolSettings.tahunAjaran || '2026/2027'} (${schoolSettings.semester || 'Ganjil'})</span></div>
               <div class="flex border-b border-slate-200/80 pb-1"><span class="w-28 text-slate-500 font-medium shrink-0">Status Karakter</span><span class="ml-0.5"><span class="inline-block text-[9.5px] px-2 py-0.5 rounded-full font-black border ${statusBadgeCls}">${statusText}</span></span></div>
-              <div class="flex border-b border-slate-200/80 pb-1"><span class="w-28 text-slate-500 font-medium shrink-0">Status Ortu</span><span class="font-semibold ${existingRec?.ortuAck ? 'text-emerald-700' : 'text-slate-600'}">: ${existingRec?.ortuAck ? 'Sudah Diketahui Ortu' : 'Portal Orang Tua Aktif'}</span></div>
             </div>
           </div>
 
@@ -4175,17 +4173,11 @@ if (jurusan !== 'ALL') {
             </div>
           </div>
 
-          <!-- KOTAK VERIFIKASI DIGITAL QR CODE ORANG TUA -->
-          <div class="mt-5 pt-3 border-t border-dashed border-slate-300 flex items-center justify-between gap-3 break-inside-avoid">
-            <div class="flex items-center gap-3">
-              <div class="p-1 bg-white border border-slate-300 rounded-lg shrink-0">
-                <img src="${qrImgUrl}" alt="QR Verifikasi Portal Orang Tua" class="w-14 h-14 block">
-              </div>
-              <div class="text-[9.5px] text-slate-600 leading-snug">
-                <div class="font-extrabold text-slate-900 uppercase tracking-wide">Verifikasi Digital &amp; Konfirmasi Portal Orang Tua SKeMSA</div>
-                <div>Scan QR Code di samping dengan kamera HP untuk mengecek keaslian raport, melihat riwayat poin terbaru, dan mencatat konfirmasi penerimaan oleh Orang Tua.</div>
-                <div class="font-mono text-[8.5px] text-slate-500 mt-0.5">ID Dokumen: ${docId} &bull; NIS: ${s.nis}</div>
-              </div>
+          <!-- QR CODE VERIFIKASI KANAN BAWAH -->
+          <div class="mt-5 pt-3 border-t border-dashed border-slate-300 flex items-center justify-end gap-3 break-inside-avoid">
+            <div class="text-right font-mono text-[9px] text-slate-600">ID Dokumen: ${docId}</div>
+            <div class="p-1 bg-white border border-slate-300 rounded-lg shrink-0">
+              <img src="${qrImgUrl}" alt="QR Verifikasi Portal Orang Tua" class="w-14 h-14 block">
             </div>
           </div>
         `;
@@ -4846,31 +4838,84 @@ if (jurusan !== 'ALL') {
 
     const defaultInitialCalonStudents = [];
 
+    function readBestSpmbStudentsArray() {
+      const keys = ['smkm_spmb_students_data', 'smkm_spmb_students', 'smkm_calon_siswa_2027', 'spmbStudents'];
+      for (const k of keys) {
+        try {
+          const raw = localStorage.getItem(k);
+          if (!raw) continue;
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            return parsed;
+          }
+        } catch (e) {}
+      }
+      return [];
+    }
+
+    function mapSpmbRowToCalonStudent(s, idx, receiptMap) {
+      const nama = String(s.nama || '').trim();
+      const kn = nama.toLowerCase();
+      const p1 = Number(s.pemb1 || 0);
+      const p2 = Number(s.pemb2 || 0);
+      const p3 = Number(s.pemb3 || 0);
+      const directBayar = Number(s.totalBayar || s.totalDibayar || s.bayar || 0);
+      const totalByr = Math.max(directBayar, p1 + p2 + p3, (receiptMap && receiptMap[kn]) || 0);
+
+      let totalTag = Number(s.totalTagihan || s.tagihan || s.totalBiaya || 0);
+      if (!totalTag && s.biayaSnapshot) {
+        const snap = s.biayaSnapshot;
+        totalTag = Number(snap.total || ((Number(snap.pendaftaran)||0) + (Number(snap.upg)||0) + (Number(snap.seragam)||0) + (Number(snap.spp)||0) + (Number(snap.buku)||0)) || 0);
+      }
+
+      let stBayar = s.statusBayar || '';
+      if (!stBayar || (stBayar === 'Belum Bayar' && totalByr > 0)) {
+        if (s.status === 'Lunas' || (totalByr > 0 && (totalTag === 0 || totalByr >= (totalTag - 1000)))) stBayar = 'Lunas';
+        else if (totalByr > 0) stBayar = 'Angsuran';
+        else stBayar = 'Belum Bayar';
+      }
+
+      const rawProdi = String(s.prodi || s.jurusan || 'DKV').trim();
+      const normP = rawProdi.toUpperCase().includes('KUL') ? 'Kuliner'
+        : (rawProdi.toUpperCase().includes('HTL') || rawProdi.toUpperCase().includes('HOTEL') ? 'Perhotelan' : 'DKV');
+      const regId = s.regId || s.noPendaftaran || ('SPMB-2027-' + String(s.no || (idx + 1)).padStart(3, '0'));
+
+      return Object.assign({}, s, {
+        regId: regId,
+        nis: s.nis || regId,
+        nama: nama,
+        gender: s.gender || 'L',
+        prodi: normP,
+        smpAsal: s.smpAsal || s.sekolah || '-',
+        telp: s.telp || s.wa || '-',
+        totalBayar: totalByr,
+        totalTagihan: totalTag,
+        statusBayar: stBayar,
+        ukuran: s.ukuran || 'M',
+        statusSeragam: s.statusSeragam || (stBayar === 'Lunas' ? 'Siap Ambil' : (stBayar === 'Angsuran' ? 'Sebagian' : 'Belum Mengambil'))
+      });
+    }
+
     function initCalonStudentsList() {
       try {
-        const raw = localStorage.getItem('smkm_spmb_students_data') || localStorage.getItem('smkm_spmb_students') || localStorage.getItem('smkm_calon_siswa_2027');
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (Array.isArray(parsed)) {
-            calonStudentsList = parsed
-              .filter(s => s && s.nama && !s.isDummy && !String(s.statusSiswa || '').toLowerCase().includes('mundur') && !(typeof isStudentDeleted === 'function' && isStudentDeleted(s.nama, s.regId, s.nis)))
-              .map(s => {
-                const totalTag = Number(s.totalTagihan || s.totalBiaya || 0);
-                const totalByr = Number(s.totalBayar || s.totalDibayar || s.bayar || 0);
-                let stBayar = s.statusBayar || '';
-                if (!stBayar) {
-                  if (totalByr > 0 && (totalTag === 0 || totalByr >= totalTag)) stBayar = 'Lunas';
-                  else if (totalByr > 0) stBayar = 'Angsuran';
-                  else stBayar = 'Belum Bayar';
-                }
-                return Object.assign({}, s, { statusBayar: stBayar });
-              });
-          } else {
-            calonStudentsList = [];
+        const receiptMap = {};
+        try {
+          const rawK = localStorage.getItem('smkm_kuitansi_list');
+          const kList = rawK ? JSON.parse(rawK) : [];
+          if (Array.isArray(kList)) {
+            kList.forEach(k => {
+              if (k && k.nama) {
+                const kn = String(k.nama).trim().toLowerCase();
+                receiptMap[kn] = (receiptMap[kn] || 0) + Number(k.bayar || k.total || k.nominal || k.totalMasuk || 0);
+              }
+            });
           }
-        } else {
-          calonStudentsList = [];
-        }
+        } catch (_) {}
+
+        const parsed = readBestSpmbStudentsArray();
+        calonStudentsList = parsed
+          .filter(s => s && s.nama && !s.isDummy && !String(s.statusSiswa || '').toLowerCase().includes('mundur') && !(typeof isStudentDeleted === 'function' && isStudentDeleted(s.nama, s.regId, s.nis)))
+          .map((s, idx) => mapSpmbRowToCalonStudent(s, idx, receiptMap));
       } catch (e) {
         calonStudentsList = [];
       }
@@ -4878,6 +4923,21 @@ if (jurusan !== 'ALL') {
       updateCalonBadgesAndKPI();
     }
 
+    async function syncCalonSiswaFromCloud(showAlert) {
+      if (window.SkemsaCloud && typeof window.SkemsaCloud.pullSingleKey === 'function' && window.SkemsaCloud.isConfigured() && navigator.onLine) {
+        try {
+          await window.SkemsaCloud.pullSingleKey('smkm_spmb_students_data');
+          await window.SkemsaCloud.pullSingleKey('smkm_spmb_students');
+          await window.SkemsaCloud.pullSingleKey('smkm_calon_siswa_2027');
+          await window.SkemsaCloud.pullSingleKey('smkm_kuitansi_list');
+          await window.SkemsaCloud.pullSingleKey('kesiswaan_raport_records_v1');
+        } catch (_) {}
+      }
+      initCalonStudentsList();
+      if (showAlert) {
+        alert(`Sinkronisasi SPMB selesai! Ditemukan ${calonStudentsList.length} calon siswa baru.`);
+      }
+    }
     function saveCalonStudentsState() {
       try {
         localStorage.setItem('smkm_calon_siswa_2027', JSON.stringify(calonStudentsList));
@@ -5465,7 +5525,7 @@ const countKul = calonStudentsList.filter(s => normalizeProdi(s.prodi) === 'KUL'
     // SINKRONISASI DUA ARAH REAL-TIME (STORAGE EVENT)
     window.addEventListener('storage', function(e) {
       if (!e || !e.key) return;
-      if (e.key === 'smkm_spmb_students' || e.key === 'smkm_calon_siswa_2027' || e.key === 'smkm_kuitansi_list' || e.key === 'smkm_deleted_students') {
+      if (e.key === 'smkm_spmb_students_data' || e.key === 'smkm_spmb_students' || e.key === 'smkm_calon_siswa_2027' || e.key === 'smkm_kuitansi_list' || e.key === 'smkm_deleted_students') {
         try {
           initCalonStudentsList();
           renderCalonSiswaTable();
@@ -5753,6 +5813,7 @@ const countKul = calonStudentsList.filter(s => normalizeProdi(s.prodi) === 'KUL'
       try { renderDocumentPreview(); } catch(e){}
       try { if (window.lucide) lucide.createIcons(); } catch(e){}
       setupKesiswaanNavListeners();
+      syncCalonSiswaFromCloud(false);
     }
 
     if (document.readyState === 'loading') {
