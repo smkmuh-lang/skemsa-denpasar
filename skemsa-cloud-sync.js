@@ -36,7 +36,8 @@ const SYNC_MODULES = [
   { id: "media_ajar", label: "Media Ajar & LKPD Interaktif", prefixes: ["smkm_media_ajar_"] },
   { id: "perpustakaan", label: "Perpustakaan Digital", prefixes: ["smkm_perpustakaan_"] },
   { id: "bk", label: "BK & Konseling SMK", prefixes: ["smkm_bk_konseling_"] },
-  { id: "kesiswaan", label: "SIM Kesiswaan & Merit System", prefixes: ["kesiswaan_"] },
+  { id: "kesiswaan", label: "SIM Kesiswaan, Merit System & PR IPM", prefixes: ["kesiswaan_", "smkm_ipm_"] },
+  { id: "ipm", label: "SIM PR IPM (Proker, Pengurus & Kas IPM)", prefixes: ["smkm_ipm_"] },
   {
     id: "spmb",
     label: "SPMB & Kasir Bendahara",

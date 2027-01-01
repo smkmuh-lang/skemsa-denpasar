@@ -10,7 +10,7 @@ const PORTAL_SESSION_KEY = "smkm_portal_active_session_v1";
 
 const ALL_APP_IDS = [
   "spmb", "prospek_spmb", "spmb_online", "dikdasmen", "spp", "tutup_buku", "rab_spmb", "komite", "operasional", "koperasi", "kegiatan_sekolah",
-  "kesiswaan", "bk", "seragam", "perlengkapan",
+  "kesiswaan", "ipm", "bk", "seragam", "perlengkapan",
   "humas", "simtu", "ijin_keluar", "absensi_kegiatan", "rapat", "sarpras",
   "kurikulum", "kaprodi", "pinjam_alat", "buku_guru", "media_ajar", "perpustakaan", "siswa_hub", "siswa_mobile", "erapor", "guru_ajar", "penilaian_ai", "sertifikat",
   "doc_panduan", "doc_teknis"
@@ -27,7 +27,7 @@ const SKEMSA_REAL_TEACHER_ACCOUNTS = [
   { id: "usr-guru-alit", username: "alit", password: "skemsa2026", nama: "Raden Alit Yulianto Dewa, A.Md., S.Sos", nbm: "", jabatan: "Kaprodi Kuliner", staffCategory: "guru", accountType: "admin", isAdmin: false, allowedApps: ["kaprodi", "pinjam_alat", ...GURU_DEFAULT_APP_IDS] },
   { id: "usr-guru-nia", username: "nia", password: "skemsa2026", nama: "Siti Kurnia Ningsih, S.Kom", nbm: "", jabatan: "Kaprodi DKV / Wali Kelas XI A / Bendahara", staffCategory: "guru", accountType: "admin", isAdmin: false, allowedApps: ["kaprodi", "pinjam_alat", "spmb", "spp", "tutup_buku", "rab_spmb", ...GURU_DEFAULT_APP_IDS] },
   { id: "usr-guru-disna", username: "disna", password: "skemsa2026", nama: "Hanif Fatul Disnaira Yusdiana, S.Par", nbm: "", jabatan: "Guru Kuliner / Wali Kelas X B", staffCategory: "guru", accountType: "guru", isAdmin: false, allowedApps: [...GURU_DEFAULT_APP_IDS] },
-  { id: "usr-guru-ronny", username: "ronny", password: "skemsa2026", nama: "Ronny Irvano, S.Kom", nbm: "", jabatan: "Kaur Kesiswaan / Wali Kelas X B", staffCategory: "guru", accountType: "admin", isAdmin: false, allowedApps: ["kesiswaan", "bk", "seragam", ...GURU_DEFAULT_APP_IDS] },
+  { id: "usr-guru-ronny", username: "ronny", password: "skemsa2026", nama: "Ronny Irvano, S.Kom", nbm: "", jabatan: "Kaur Kesiswaan / Wali Kelas X B", staffCategory: "guru", accountType: "admin", isAdmin: false, allowedApps: ["kesiswaan", "ipm", "bk", "seragam", ...GURU_DEFAULT_APP_IDS] },
   { id: "usr-guru-dessy", username: "dessy", password: "skemsa2026", nama: "Dessy Erina Fitriyana, S.Pd.", nbm: "", jabatan: "Guru Bahasa Indonesia / Wali Kelas X A", staffCategory: "guru", accountType: "guru", isAdmin: false, allowedApps: [...GURU_DEFAULT_APP_IDS] },
   { id: "usr-guru-brenda", username: "brenda", password: "skemsa2026", nama: "Brenda Ayu Cahyaningtyas, M.Pd", nbm: "", jabatan: "Guru Matematika / Wali Kelas XII B", staffCategory: "guru", accountType: "guru", isAdmin: false, allowedApps: [...GURU_DEFAULT_APP_IDS] },
   { id: "usr-guru-erwin", username: "erwin", password: "skemsa2026", nama: "Ir. Erwin Mohammad Fauzi", nbm: "", jabatan: "Guru Kemuhammadiyahan & Sejarah", staffCategory: "guru", accountType: "guru", isAdmin: false, allowedApps: [...GURU_DEFAULT_APP_IDS] },
@@ -65,7 +65,7 @@ const DEFAULT_PORTAL_USERS = [
     jabatan: "Kesiswaan & BK",
     accountType: "admin",
     isAdmin: false,
-    allowedApps: ["kesiswaan", "bk", "seragam"]
+    allowedApps: ["kesiswaan", "ipm", "bk", "seragam"]
   },
   {
     id: "usr-guru",
@@ -256,7 +256,7 @@ window.SkemsaAuth = {
   logoutAndRedirect(targetUrl) {
     if (!confirm("Keluar (Logout) dari akun SKeMSA sekarang?")) return;
     this.logout();
-    const isRootPortal = !/\/(excel-to-web-app|spp-app|sistem-seragam|kesiswaan-app|buku-guru-app|humas-app|kurikulum-app|sim-tu-muhammadiyah|resume-rapat-app|sarpras-app|kaprodi-app|komite-app|operasional-app|koperasi-app|kegiatan-sekolah-app|bk-konseling-app|perpustakaan-app|pinjam-alat-app|guru-ajar-smk-muhammadiyah|ijin-keluar-app|absensi-kegiatan-app|e-rapor-smk|prospek-spmb)\//i.test(window.location.pathname || "");
+    const isRootPortal = !/\/(excel-to-web-app|spp-app|sistem-seragam|kesiswaan-app|ipm-app|buku-guru-app|humas-app|kurikulum-app|sim-tu-muhammadiyah|resume-rapat-app|sarpras-app|kaprodi-app|komite-app|operasional-app|koperasi-app|kegiatan-sekolah-app|bk-konseling-app|perpustakaan-app|pinjam-alat-app|guru-ajar-smk-muhammadiyah|ijin-keluar-app|absensi-kegiatan-app|e-rapor-smk|prospek-spmb)\//i.test(window.location.pathname || "");
     window.location.href = targetUrl || (isRootPortal ? "./index.html" : "../index.html");
   },
 
