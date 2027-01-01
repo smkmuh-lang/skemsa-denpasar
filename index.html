@@ -1728,7 +1728,20 @@
       `;
     }
 
-    function handleSavePortalUser(e) {
+    async function pushPortalUsersToCloudSafe() {
+      if (window.SkemsaCloud && window.SkemsaCloud.isConfigured() && navigator.onLine) {
+        try {
+          const users = window.SkemsaAuth.getUsers();
+          const deleted = window.SkemsaAuth.getDeletedUsernames ? window.SkemsaAuth.getDeletedUsernames() : [];
+          await window.SkemsaCloud.pushSingleKey('smkm_portal_users_v1', JSON.stringify(users));
+          await window.SkemsaCloud.pushSingleKey('smkm_portal_deleted_users_v1', JSON.stringify(deleted));
+          return true;
+        } catch (_) {}
+      }
+      return false;
+    }
+
+    async function handleSavePortalUser(e) {
       e.preventDefault();
       const fd = new FormData(e.target);
       const allowedApps = fd.getAll('allowedApps');
@@ -1743,28 +1756,34 @@
         isAdmin: fd.get('isAdmin') === 'on',
         allowedApps
       });
+      const synced = await pushPortalUsersToCloudSafe();
       renderUserManagerBody(null);
       applyPortalAuthUI();
-      alert('Akun berhasil disimpan! Jangan lupa klik Cloud Supabase → Kirim yang Terupdate agar akun ini aktif di semua laptop/HP.');
+      loadPortalLiveStats();
+      alert(synced
+        ? 'Akun berhasil disimpan & langsung tersinkron ke database Cloud Supabase!'
+        : 'Akun berhasil disimpan lokal. Jangan lupa klik Cloud Supabase → Kirim yang Terupdate agar aktif di semua perangkat.');
     }
 
     async function syncRealTeachersToPortalAndCloud() {
       const users = window.SkemsaAuth.getUsers();
       window.SkemsaAuth.saveUsers(users);
-      if (window.SkemsaCloud && window.SkemsaCloud.isConfigured() && navigator.onLine) {
-        try {
-          await window.SkemsaCloud.pushSingleKey('smkm_portal_users_v1', JSON.stringify(users));
-        } catch (_) {}
-      }
+      await pushPortalUsersToCloudSafe();
       renderUserManagerBody(null);
-      alert(`Berhasil! Total ${users.length} akun (termasuk 11 Guru Resmi SKeMSA) aktif dan tersimpan ke Cloud Supabase.`);
+      loadPortalLiveStats();
+      alert(`Berhasil! Total ${users.length} akun aktif tersimpan & tersinkron ke Cloud Supabase.`);
     }
 
-    function handleDeletePortalUser(id) {
-      if (!confirm('Hapus akun guru ini?')) return;
+    async function handleDeletePortalUser(id) {
+      if (!confirm('Hapus akun guru ini secara permanen?')) return;
       try {
         window.SkemsaAuth.deleteUser(id);
+        const synced = await pushPortalUsersToCloudSafe();
         renderUserManagerBody(null);
+        loadPortalLiveStats();
+        if (synced) {
+          alert('Akun guru berhasil dihapus permanen dan langsung diperbarui ke database Cloud Supabase!');
+        }
       } catch (err) {
         alert(err.message);
       }

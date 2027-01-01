@@ -6,6 +6,7 @@
  */
 
 const PORTAL_USERS_KEY = "smkm_portal_users_v1";
+const PORTAL_DELETED_USERS_KEY = "smkm_portal_deleted_users_v1";
 const PORTAL_SESSION_KEY = "smkm_portal_active_session_v1";
 
 const ALL_APP_IDS = [
@@ -173,6 +174,22 @@ window.SkemsaAuth = {
   inferStaffCategory,
   isTeacherAccount,
 
+  getDeletedUsernames() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(PORTAL_DELETED_USERS_KEY) || "[]");
+      return Array.isArray(raw) ? raw.map((x) => String(x || "").trim().toLowerCase()).filter(Boolean) : [];
+    } catch (_) {
+      return [];
+    }
+  },
+
+  saveDeletedUsernames(list) {
+    try {
+      const uniq = Array.from(new Set((Array.isArray(list) ? list : []).map((x) => String(x || "").trim().toLowerCase()).filter(Boolean)));
+      localStorage.setItem(PORTAL_DELETED_USERS_KEY, JSON.stringify(uniq));
+    } catch (_) {}
+  },
+
   getUsers() {
     try {
       const saved = JSON.parse(localStorage.getItem(PORTAL_USERS_KEY) || "null");
@@ -192,13 +209,15 @@ window.SkemsaAuth = {
           return next;
         });
         if (repaired) this.saveUsers(clean);
-        // Pastikan 11 akun guru resmi SKeMSA selalu tersedia tanpa menghapus akun kustom
+        // Pastikan akun guru bawaan tersedia HANYA jika belum pernah sengaja dihapus Admin
         let addedReal = false;
+        const deletedSet = new Set(this.getDeletedUsernames());
         const existingU = new Set(clean.map((x) => String(x.username || "").toLowerCase()));
         SKEMSA_REAL_TEACHER_ACCOUNTS.forEach((rt) => {
-          if (!existingU.has(rt.username.toLowerCase())) {
+          const uLow = rt.username.toLowerCase();
+          if (!existingU.has(uLow) && !deletedSet.has(uLow)) {
             clean.push(JSON.parse(JSON.stringify(rt)));
-            existingU.add(rt.username.toLowerCase());
+            existingU.add(uLow);
             addedReal = true;
           }
         });
@@ -277,6 +296,10 @@ window.SkemsaAuth = {
         id: "usr-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6)
       });
     }
+    if (cleanUsername) {
+      const deleted = this.getDeletedUsernames().filter((u) => u !== cleanUsername);
+      this.saveDeletedUsernames(deleted);
+    }
     this.saveUsers(users);
     return users;
   },
@@ -285,8 +308,14 @@ window.SkemsaAuth = {
     const users = this.getUsers();
     const target = users.find((u) => u.id === userId);
     if (!target) return users;
-    if (target.username.toLowerCase() === "admin") {
+    const uLow = String(target.username || "").trim().toLowerCase();
+    if (uLow === "admin") {
       throw new Error("Akun Admin utama tidak boleh dihapus.");
+    }
+    if (uLow) {
+      const deleted = this.getDeletedUsernames();
+      deleted.push(uLow);
+      this.saveDeletedUsernames(deleted);
     }
     const next = users.filter((u) => u.id !== userId);
     this.saveUsers(next);
