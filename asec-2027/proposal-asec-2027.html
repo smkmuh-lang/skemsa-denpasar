@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Proposal Kerja Sama &amp; Sponsorship SKeMSA ASEC 2027 | SMK Muhammadiyah Denpasar</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+    body { font-family: 'Plus Jakarta Sans', sans-serif; background: #0f172a; color: #0f172a; margin: 0; padding: 0; }
+    .font-mono-num { font-family: 'JetBrains Mono', monospace; }
+    .page-a4 {
+      width: 210mm;
+      min-height: 297mm;
+      margin: 18px auto;
+      background: #ffffff;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+      position: relative;
+      overflow: hidden;
+      page-break-after: always;
+    }
+    .page-a4:last-of-type { page-break-after: auto; }
+    .page-pad { padding: 15mm 16mm; }
+    .sec-h {
+      font-size: 12.5pt;
+      font-weight: 900;
+      color: #0b1d45;
+      border-left: 4px solid #f59e0b;
+      padding-left: 9px;
+      margin: 0 0 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+    .tbl-pro { width: 100%; border-collapse: collapse; font-size: 9pt; }
+    .tbl-pro th { background: #0b1d45; color: #ffffff; padding: 6px 8px; text-align: left; font-weight: 800; border: 1px solid #0b1d45; }
+    .tbl-pro td { padding: 5.5px 8px; border: 1px solid #cbd5e1; vertical-align: top; }
+    .tbl-pro tr:nth-child(even) td { background: #f8fafc; }
+    [contenteditable="true"]:hover { outline: 1.5px dashed #3b82f6; background: rgba(219, 234, 254, 0.35); border-radius: 4px; }
+    [contenteditable="true"]:focus { outline: 2px solid #2563eb; background: #eff6ff; border-radius: 4px; }
+    @media print {
+      @page { size: A4 portrait; margin: 0; }
+      body { background: #fff !important; }
+      .no-print { display: none !important; }
+      .page-a4 { margin: 0; box-shadow: none; width: 210mm; min-height: 297mm; }
+      [contenteditable="true"] { outline: none !important; background: transparent !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- TOOLBAR KONTROL PROPOSAL (TIDAK IKUT TERCETAK) -->
+  <div class="no-print bg-slate-900 border-b border-slate-700 text-white px-4 py-3 sticky top-0 z-40">
+    <div class="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-3 text-xs">
+      <div class="flex items-center gap-2.5">
+        <a href="./index.html" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 font-bold">&larr; Kembali ke ASEC 2027</a>
+        <div>
+          <div class="font-black text-amber-300">DRAFT PROPOSAL KERJA SAMA &amp; SPONSORSHIP SKeMSA ASEC 2027 (4 HALAMAN A4)</div>
+          <div class="text-[11px] text-slate-400">Klik langsung teks bertanda tujuan instansi, nomor surat, atau tanggal untuk mengedit sebelum cetak PDF.</div>
+        </div>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <select id="propTargetPreset" onchange="applyTargetPreset(this.value)" class="px-2.5 py-1.5 rounded-xl bg-slate-800 border border-slate-600 text-white font-bold">
+          <option value="kampus">Tujuan: Perguruan Tinggi / Kampus Mitra</option>
+          <option value="instansi">Tujuan: Instansi Pemerintah / Perusahaan / Sponsor</option>
+          <option value="sekolah">Tujuan: Kepala SMP / MTs se-Bali (Undangan Lomba)</option>
+        </select>
+        <button type="button" onclick="window.print()" class="px-4 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black shadow-sm">
+          🖨️ Cetak / Save as PDF (A4)
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====================================================================== -->
+  <!-- HALAMAN 1: SAMPUL PROPOSAL EKSEKUTIF (COVER PAGE)                      -->
+  <!-- ====================================================================== -->
+  <section class="page-a4 flex flex-col justify-between" style="background: linear-gradient(155deg, #0b1d45 0%, #102a63 52%, #07132e 100%); color: #ffffff;">
+    <!-- Top Accent Bar -->
+    <div style="height: 8mm; background: linear-gradient(90deg, #f59e0b 0%, #fde047 50%, #0284c7 100%);"></div>
+
+    <!-- Header Logos -->
+    <div class="px-12 pt-8 flex items-center justify-between">
+      <div class="flex items-center gap-3.5">
+        <div class="w-20 h-20 rounded-2xl bg-white p-2 shadow-lg flex items-center justify-center">
+          <img src="../kesiswaan-app/logo-smk.png" alt="Logo SMK Muhammadiyah Denpasar" class="w-full h-full object-contain">
+        </div>
+        <div>
+          <div class="text-xs font-extrabold tracking-widest text-amber-300 uppercase">Majelis Dikdasmen &amp; PNF Muhammadiyah</div>
+          <div class="text-lg font-black tracking-tight text-white">SMK MUHAMMADIYAH DENPASAR</div>
+          <div class="text-xs text-sky-200 italic font-semibold">School Of Experts, Mandiri, Sukses dan Berakhlak Islami</div>
+          <div class="text-[10.5px] text-slate-300 mt-0.5">NPSN: 69987343 &bull; Terakreditasi A &ldquo;Unggul&rdquo; &bull; DKV, Kuliner &amp; Perhotelan</div>
+        </div>
+      </div>
+      <div class="w-24 h-24 rounded-3xl bg-white p-1.5 shadow-xl ring-4 ring-amber-400/50 flex items-center justify-center overflow-hidden">
+        <img src="./logo-asec.jpg" alt="Logo SKeMSA ASEC 2027" class="w-full h-full object-contain">
+      </div>
+    </div>
+
+    <!-- Main Cover Centerpiece -->
+    <div class="px-12 py-8 space-y-6">
+      <div class="inline-block px-4 py-1.5 rounded-full bg-amber-400 text-slate-950 font-black text-xs tracking-widest uppercase shadow-md">
+        <span id="coverDocType" contenteditable="true">PROPOSAL KERJA SAMA, SPONSORSHIP &amp; PARTISIPASI</span>
+      </div>
+
+      <div class="space-y-2">
+        <h1 class="text-5xl font-black tracking-tight leading-none text-white">
+          SKeMSA <span class="text-amber-300">ASEC 2027</span>
+        </h1>
+        <div class="text-lg font-extrabold text-sky-200 tracking-wide">
+          ART, SPORT, AND ENTREPRENEUR COMPETITION
+        </div>
+        <div class="text-sm text-amber-200 font-bold italic">
+          &ldquo;Show Your Talent, Create Your Future — Creativity, Healthy, and Success&rdquo;
+        </div>
+      </div>
+
+      <!-- Highlight Pill Strip -->
+      <div class="grid grid-cols-3 gap-3 pt-2">
+        <div class="p-3.5 rounded-2xl bg-white/10 border border-white/15">
+          <div class="text-[10px] font-bold uppercase text-amber-300">Skala Kegiatan</div>
+          <div class="text-base font-black text-white mt-0.5">SMP / MTs se-Bali</div>
+          <div class="text-[10.5px] text-slate-300">Target 30+ Sekolah Mitra</div>
+        </div>
+        <div class="p-3.5 rounded-2xl bg-white/10 border border-white/15">
+          <div class="text-[10px] font-bold uppercase text-sky-300">Cabang Kompetisi</div>
+          <div class="text-base font-black text-white mt-0.5">5 Cabang Utama</div>
+          <div class="text-[10.5px] text-slate-300">Art • Sport • Entrepreneur</div>
+        </div>
+        <div class="p-3.5 rounded-2xl bg-white/10 border border-white/15">
+          <div class="text-[10px] font-bold uppercase text-emerald-300">Apresiasi Utama</div>
+          <div class="text-base font-black text-white mt-0.5">Piala Bergilir Rektor</div>
+          <div class="text-[10.5px] text-slate-300">&amp; Golden Ticket SKeMSA</div>
+        </div>
+      </div>
+
+      <!-- Box Tujuan Proposal (Editable) -->
+      <div class="p-5 rounded-3xl bg-white text-slate-900 shadow-xl border-l-8 border-amber-400 space-y-2">
+        <div class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500">Diajukan Kepada Yth:</div>
+        <div id="coverRecipientTitle" contenteditable="true" class="text-lg font-black text-blue-950">Pimpinan / Rektor Perguruan Tinggi Mitra</div>
+        <div id="coverRecipientSub" contenteditable="true" class="text-xs text-slate-600">Di Tempat — Perihal: Penawaran Kemitraan Piala Bergilir, Sponsorship &amp; Kolaborasi Pendidikan SKeMSA ASEC 2027</div>
+        <div class="pt-2 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono text-slate-600">
+          <span>No. Proposal: <strong contenteditable="true" class="text-slate-900">01/PAN-ASEC/SMKM-DPS/I/2027</strong></span>
+          <span>Pelaksanaan: <strong contenteditable="true" class="text-slate-900">Februari – Maret 2027</strong></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Cover Footer -->
+    <div class="px-12 pb-8 pt-4 border-t border-white/15 flex items-center justify-between gap-4">
+      <div class="text-xs text-slate-300 space-y-0.5">
+        <div class="font-extrabold text-white">PANITIA PELAKSANA SKeMSA ASEC 2027</div>
+        <div>Jl. Batanta No. 80, Kota Denpasar, Bali 80113</div>
+        <div>Hotline / WA: <strong class="text-amber-300 font-mono">0851-1930-8504</strong> &bull; Web: <strong class="text-sky-300">smkmuhdps.sch.id</strong></div>
+      </div>
+      <div class="bg-white p-2 rounded-2xl flex items-center gap-2.5 text-slate-900 shrink-0 shadow-md">
+        <div id="propCoverQr" class="w-16 h-16 flex items-center justify-center"></div>
+        <div class="text-[9.5px] leading-tight pr-1">
+          <div class="font-black text-blue-950 uppercase">Info &amp; Daftar Online</div>
+          <div class="text-slate-500 mt-0.5">Scan QR resmi<br>SKeMSA ASEC 2027</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====================================================================== -->
+  <!-- HALAMAN 2: PENDAHULUAN, TUJUAN, SASARAN & DETAIL CABANG LOMBA        -->
+  <!-- ====================================================================== -->
+  <section class="page-a4 page-pad flex flex-col justify-between">
+    <div class="space-y-4">
+      <!-- Mini Header -->
+      <div class="flex items-center justify-between border-b-2 border-slate-900 pb-2 text-[10px]">
+        <div class="font-black text-blue-950">PROPOSAL SKeMSA ASEC 2027 — SMK MUHAMMADIYAH DENPASAR</div>
+        <div class="font-mono text-slate-500">Halaman 2 dari 4</div>
+      </div>
+
+      <div>
+        <h2 class="sec-h">I. Latar Belakang</h2>
+        <p class="text-[9.5pt] leading-relaxed text-slate-700 text-justify">
+          Generasi muda tingkat SMP/MTs saat ini membutuhkan wadah kompetisi yang sehat, inspiratif, dan relevan dengan perkembangan industri kreatif, olahraga, serta kewirausahaan. <strong>SMK Muhammadiyah Denpasar</strong> — sekolah vokasi berpredikat <em>Terakreditasi A &ldquo;Unggul&rdquo;</em> dengan visi <strong>School Of Experts, Mandiri, Sukses dan Berakhlak Islami</strong> — menyelenggarakan ajang tahunan bergengsi <strong>SKeMSA ASEC 2027 (Art, Sport, and Entrepreneur Competition)</strong>.
+        </p>
+        <p class="text-[9.5pt] leading-relaxed text-slate-700 text-justify mt-1.5">
+          Melalui kolaborasi bersama perguruan tinggi, instansi pemerintah/swasta, dunia usaha dan dunia industri (DUDIKA), serta SMP/MTs se-Bali, SKeMSA ASEC 2027 diharapkan menjadi jembatan pembinaan prestasi pelajar sekaligus ruang sinergi pendidikan yang berdampak nyata.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-2 gap-4">
+        <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
+          <h2 class="sec-h" style="font-size:10.5pt;">II. Tujuan Kegiatan</h2>
+          <ul class="list-disc pl-4 space-y-1 text-[8.8pt] text-slate-700">
+            <li>Menyalurkan bakat, kreativitas seni, desain digital, sportivitas, dan jiwa kewirausahaan siswa SMP/MTs.</li>
+            <li>Membangun jejaring kemitraan strategis antara SMP/MTs, SMK, Perguruan Tinggi (Kampus), dan Mitra Industri.</li>
+            <li>Memberikan apresiasi nyata melalui Piala Bergilir Rektor, fasilitasi investor bisnis muda, serta <strong>Golden Ticket SPMB</strong>.</li>
+            <li>Menumbuhkan karakter pelajar yang berprestasi, kolaboratif, dan berakhlak Islami.</li>
+          </ul>
+        </div>
+        <div class="p-3.5 rounded-2xl bg-amber-50/70 border border-amber-200">
+          <h2 class="sec-h" style="font-size:10.5pt;">III. Sasaran &amp; Jangkauan Audiens</h2>
+          <ul class="list-disc pl-4 space-y-1 text-[8.8pt] text-slate-700">
+            <li><strong>Peserta Utama:</strong> Siswa kelas VII, VIII, dan IX dari <strong>30+ SMP/MTs Negeri &amp; Swasta</strong> se-Denpasar, Badung &amp; Bali.</li>
+            <li><strong>Estimasi Kehadiran:</strong> <strong>350–500+ orang</strong> (peserta, guru pendamping, orang tua, dan pengunjung expo).</li>
+            <li><strong>Eksposur Digital:</strong> Promosi melalui website SKeMSA, QR pendaftaran digital, Instagram, TikTok, dan jaringan sekolah Muhammadiyah se-Bali.</li>
+            <li><strong>Lokasi:</strong> Kampus SMK Muhammadiyah Denpasar, Jl. Batanta No. 80, Denpasar.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div>
+        <h2 class="sec-h">IV. Rincian Cabang Lomba SKeMSA ASEC 2027</h2>
+        <p class="text-[8.5pt] text-slate-500 mb-2">Daftar cabang lomba di bawah ini otomatis disinkronkan dengan Pengaturan Cabang Lomba aktif pada sistem ASEC 2027:</p>
+        <table class="tbl-pro">
+          <thead>
+            <tr>
+              <th style="width:28px; text-align:center;">No</th>
+              <th style="width:24%;">Cabang Lomba</th>
+              <th style="width:22%;">Ketentuan Peserta</th>
+              <th>Tema &amp; Teknis Pelaksanaan</th>
+              <th style="width:16%; text-align:right;">Kontribusi</th>
+            </tr>
+          </thead>
+          <tbody id="proposalBranchesBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="pt-3 border-t border-slate-200 flex justify-between text-[8.5pt] text-slate-400">
+      <span>SKeMSA ASEC 2027 — Show Your Talent, Create Your Future!</span>
+      <span>Kontak Panitia: 0851-1930-8504</span>
+    </div>
+  </section>
+
+  <!-- ====================================================================== -->
+  <!-- HALAMAN 3: PENGHARGAAN, LINIMASA, KEPANITIAAN & RAB                    -->
+  <!-- ====================================================================== -->
+  <section class="page-a4 page-pad flex flex-col justify-between">
+    <div class="space-y-4">
+      <div class="flex items-center justify-between border-b-2 border-slate-900 pb-2 text-[10px]">
+        <div class="font-black text-blue-950">PROPOSAL SKeMSA ASEC 2027 — SMK MUHAMMADIYAH DENPASAR</div>
+        <div class="font-mono text-slate-500">Halaman 3 dari 4</div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-4">
+        <div class="p-3.5 rounded-2xl bg-indigo-50/60 border border-indigo-200">
+          <h2 class="sec-h" style="font-size:10.5pt;">V. Penghargaan &amp; Apresiasi</h2>
+          <ul class="list-disc pl-4 space-y-1 text-[8.8pt] text-slate-700">
+            <li><strong>Piala Bergilir Rektor</strong> bagi sekolah dengan predikat Juara Umum.</li>
+            <li><strong>Trofi Juara I, II, III</strong> untuk setiap cabang lomba + uang pembinaan.</li>
+            <li>Penghargaan khusus <strong>Top Scorer &amp; Best Player</strong> (cabang olahraga/tim).</li>
+            <li><strong>Fasilitasi Investor Pemodal</strong> bagi juara cabang Proposal Bisnis.</li>
+            <li><strong>Piagam &amp; Sertifikat Resmi</strong> bagi seluruh peserta &amp; guru pendamping.</li>
+            <li><strong>Golden Ticket SPMB SKeMSA</strong> (beasiswa/potongan biaya masuk SMK).</li>
+          </ul>
+        </div>
+
+        <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
+          <h2 class="sec-h" style="font-size:10.5pt;">VI. Linimasa Pelaksanaan</h2>
+          <table class="w-full text-[8.5pt]">
+            <tbody class="divide-y divide-slate-200">
+              <tr><td class="py-1 font-bold text-blue-950 w-32" contenteditable="true">Jan – Feb 2027</td><td class="py-1">Sosialisasi, Roadshow 30+ SMP/MTs &amp; Pendaftaran QR Online</td></tr>
+              <tr><td class="py-1 font-bold text-blue-950" contenteditable="true">H-5 Acara</td><td class="py-1">Technical Meeting (TM) &amp; Undian Bagan Pertandingan</td></tr>
+              <tr><td class="py-1 font-bold text-blue-950" contenteditable="true">Hari Pelaksanaan</td><td class="py-1">Pembukaan, Pelaksanaan 5 Cabang Lomba &amp; Expo Vokasi 3 Prodi</td></tr>
+              <tr><td class="py-1 font-bold text-blue-950" contenteditable="true">Penutupan</td><td class="py-1">Pengumuman Juara, Penyerahan Piala Bergilir &amp; Golden Ticket</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div>
+        <h2 class="sec-h">VII. Susunan Kepanitiaan Inti</h2>
+        <table class="tbl-pro">
+          <tbody>
+            <tr><td style="width:28%; font-weight:700;">Pelindung &amp; Penanggung Jawab</td><td>D.M. Edy Suprayitno, S.Pd., Gr. <em>(Kepala SMK Muhammadiyah Denpasar)</em></td></tr>
+            <tr><td style="font-weight:700;">Koordinator Event &amp; Kesiswaan</td><td>Ronny Irvano, S.Kom. <em>(Kaur Kesiswaan &amp; Pembina PR IPM)</em></td></tr>
+            <tr><td style="font-weight:700;">Koordinator Teknis 3 Jurusan</td><td>Kaprodi Kuliner, Kaprodi Perhotelan, &amp; Kaprodi DKV SMK Muhammadiyah Denpasar</td></tr>
+            <tr><td style="font-weight:700;">Bendahara 1 Pintu Sekolah</td><td>Siti Kurnia Ningsih, S.Kom. <em>(Bendahara Sekolah — Bank Muamalat 7510035364)</em></td></tr>
+            <tr><td style="font-weight:700;">Panitia Pelaksana Lapangan</td><td>Guru, Staf, &amp; Pengurus Pimpinan Ranting IPM SMK Muhammadiyah Denpasar</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div>
+        <h2 class="sec-h">VIII. Rencana Anggaran Biaya (RAB) Kegiatan</h2>
+        <table class="tbl-pro">
+          <thead>
+            <tr>
+              <th style="width:28px; text-align:center;">No</th>
+              <th>Komponen Kebutuhan Anggaran</th>
+              <th style="width:32%;">Rincian Singkat</th>
+              <th style="width:20%; text-align:right;">Estimasi (Rp)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td style="text-align:center;">1</td><td style="font-weight:700;">Kesekretariatan, Promosi &amp; Publikasi</td><td>Cetak brosur A4/A5, spanduk, baliho, ID card, &amp; promosi digital</td><td style="text-align:right;" class="font-mono-num" contenteditable="true">Rp 2.500.000</td></tr>
+            <tr><td style="text-align:center;">2</td><td style="font-weight:700;">Venue, Panggung &amp; Perlengkapan Lomba</td><td>Sewa panggung, sound system, lapangan/jaringan, &amp; alat praktik</td><td style="text-align:right;" class="font-mono-num" contenteditable="true">Rp 5.500.000</td></tr>
+            <tr><td style="text-align:center;">3</td><td style="font-weight:700;">Piala Bergilir, Trofi, Piagam &amp; Hadiah</td><td>Piala bergilir, 15 trofi juara, sertifikat, &amp; uang pembinaan</td><td style="text-align:right;" class="font-mono-num" contenteditable="true">Rp 4.500.000</td></tr>
+            <tr><td style="text-align:center;">4</td><td style="font-weight:700;">Honorarium Dewan Juri &amp; Wasit Profesional</td><td>Juri praktisi kuliner, perhotelan, DKV, bisnis, &amp; wasit resmi</td><td style="text-align:right;" class="font-mono-num" contenteditable="true">Rp 3.000.000</td></tr>
+            <tr><td style="text-align:center;">5</td><td style="font-weight:700;">Konsumsi, Dokumentasi &amp; Operasional</td><td>Konsumsi tamu undangan, juri, panitia, P3K, &amp; dokumentasi</td><td style="text-align:right;" class="font-mono-num" contenteditable="true">Rp 3.000.000</td></tr>
+            <tr style="background:#eef2ff;"><td colspan="3" style="font-weight:900; text-align:right; color:#0b1d45;">TOTAL ESTIMASI ANGGARAN KEGIATAN SKeMSA ASEC 2027</td><td style="text-align:right; font-weight:900; color:#0b1d45;" class="font-mono-num" contenteditable="true">Rp 18.500.000</td></tr>
+          </tbody>
+        </table>
+        <div class="text-[8pt] text-slate-500 mt-1">* Sumber pendanaan berasal dari kas komite/sekolah, biaya kontribusi peserta, dan kerja sama kemitraan/sponsorship. Laporan keuangan dicatat terpisah khusus Event ASEC 2027 secara transparan.</div>
+      </div>
+    </div>
+
+    <div class="pt-3 border-t border-slate-200 flex justify-between text-[8.5pt] text-slate-400">
+      <span>SKeMSA ASEC 2027 — Show Your Talent, Create Your Future!</span>
+      <span>Kontak Panitia: 0851-1930-8504</span>
+    </div>
+  </section>
+
+  <!-- ====================================================================== -->
+  <!-- HALAMAN 4: PAKET SPONSORSHIP / KEMITRAAN & LEMBAR PENGESAHAN           -->
+  <!-- ====================================================================== -->
+  <section class="page-a4 page-pad flex flex-col justify-between">
+    <div class="space-y-4">
+      <div class="flex items-center justify-between border-b-2 border-slate-900 pb-2 text-[10px]">
+        <div class="font-black text-blue-950">PROPOSAL SKeMSA ASEC 2027 — SMK MUHAMMADIYAH DENPASAR</div>
+        <div class="font-mono text-slate-500">Halaman 4 dari 4</div>
+      </div>
+
+      <div>
+        <h2 class="sec-h">IX. Skema Kerja Sama &amp; Paket Sponsorship</h2>
+        <p class="text-[9pt] text-slate-600 mb-2.5">Kami mengundang Perguruan Tinggi, Instansi, dan Mitra Usaha/Industri untuk berpartisipasi dalam skema kemitraan berikut (fleksibel &amp; dapat disesuaikan):</p>
+
+        <div class="grid grid-cols-2 gap-3 text-[8.5pt]">
+          <div class="p-3 rounded-2xl border-2 border-blue-900 bg-blue-50/40 space-y-1">
+            <div class="flex items-center justify-between">
+              <span class="px-2 py-0.5 rounded-full bg-blue-900 text-amber-300 font-black text-[8pt] uppercase">Platinum / Co-Host Kampus</span>
+              <strong class="font-mono-num text-blue-950 text-[9.5pt]">Rp 5.000.000+</strong>
+            </div>
+            <ul class="list-disc pl-4 space-y-0.5 text-slate-700">
+              <li>Penamaan <strong>Piala Bergilir Rektor / Instansi</strong>.</li>
+              <li>Logo ukuran terbesar di backdrop, baliho, flyer, &amp; sertifikat.</li>
+              <li>Sesi presentasi/sosialisasi 15 menit &amp; <strong>Booth Utama</strong>.</li>
+              <li>Publikasi penuh di media sosial &amp; penyebutan MC selama acara.</li>
+            </ul>
+          </div>
+
+          <div class="p-3 rounded-2xl border-2 border-amber-400 bg-amber-50/50 space-y-1">
+            <div class="flex items-center justify-between">
+              <span class="px-2 py-0.5 rounded-full bg-amber-400 text-slate-950 font-black text-[8pt] uppercase">Gold Partner</span>
+              <strong class="font-mono-num text-amber-900 text-[9.5pt]">Rp 3.000.000</strong>
+            </div>
+            <ul class="list-disc pl-4 space-y-0.5 text-slate-700">
+              <li>Logo besar di backdrop panggung, spanduk, &amp; e-sertifikat.</li>
+              <li>Mendapatkan <strong>1 Booth Promosi</strong> di area expo kegiatan.</li>
+              <li>Penyebutan nama instansi/brand oleh MC secara berkala.</li>
+              <li>Konten ucapan terima kasih di Instagram &amp; TikTok sekolah.</li>
+            </ul>
+          </div>
+
+          <div class="p-3 rounded-2xl border border-slate-300 bg-slate-50 space-y-1">
+            <div class="flex items-center justify-between">
+              <span class="px-2 py-0.5 rounded-full bg-slate-700 text-white font-black text-[8pt] uppercase">Silver Partner</span>
+              <strong class="font-mono-num text-slate-900 text-[9.5pt]">Rp 1.500.000</strong>
+            </div>
+            <ul class="list-disc pl-4 space-y-0.5 text-slate-700">
+              <li>Logo di spanduk kegiatan &amp; poster publikasi digital.</li>
+              <li>Kesempatan membagikan brosur/flyer mitra ke peserta &amp; pendamping.</li>
+              <li>Penyebutan nama mitra saat pembukaan &amp; penutupan acara.</li>
+            </ul>
+          </div>
+
+          <div class="p-3 rounded-2xl border border-emerald-300 bg-emerald-50/40 space-y-1">
+            <div class="flex items-center justify-between">
+              <span class="px-2 py-0.5 rounded-full bg-emerald-700 text-white font-black text-[8pt] uppercase">Bronze / In-Kind / Donatur</span>
+              <strong class="font-mono-num text-emerald-900 text-[9.5pt]">Rp 500.000 / Produk</strong>
+            </div>
+            <ul class="list-disc pl-4 space-y-0.5 text-slate-700">
+              <li>Dukungan dana, produk konsumsi, voucher, piala, atau beasiswa.</li>
+              <li>Logo mitra di media sosial resmi &amp; sertifikat penghargaan mitra.</li>
+              <li>Terbuka bagi UMKM, alumni, maupun lembaga pendidikan mitra.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- Informasi Rekening 1 Pintu & Kontak -->
+      <div class="p-3.5 rounded-2xl bg-sky-50 border border-sky-200 flex items-center justify-between gap-4 text-[9pt]">
+        <div class="space-y-0.5">
+          <div class="font-black text-blue-950 uppercase text-[9.5pt]">X. Informasi Transfer Resmi 1 Pintu &amp; Narahubung</div>
+          <div>Rekening Resmi: <strong>Bank Muamalat</strong> No. Rek <strong class="font-mono-num text-blue-900">7510035364</strong> a.n. <strong>SMK Muhammadiyah Penerimaan SPP</strong></div>
+          <div>Konfirmasi &amp; Koordinasi Kemitraan (WA): <strong class="font-mono-num text-emerald-800">0851-1930-8504</strong> &bull; Email: <strong>smkmuhammadiyah.dps@gmail.com</strong></div>
+        </div>
+      </div>
+
+      <!-- Penutup & Pengesahan -->
+      <div class="space-y-3">
+        <h2 class="sec-h">XI. Penutup &amp; Lembar Pengesahan</h2>
+        <p class="text-[9pt] leading-relaxed text-slate-700 text-justify">
+          Demikian proposal penyelenggaraan <strong>SKeMSA ASEC 2027</strong> ini kami sampaikan. Besar harapan kami atas dukungan, kerja sama, dan partisipasi Bapak/Ibu demi terselenggaranya ajang prestasi pelajar SMP/MTs se-Bali yang bermanfaat dan berdaya guna. Atas perhatian dan kerja samanya, kami ucapkan terima kasih. <em>Wassalamu&rsquo;alaikum Warahmatullahi Wabarakatuh.</em>
+        </p>
+
+        <div class="grid grid-cols-3 gap-4 pt-3 text-center text-[9pt]">
+          <div>
+            <div>&nbsp;</div>
+            <div class="font-bold">Ketua Panitia ASEC 2027</div>
+            <div style="height: 17mm;"></div>
+            <div class="font-extrabold underline" contenteditable="true">Ronny Irvano, S.Kom.</div>
+            <div class="text-[8pt] text-slate-500">Kaur Kesiswaan • NBM. 1.624.125</div>
+          </div>
+          <div>
+            <div>&nbsp;</div>
+            <div class="font-bold">Bendahara Kegiatan</div>
+            <div style="height: 17mm;"></div>
+            <div class="font-extrabold underline" contenteditable="true">Siti Kurnia Ningsih, S.Kom.</div>
+            <div class="text-[8pt] text-slate-500">Bendahara Sekolah</div>
+          </div>
+          <div>
+            <div>Denpasar, <span contenteditable="true">Januari 2027</span></div>
+            <div class="font-bold">Mengetahui, Kepala Sekolah</div>
+            <div style="height: 17mm;"></div>
+            <div class="font-extrabold underline" contenteditable="true">D.M. Edy Suprayitno, S.Pd., Gr.</div>
+            <div class="text-[8pt] text-slate-500">NBM. 1.197.982</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="pt-3 border-t border-slate-200 flex justify-between text-[8.5pt] text-slate-400">
+      <span>SMK Muhammadiyah Denpasar — School Of Experts, Mandiri, Sukses dan Berakhlak Islami</span>
+      <span>Jl. Batanta No. 80, Denpasar</span>
+    </div>
+  </section>
+
+  <script>
+    const FALLBACK_BRANCHES = [
+      { nama: 'ART — Penataan Jajanan Bali', tipe: 'Individu', kuota: 'Maks. 2 peserta / sekolah', info: 'Tema: Penyajian Jajanan Bali • Durasi 60 menit • Penilaian kreativitas, estetika, kebersihan, penyajian.', biaya: 50000, satuan: 'peserta' },
+      { nama: 'ART — Towel Art', tipe: 'Tim (2 Orang)', kuota: 'Maks. 2 tim / sekolah', info: 'Tema: Indahnya Burung dan Bebungaan • Durasi 60 menit • Karya seni handuk + presentasi konsep.', biaya: 100000, satuan: 'tim' },
+      { nama: 'ART — Poster Digital', tipe: 'Individu', kuota: 'Maks. 2 peserta / sekolah', info: 'Tema: Cita-citaku • Durasi 120 menit • Pembuatan poster digital dan presentasi hasil karya.', biaya: 50000, satuan: 'peserta' },
+      { nama: 'SPORT — Turnamen Futsal', tipe: 'Tim (5 Inti + maks. 5 Cadangan)', kuota: 'Maks. 1 tim / sekolah', info: 'Peserta SMP/MTs • Sistem fase grup & sistem gugur • Penghargaan Top Scorer & Best Player.', biaya: 350000, satuan: 'tim' },
+      { nama: 'ENTREPRENEUR — Proposal Bisnis', tipe: 'Individu / Tim (maks. 3 Orang)', kuota: 'Maks. 2 tim / sekolah', info: 'Proposal bisnis 12 komponen wajib • Presentasi 10 menit + Tanya jawab 5 menit • Fasilitasi Investor.', biaya: 250000, satuan: 'tim' }
+    ];
+
+    function esc(s) {
+      return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    }
+
+    function fmtRp(n) {
+      return 'Rp ' + (Number(n) || 0).toLocaleString('id-ID');
+    }
+
+    function applyTargetPreset(val) {
+      const docType = document.getElementById('coverDocType');
+      const title = document.getElementById('coverRecipientTitle');
+      const sub = document.getElementById('coverRecipientSub');
+      if (val === 'instansi') {
+        docType.textContent = 'PROPOSAL SPONSORSHIP & KEMITRAAN INSTANSI';
+        title.textContent = 'Pimpinan Instansi / Perusahaan / Mitra DUDIKA';
+        sub.textContent = 'Di Tempat — Perihal: Penawaran Sponsorship, Dukungan Kegiatan & Promosi Brand pada SKeMSA ASEC 2027';
+      } else if (val === 'sekolah') {
+        docType.textContent = 'PROPOSAL & UNDANGAN PARTISIPASI LOMBA SMP/MTs';
+        title.textContent = 'Kepala SMP / MTs Negeri & Swasta se-Bali';
+        sub.textContent = 'Di Tempat — Perihal: Undangan Pengiriman Delegasi Peserta SKeMSA ASEC 2027 (Piala Bergilir Rektor & Golden Ticket)';
+      } else {
+        docType.textContent = 'PROPOSAL KERJA SAMA, SPONSORSHIP & PARTISIPASI';
+        title.textContent = 'Pimpinan / Rektor Perguruan Tinggi Mitra';
+        sub.textContent = 'Di Tempat — Perihal: Penawaran Kemitraan Piala Bergilir, Sponsorship & Kolaborasi Pendidikan SKeMSA ASEC 2027';
+      }
+    }
+
+    function renderProposalBranches() {
+      let list = FALLBACK_BRANCHES;
+      try {
+        const saved = JSON.parse(localStorage.getItem('smkm_asec_2027_branches_v1') || 'null');
+        if (Array.isArray(saved) && saved.length > 0) {
+          const active = saved.filter(b => b && b.aktif !== false);
+          if (active.length > 0) list = active;
+        }
+      } catch (_) {}
+
+      const tbody = document.getElementById('proposalBranchesBody');
+      if (!tbody) return;
+      tbody.innerHTML = list.map((b, i) => `
+        <tr>
+          <td style="text-align:center; font-weight:700;">${i + 1}</td>
+          <td style="font-weight:800; color:#0b1d45;">${esc(b.nama)}</td>
+          <td><strong>${esc(b.tipe)}</strong><br><span style="color:#475569;">${esc(b.kuota)}</span></td>
+          <td>${esc(b.info)}</td>
+          <td style="text-align:right; font-weight:800; color:#047857; white-space:nowrap;" class="font-mono-num">${fmtRp(b.biaya)}/${esc(b.satuan)}</td>
+        </tr>
+      `).join('');
+    }
+
+    function renderCoverQr() {
+      const el = document.getElementById('propCoverQr');
+      if (!el || typeof QRCode === 'undefined') return;
+      let targetUrl = 'https://smkmuh-lang.github.io/skemsa-denpasar/asec-2027/index.html?daftar=1';
+      try {
+        const u = new URL('./index.html?daftar=1', window.location.href);
+        if (u.protocol === 'http:' || u.protocol === 'https:') targetUrl = u.href;
+      } catch (_) {}
+      el.innerHTML = '';
+      new QRCode(el, { text: targetUrl, width: 60, height: 60, colorDark: '#0b1d45', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.M });
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      renderProposalBranches();
+      renderCoverQr();
+    });
+  </script>
+</body>
+</html>
