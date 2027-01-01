@@ -4447,6 +4447,8 @@ if (jurusan !== 'ALL') {
           defaultNomor = "02";
         }
         const noSurat = spCustomSettings.nomorSp || `SP.${defaultNomor}/SMKM/KESISWAAN/${new Date().getFullYear()}`;
+        const spDocId = `DOC-SP${defaultNomor}-${String(s.nis || '0').trim()}-${new Date().getFullYear()}`;
+        const spQrImgUrl = `https://api.qrserver.com/v1/create-qr-code/?size=160x160&margin=4&data=${encodeURIComponent(buildRaportVerifyUrl(s.nis, spDocId))}`;
 
         docHtml = `
           ${renderKopHeaderHtml(false)}
@@ -4497,8 +4499,16 @@ if (jurusan !== 'ALL') {
               <p class="text-[10px] text-slate-500 font-mono">NBM : ${schoolSettings.nbmKaur}</p>
             </div>
           </div>
+
+          <!-- QR CODE VERIFIKASI KANAN BAWAH (SP) -->
+          <div class="mt-5 pt-3 border-t border-dashed border-slate-300 flex items-center justify-end gap-3 break-inside-avoid">
+            <div class="text-right font-mono text-[9px] text-slate-600">ID Dokumen: ${spDocId}</div>
+            <div class="p-1 bg-white border border-slate-300 rounded-lg shrink-0">
+              <img src="${spQrImgUrl}" alt="QR Verifikasi Surat Peringatan" class="w-14 h-14 block">
+            </div>
+          </div>
         `;
-      }
+            </div>
 
       container.innerHTML = docHtml;
       if (window.lucide) lucide.createIcons();
