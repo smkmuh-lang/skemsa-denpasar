@@ -121,7 +121,7 @@
 
     // Patokan default master persentase diskon (%)
     const defaultMasterDiskon = [
-      { id: 1, nama: "Gelombang 1", pend: 0, gedung: 50, spp: 0, upp: 0, aturan: "Dipotong jika Gel = 1" },
+      { id: 1, nama: "Gelombang 1", pend: 0, gedung: 100, spp: 0, upp: 0, aturan: "Dipotong jika Gel = 1 (Bebas Uang Gedung)" },
       { id: 2, nama: "Gelombang 2", pend: 0, gedung: 25, spp: 0, upp: 0, aturan: "Dipotong jika Gel = 2" },
       { id: 3, nama: "Gelombang 3", pend: 0, gedung: 0, spp: 0, upp: 0, aturan: "Biaya Normal" },
       { id: 4, nama: "Siswa Muhammadiyah", pend: 0, gedung: 75, spp: 0, upp: 0, aturan: "Dipotong jika Muhammadiyah = Ya" },
@@ -424,7 +424,7 @@
       const gelStr = String(s.gelombang || '').trim().toLowerCase();
       let ruleGel = null;
       if (gelStr === '1' || gelStr.includes('1')) {
-        ruleGel = diskonList.find(d => d.id === 1 || /gelombang\s*1/i.test(d.nama)) || { pend: 0, gedung: 50, spp: 0, upp: 0 };
+        ruleGel = diskonList.find(d => d.id === 1 || /gelombang\s*1/i.test(d.nama)) || { pend: 0, gedung: 100, spp: 0, upp: 0 };
         discPend = Math.max(discPend, Number(ruleGel.pend) || 0);
         discGed = Math.max(discGed, Number(ruleGel.gedung) || 0);
         discSpp = Math.max(discSpp, Number(ruleGel.spp) || 0);

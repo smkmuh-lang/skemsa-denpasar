@@ -1147,10 +1147,9 @@
           }
 
           const calc = calculateStudentTagihan(s);
-          const p = s.biayaSnapshot || masterProdi[s.prodi] || defaultMasterProdi[s.prodi] || defaultMasterProdi['DKV'];
-          const normal = (Number(p.pendaftaran) || 0) + (Number(p.gedung) || 0) + (Number(p.spp) || 0) + (Number(p.upp) || 0) + (Number(p.alat) || 0) + (Number(p.seragam) || 0);
-          const netto = calc.total;
-          const diskon = Math.max(0, normal - netto);
+          const normal = Number(calc.totalTarifDasar) || Number(calc.total) || 0;
+          const netto = Number(calc.total) || 0;
+          const diskon = Number(calc.totalDiskon) || Math.max(0, normal - netto);
           const bayar = (Number(s.pemb1) || 0) + (Number(s.pemb2) || 0) + (Number(s.pemb3) || 0);
           const sisa = Math.max(0, netto - bayar);
           const isMundur = s.statusSiswa === 'mundur';
@@ -1341,10 +1340,9 @@
 
       const rowsHtml = allMuh.map((s, idx) => {
         const calc = calculateStudentTagihan(s);
-        const p = s.biayaSnapshot || masterProdi[s.prodi] || defaultMasterProdi[s.prodi] || defaultMasterProdi['DKV'];
-        const normal = (Number(p.pendaftaran) || 0) + (Number(p.gedung) || 0) + (Number(p.spp) || 0) + (Number(p.upp) || 0) + (Number(p.alat) || 0) + (Number(p.seragam) || 0);
-        const netto = calc.total;
-        const diskon = Math.max(0, normal - netto);
+        const normal = Number(calc.totalTarifDasar) || Number(calc.total) || 0;
+        const netto = Number(calc.total) || 0;
+        const diskon = Number(calc.totalDiskon) || Math.max(0, normal - netto);
         const bayar = (Number(s.pemb1) || 0) + (Number(s.pemb2) || 0) + (Number(s.pemb3) || 0);
         const sisa = Math.max(0, netto - bayar);
         const isLunas = sisa <= 0 && bayar > 0;
