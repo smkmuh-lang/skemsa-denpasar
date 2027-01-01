@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Panduan Pengguna Lengkap Semua Aplikasi SKeMSA (v1.8) | SMK Muhammadiyah Denpasar</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../skemsa-ui.css">
+  <style>
+    body { font-family: 'Plus Jakarta Sans', sans-serif; }
+    .font-mono-num { font-family: 'JetBrains Mono', monospace; }
+    @media print {
+      @page { size: A4 portrait; margin: 12mm; }
+      body { background: #fff !important; color: #0f172a !important; font-size: 11px !important; }
+      .no-print { display: none !important; }
+      .print-break-avoid { page-break-inside: avoid; }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col antialiased">
+
+  <!-- TOP BAR -->
+  <header class="no-print bg-slate-900 text-white sticky top-0 z-30 border-b-2 border-teal-500">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <div class="flex items-center gap-2">
+          <span class="px-2 py-0.5 rounded-md bg-teal-500/20 text-teal-300 border border-teal-400/30 text-[10px] font-extrabold uppercase">Edisi v1.8 • Januari 2027</span>
+          <span class="text-[11px] text-slate-400">SMK Muhammadiyah Denpasar</span>
+        </div>
+        <h1 class="text-sm sm:text-base font-black tracking-tight mt-0.5">BUKU PANDUAN PENGGUNA LENGKAP SEMUA APLIKASI SKeMSA</h1>
+      </div>
+      <div class="flex items-center gap-2">
+        <button type="button" onclick="window.print()" class="px-3 py-1.5 rounded-xl bg-teal-600 hover:bg-teal-500 text-white text-xs font-extrabold">🖨️ Cetak / PDF A4</button>
+        <a href="./index.html" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold border border-slate-700">&larr; Pusat Dokumentasi</a>
+        <a href="../index.html" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold">Portal Utama</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 py-6 w-full flex-1 space-y-6">
+
+    <!-- HEADER CETAK -->
+    <div class="bg-white rounded-3xl border border-slate-200 p-6 shadow-xs space-y-3">
+      <div class="flex flex-wrap items-start justify-between gap-3 border-b-2 border-teal-600 pb-4">
+        <div>
+          <span class="inline-block px-2.5 py-0.5 rounded-full bg-teal-50 text-teal-800 border border-teal-200 text-[10.5px] font-extrabold uppercase">Pedoman Resmi Guru, Staf, Kaur, Kaprodi, Bendahara &amp; Siswa</span>
+          <h2 class="text-xl sm:text-2xl font-black text-slate-900 mt-1.5">Panduan Operasional &amp; Keamanan Database SKeMSA</h2>
+          <p class="text-xs text-slate-600 mt-1">SMK Muhammadiyah Denpasar • Jl. Batanta No. 80, Denpasar • NPSN 69987343 • Terakreditasi A</p>
+        </div>
+        <div class="text-right text-xs text-slate-500 font-mono">
+          <div>Versi: <strong class="text-slate-900">v1.8</strong></div>
+          <div>Total Modul: <strong class="text-slate-900">34 Aplikasi</strong></div>
+          <div>Pembaruan: <strong class="text-slate-900">Januari 2027</strong></div>
+        </div>
+      </div>
+
+      <!-- RINGKASAN CEPAT: 3 LANGKAH WAJIB & LARANGAN -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-1 text-xs">
+        <div class="p-4 rounded-2xl bg-emerald-50/80 border border-emerald-200 space-y-2">
+          <div class="font-black text-emerald-950 text-sm">✅ Ritme 3 Langkah Wajib Penggunaan Database Aman</div>
+          <ol class="list-decimal pl-5 space-y-1 text-emerald-900">
+            <li><strong>Sebelum Mulai Kerja:</strong> Buka <strong>Data &amp; Cloud &rarr; Cloud Supabase &rarr; pilih Modul Sendiri &rarr; Tarik Data Terbaru</strong>.</li>
+            <li><strong>Saat Bekerja:</strong> Fokus input di modul tugas masing-masing (tiap modul terisolasi, tidak saling menimpa).</li>
+            <li><strong>Setelah Selesai Kerja:</strong> Klik <strong>Cloud Supabase &rarr; pilih Modul Sendiri &rarr; Kirim yang Berubah Saja</strong> sampai muncul tanda sukses (✅).</li>
+          </ol>
+        </div>
+        <div class="p-4 rounded-2xl bg-rose-50/80 border border-rose-200 space-y-2">
+          <div class="font-black text-rose-950 text-sm">⛔ 4 Larangan Keras (Wajib Ditaati Semua Pengguna)</div>
+          <ul class="list-disc pl-5 space-y-1 text-rose-900">
+            <li><strong>Jangan pilih "Semua Modul"</strong> saat Kirim ke Cloud (khusus Admin Utama).</li>
+            <li><strong>Jangan klik "Restore Data Portal"</strong> sembarangan (bisa menimpa data terbaru di Cloud).</li>
+            <li><strong>Jangan berbagi 1 akun login bersamaan</strong> untuk input di modul yang sama secara serentak.</li>
+            <li><strong>Jangan hapus cache/Clear Site Data browser</strong> sebelum klik Kirim ke Cloud.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- BAGIAN 1: MODE HYBRID, BACKUP 3 LAPIS & BERSIH-BERSIH DUMMY -->
+    <section class="bg-white rounded-3xl border border-slate-200 p-6 shadow-xs space-y-4 print-break-avoid">
+      <h2 class="text-base font-black text-teal-800 border-l-4 border-teal-600 pl-3">1. Mode Hybrid, Backup 3 Lapis &amp; Masa Uji Coba Guru</h2>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-1.5">
+          <div class="font-black text-slate-900">🏷️ Penanda Mode Portal</div>
+          <p class="text-slate-600">Perhatikan badge di pojok kiri atas Portal:</p>
+          <ul class="list-disc pl-4 space-y-1 text-slate-700">
+            <li><span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold text-[10px]">ONLINE LIVE</span>: Terhubung database produksi sekolah (SPMB, SPP, Absensi, Manajemen).</li>
+            <li><span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 font-bold text-[10px]">LOKAL / DEV</span>: Khusus uji coba Admin di komputer lokal (Cloud otomatis terkunci agar data live 100% aman).</li>
+          </ul>
+        </div>
+        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-1.5">
+          <div class="font-black text-slate-900">💾 SOP Backup 3 Lapis</div>
+          <ol class="list-decimal pl-4 space-y-1 text-slate-700">
+            <li><strong>Lokal Browser:</strong> Tersimpan otomatis setiap klik Simpan (aman walau Wi-Fi mati).</li>
+            <li><strong>Cloud Supabase:</strong> Sinkron antar laptop/HP tiap selesai input per modul.</li>
+            <li><strong>File <code>.json</code> Fisik:</strong> Operator SPMB/Bendahara wajib backup harian tiap sore; Admin wajib klik <em>Backup Semua Data</em> tiap Jumat sore &rarr; simpan ke Google Drive &amp; Flashdisk.</li>
+          </ol>
+        </div>
+        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-1.5">
+          <div class="font-black text-slate-900">🧹 Uji Coba Guru &amp; Cut-Off</div>
+          <p class="text-slate-600">Saat guru masih latihan, beri tanda <code>[TEST]</code>. Sebelum semester efektif, Admin membuka menu <strong>🧹 Bersih-Bersih Dummy Guru</strong> untuk:</p>
+          <ul class="list-disc pl-4 space-y-1 text-slate-700">
+            <li>Reset data uji coba per 1 guru atau seluruh Buku Guru (otomatis <em>Safety Backup</em>, data SPMB &amp; Master Siswa aman).</li>
+            <li>Hapus permanen akun guru dummy (otomatis tersinkron &amp; tidak muncul lagi saat update).</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="p-3.5 rounded-2xl bg-indigo-50/70 border border-indigo-200 text-xs text-indigo-950">
+        <strong>🔧 Troubleshooting Cepat:</strong>
+        (1) Tampilan belum berubah setelah update aplikasi &rarr; tekan <strong><code>Ctrl + Shift + R</code></strong> di laptop atau tutup-buka ulang browser di HP.
+        (2) Data di HP belum muncul di laptop &rarr; di HP klik <em>Kirim yang Berubah Saja</em>, lalu di laptop klik <em>Tarik Data Terbaru</em>.
+        (3) Ganti laptop/HP &rarr; cukup login Portal lalu klik <em>Tarik Data Terbaru</em> pada modul Anda.
+      </div>
+    </section>
+
+    <!-- FILTER & PENCARIAN PANDUAN 34 APLIKASI -->
+    <section class="no-print bg-white rounded-3xl border border-slate-200 p-4 shadow-xs flex flex-wrap items-center justify-between gap-3 text-xs">
+      <div class="flex items-center gap-1.5 flex-wrap">
+        <button type="button" onclick="setGuideCat('all')" id="gcat-all" class="gcat-btn px-3 py-1.5 rounded-xl font-extrabold bg-slate-900 text-white">Semua (34)</button>
+        <button type="button" onclick="setGuideCat('kaur')" id="gcat-kaur" class="gcat-btn px-3 py-1.5 rounded-xl font-bold bg-slate-100 text-slate-700">4 Kaur &amp; Kaprodi (6)</button>
+        <button type="button" onclick="setGuideCat('guru')" id="gcat-guru" class="gcat-btn px-3 py-1.5 rounded-xl font-bold bg-slate-100 text-slate-700">Guru, BK, Siswa &amp; IPM (8)</button>
+        <button type="button" onclick="setGuideCat('spmb')" id="gcat-spmb" class="gcat-btn px-3 py-1.5 rounded-xl font-bold bg-slate-100 text-slate-700">SPMB &amp; Keuangan (14)</button>
+        <button type="button" onclick="setGuideCat('tools')" id="gcat-tools" class="gcat-btn px-3 py-1.5 rounded-xl font-bold bg-slate-100 text-slate-700">TU, Perpus &amp; Tools (6)</button>
+      </div>
+      <input type="search" id="guideSearch" oninput="renderGuides()" placeholder="Cari panduan aplikasi (misal: IPM, Sarpras, SPMB, Buku Guru)..." class="w-full sm:w-80 px-3.5 py-2 rounded-xl border border-slate-300 font-semibold outline-none focus:ring-2 focus:ring-teal-500">
+    </section>
+
+    <!-- KONTAINER PANDUAN DETAIL SEMUA APLIKASI -->
+    <div id="guidesContainer" class="space-y-6"></div>
+
+  </main>
+
+  <footer class="bg-white border-t border-slate-200 py-4 text-center text-xs text-slate-500 mt-8">
+    SMK Muhammadiyah Denpasar &bull; Panduan Pengguna Lengkap Ekosistem SKeMSA v1.8 (Terintegrasi GitHub Pages &amp; Supabase Cloud)
+  </footer>
+
+  <script>
+    const GUIDE_GROUPS = [
+      {
+        id: 'kaur',
+        title: 'A. Kelompok 4 Kaur Struktural SMK & Kaprodi (6 Aplikasi)',
+        badgeCls: 'bg-indigo-100 text-indigo-800',
+        apps: [
+          {
+            no: 1, name: 'Kaur Kurikulum', href: '../kurikulum-app/index.html', role: 'Kaur Kurikulum & Admin', sync: 'SIM Kaur Kurikulum (smkm_kurikulum_)',
+            purpose: 'Mengatur jam pelajaran (07.00–14.00), pembagian tugas mengajar guru (SK & JP), penyusunan jadwal 1 semester anti-bentrok, dan supervisi akademik.',
+            steps: [
+              'Atur slot jam belajar (Senin–Kamis, Jumat, Sabtu) pada menu Pengaturan Jam.',
+              'Input daftar Guru, Mata Pelajaran, Kelas, dan beban JP pada tab Tugas Mengajar.',
+              'Susun Jadwal Pelajaran per kelas — sistem otomatis mendeteksi bentrok guru/ruang.',
+              'Klik Sinkron / Kirim ke Buku Guru & Cloud Supabase agar jadwal otomatis terbaca di Buku Guru dan Aplikasi HP Siswa.'
+            ],
+            output: 'Jadwal Pelajaran 1 Semester (A4), SK Pembagian Tugas Mengajar, & sinkron jadwal otomatis ke Siswa.'
+          },
+          {
+            no: 2, name: 'Kaur Kesiswaan', href: '../kesiswaan-app/index.html', role: 'Kaur Kesiswaan, Wali Kelas, Guru Piket', sync: 'SIM Kesiswaan & PR IPM (kesiswaan_)',
+            purpose: 'Database induk siswa aktif, Sistem Merit 1.000 Poin (Pelanggaran T01–T20 & Prestasi P01–P15), manajemen ekskul, pantauan siswa sering Alpha, dan cetak Raport Karakter / SP.',
+            steps: [
+              'Kelola data induk siswa di tab Database Siswa (sinkron otomatis menjadi sumber NIS untuk Buku Guru, IPM, & Aplikasi Siswa).',
+              'Input prestasi (+poin) atau pelanggaran (-poin) — saldo poin awal 1.000 otomatis terhitung beserta status peringatan (Pengawasan/SP1/SP2/SP3).',
+              'Poin Pengurus PR IPM (kode P11: +40) otomatis masuk dari aplikasi SIM PR IPM.',
+              'Gunakan tab Cetak Dokumen untuk mencetak Raport Karakter, Surat Peringatan (SP), atau Kartu Pelajar.'
+            ],
+            output: 'Buku Tabungan Karakter, Surat Peringatan (SP1–SP3), Rekap Ekskul, & Tracer Alumni.'
+          },
+          {
+            no: 3, name: 'Kaur Sarpras (Terpisah dari TU)', href: '../sarpras-app/index.html', role: 'Kaur Sarana & Prasarana (Kaur)', sync: 'SIM Kaur Sarpras (sarpras_)',
+            purpose: 'Inventarisasi seluruh aset & barang sekolah, pemantauan kondisi ruang/lab praktik (Baik/Rusak Ringan/Rusak Berat), jadwal pemeliharaan, dan pencatatan peminjaman sarana.',
+            steps: [
+              'Catat seluruh aset barang sekolah beserta lokasi ruang, jumlah, sumber dana, dan foto/kondisi.',
+              'Perbarui status pemeliharaan atau pengajuan perbaikan fasilitas sekolah.',
+              'Catat peminjaman sarana sekolah (LCD, sound system, ruangan) beserta tanggal kembali.',
+              'Sinkronkan melalui modul khusus "SIM Kaur Sarpras" di Cloud Supabase (terpisah dari SIM-TU).'
+            ],
+            output: 'Kartu Inventaris Ruangan (KIR), Rekap Kondisi Aset Sekolah, & Laporan Pemeliharaan.'
+          },
+          {
+            no: 4, name: 'Kaur Humas & Hubin', href: '../humas-app/index.html', role: 'Kaur Humas, Koordinator PKL & BKK', sync: 'SIM Humas & Hubin (smkm_humas_)',
+            purpose: 'Pengelolaan mitra DUDIKA & masa berlaku MoU, penempatan PKL/Magang siswa, program Link & Match, BKK, Tracer Study Alumni (BMW), dan publikasi sekolah.',
+            steps: [
+              'Input data Mitra Industri (DUDIKA) beserta tanggal berlaku MoU — sistem memberi peringatan otomatis bila MoU mendekati habis (<=60 hari).',
+              'Daftarkan penempatan siswa PKL/Magang pada tab PKL (otomatis tampil di Aplikasi HP Siswa & Ortu).',
+              'Catat serapan lulusan (Bekerja, Melanjutkan, Wirausaha / BMW) pada tab BKK & Tracer Alumni.',
+              'Pantau ringkasan DUDIKA & persentase BMW secara live di KPI Portal Utama.'
+            ],
+            output: 'Daftar Mitra DUDIKA & MoU, Rekap Penempatan PKL, & Laporan Serapan Alumni (BMW).'
+          },
+          {
+            no: 5, name: 'Kaprodi & Dana Praktik (3 Prodi)', href: '../kaprodi-app/index.html', role: 'Kaprodi DKV, Kuliner, Perhotelan', sync: 'SIM Kaprodi & Pinjam Alat (smkm_kaprodi_)',
+            purpose: 'Perencanaan pagu dana praktik tahun ajaran baru dan rincian RAB bahan/alat praktik khusus 3 Program Keahlian (DKV, Kuliner, Perhotelan).',
+            steps: [
+              'Pilih Program Keahlian sesuai tugas Kaprodi (DKV / Kuliner / Perhotelan).',
+              'Susun rincian kebutuhan bahan praktik, estimasi biaya, dan pagu anggaran per semester.',
+              'Cetak dokumen RAB Praktik Prodi untuk pengajuan ke Bendahara & Kepala Sekolah.'
+            ],
+            output: 'Dokumen RAB & Pagu Dana Praktik per Program Keahlian (siap cetak A4).'
+          },
+          {
+            no: 6, name: 'Peminjaman Alat Lab (3 Prodi)', href: '../pinjam-alat-app/index.html', role: 'Siswa, Guru Praktik, & Kaprodi', sync: 'SIM Kaprodi & Pinjam Alat (smkm_pinjam_alat_)',
+            purpose: 'Formulir peminjaman alat praktik Lab DKV, Kuliner, dan Perhotelan dengan alur persetujuan (ACC) Kaprodi dan pemantauan stok alat.',
+            steps: [
+              'Siswa/Guru mengisi form peminjaman alat (nama peminjam, prodi, alat, jumlah, keperluan).',
+              'Kaprodi memeriksa ketersediaan stok dan menekan tombol ACC / Tolak.',
+              'Setelah praktik selesai, tandai alat Sudah Kembali agar stok otomatis kembali penuh.'
+            ],
+            output: 'Log Peminjaman & Pengembalian Alat Lab serta status ketersediaan stok real-time.'
+          }
+        ]
+      },
+      {
+        id: 'guru',
+        title: 'B. Kelompok Aplikasi Tugas Guru, BK, Siswa & IPM (8 Aplikasi)',
+        badgeCls: 'bg-teal-100 text-teal-800',
+        apps: [
+          {
+            no: 7, name: 'Buku Guru: Absensi & Nilai', href: '../buku-guru-app/index.html', role: 'Seluruh Guru Mapel & Wali Kelas', sync: 'Buku Guru (smkm_buku_guru_user_<username>)',
+            purpose: 'Absensi harian 1-klik (H/S/I/A), pencatatan alasan bolos, rekap nilai tugas/UH/PTS/PAS dengan konversi otomatis, dan cetak Perangkat Akreditasi 10 Dokumen.',
+            steps: [
+              'Login memakai akun guru masing-masing — data otomatis terisolasi per akun sehingga 15+ guru bisa input bersamaan tanpa saling menimpa.',
+              'Pilih kelas & mata pelajaran, lalu isi absensi harian (catatan Alpha otomatis muncul di Top 10 Alpha Portal & Aplikasi HP Ortu).',
+              'Input nilai formatif/sumatif pada tab Nilai; sistem menghitung rata-rata dan predikat otomatis.',
+              'Data auto-sync ke Supabase setelah jeda 2,5 detik, atau klik Kirim Cloud secara manual.'
+            ],
+            output: 'Rekap Absensi, Leger Nilai Mapel, Jurnal Mengajar, & Bundel Akreditasi Guru (A4).'
+          },
+          {
+            no: 8, name: 'E-Rapor SMK', href: '../e-rapor-smk/index.html', role: 'Guru Mapel & Wali Kelas', sync: 'E-Rapor SMK (smk_muh_, erapor_)',
+            purpose: 'Pengelolaan nilai akhir semester mata pelajaran umum & vokasi, deskripsi capaian kompetensi, catatan wali kelas, dan cetak paket Rapor resmi SMK.',
+            steps: [
+              'Pilih Tahun Ajaran, Semester, dan Kelas aktif.',
+              'Input atau impor nilai akhir beserta capaian kompetensi per siswa.',
+              'Lengkapi data kehadiran, ekskul, dan catatan wali kelas.',
+              'Cetak Rapor per siswa atau Leger Kelas dalam format A4 resmi.'
+            ],
+            output: 'Rapor Resmi Siswa SMK, Leger Nilai Kelas, & Arsip Nilai Semester.'
+          },
+          {
+            no: 9, name: 'Media Ajar & LKPD Interaktif', href: '../media-ajar-interaktif/index.html', role: 'Guru Mapel & Siswa', sync: 'Media Ajar & LKPD (smkm_media_ajar_)',
+            purpose: 'Menyajikan materi ajar digital, video interaktif, mini-lab, serta penugasan LKPD online yang dapat dikerjakan siswa secara real-time dengan penilaian otomatis.',
+            steps: [
+              'Guru membuat Bab/Materi dan soal LKPD (dapat dibantu AI) lalu menyimpan ke Supabase.',
+              'Bagikan tautan LKPD kepada siswa untuk dikerjakan dari HP/PC Lab.',
+              'Pantau hasil kiriman siswa secara real-time pada tabel penilaian.'
+            ],
+            output: 'Materi Ajar Digital, Rekap Jawaban LKPD Siswa, & Nilai Otomatis.'
+          },
+          {
+            no: 10, name: 'Guru Ajar (Modul & ATP)', href: '../guru-ajar-smk-muhammadiyah/index.html', role: 'Guru Mapel', sync: 'Lokal & Backup JSON',
+            purpose: 'Penyusunan perangkat pembelajaran Kurikulum Merdeka: CP, ATP, Modul Ajar, Prota/Promes, dan administrasi kokurikuler.',
+            steps: [
+              'Pilih mata pelajaran dan fase (Fase E Kelas X / Fase F Kelas XI–XII).',
+              'Susun atau edit komponen CP, ATP, dan Modul Ajar.',
+              'Cetak atau simpan sebagai arsip administrasi supervisi guru.'
+            ],
+            output: 'Dokumen CP, ATP, & Modul Ajar siap cetak.'
+          },
+          {
+            no: 11, name: 'BK & Konseling (POP BK)', href: '../bk-konseling-app/index.html', role: 'Guru BK & Kaur Kesiswaan', sync: 'BK & Konseling (smkm_bk_konseling_)',
+            purpose: 'Deteksi dini siswa bermasalah (Early Warning System), catatan layanan 4 bidang BK (Pribadi, Sosial, Belajar, Karier), kontrak perilaku, dan cetak Surat Panggilan Orang Tua.',
+            steps: [
+              'Pantau siswa berisiko dari integrasi poin Kesiswaan & absensi Alpha.',
+              'Catat sesi konseling individu/kelompok beserta tindak lanjut & kontrak pemulihan poin.',
+              'Cetak Surat Panggilan Orang Tua atau Berita Acara Mediasi resmi.'
+            ],
+            output: 'Portofolio Konseling BK, Kontrak Perilaku, & Surat Panggilan Orang Tua.'
+          },
+          {
+            no: 12, name: 'Portal Lab Siswa (3 Prodi)', href: '../siswa/index.html', role: 'Siswa & Guru Praktik DKV, Hotel, Kuliner', sync: 'Mode Offline PC Lab (localhost / localStorage)',
+            purpose: 'Kumpulan simulator praktik kejuruan: Lab DKV (Asset Vault), Lab Perhotelan (Hotel PMS, EDC QR, F&B POS, HK, MICE/BEO, Speaking TTS), dan Lab Kuliner (Kitchen Food Costing / HPP).',
+            steps: [
+              'Buka Portal Lab Siswa lalu pilih jurusan (DKV / Perhotelan / Kuliner).',
+              'Gunakan sesuai skenario praktik/UKK masing-masing jurusan (bisa berjalan 100% offline di PC Lab).',
+              'Cetak bukti praktik (Guest Folio, BEO, Food Costing Sheet) untuk dinilai guru.'
+            ],
+            output: 'Simulasi Industri Riil & Dokumen Hasil Praktik/UKK Siswa.'
+          },
+          {
+            no: 13, name: 'Aplikasi HP Siswa & Orang Tua', href: '../siswa-app/index.html', role: 'Siswa & Orang Tua/Wali (Read-Only)', sync: 'Otomatis Tarik dari Supabase (Read-Only)',
+            purpose: 'Aplikasi mobile PWA khusus siswa & orang tua: Kartu Pelajar QR, Jadwal & status guru tersedia, rekap absensi, poin karakter & SP, riwayat izin keluar, laporan Program Kerja PR IPM, tombol WA resmi sekolah, serta status SPP/Mengaji (opsional diatur Admin).',
+            steps: [
+              'Buka link SKeMSA Siswa di HP lalu klik "Install SKeMSA Siswa di HP".',
+              'Login menggunakan NIS dan Kelas anak (privasi terjaga, hanya menampilkan data anak sendiri).',
+              'Cek Beranda untuk jadwal hari ini, peringatan sekolah, info izin keluar, dan kartu collapsible Program Kerja PR IPM.',
+              'Gunakan tab Layanan untuk menghubungi WA TU, BK, atau Bendahara dan melihat status SPP.'
+            ],
+            output: 'Transparansi real-time kehadiran, karakter, program IPM, & administrasi bagi Orang Tua.'
+          },
+          {
+            no: 14, name: 'SIM PR IPM (Organisasi Siswa)', href: '../ipm-app/index.html', role: 'Pengurus PR IPM, Pembina IPM, Kaur Kesiswaan', sync: 'SIM PR IPM (smkm_ipm_)',
+            purpose: 'Manajemen organisasi Pimpinan Ranting IPM: Draf Usulan Raker, Dashboard & Pantauan Publik Proker, Struktur Pengurus & Anggota (otomatis menambah +40 poin prestasi kode P11 di SIM Kesiswaan), Buku Kas & Neraca Bulanan per 10 Seksi, serta Matriks Iuran Kas Pengurus.',
+            steps: [
+              'Tab Draf Raker: input usulan proker per bidang dan tetapkan Keputusan Raker (Disetujui otomatis tampil di Pantauan Publik, Portal Utama, & Aplikasi HP Orang Tua).',
+              'Tab Dashboard & Pantauan Publik: geser progres (0–100%), ubah status pelaksanaan, dan isi link dokumentasi.',
+              'Tab Pengurus & Anggota: pilih siswa dari Master Siswa Kesiswaan; setiap Pengurus Aktif otomatis tersinkron +40 poin ke SIM Kesiswaan (anti-duplikat).',
+              'Tab Buku Kas & Iuran: catat pemasukan/pengeluaran (saldo & grafik per seksi otomatis), kelola iuran bulanan pengurus, dan cetak LPJ resmi.'
+            ],
+            output: 'Laporan Pantauan Publik (tampil di Portal & HP Ortu), SK Pengurus + Auto-Poin Kesiswaan, & LPJ Buku Kas IPM.'
+          }
+        ]
+      },
+      {
+        id: 'spmb',
+        title: 'C. Kelompok SPMB, Keuangan Sekolah & Seragam (14 Aplikasi)',
+        badgeCls: 'bg-blue-100 text-blue-800',
+        apps: [
+          {
+            no: 15, name: 'SPMB Utama & Kasir 19 Pos', href: '../excel-to-web-app/index.html', role: 'Panitia SPMB & Bendahara', sync: 'SPMB & Kasir Bendahara (smkm_spmb_)',
+            purpose: 'Pusat pendaftaran siswa baru, kasir pembayaran 19 pos biaya, cetak kuitansi resmi, pengeluaran SPMB, cashback agen, dan backup harian khusus SPMB.',
+            steps: [
+              'Input data calon siswa baru atau impor dari SPMB Online / Prospek SPMB.',
+              'Proses pembayaran di menu Kasir 19 Pos dan cetak kuitansi resmi.',
+              'Wajib lakukan Kirim Cloud (khusus modul SPMB) & Backup Harian (.json) setiap sore.'
+            ],
+            output: 'Database Calon Siswa, Kuitansi Resmi, Laporan Kas Masuk/Keluar SPMB, & Backup Harian.'
+          },
+          {
+            no: 16, name: 'Prospek SPMB & QR Agen Guru', href: '../prospek-spmb/index.html', role: 'Seluruh Guru (Agen SPMB)', sync: 'SPMB & Kasir Bendahara (smkm_prospek_)',
+            purpose: 'QR Code pendaftaran permanen per guru sebagai agen otomatis, pencatatan prospek calon siswa, follow-up WhatsApp 1-klik, dan konversi ke SPMB Utama.',
+            steps: [
+              'Bagikan QR Code / link pribadi guru kepada calon siswa SMP/MTs.',
+              'Pantau daftar prospek masuk dan lakukan follow-up WA 1-klik.',
+              'Konversi prospek yang fix mendaftar ke SPMB Utama.'
+            ],
+            output: 'Daftar Prospek per Agen Guru & Rekap Fee/Konversi Pendaftar.'
+          },
+          {
+            no: 17, name: 'SPMB Online & Verifikasi', href: '../spmb-smk/index.html', role: 'Calon Siswa & Operator SPMB', sync: 'SPMB & Kasir Bendahara (smkm_online_)',
+            purpose: 'Formulir pendaftaran mandiri online bagi calon siswa baru, cek status pendaftaran, verifikasi berkas oleh panitia, dan ekspor ke SPMB Utama.',
+            steps: [
+              'Calon siswa mengisi formulir pendaftaran online dari HP.',
+              'Operator memverifikasi kelengkapan berkas lalu mengekspor data diterima ke SPMB Utama.'
+            ],
+            output: 'Formulir Pendaftaran Online & Daftar Verifikasi Berkas.'
+          },
+          {
+            no: 18, name: 'Monitoring Majelis Dikdasmen', href: '../dikdasmen/index.html', role: 'Majelis Dikdasmen & Pimpinan (Read-Only)', sync: 'Tarik Data SPMB dari Supabase (Read-Only)',
+            purpose: 'Dashboard eksekutif grafik read-only jumlah pendaftar baru, sebaran program keahlian (DKV, Kuliner, Perhotelan), dan proporsi siswa Muhammadiyah.',
+            steps: [
+              'Bagikan link halaman ini ke grup WA Pimpinan / Majelis Dikdasmen.',
+              'Pimpinan dapat memantau grafik perkembangan SPMB real-time tanpa login operator.'
+            ],
+            output: 'Dashboard Grafik Eksekutif Real-Time (Read-Only).'
+          },
+          {
+            no: 19, name: 'SPP Bulanan & Piutang', href: '../spp-app/index.html', role: 'Bendahara SPP', sync: 'SPP Bulanan & Piutang (smkm_spp_)',
+            purpose: 'Matriks pembayaran SPP & Mengaji/TPQ 12 bulan (Juli–Juni), pelacakan pelunasan piutang SPMB, cetak kuitansi, dan pengingat WhatsApp ke orang tua.',
+            steps: [
+              'Pilih siswa lalu tandai/input nominal pembayaran SPP bulanan, Mengaji, atau cicilan piutang.',
+              'Cetak kuitansi pembayaran dan kirim pengingat WA bila ada tunggakan.',
+              'Data otomatis tampil pada tab Biaya/Layanan di Aplikasi HP Siswa & Ortu (jika diaktifkan Admin).'
+            ],
+            output: 'Matriks SPP 12 Bulan, Kuitansi Pembayaran, & Rekap Piutang Siswa.'
+          },
+          {
+            no: 20, name: 'Logistik & Sistem Seragam', href: '../sistem-seragam/index.html', role: 'Koordinator Seragam & Koperasi', sync: 'Logistik & Seragam (smkm_seragam_)',
+            purpose: 'Manajemen stok gudang seragam, nota vendor/penjahit, matriks ukuran siswa, pencatatan retur/tukar ukuran, dan cetak tanda terima seragam.',
+            steps: [
+              'Catat stok masuk dari vendor dan matriks ukuran masing-masing siswa.',
+              'Catat penyerahan paket seragam dan cetak tanda terima untuk ditandatangani siswa/orang tua.'
+            ],
+            output: 'Laporan Stok Seragam, Nota Vendor, & Tanda Terima Seragam.'
+          },
+          {
+            no: 21, name: 'Perlengkapan & Buku', href: '../excel-to-web-app/index.html#perlengkapan', role: 'Panitia SPMB & Logistik', sync: 'SPMB & Kasir Bendahara',
+            purpose: 'Ringkasan pengadaan seragam & buku paket, perhitungan RAB harga, tanda terima buku siswa, dan Request Order ke supplier.',
+            steps: [
+              'Cek kelengkapan paket perlengkapan per siswa dan buat Request Order jika stok menipis.',
+              'Cetak lembar tanda terima buku & perlengkapan siswa.'
+            ],
+            output: 'RAB Perlengkapan, Request Order, & Tanda Terima Buku.'
+          },
+          {
+            no: 22, name: 'Tutup Buku & BAST SPMB', href: '../excel-to-web-app/tutup-buku-spmb.html', role: 'Bendahara & Panitia SPMB', sync: 'SPMB & Kasir Bendahara',
+            purpose: 'Penutupan buku kas akhir periode SPMB, pembuatan Berita Acara Serah Terima (BAST) kas, rekap piutang final, dan transfer siswa resmi ke modul SPP.',
+            steps: [
+              'Verifikasi saldo akhir kas SPMB dan daftar siswa yang masih memiliki sisa piutang.',
+              'Cetak dokumen BAST resmi dan klik Transfer Siswa ke Modul SPP untuk awal tahun ajaran.'
+            ],
+            output: 'Berita Acara Serah Terima (BAST) Kas SPMB & Daftar Piutang Final.'
+          },
+          {
+            no: 23, name: 'RAB Kegiatan SPMB', href: '../excel-to-web-app/kegiatan-spmb.html', role: 'Panitia SPMB', sync: 'SPMB & Kasir Bendahara',
+            purpose: 'Perhitungan RAB kegiatan promosi SPMB (Goes to School, Open House, Fortasi) serta rekap honor/transport visit guru dan siswa.',
+            steps: [
+              'Pilih atau buat kegiatan promosi SPMB, isi rincian anggaran dan tim pelaksana.',
+              'Cetak RAB dan rekap honor kegiatan untuk pertanggungjawaban kas SPMB.'
+            ],
+            output: 'Dokumen RAB Promosi SPMB & Rekap Honor Visit.'
+          },
+          {
+            no: 24, name: 'Absensi Kegiatan & Piket', href: '../absensi-kegiatan-app/index.html', role: 'Panitia Kegiatan & Piket SPMB', sync: 'Manajemen & TU (smkm_absen_kegiatan_)',
+            purpose: 'Daftar hadir kegiatan sekolah (upacara, pembagian rapor, gerak jalan) dan absensi piket SPMB yang terhubung dengan perhitungan fee kas SPMB.',
+            steps: [
+              'Pilih template kegiatan atau buat jadwal piket baru.',
+              'Catat kehadiran guru/staf/siswa lalu cetak daftar hadir atau rekap fee piket.'
+            ],
+            output: 'Daftar Hadir Kegiatan Resmi & Rekap Fee Piket SPMB.'
+          },
+          {
+            no: 25, name: 'Komite Sekolah', href: '../komite-app/index.html', role: 'Pengurus Komite & Bendahara', sync: 'SIM Komite Sekolah (smkm_komite_)',
+            purpose: 'Pengelolaan sumbangan sukarela orang tua/masyarakat, pemantauan rekening bersama, 4 pos RAB, dan LPJ sesuai Permendikbud 75/2016.',
+            steps: [
+              'Catat pemasukan sumbangan sukarela dan realisasi belanja pada 4 pos RAB Komite.',
+              'Cetak laporan pertanggungjawaban (LPJ) transparan untuk rapat orang tua.'
+            ],
+            output: 'Buku Kas Komite, Rekap 4 Pos RAB, & LPJ Permendikbud 75/2016.'
+          },
+          {
+            no: 26, name: 'Kas Operasional Sekolah', href: '../operasional-app/index.html', role: 'Bendahara Operasional', sync: 'Kas Ops, Koperasi & Kegiatan (smkm_kas_operasional_)',
+            purpose: 'Pembukuan kas operasional harian sekolah yang menerima setoran otomatis persentase laba seragam dan sisa/setoran dana kegiatan sekolah.',
+            steps: [
+              'Pantau pemasukan otomatis dari kegiatan/seragam serta catat pemasukan operasional lainnya.',
+              'Input pengeluaran harian sekolah dan cetak laporan arus kas bulanan.'
+            ],
+            output: 'Buku Kas Operasional Sekolah & Laporan Arus Kas Bulanan.'
+          },
+          {
+            no: 27, name: 'Koperasi Sekolah', href: '../koperasi-app/index.html', role: 'Pengurus Koperasi Sekolah', sync: 'Kas Ops, Koperasi & Kegiatan (smkm_koperasi_)',
+            purpose: 'Pengelolaan koperasi sekolah standar: data anggota & simpanan (pokok/wajib/sukarela), pinjaman anggota, penjualan unit barang/ATK, dan setoran otomatis.',
+            steps: [
+              'Kelola anggota koperasi, simpanan, transaksi ATK/seragam, serta angsuran pinjaman.',
+              'Cetak rekap kas dan laporan SHU / saldo koperasi.'
+            ],
+            output: 'Buku Anggota & Simpan Pinjam Koperasi serta Laporan Keuangan Koperasi.'
+          },
+          {
+            no: 28, name: 'Panitia Kegiatan Sekolah (UAS/UKK)', href: '../kegiatan-sekolah-app/index.html', role: 'Panitia Ujian & Bendahara', sync: 'Kas Ops, Koperasi & Kegiatan (smkm_kegiatan_sekolah_)',
+            purpose: 'Pengelolaan anggaran kegiatan ujian/wisuda/lomba guru dengan potongan setoran % otomatis ke Kas Operasional & Koperasi, belanja kegiatan, dan hitung honor panitia (Bobot/Nominal/%).',
+            steps: [
+              'Buat kegiatan baru, masukkan Dana Masuk dan persentase setoran Operasional & Koperasi.',
+              'Input rincian belanja kegiatan dan susunan panitia guru beserta mode hitung honor.',
+              'Klik Sinkronkan Setoran % ke Operasional & Koperasi, lalu cetak LPJ Kegiatan.'
+            ],
+            output: 'LPJ Kegiatan Sekolah, Daftar Honor Panitia, & Setoran Otomatis ke Kas Ops/Koperasi.'
+          }
+        ]
+      },
+      {
+        id: 'tools',
+        title: 'D. Kelompok Tata Usaha, Perpustakaan & Tools Pendukung (6 Aplikasi)',
+        badgeCls: 'bg-amber-100 text-amber-800',
+        apps: [
+          {
+            no: 29, name: 'SIM Tata Usaha (SIM-TU)', href: '../sim-tu-muhammadiyah/index.html', role: 'Staf Tata Usaha', sync: 'Manajemen & TU (simtu_)',
+            purpose: 'Agenda surat masuk & keluar, 8 template surat dinas resmi + Kop/TTD, lembar disposisi A4, data kepegawaian, dan Papan Pengumuman Digital Sekolah.',
+            steps: [
+              'Catat surat masuk/keluar dan buat surat dinas dari template resmi sekolah.',
+              'Publikasikan pengumuman resmi di tab Papan Informasi — otomatis muncul sebagai notifikasi lonceng di Portal Guru & Aplikasi HP Siswa/Ortu.'
+            ],
+            output: 'Buku Agenda Surat, Surat Dinas Resmi A4, Lembar Disposisi, & Pengumuman Digital.'
+          },
+          {
+            no: 30, name: 'Surat Izin Siswa Keluar & Security', href: '../ijin-keluar-app/index.html', role: 'Siswa, TU, Guru Piket, Kesiswaan, Security', sync: 'Manajemen & TU (smkm_ijin_keluar_)',
+            purpose: 'Pengajuan izin meninggalkan sekolah di jam KBM, persetujuan (ACC) oleh TU/Piket/Kesiswaan, pantauan Pos Security gerbang, dan notifikasi otomatis di Aplikasi HP Orang Tua.',
+            steps: [
+              'Siswa/TU mengajukan izin keluar (pilih siswa, alasan, jam keluar & estimasi kembali).',
+              'Petugas Piket/TU/Kesiswaan menekan ACC; Pos Security memverifikasi saat siswa keluar & kembali.',
+              'Orang tua langsung melihat catatan izin keluar hari ini di Beranda Aplikasi HP SKeMSA Siswa.'
+            ],
+            output: 'Surat Izin Keluar Digital, Log Pos Security, & Info Real-Time bagi Orang Tua.'
+          },
+          {
+            no: 31, name: 'Resume & Notulen Rapat', href: '../resume-rapat-app/index.html', role: 'Sekretaris Rapat, TU, Pimpinan', sync: 'Manajemen & TU (rapat_)',
+            purpose: 'Pencatatan agenda rapat sekolah, daftar hadir peserta, poin keputusan rapat, penanggung jawab tindak lanjut, dan cetak notulen resmi.',
+            steps: [
+              'Buat rapat baru, isi peserta hadir, agenda, keputusan, dan tindak lanjut.',
+              'Cetak dokumen Notulen Rapat resmi lengkap dengan blok tanda tangan pimpinan.'
+            ],
+            output: 'Dokumen Notulen Rapat & Daftar Tindak Lanjut (A4).'
+          },
+          {
+            no: 32, name: 'Perpustakaan Digital', href: '../perpustakaan-app/index.html', role: 'Pustakawan, Guru & Siswa', sync: 'Perpustakaan Digital (smkm_perpustakaan_)',
+            purpose: 'Katalog OPAC buku fisik perpustakaan, akses 6 portal E-Book gratis (SIBI/Perpusnas), peminjaman menggunakan QR Kartu Pelajar, dan perhitungan denda keterlambatan otomatis.',
+            steps: [
+              'Kelola katalog buku fisik dan scan/input NIS siswa saat peminjaman & pengembalian.',
+              'Siswa/Guru dapat membaca E-Book resmi langsung dari menu Portal E-Book.'
+            ],
+            output: 'Katalog OPAC, Log Peminjaman & Denda, serta Akses E-Book Digital.'
+          },
+          {
+            no: 33, name: 'Cetak Sertifikat Juara', href: '../sertifikat-juara-smk/index.html', role: 'Panitia Lomba, Kesiswaan & Guru', sync: 'Lokal (Siap Cetak)',
+            purpose: 'Pembuatan dan pencetakan sertifikat penghargaan lomba, prestasi akademik/vokasi, atau kepesertaan kegiatan sekolah secara cepat dan rapi.',
+            steps: [
+              'Isi nama penerima, predikat/juara, nama kegiatan, tanggal, dan penandatangan.',
+              'Pratinjau desain sertifikat lalu cetak atau simpan ke PDF.'
+            ],
+            output: 'Sertifikat Penghargaan Resmi Siap Cetak.'
+          },
+          {
+            no: 34, name: 'Penilaian AI (Rubrik)', href: '../penilaian-ai-app/index.html', role: 'Guru Mapel', sync: 'Lokal + Gemini API',
+            purpose: 'Asisten evaluasi berbasis AI untuk membantu guru menyusun rubrik penilaian dan memberi umpan balik objektif terhadap tugas esai/proyek siswa.',
+            steps: [
+              'Masukkan kriteria rubrik dan teks/deskripsi jawaban tugas siswa.',
+              'Klik Evaluasi AI untuk mendapatkan skor rekomendasi dan catatan umpan balik.'
+            ],
+            output: 'Rubrik Penilaian & Rekomendasi Skor/Feedback Tugas Siswa.'
+          }
+        ]
+      }
+    ];
+
+    let activeCat = 'all';
+
+    function setGuideCat(cat) {
+      activeCat = cat;
+      document.querySelectorAll('.gcat-btn').forEach(btn => {
+        const isAct = btn.id === 'gcat-' + cat;
+        btn.className = isAct
+          ? 'gcat-btn px-3 py-1.5 rounded-xl font-extrabold bg-slate-900 text-white transition'
+          : 'gcat-btn px-3 py-1.5 rounded-xl font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition';
+      });
+      renderGuides();
+    }
+
+    function renderGuides() {
+      const q = String(document.getElementById('guideSearch')?.value || '').trim().toLowerCase();
+      const box = document.getElementById('guidesContainer');
+      if (!box) return;
+
+      const html = GUIDE_GROUPS
+        .filter(g => activeCat === 'all' || g.id === activeCat)
+        .map(g => {
+          const matched = g.apps.filter(a => {
+            if (!q) return true;
+            const hay = `${a.name} ${a.role} ${a.sync} ${a.purpose} ${a.steps.join(' ')} ${a.output}`.toLowerCase();
+            return hay.includes(q);
+          });
+          if (matched.length === 0) return '';
+          return `
+            <section class="space-y-3">
+              <div class="flex items-center justify-between border-b-2 border-slate-200 pb-2">
+                <h2 class="text-sm sm:text-base font-black text-slate-900">${g.title}</h2>
+                <span class="px-2.5 py-0.5 rounded-full text-[10.5px] font-extrabold ${g.badgeCls}">${matched.length} Aplikasi</span>
+              </div>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                ${matched.map(a => `
+                  <article class="bg-white rounded-2xl border border-slate-200 p-4 shadow-2xs space-y-2.5 print-break-avoid flex flex-col justify-between">
+                    <div class="space-y-2">
+                      <div class="flex items-start justify-between gap-2">
+                        <div>
+                          <span class="font-mono text-[10px] font-extrabold text-teal-700 bg-teal-50 px-2 py-0.5 rounded-md">#${a.no}</span>
+                          <h3 class="text-sm font-black text-slate-900 mt-1">${a.name}</h3>
+                        </div>
+                        <a href="${a.href}" target="_blank" class="no-print px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-indigo-700 text-white text-[10.5px] font-bold shrink-0">Buka &rarr;</a>
+                      </div>
+                      <div class="flex flex-wrap gap-1.5 text-[10.5px]">
+                        <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 font-bold">👤 ${a.role}</span>
+                        <span class="px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-700 font-mono font-semibold">☁️ ${a.sync}</span>
+                      </div>
+                      <p class="text-xs text-slate-600 leading-relaxed">${a.purpose}</p>
+                      <div class="bg-slate-50 rounded-xl p-3 border border-slate-100">
+                        <div class="text-[10.5px] font-extrabold uppercase text-slate-500 mb-1">Langkah Penggunaan:</div>
+                        <ol class="list-decimal pl-4 space-y-1 text-[11.5px] text-slate-700">
+                          ${a.steps.map(st => `<li>${st}</li>`).join('')}
+                        </ol>
+                      </div>
+                    </div>
+                    <div class="pt-2 border-t border-slate-100 text-[11px] text-emerald-800 font-semibold">
+                      📄 Output: <span class="font-normal text-slate-700">${a.output}</span>
+                    </div>
+                  </article>
+                `).join('')}
+              </div>
+            </section>
+          `;
+        }).join('');
+
+      box.innerHTML = html || '<div class="bg-white rounded-2xl border border-slate-200 p-8 text-center text-sm text-slate-400">Tidak ada panduan aplikasi yang cocok dengan pencarian Anda.</div>';
+    }
+
+    document.addEventListener('DOMContentLoaded', renderGuides);
+  </script>
+</body>
+</html>
