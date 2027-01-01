@@ -378,29 +378,29 @@
     <!-- (Ditambahkan Tabel Siswa SPMB & Siswa Bermasalah/Prestasi) -->
     <!-- ========================================== -->
     <section id="view-manajemen" class="space-y-6">
-      <div class="bg-gradient-to-r from-slate-900 to-indigo-950 text-white p-5 rounded-3xl shadow-sm flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
-        <div class="min-w-0">
-          <div class="flex items-center gap-2">
+      <div class="bg-gradient-to-r from-slate-900 to-indigo-950 text-white p-5 sm:p-6 rounded-3xl shadow-sm space-y-4">
+        <div class="w-full">
+          <div class="flex items-center gap-2 flex-wrap">
             <span class="bg-indigo-500/30 text-indigo-200 border border-indigo-400/30 text-[10px] font-bold px-2.5 py-0.5 rounded-full uppercase">Pimpinan Sekolah</span>
             <span class="text-[11px] text-slate-300 font-semibold">TA <span class="js-global-ta">2026/2027</span></span>
           </div>
-          <h2 class="text-lg sm:text-xl font-black mt-1">DASHBOARD MANAJEMEN SPMB &amp; KEUANGAN</h2>
-          <p class="text-xs text-slate-300">Ringkasan pendaftaran SPMB <span class="js-spmb-year">2026</span>, kas masuk 19 pos, &amp; pelunasan siswa secara real-time.</p>
+          <h2 class="text-lg sm:text-xl font-black mt-1.5 tracking-tight">DASHBOARD MANAJEMEN SPMB &amp; KEUANGAN</h2>
+          <p class="text-xs text-slate-300 mt-0.5">Ringkasan pendaftaran SPMB <span class="js-spmb-year">2026</span>, kas masuk 19 pos, &amp; pelunasan siswa secara real-time.</p>
         </div>
-        <div class="flex items-center gap-2 flex-wrap shrink-0">
-          <button type="button" onclick="switchTab('agen')" class="px-3 py-2 bg-white/10 hover:bg-white/20 text-white rounded-xl text-xs font-bold transition flex items-center gap-1.5 border border-white/15" title="Buka Pelacakan Mitra Agen &amp; Komisi">
+        <div class="pt-3 border-t border-white/10 flex flex-wrap items-center gap-2">
+          <button type="button" onclick="switchTab('agen')" class="px-3 py-1.5 bg-white/10 hover:bg-white/20 text-white rounded-xl text-xs font-bold transition flex items-center gap-1.5 border border-white/15 whitespace-nowrap" title="Buka Pelacakan Mitra Agen &amp; Komisi">
             <i data-lucide="users" class="w-3.5 h-3.5 text-purple-300"></i> Fee Agen
           </button>
-          <button type="button" onclick="switchTab('asec')" class="px-3 py-2 bg-white/10 hover:bg-white/20 text-white rounded-xl text-xs font-bold transition flex items-center gap-1.5 border border-white/15" title="Buka Tracker Event Lomba ASEC 2027">
+          <button type="button" onclick="switchTab('asec')" class="px-3 py-1.5 bg-white/10 hover:bg-white/20 text-white rounded-xl text-xs font-bold transition flex items-center gap-1.5 border border-white/15 whitespace-nowrap" title="Buka Tracker Event Lomba ASEC 2027">
             <i data-lucide="trophy" class="w-3.5 h-3.5 text-amber-300"></i> <span id="quickNavAsecTitle">ASEC 2027</span>
           </button>
-          <button type="button" onclick="openModalLaporanTunaiTransfer()" class="px-3 py-2 bg-white/10 hover:bg-white/20 text-white rounded-xl text-xs font-bold transition flex items-center gap-1.5 border border-white/15" title="Laporan Khusus Penerimaan Tunai vs Transfer Bank (Cetak &amp; Excel)">
+          <button type="button" onclick="openModalLaporanTunaiTransfer()" class="px-3 py-1.5 bg-white/10 hover:bg-white/20 text-white rounded-xl text-xs font-bold transition flex items-center gap-1.5 border border-white/15 whitespace-nowrap" title="Laporan Khusus Penerimaan Tunai vs Transfer Bank (Cetak &amp; Excel)">
             <i data-lucide="landmark" class="w-3.5 h-3.5 text-emerald-300"></i> Tunai &amp; Transfer
           </button>
-          <button type="button" onclick="printKasRekap()" class="px-3 py-2 bg-white/10 hover:bg-white/20 text-white rounded-xl text-xs font-bold transition flex items-center gap-1.5 border border-white/15" title="Cetak Rekap Kas Masuk &amp; Kuitansi">
+          <button type="button" onclick="printKasRekap()" class="px-3 py-1.5 bg-white/10 hover:bg-white/20 text-white rounded-xl text-xs font-bold transition flex items-center gap-1.5 border border-white/15 whitespace-nowrap" title="Cetak Rekap Kas Masuk &amp; Kuitansi">
             <i data-lucide="printer" class="w-3.5 h-3.5 text-sky-300"></i> Rekap Kas
           </button>
-          <button type="button" onclick="downloadLiveLaporanSpmbDocx()" class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-black transition flex items-center gap-1.5 shadow-md border border-emerald-400/40" title="Unduh Laporan Resmi Live (sesuai data terbaru saat ini) format Microsoft Word">
+          <button type="button" onclick="downloadLiveLaporanSpmbDocx()" class="sm:ml-auto px-3.5 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-black transition flex items-center gap-1.5 shadow-md border border-emerald-400/40 whitespace-nowrap" title="Unduh Laporan Resmi Live (sesuai data terbaru saat ini) format Microsoft Word">
             <i data-lucide="file-text" class="w-3.5 h-3.5 text-emerald-100"></i> Unduh Laporan (.doc)
           </button>
         </div>
@@ -946,7 +946,7 @@
             </h3>
             <p class="text-[11px] text-slate-500">Ikhtisar cepat omzet, HPP, estimasi laba, serta status tagihan vendor Seragam &amp; Buku untuk pimpinan.</p>
           </div>
-          <div class="flex flex-wrap items-center gap-2 shrink-0">
+          <div class="flex flex-wrap items-center gap-2">
             <button type="button" onclick="openModalNeracaKeuangan('all', 'seragam-buku')" class="px-3.5 py-2 bg-amber-600 hover:bg-amber-700 text-white rounded-xl text-xs font-bold transition flex items-center gap-1.5 shadow-2xs">
               <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i> Laporan Neraca Seragam &amp; Buku
             </button>
@@ -1934,7 +1934,7 @@
             <h2 class="text-lg font-black text-slate-900">BUKU KAS MASUK &amp; KUITANSI RESMI (19 POS)</h2>
             <p class="text-xs text-slate-500">Kasir: <strong id="viewBendaharaKasirName" class="text-emerald-700">Siti Kurnia Ningsih, S.Kom</strong> &bull; Pencatatan kas masuk, validasi piutang, &amp; penerbitan kuitansi sah.</p>
           </div>
-          <div class="flex flex-wrap items-center gap-2 shrink-0">
+          <div class="flex flex-wrap items-center gap-2">
             <button type="button" onclick="openModalLaporanTunaiTransfer()" class="px-3 py-2 bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 rounded-xl text-xs font-bold flex items-center gap-1.5 transition" title="Buka Laporan Khusus Penerimaan Tunai vs Transfer Bank">
               <i data-lucide="landmark" class="w-4 h-4 text-sky-600"></i> Laporan Tunai/Bank
             </button>
