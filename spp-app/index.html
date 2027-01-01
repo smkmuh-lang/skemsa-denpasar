@@ -146,23 +146,23 @@
 
       <!-- VIEW 1: DASHBOARD SPP -->
       <section id="view-dashboard" class="space-y-6">
-        <div class="bg-gradient-to-r from-slate-900 to-emerald-950 text-white p-6 rounded-3xl shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div>
+        <div class="bg-gradient-to-r from-slate-900 to-emerald-950 text-white p-5 sm:p-6 rounded-3xl shadow-sm space-y-4">
+          <div class="w-full">
             <span class="bg-emerald-500/20 text-emerald-200 border border-emerald-400/30 text-[10px] font-bold px-2.5 py-0.5 rounded-full uppercase">Keuangan Sekolah Berjalan</span>
-            <h2 class="text-xl font-black mt-1">DASHBOARD PEMBAYARAN SPP BULANAN &amp; PIUTANG SPMB</h2>
-            <p class="text-xs text-slate-300">Pemantauan pembayaran SPP 12 bulan (Juli–Juni) terintegrasi dengan saldo sisa tunggakan siswa dari SPMB.</p>
+            <h2 class="text-lg sm:text-xl font-black mt-1.5 tracking-tight">DASHBOARD PEMBAYARAN SPP BULANAN &amp; PIUTANG SPMB</h2>
+            <p class="text-xs text-slate-300 mt-0.5">Pemantauan pembayaran SPP &amp; Mengaji 12 bulan (Juli–Juni) terintegrasi dengan saldo sisa tunggakan siswa dari SPMB.</p>
           </div>
-          <div class="flex items-center gap-2 flex-wrap">
-            <button type="button" onclick="syncFromKesiswaanLama()" class="px-3 py-2 bg-white/10 hover:bg-white/20 text-white border border-white/20 rounded-xl text-xs font-bold flex items-center gap-1.5" title="Tarik siswa lama (X, XI, XII) dengan tarif 300rb + Ngaji 70rb (X & XI)">
+          <div class="pt-3 border-t border-white/10 flex flex-wrap items-center gap-2">
+            <button type="button" onclick="syncFromKesiswaanLama()" class="px-3 py-1.5 bg-white/10 hover:bg-white/20 text-white border border-white/20 rounded-xl text-xs font-bold flex items-center gap-1.5 whitespace-nowrap" title="Tarik siswa lama (X, XI, XII) dengan tarif 300rb + Ngaji 70rb (X &amp; XI)">
               <i data-lucide="users" class="w-3.5 h-3.5"></i> Tarik Siswa Lama
             </button>
-            <button type="button" onclick="syncFromSpmb()" class="px-3 py-2 bg-white/10 hover:bg-white/20 text-white border border-white/20 rounded-xl text-xs font-bold flex items-center gap-1.5" title="Tarik siswa baru dari SPMB dengan tarif 375rb (potongan otomatis Afirmasi / Anak Guru)">
+            <button type="button" onclick="syncFromSpmb()" class="px-3 py-1.5 bg-white/10 hover:bg-white/20 text-white border border-white/20 rounded-xl text-xs font-bold flex items-center gap-1.5 whitespace-nowrap" title="Tarik siswa baru dari SPMB dengan tarif 375rb (potongan otomatis Afirmasi / Anak Guru)">
               <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Tarik Siswa Baru (SPMB)
             </button>
-            <button type="button" onclick="openModalRiwayatPiutang()" class="px-3 py-2 bg-rose-500/20 hover:bg-rose-500/30 text-rose-100 border border-rose-400/30 rounded-xl text-xs font-bold flex items-center gap-1.5" title="Lihat riwayat & mutasi seluruh sisa piutang siswa">
+            <button type="button" onclick="openModalRiwayatPiutang()" class="px-3 py-1.5 bg-rose-500/20 hover:bg-rose-500/30 text-rose-100 border border-rose-400/30 rounded-xl text-xs font-bold flex items-center gap-1.5 whitespace-nowrap" title="Lihat riwayat &amp; mutasi seluruh sisa piutang siswa">
               <i data-lucide="history" class="w-3.5 h-3.5"></i> History Piutang
             </button>
-            <button type="button" onclick="openBayarSppModal()" class="px-3.5 py-2 bg-emerald-500 hover:bg-emerald-600 text-white rounded-xl text-xs font-black flex items-center gap-1.5 shadow-md">
+            <button type="button" onclick="openBayarSppModal()" class="sm:ml-auto px-3.5 py-1.5 bg-emerald-500 hover:bg-emerald-600 text-white rounded-xl text-xs font-black flex items-center gap-1.5 shadow-md whitespace-nowrap">
               <i data-lucide="wallet" class="w-3.5 h-3.5"></i> Input Pembayaran
             </button>
           </div>
