@@ -30,38 +30,38 @@
     .qr-overlay {
       position: absolute;
       z-index: 10;
-      background: rgba(255, 255, 255, 0.97);
-      border: 3px solid #0b1d45;
-      border-radius: 14px;
-      padding: 8px 10px 7px;
-      box-shadow: 0 10px 28px rgba(11, 29, 69, 0.45);
+      background: rgba(255, 255, 255, 0.96);
+      border: 2px solid #0b1d45;
+      border-radius: 10px;
+      padding: 4px 5px 4px;
+      box-shadow: 0 6px 18px rgba(11, 29, 69, 0.35);
       display: flex;
       flex-direction: column;
       align-items: center;
       text-align: center;
-      gap: 4px;
+      gap: 2px;
     }
-    .qr-pos-tr-clean { right: 6.5mm; top: 31mm; }
+    .qr-pos-tr-clean { right: 3mm; top: 34mm; }
     .qr-pos-br { right: 9mm; bottom: 13mm; }
-    .qr-pos-tr { right: 8mm; top: 8mm; }
+    .qr-pos-tr { right: 4mm; top: 6mm; }
     .qr-pos-bl { left: 9mm; bottom: 13mm; }
     .qr-pos-bc { left: 50%; transform: translateX(-50%); bottom: 13mm; }
     .qr-badge-top {
       background: #0b1d45;
       color: #fde047;
-      font-size: 8.5pt;
+      font-size: 6.5pt;
       font-weight: 900;
-      letter-spacing: 0.4px;
-      padding: 2px 8px;
+      letter-spacing: 0.3px;
+      padding: 1.5px 6px;
       border-radius: 999px;
       text-transform: uppercase;
       white-space: nowrap;
     }
     .qr-sub {
-      font-size: 7.5pt;
+      font-size: 6pt;
       font-weight: 800;
       color: #0f172a;
-      line-height: 1.2;
+      line-height: 1.1;
       white-space: nowrap;
     }
     .qr-ref-tag {
@@ -103,10 +103,10 @@
           <option value="qr-pos-bl">Posisi: Kiri Bawah</option>
         </select>
         <select id="flyerSizeSelect" onchange="rebuildFlyerQr()" class="px-2.5 py-1.5 rounded-xl bg-slate-800 border border-slate-600 text-white font-bold">
-          <option value="96" selected>QR Pas Area Kosong (Default)</option>
-          <option value="84">QR Kecil (Sangat Ringkas)</option>
-          <option value="112">QR Sedang</option>
-          <option value="132">QR Besar</option>
+          <option value="78" selected>QR Ramping (Pas Area Kosong)</option>
+          <option value="68">QR Sangat Ringkas</option>
+          <option value="90">QR Sedang</option>
+          <option value="110">QR Besar</option>
         </select>
         <button type="button" onclick="window.print()" class="px-4 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black shadow-sm">
           🖨️ Cetak / Simpan PDF A4
@@ -121,9 +121,9 @@
 
     <!-- KOTAK QR UTAMA ASEC 2027 -->
     <div id="qrOverlayCard" class="qr-overlay qr-pos-tr-clean">
-      <div class="qr-badge-top">SCAN DAFTAR ASEC 2027</div>
-      <div id="flyerQrBox" style="background:#fff; padding:3px; border-radius:8px;"></div>
-      <div class="qr-sub">WA Panitia: 0851-1930-8504</div>
+      <div class="qr-badge-top">SCAN DAFTAR ASEC</div>
+      <div id="flyerQrBox" style="background:#fff; padding:2px; border-radius:4px;"></div>
+      <div class="qr-sub">WA: 0851-1930-8504</div>
       <div id="flyerRefLabel" class="qr-ref-tag hidden">Ref: -</div>
     </div>
   </div>
@@ -163,7 +163,7 @@
 
     function rebuildFlyerQr() {
       const ref = document.getElementById('flyerRefSelect')?.value || '';
-      const size = parseInt(document.getElementById('flyerSizeSelect')?.value || '96', 10) || 96;
+      const size = parseInt(document.getElementById('flyerSizeSelect')?.value || '78', 10) || 78;
       const base = getAsecFormBaseUrl();
       const targetUrl = ref ? `${base}?ref=${encodeURIComponent(ref)}` : `${base}?daftar=1`;
 
