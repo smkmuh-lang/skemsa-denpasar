@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SIM PR IPM — Organisasi Pelajar, Proker &amp; Keuangan | SMK Muhammadiyah Denpasar</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="stylesheet" href="../skemsa-ui.css">
+  <style>
+    body { font-family: 'Plus Jakarta Sans', sans-serif; }
+    .font-mono-num { font-family: 'JetBrains Mono', monospace; }
+    .hidden { display: none !important; }
+    @media print {
+      @page { size: A4 portrait; margin: 12mm; }
+      body { background: #fff !important; color: #0f172a !important; }
+      body > *:not(#printIpmArea) { display: none !important; }
+      #printIpmArea { display: block !important; position: static !important; width: 100% !important; }
+      .no-print { display: none !important; }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col antialiased">
+
+  <!-- TOP HEADER -->
+  <header class="no-print bg-white/95 backdrop-blur-md border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <a href="../index.html" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold shrink-0">&larr; Portal</a>
+        <div class="w-8 h-8 rounded-xl bg-amber-500 text-slate-950 flex items-center justify-center font-black text-xs shrink-0 shadow-xs">IPM</div>
+        <div class="min-w-0">
+          <h1 class="font-black text-slate-900 text-xs sm:text-sm truncate">SIM PR IPM &bull; SMK MUHAMMADIYAH DENPASAR</h1>
+          <p class="text-[10.5px] text-slate-500 truncate">Raker &amp; Pantauan Program, Pengurus (Auto-Poin Kesiswaan), Buku Kas &amp; Iuran Kas</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <a href="../kesiswaan-app/index.html" target="_blank" class="hidden md:inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold">
+          <i data-lucide="shield-check" class="w-3.5 h-3.5"></i> Kesiswaan
+        </a>
+        <button type="button" onclick="syncPengurusPoinKeKesiswaan(true)" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-xs" title="Sinkronkan otomatis poin +40 Pengurus IPM ke Kesiswaan">
+          <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> <span class="hidden sm:inline">Sync Poin Kesiswaan</span>
+        </button>
+        <button type="button" onclick="exportIpmBackup()" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700" title="Backup Data IPM (.json)">
+          <i data-lucide="download" class="w-4 h-4"></i>
+        </button>
+        <button type="button" onclick="document.getElementById('ipmRestoreInput').click()" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700" title="Restore Data IPM (.json)">
+          <i data-lucide="upload" class="w-4 h-4"></i>
+        </button>
+        <input type="file" id="ipmRestoreInput" accept=".json" class="hidden" onchange="importIpmBackup(this)">
+      </div>
+    </div>
+
+    <!-- SUB-NAVIGATION TABS -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 border-t border-slate-100 bg-slate-50/70">
+      <div class="flex items-center gap-1.5 overflow-x-auto py-2 no-scrollbar">
+        <button type="button" onclick="switchIpmTab('dashboard')" id="tabBtn-dashboard" class="ipm-tab-btn shrink-0 px-3.5 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition">
+          <i data-lucide="layout-dashboard" class="w-3.5 h-3.5"></i> Dashboard &amp; Pantauan Publik
+        </button>
+        <button type="button" onclick="switchIpmTab('proker')" id="tabBtn-proker" class="ipm-tab-btn shrink-0 px-3.5 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition">
+          <i data-lucide="calendar-check" class="w-3.5 h-3.5"></i> Draf Raker &amp; Jadwal Proker
+        </button>
+        <button type="button" onclick="switchIpmTab('pengurus')" id="tabBtn-pengurus" class="ipm-tab-btn shrink-0 px-3.5 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition">
+          <i data-lucide="users" class="w-3.5 h-3.5"></i> Pengurus &amp; Anggota (+Poin)
+        </button>
+        <button type="button" onclick="switchIpmTab('kas')" id="tabBtn-kas" class="ipm-tab-btn shrink-0 px-3.5 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition">
+          <i data-lucide="wallet" class="w-3.5 h-3.5"></i> Buku Kas &amp; Neraca
+        </button>
+        <button type="button" onclick="switchIpmTab('iuran')" id="tabBtn-iuran" class="ipm-tab-btn shrink-0 px-3.5 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition">
+          <i data-lucide="coins" class="w-3.5 h-3.5"></i> Iuran Kas Pengurus
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="no-print max-w-7xl mx-auto px-4 sm:px-6 py-5 w-full flex-1 space-y-5">
+
+    <!-- HERO KPI RINGKAS (SELALU TAMPIL DI ATAS) -->
+    <section class="bg-gradient-to-br from-slate-950 via-slate-900 to-amber-950 text-white rounded-3xl p-5 sm:p-6 shadow-md space-y-4">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-400/20 text-amber-300 border border-amber-400/30 uppercase">Pimpinan Ranting IPM</span>
+            <span id="ipmTaBadge" class="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold bg-white/10 text-slate-200">TA 2026/2027</span>
+            <span id="ipmSyncStatusBadge" class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-200 border border-emerald-400/30">Auto-Sync Kesiswaan Aktif</span>
+          </div>
+          <h2 class="text-lg sm:text-xl font-black mt-1.5 tracking-tight">Sistem Manajemen PR IPM Terintegrasi Kesiswaan</h2>
+          <p class="text-xs text-slate-300">Setiap siswa berstatus <strong>Pengurus Aktif</strong> otomatis tercatat mendapatkan poin prestasi (<code class="text-amber-300">P11</code>) pada SIM Kesiswaan.</p>
+        </div>
+        <div class="flex items-center gap-2 shrink-0 flex-wrap">
+          <button type="button" onclick="printIpmReport('pantauan')" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold flex items-center gap-1.5">
+            <i data-lucide="printer" class="w-3.5 h-3.5"></i> Cetak Pantauan
+          </button>
+          <button type="button" onclick="printIpmReport('keuangan')" class="px-3 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold flex items-center gap-1.5">
+            <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i> Cetak LPJ Kas
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <div class="bg-white/10 border border-white/10 rounded-2xl p-3.5">
+          <div class="text-[10px] uppercase tracking-wider text-amber-200 font-bold">Pengurus &amp; Anggota</div>
+          <div id="kpiMembers" class="text-xl font-black font-mono-num text-white mt-1">0 Pengurus</div>
+          <div id="kpiMembersSub" class="text-[10.5px] text-slate-300 mt-0.5">0 Anggota &bull; 0 Tersinkron Poin</div>
+        </div>
+        <div class="bg-white/10 border border-white/10 rounded-2xl p-3.5">
+          <div class="text-[10px] uppercase tracking-wider text-sky-200 font-bold">Program Disetujui</div>
+          <div id="kpiProker" class="text-xl font-black font-mono-num text-sky-300 mt-1">0 Program</div>
+          <div id="kpiProkerSub" class="text-[10.5px] text-slate-300 mt-0.5">Rata-rata progres: 0%</div>
+        </div>
+        <div class="bg-white/10 border border-white/10 rounded-2xl p-3.5">
+          <div class="text-[10px] uppercase tracking-wider text-emerald-200 font-bold">Saldo Kas IPM</div>
+          <div id="kpiSaldoKas" class="text-xl font-black font-mono-num text-emerald-300 mt-1">Rp 0</div>
+          <div id="kpiSaldoKasSub" class="text-[10.5px] text-slate-300 mt-0.5">Masuk Rp 0 &bull; Keluar Rp 0</div>
+        </div>
+        <div class="bg-white/10 border border-white/10 rounded-2xl p-3.5">
+          <div class="text-[10px] uppercase tracking-wider text-purple-200 font-bold">Iuran Kas Pengurus</div>
+          <div id="kpiIuran" class="text-xl font-black font-mono-num text-purple-300 mt-1">Rp 0</div>
+          <div id="kpiIuranSub" class="text-[10.5px] text-slate-300 mt-0.5">Rekap iuran bulanan</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 1: DASHBOARD KEBERHASILAN & PANTAUAN PUBLIK -->
+    <!-- =================================================================== -->
+    <section id="view-dashboard" class="space-y-5">
+      <!-- Ringkasan per Bidang -->
+      <div class="bg-white rounded-3xl border border-slate-200 shadow-xs p-5 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+          <div>
+            <h3 class="text-sm font-black text-slate-900">Ringkasan Keberhasilan Program per Bidang / Divisi</h3>
+            <p class="text-xs text-slate-500">Dihitung otomatis dari program kerja berstatus <strong>Disetujui</strong> pada Draf Raker.</p>
+          </div>
+          <span class="px-2.5 py-1 rounded-xl bg-indigo-50 text-indigo-700 text-[11px] font-bold">7 Bidang PR IPM</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-900 text-white text-[10.5px] uppercase">
+                <th class="py-2.5 px-3 rounded-tl-xl w-12 text-center">No</th>
+                <th class="py-2.5 px-3">Bidang / Divisi</th>
+                <th class="py-2.5 px-3 text-center w-36">Program Disetujui</th>
+                <th class="py-2.5 px-3 w-52">Rata-rata Progres</th>
+                <th class="py-2.5 px-3 rounded-tr-xl text-center w-40">Indikator Kinerja</th>
+              </tr>
+            </thead>
+            <tbody id="dashBidangBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Tabel Pantauan Publik -->
+      <div class="bg-white rounded-3xl border border-slate-200 shadow-xs p-5 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
+          <div>
+            <h3 class="text-sm font-black text-slate-900">Tabel Pantauan Publik (Program Disetujui)</h3>
+            <p class="text-xs text-slate-500">Perbarui status pelaksanaan, progres (%), dan tautan dokumentasi secara langsung.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 text-xs">
+            <select id="filterPublikBidang" onchange="renderDashboardPublik()" class="px-3 py-1.5 rounded-xl border border-slate-300 bg-white font-semibold">
+              <option value="">Semua Bidang</option>
+            </select>
+            <select id="filterPublikKategori" onchange="renderDashboardPublik()" class="px-3 py-1.5 rounded-xl border border-slate-300 bg-white font-semibold">
+              <option value="">Semua Kategori</option>
+              <option value="Harian">Harian</option>
+              <option value="Mingguan">Mingguan</option>
+              <option value="Bulanan">Bulanan</option>
+              <option value="Insidental">Insidental</option>
+            </select>
+          </div>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-50 text-slate-600 border-y border-slate-200 text-[10.5px] uppercase">
+                <th class="py-2.5 px-2.5 text-center w-10">No</th>
+                <th class="py-2.5 px-2.5 w-44">Bidang / Divisi</th>
+                <th class="py-2.5 px-2.5">Nama Program Tetap &amp; PIC</th>
+                <th class="py-2.5 px-2.5 text-center w-24">Kategori</th>
+                <th class="py-2.5 px-2.5 w-36">Status Pelaksanaan</th>
+                <th class="py-2.5 px-2.5 w-36">Progres (%)</th>
+                <th class="py-2.5 px-2.5 w-52">Link Dokumentasi / Catatan</th>
+              </tr>
+            </thead>
+            <tbody id="publikTableBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 2: DRAF USULAN RAKER & JADWAL PROGRAM KERJA -->
+    <!-- =================================================================== -->
+    <section id="view-proker" class="hidden space-y-4">
+      <div class="bg-white rounded-3xl border border-slate-200 shadow-xs p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
+          <div>
+            <h3 class="text-sm font-black text-slate-900">Format Pengusulan Program Kerja &amp; Keputusan Pra-Raker PR IPM</h3>
+            <p class="text-xs text-slate-500">Program berstatus <strong>Disetujui</strong> otomatis masuk ke Dashboard &amp; Pantauan Publik.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="printIpmReport('proker')" class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold flex items-center gap-1.5">
+              <i data-lucide="printer" class="w-3.5 h-3.5"></i> Cetak Raker
+            </button>
+            <button type="button" onclick="openProkerModal()" class="px-3.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold">
+              + Tambah Usulan Proker
+            </button>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 text-xs">
+          <input type="search" id="searchProker" oninput="renderProkerTable()" placeholder="Cari nama program, fokus, atau PIC..." class="flex-1 min-w-[200px] px-3 py-2 rounded-xl border border-slate-300">
+          <select id="filterProkerBidang" onchange="renderProkerTable()" class="px-3 py-2 rounded-xl border border-slate-300 bg-white font-semibold">
+            <option value="">Semua Bidang</option>
+          </select>
+          <select id="filterProkerStatus" onchange="renderProkerTable()" class="px-3 py-2 rounded-xl border border-slate-300 bg-white font-semibold">
+            <option value="">Semua Keputusan</option>
+            <option value="Disetujui">Disetujui</option>
+            <option value="Direvisi">Direvisi</option>
+            <option value="Usulan">Usulan</option>
+            <option value="Ditolak">Ditolak</option>
+          </select>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-900 text-white text-[10.5px] uppercase">
+                <th class="py-2.5 px-2.5 text-center w-10">No</th>
+                <th class="py-2.5 px-2.5 w-40">Bidang &amp; Fokus</th>
+                <th class="py-2.5 px-2.5">Usulan Program &amp; Deskripsi</th>
+                <th class="py-2.5 px-2.5 w-28">Kategori &amp; Jadwal</th>
+                <th class="py-2.5 px-2.5 w-40">Target &amp; PIC</th>
+                <th class="py-2.5 px-2.5 text-center w-32">Keputusan Raker</th>
+                <th class="py-2.5 px-2.5 text-center w-20">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="prokerTableBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 3: PENGURUS & ANGGOTA PR IPM (TERHUBUNG KESISWAAN AUTO-POIN) -->
+    <!-- =================================================================== -->
+    <section id="view-pengurus" class="hidden space-y-4">
+      <div class="bg-emerald-50 border border-emerald-200 rounded-3xl p-4 flex flex-wrap items-center justify-between gap-3 text-xs">
+        <div class="space-y-1">
+          <div class="font-black text-emerald-950 flex items-center gap-1.5">
+            <i data-lucide="shield-check" class="w-4 h-4 text-emerald-600"></i>
+            Integrasi Otomatis Poin Merit Kesiswaan (Kode P11)
+          </div>
+          <p class="text-emerald-800">
+            Setiap siswa berstatus <strong>Pengurus Aktif</strong> otomatis mendapatkan tambahan poin prestasi di <code>SIM Kesiswaan</code>.
+            Jika pengurus dinonaktifkan, diubah menjadi Anggota biasa, atau dihapus, poin otomatis disesuaikan.
+          </p>
+          <label class="inline-flex items-center gap-2 pt-1 font-bold text-emerald-900 cursor-pointer">
+            <input type="checkbox" id="chkSkipLegacyTrx" checked onchange="toggleSkipLegacyTrx(this.checked)" class="rounded border-emerald-400">
+            Hindari duplikasi dengan log historis Kesiswaan yang sudah ada (TRX-0033 s.d. TRX-0044)
+          </label>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button type="button" onclick="syncPengurusPoinKeKesiswaan(true)" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold flex items-center gap-1.5 shadow-xs">
+            <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Sinkronkan Poin Sekarang
+          </button>
+          <button type="button" onclick="printIpmReport('pengurus')" class="px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold flex items-center gap-1.5">
+            <i data-lucide="printer" class="w-3.5 h-3.5"></i> Cetak Struktur
+          </button>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-3xl border border-slate-200 shadow-xs p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
+          <div>
+            <h3 class="text-sm font-black text-slate-900">Daftar Pengurus &amp; Anggota PR IPM</h3>
+            <p class="text-xs text-slate-500">Terhubung langsung dengan Master Siswa Kesiswaan (<span id="masterSiswaCountLbl">0</span> siswa tersedia).</p>
+          </div>
+          <button type="button" onclick="openMemberModal()" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold">
+            + Tambah Pengurus / Anggota
+          </button>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 text-xs">
+          <input type="search" id="searchMember" oninput="renderMembersTable()" placeholder="Cari nama, panggilan, NIS, kelas..." class="flex-1 min-w-[200px] px-3 py-2 rounded-xl border border-slate-300">
+          <select id="filterMemberPeran" onchange="renderMembersTable()" class="px-3 py-2 rounded-xl border border-slate-300 bg-white font-semibold">
+            <option value="">Semua Peran</option>
+            <option value="Pengurus">Pengurus (Dapat Poin)</option>
+            <option value="Anggota">Anggota</option>
+          </select>
+          <select id="filterMemberBidang" onchange="renderMembersTable()" class="px-3 py-2 rounded-xl border border-slate-300 bg-white font-semibold">
+            <option value="">Semua Bidang</option>
+          </select>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-900 text-white text-[10.5px] uppercase">
+                <th class="py-2.5 px-2.5 text-center w-10">No</th>
+                <th class="py-2.5 px-2.5">Siswa (NIS &amp; Nama)</th>
+                <th class="py-2.5 px-2.5 text-center w-24">Kelas/Prodi</th>
+                <th class="py-2.5 px-2.5 w-24 text-center">Peran</th>
+                <th class="py-2.5 px-2.5 w-48">Bidang &amp; Jabatan</th>
+                <th class="py-2.5 px-2.5 text-center w-44">Status Poin Kesiswaan</th>
+                <th class="py-2.5 px-2.5 text-center w-24">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="membersTableBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 4: BUKU KAS IPM & DASHBOARD NERACA BULANAN -->
+    <!-- =================================================================== -->
+    <section id="view-kas" class="hidden space-y-5">
+      <!-- Dashboard & Neraca Bulanan (Persis Sheet 2 Excel Buku Kas) -->
+      <div class="bg-white rounded-3xl border border-slate-200 shadow-xs p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
+          <div>
+            <h3 class="text-sm font-black text-slate-900">Dashboard &amp; Neraca Bulanan Kas IPM</h3>
+            <p class="text-xs text-slate-500">Pilih periode (Tahun-Bulan) untuk melihat ringkasan surplus/defisit &amp; rincian pengeluaran per seksi.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 text-xs">
+            <label class="font-bold text-slate-700">Periode:</label>
+            <select id="kasPeriodeFilter" onchange="renderKasSection()" class="px-3 py-1.5 rounded-xl border border-amber-300 bg-amber-50 font-mono font-bold text-slate-900">
+              <option value="ALL">Semua Periode</option>
+            </select>
+            <button type="button" onclick="exportKasCsv()" class="px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 font-bold">Export CSV</button>
+            <button type="button" onclick="printIpmReport('keuangan')" class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold">Cetak LPJ</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+          <div class="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200">
+            <div class="text-[10.5px] font-bold uppercase text-emerald-700">Total Pemasukan</div>
+            <div id="neracaMasuk" class="text-lg font-black font-mono-num text-emerald-900 mt-1">Rp 0</div>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-rose-50 border border-rose-200">
+            <div class="text-[10.5px] font-bold uppercase text-rose-700">Total Pengeluaran</div>
+            <div id="neracaKeluar" class="text-lg font-black font-mono-num text-rose-900 mt-1">Rp 0</div>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-indigo-50 border border-indigo-200">
+            <div class="text-[10.5px] font-bold uppercase text-indigo-700">Selisih (Surplus / Defisit)</div>
+            <div id="neracaSelisih" class="text-lg font-black font-mono-num text-indigo-900 mt-1">Rp 0</div>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-slate-900 text-white">
+            <div class="text-[10.5px] font-bold uppercase text-amber-300">Saldo Akhir Keseluruhan</div>
+            <div id="neracaSaldoTotal" class="text-lg font-black font-mono-num text-white mt-1">Rp 0</div>
+          </div>
+        </div>
+
+        <!-- Rincian Pengeluaran per Seksi + Grafik Batang -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 pt-1">
+          <div class="border border-slate-200 rounded-2xl overflow-hidden">
+            <div class="bg-slate-900 text-white px-3.5 py-2 text-[11px] font-extrabold uppercase">Rincian Pengeluaran per Seksi / Bidang</div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-xs">
+                <tbody id="neracaSeksiBody" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="border border-slate-200 rounded-2xl p-4 space-y-2.5 bg-slate-50/50">
+            <div class="text-xs font-black text-slate-900">Grafik Pengeluaran per Seksi (Periode Dipilih)</div>
+            <div id="neracaSeksiChart" class="space-y-2.5 pt-1"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tabel Buku Kas -->
+      <div class="bg-white rounded-3xl border border-slate-200 shadow-xs p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
+          <div>
+            <h3 class="text-sm font-black text-slate-900">Buku Kas Kesiswaan (IPM)</h3>
+            <p class="text-xs text-slate-500">Saldo berjalan dihitung otomatis dari seluruh transaksi debit &amp; kredit.</p>
+          </div>
+          <button type="button" onclick="openKasModal()" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold">
+            + Tambah Transaksi Kas
+          </button>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 text-xs">
+          <input type="search" id="searchKas" oninput="renderKasTable()" placeholder="Cari keterangan transaksi..." class="flex-1 min-w-[200px] px-3 py-2 rounded-xl border border-slate-300">
+          <select id="filterKasSeksi" onchange="renderKasTable()" class="px-3 py-2 rounded-xl border border-slate-300 bg-white font-semibold">
+            <option value="">Semua Seksi / Pengguna Anggaran</option>
+          </select>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-900 text-white text-[10.5px] uppercase">
+                <th class="py-2.5 px-2.5 w-24">Tanggal</th>
+                <th class="py-2.5 px-2.5">Keterangan</th>
+                <th class="py-2.5 px-2.5 text-right w-32">Debit (Masuk)</th>
+                <th class="py-2.5 px-2.5 text-right w-32">Kredit (Keluar)</th>
+                <th class="py-2.5 px-2.5 text-right w-32">Saldo Berjalan</th>
+                <th class="py-2.5 px-2.5 w-48">Pengguna Anggaran</th>
+                <th class="py-2.5 px-2.5 text-center w-20">Periode</th>
+                <th class="py-2.5 px-2.5 text-center w-20">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="kasTableBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 5: IURAN KAS PENGURUS IPM (MATRIKS BULANAN) -->
+    <!-- =================================================================== -->
+    <section id="view-iuran" class="hidden space-y-4">
+      <div class="bg-white rounded-3xl border border-slate-200 shadow-xs p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
+          <div>
+            <h3 class="text-sm font-black text-slate-900">Matriks Iuran Kas Pengurus IPM</h3>
+            <p class="text-xs text-slate-500">Klik nilai pada kolom bulan untuk mengubah nominal iuran (default Rp 10.000/bulan). Total dihitung otomatis.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 text-xs">
+            <div class="inline-flex rounded-xl bg-slate-100 p-1">
+              <button type="button" id="iuranSemBtn-ganjil" onclick="setIuranSemester('ganjil')" class="px-3 py-1 rounded-lg font-bold transition">Jul–Des</button>
+              <button type="button" id="iuranSemBtn-genap" onclick="setIuranSemester('genap')" class="px-3 py-1 rounded-lg font-bold transition">Jan–Jun</button>
+            </div>
+            <button type="button" onclick="setorIuranKeBukuKas()" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold flex items-center gap-1.5">
+              <i data-lucide="arrow-right-circle" class="w-3.5 h-3.5"></i> Catat Rekap Iuran ke Buku Kas
+            </button>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs text-left border-collapse">
+            <thead>
+              <tr id="iuranTableHead" class="bg-slate-900 text-white text-[10.5px] uppercase"></tr>
+            </thead>
+            <tbody id="iuranTableBody" class="divide-y divide-slate-100"></tbody>
+            <tfoot id="iuranTableFoot" class="bg-slate-100 font-black text-slate-900 border-t-2 border-slate-300"></tfoot>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- MODAL TAMBAH / EDIT PROGRAM KERJA -->
+  <div id="modalProker" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-xl w-full p-5 space-y-4 shadow-2xl max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+        <h3 id="modalProkerTitle" class="text-sm font-black text-slate-900">Tambah Usulan Program Kerja</h3>
+        <button type="button" onclick="closeModal('modalProker')" class="p-1 rounded-lg hover:bg-slate-100 text-slate-500">&times;</button>
+      </div>
+      <form onsubmit="saveProkerForm(event)" class="space-y-3 text-xs">
+        <input type="hidden" id="pkrId">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block font-bold mb-1">Bidang / Divisi *</label>
+            <select id="pkrBidang" required class="w-full px-3 py-2 border border-slate-300 rounded-xl bg-white"></select>
+          </div>
+          <div>
+            <label class="block font-bold mb-1">Kategori Pelaksanaan *</label>
+            <select id="pkrKategori" required class="w-full px-3 py-2 border border-slate-300 rounded-xl bg-white">
+              <option value="Harian">Harian</option>
+              <option value="Mingguan">Mingguan</option>
+              <option value="Bulanan">Bulanan</option>
+              <option value="Insidental">Insidental</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block font-bold mb-1">Nama Usulan Program Kerja *</label>
+          <input type="text" id="pkrNama" required placeholder="Contoh: Kajian rutin Jum'at pagi" class="w-full px-3 py-2 border border-slate-300 rounded-xl">
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block font-bold mb-1">Tahapan / Fokus Pra-Raker</label>
+            <input type="text" id="pkrFokus" placeholder="Fokus persiapan bidang..." class="w-full px-3 py-2 border border-slate-300 rounded-xl">
+          </div>
+          <div>
+            <label class="block font-bold mb-1">Jadwal Pelaksanaan</label>
+            <input type="text" id="pkrJadwal" placeholder="Contoh: Setiap Jumat Pagi / 1x per Bulan" class="w-full px-3 py-2 border border-slate-300 rounded-xl">
+          </div>
+        </div>
+        <div>
+          <label class="block font-bold mb-1">Deskripsi / Bentuk Kegiatan</label>
+          <textarea id="pkrDeskripsi" rows="2" class="w-full px-3 py-2 border border-slate-300 rounded-xl"></textarea>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block font-bold mb-1">Target / Indikator Capaian</label>
+            <input type="text" id="pkrTarget" class="w-full px-3 py-2 border border-slate-300 rounded-xl">
+          </div>
+          <div>
+            <label class="block font-bold mb-1">Penanggung Jawab (PIC)</label>
+            <input type="text" id="pkrPic" class="w-full px-3 py-2 border border-slate-300 rounded-xl">
+          </div>
+          <div>
+            <label class="block font-bold mb-1">Keputusan Raker</label>
+            <select id="pkrKeputusan" class="w-full px-3 py-2 border border-slate-300 rounded-xl bg-white font-bold">
+              <option value="Disetujui">Disetujui</option>
+              <option value="Direvisi">Direvisi</option>
+              <option value="Usulan">Usulan</option>
+              <option value="Ditolak">Ditolak</option>
+            </select>
+          </div>
+        </div>
+        <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
+          <button type="button" onclick="closeModal('modalProker')" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 font-bold">Batal</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold">Simpan Proker</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL TAMBAH / EDIT PENGURUS & ANGGOTA -->
+  <div id="modalMember" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-5 space-y-4 shadow-2xl max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+        <h3 id="modalMemberTitle" class="text-sm font-black text-slate-900">Tambah Pengurus / Anggota PR IPM</h3>
+        <button type="button" onclick="closeModal('modalMember')" class="p-1 rounded-lg hover:bg-slate-100 text-slate-500">&times;</button>
+      </div>
+      <form onsubmit="saveMemberForm(event)" class="space-y-3 text-xs">
+        <input type="hidden" id="mbrId">
+        <div>
+          <label class="block font-bold mb-1">Pilih Siswa dari Master Kesiswaan *</label>
+          <select id="mbrStudentSelect" onchange="onSelectMasterStudent(this.value)" class="w-full px-3 py-2 border border-indigo-300 bg-indigo-50/40 rounded-xl font-semibold">
+            <option value="">-- Pilih Siswa (otomatis isi NIS, Nama, Kelas, Prodi) --</option>
+          </select>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+          <div>
+            <label class="block font-bold mb-1">NIS *</label>
+            <input type="text" id="mbrNis" required class="w-full px-3 py-2 border border-slate-300 rounded-xl font-mono font-bold">
+          </div>
+          <div>
+            <label class="block font-bold mb-1">Nama Panggilan</label>
+            <input type="text" id="mbrPanggilan" placeholder="Contoh: Finza" class="w-full px-3 py-2 border border-slate-300 rounded-xl">
+          </div>
+          <div class="col-span-2 sm:col-span-1">
+            <label class="block font-bold mb-1">Kelas / Prodi</label>
+            <div class="flex gap-1.5">
+              <input type="text" id="mbrKelas" placeholder="XIB" class="w-1/2 px-2.5 py-2 border border-slate-300 rounded-xl font-bold">
+              <input type="text" id="mbrProdi" placeholder="DKV" class="w-1/2 px-2.5 py-2 border border-slate-300 rounded-xl font-bold">
+            </div>
+          </div>
+        </div>
+        <div>
+          <label class="block font-bold mb-1">Nama Lengkap Siswa *</label>
+          <input type="text" id="mbrNama" required class="w-full px-3 py-2 border border-slate-300 rounded-xl font-bold">
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block font-bold mb-1">Peran Organisasi *</label>
+            <select id="mbrPeran" onchange="onMemberPeranChange()" class="w-full px-3 py-2 border border-slate-300 rounded-xl bg-white font-bold">
+              <option value="Pengurus">Pengurus (Otomatis +Poin Kesiswaan)</option>
+              <option value="Anggota">Anggota</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-bold mb-1">Status Keaktifan</label>
+            <select id="mbrStatus" class="w-full px-3 py-2 border border-slate-300 rounded-xl bg-white font-bold">
+              <option value="Aktif">Aktif</option>
+              <option value="Demisioner">Demisioner</option>
+              <option value="Non-Aktif">Non-Aktif</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block font-bold mb-1">Bidang / Divisi</label>
+            <select id="mbrBidang" class="w-full px-3 py-2 border border-slate-300 rounded-xl bg-white"></select>
+          </div>
+          <div>
+            <label class="block font-bold mb-1">Jabatan</label>
+            <input type="text" id="mbrJabatan" placeholder="Ketua Umum / Sekretaris / Ketua Bidang / Anggota" class="w-full px-3 py-2 border border-slate-300 rounded-xl">
+          </div>
+        </div>
+        <div id="mbrPoinWrap" class="p-3 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-center justify-between gap-3">
+          <div>
+            <div class="font-extrabold text-emerald-900">Bonus Poin Kesiswaan (Kode P11)</div>
+            <div class="text-[11px] text-emerald-700">Otomatis ditambahkan ke saldo poin siswa di Kesiswaan saat disimpan.</div>
+          </div>
+          <input type="number" id="mbrPoin" value="40" min="0" step="5" class="w-20 px-2.5 py-1.5 rounded-xl border border-emerald-300 bg-white font-mono font-black text-emerald-800 text-center">
+        </div>
+        <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
+          <button type="button" onclick="closeModal('modalMember')" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 font-bold">Batal</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold">Simpan &amp; Sinkron Poin</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL TAMBAH / EDIT TRANSAKSI KAS -->
+  <div id="modalKas" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-5 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+        <h3 id="modalKasTitle" class="text-sm font-black text-slate-900">Tambah Transaksi Buku Kas IPM</h3>
+        <button type="button" onclick="closeModal('modalKas')" class="p-1 rounded-lg hover:bg-slate-100 text-slate-500">&times;</button>
+      </div>
+      <form onsubmit="saveKasForm(event)" class="space-y-3 text-xs">
+        <input type="hidden" id="kasId">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block font-bold mb-1">Tanggal *</label>
+            <input type="date" id="kasTgl" required class="w-full px-3 py-2 border border-slate-300 rounded-xl font-mono">
+          </div>
+          <div>
+            <label class="block font-bold mb-1">Jenis Transaksi *</label>
+            <select id="kasJenis" class="w-full px-3 py-2 border border-slate-300 rounded-xl bg-white font-bold">
+              <option value="debit">Debit (Pemasukan)</option>
+              <option value="kredit">Kredit (Pengeluaran)</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block font-bold mb-1">Keterangan *</label>
+          <input type="text" id="kasKet" required placeholder="Contoh: Donasi kegiatan / Beli spanduk" class="w-full px-3 py-2 border border-slate-300 rounded-xl">
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block font-bold mb-1">Nominal (Rp) *</label>
+            <input type="number" id="kasNominal" required min="0" step="500" class="w-full px-3 py-2 border border-slate-300 rounded-xl font-mono font-bold">
+          </div>
+          <div>
+            <label class="block font-bold mb-1">Pengguna Anggaran / Seksi *</label>
+            <select id="kasSeksi" required class="w-full px-3 py-2 border border-slate-300 rounded-xl bg-white"></select>
+          </div>
+        </div>
+        <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
+          <button type="button" onclick="closeModal('modalKas')" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 font-bold">Batal</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold">Simpan Transaksi</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- AREA CETAK RESMI -->
+  <div id="printIpmArea" class="hidden"></div>
+
+  <!-- SCRIPTS -->
+  <script src="../kesiswaan-app/kesiswaan-data.js"></script>
+  <script src="../skemsa-cloud-sync.js"></script>
+  <script src="../skemsa-portal-auth.js"></script>
+  <script src="./ipm-data.js"></script>
+  <script src="./ipm-app.js"></script>
+</body>
+</html>
