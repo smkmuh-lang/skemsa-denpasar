@@ -254,6 +254,22 @@
         </div>
 
         <div class="bg-white p-4 rounded-3xl border border-slate-200 shadow-2xs space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h4 class="text-xs font-black text-slate-900 uppercase">🎯 Kegiatan Tambahan &amp; Ekstrakurikuler</h4>
+            <span id="ekskulCountBadge" class="px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 text-[10px] font-bold">0 Ekskul</span>
+          </div>
+          <div id="studentEkskulList" class="space-y-1.5 text-xs"></div>
+        </div>
+
+        <div class="bg-white p-4 rounded-3xl border border-slate-200 shadow-2xs space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h4 class="text-xs font-black text-slate-900 uppercase">🌍 Kegiatan Sekolah, PKL &amp; Kegiatan Luar</h4>
+            <span id="kegiatanLuarBadge" class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[10px] font-bold">0 Catatan</span>
+          </div>
+          <div id="studentKegiatanLuarList" class="space-y-2 text-xs"></div>
+        </div>
+
+        <div class="bg-white p-4 rounded-3xl border border-slate-200 shadow-2xs space-y-2.5">
           <h4 class="text-xs font-black text-slate-900 uppercase">Riwayat Prestasi &amp; Catatan Pelanggaran</h4>
           <div id="poinLogList" class="space-y-2 text-xs"></div>
         </div>
@@ -309,16 +325,47 @@
           </div>
         </div>
 
-        <!-- PANEL STATUS SPP BULANAN (OPSIONAL — BISA DITAMPILKAN / DISEMBUNYIKAN) -->
-        <div id="sppStudentSection" class="bg-white p-4 rounded-3xl border border-slate-200 shadow-2xs space-y-3">
-          <div class="flex items-center justify-between">
+        <!-- PANEL STATUS KEUANGAN LENGKAP: SPP, MENGAJI & KEKURANGAN BIAYA / PIUTANG -->
+        <div id="sppStudentSection" class="bg-white p-4 rounded-3xl border border-slate-200 shadow-2xs space-y-3.5">
+          <div class="flex items-center justify-between gap-2">
             <div>
-              <h3 class="text-xs font-black text-slate-900 uppercase">Status Administrasi SPP Bulanan</h3>
-              <p class="text-[10.5px] text-slate-500">Otomatis dari data Bendahara SPP (bisa disembunyikan oleh Admin).</p>
+              <h3 class="text-xs font-black text-slate-900 uppercase">💳 Laporan SPP, Mengaji &amp; Biaya Terhutang</h3>
+              <p class="text-[10.5px] text-slate-500">Real-time dari data Bendahara Sekolah (SPP, Mengaji/TPQ, &amp; Piutang SPMB).</p>
             </div>
-            <span id="sppSummaryBadge" class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold">-</span>
+            <span id="sppSummaryBadge" class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold shrink-0">-</span>
           </div>
-          <div id="sppMonthsGrid" class="grid grid-cols-3 gap-1.5 text-[10.5px]"></div>
+
+          <!-- Ringkasan Biaya Terhutang & Tarif -->
+          <div id="sppDebtSummaryBox" class="grid grid-cols-2 gap-2 text-xs"></div>
+
+          <!-- Grid SPP 12 Bulan -->
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between text-[11px] font-bold text-slate-700">
+              <span>1. SPP Bulanan (Juli – Juni)</span>
+              <span id="sppTarifLbl" class="font-mono text-indigo-700">-</span>
+            </div>
+            <div id="sppMonthsGrid" class="grid grid-cols-3 gap-1.5 text-[10.5px]"></div>
+          </div>
+
+          <!-- Grid Mengaji / TPQ 12 Bulan -->
+          <div id="mengajiStudentBlock" class="space-y-1.5 pt-2 border-t border-slate-100">
+            <div class="flex items-center justify-between text-[11px] font-bold text-sky-900">
+              <span id="mengajiBlockTitle">2. Mengaji / TPQ (Juli – Juni)</span>
+              <span id="mengajiSummaryBadge" class="px-2 py-0.5 rounded-full bg-sky-100 text-sky-800 text-[10px] font-bold">-</span>
+            </div>
+            <div id="mengajiMonthsGrid" class="grid grid-cols-3 gap-1.5 text-[10.5px]"></div>
+          </div>
+
+          <!-- Riwayat Kuitansi Pembayaran Terakhir -->
+          <div class="space-y-1.5 pt-2 border-t border-slate-100">
+            <div class="text-[11px] font-bold text-slate-700">3. Riwayat Pembayaran Terakhir</div>
+            <div id="studentPaymentHistoryList" class="space-y-1.5 text-[11px]"></div>
+          </div>
+
+          <!-- Info Rekening Resmi Sekolah -->
+          <div class="p-2.5 rounded-2xl bg-sky-50 border border-sky-200 text-[10.5px] text-sky-950">
+            <strong>🏦 Rekening Resmi Sekolah:</strong> Bank Muamalat No. Rek <strong class="font-mono">7510035364</strong> a.n. <em>SMK Muhammadiyah Penerimaan SPP</em>.
+          </div>
         </div>
       </section>
 
@@ -336,10 +383,10 @@
         <i data-lucide="check-square" class="w-5 h-5 mb-0.5"></i><span>Absensi</span>
       </button>
       <button type="button" id="bnav-poin" onclick="switchStudentTab('poin')" class="flex flex-col items-center py-1 rounded-xl text-slate-500 font-semibold text-[10px]">
-        <i data-lucide="shield-alert" class="w-5 h-5 mb-0.5"></i><span>Poin &amp; SP</span>
+        <i data-lucide="award" class="w-5 h-5 mb-0.5"></i><span>Aktivitas</span>
       </button>
       <button type="button" id="bnav-layanan" onclick="switchStudentTab('layanan')" class="flex flex-col items-center py-1 rounded-xl text-slate-500 font-semibold text-[10px]">
-        <i data-lucide="grid" class="w-5 h-5 mb-0.5"></i><span>Layanan</span>
+        <i data-lucide="wallet" class="w-5 h-5 mb-0.5"></i><span>Biaya/Layanan</span>
       </button>
     </nav>
 
@@ -530,22 +577,44 @@
       const kur = getKurikulumState();
       if (!kur) return [];
       const kNorm = normKelas(kelas);
-      const isXii = kNorm === 'XIIA' || kNorm === 'XIIB';
-      const slotsArr = isXii && Array.isArray(kur.timeSlotsXII) && kur.timeSlotsXII.length > 0
-        ? kur.timeSlotsXII
-        : (Array.isArray(kur.timeSlots) ? kur.timeSlots : (Array.isArray(kur.slots) ? kur.slots : []));
+      const isXii = kNorm.startsWith('XII');
+      const isXi = !isXii && kNorm.startsWith('XI');
+      const isJumat = day === 'Jumat';
+      const isSabtu = day === 'Sabtu';
+      let slotsArr = [];
+      if (isJumat) {
+        if (isXii && Array.isArray(kur.timeSlotsJumatXII) && kur.timeSlotsJumatXII.length) slotsArr = kur.timeSlotsJumatXII;
+        else if (isXi && Array.isArray(kur.timeSlotsJumatXI) && kur.timeSlotsJumatXI.length) slotsArr = kur.timeSlotsJumatXI;
+        else if (!isXii && !isXi && Array.isArray(kur.timeSlotsJumatX) && kur.timeSlotsJumatX.length) slotsArr = kur.timeSlotsJumatX;
+      } else if (isSabtu && Array.isArray(kur.timeSlotsSabtu) && kur.timeSlotsSabtu.length) {
+        slotsArr = kur.timeSlotsSabtu;
+      }
+      if (slotsArr.length === 0) {
+        if (isXii && Array.isArray(kur.timeSlotsXII) && kur.timeSlotsXII.length) slotsArr = kur.timeSlotsXII;
+        else if (isXi && Array.isArray(kur.timeSlotsXI) && kur.timeSlotsXI.length) slotsArr = kur.timeSlotsXI;
+        else if (!isXii && !isXi && Array.isArray(kur.timeSlotsX) && kur.timeSlotsX.length) slotsArr = kur.timeSlotsX;
+        else slotsArr = Array.isArray(kur.timeSlots) ? kur.timeSlots : (Array.isArray(kur.slots) ? kur.slots : []);
+      }
       if (slotsArr.length === 0) return [];
       const tugasMap = {};
       (kur.tugas || []).forEach(t => { tugasMap[t.id] = t; });
       const daySched = (kur.schedule && kur.schedule[day]) ? kur.schedule[day] : {};
-      return slotsArr.map(slot => {
+      const out = [];
+      slotsArr.forEach(slot => {
         if (slot.tipe === 'non_kbm') {
-          return { slot, isBreak: true, mapel: slot.label, guru: '', ruang: '' };
+          out.push({ slot, isBreak: true, mapel: slot.label, guru: '', ruang: '' });
+          return;
         }
-        const tId = daySched[slot.id] ? daySched[slot.id][kNorm] : null;
-        const t = tId ? tugasMap[tId] : null;
-        return { slot, isBreak: false, mapel: t ? t.mapel : '', guru: t ? t.guru : '', ruang: t ? (t.ruang || 'Ruang Kelas') : '' };
-      }).filter(item => item.isBreak || item.mapel);
+        const rawCell = daySched[slot.id] ? daySched[slot.id][kNorm] : null;
+        const ids = Array.isArray(rawCell) ? rawCell : (rawCell ? [rawCell] : []);
+        ids.forEach(tId => {
+          const t = tId ? tugasMap[tId] : null;
+          if (t) {
+            out.push({ slot, isBreak: false, mapel: t.mapel, guru: t.guru, ruang: t.ruang || 'Ruang Kelas', prodi: t.prodi || '' });
+          }
+        });
+      });
+      return out;
     }
 
     function getTeacherAvailabilityNow() {
@@ -668,16 +737,134 @@
       } catch (_) { return []; }
     }
 
-    function getStudentSppInfo(student) {
+    function fmtRpId(n) {
+      return 'Rp ' + Math.round(Number(n) || 0).toLocaleString('id-ID');
+    }
+
+    function getStudentSppBundle(student) {
+      const nisStr = String(student.nis || '').trim();
+      const namaLow = String(student.nama || '').trim().toLowerCase();
+      let sppRec = null;
+      let kuitansi = [];
       try {
         const raw = localStorage.getItem('smkm_spp_app_state_v1');
-        if (!raw) return null;
-        const p = JSON.parse(raw);
-        if (!p || !Array.isArray(p.students)) return null;
-        const nisStr = String(student.nis || '').trim();
-        const namaLow = String(student.nama || '').trim().toLowerCase();
-        return p.students.find(s => String(s.nis || '').trim() === nisStr || String(s.nama || '').trim().toLowerCase() === namaLow) || null;
-      } catch (_) { return null; }
+        if (raw) {
+          const p = JSON.parse(raw);
+          if (p && Array.isArray(p.students)) {
+            sppRec = p.students.find(s => (nisStr && String(s.nisn || s.nis || '').trim() === nisStr) || String(s.nama || '').trim().toLowerCase() === namaLow) || null;
+          }
+          if (p && Array.isArray(p.kuitansi)) {
+            kuitansi = p.kuitansi.filter(k => (sppRec && k.studentId === sppRec.id) || String(k.nama || '').trim().toLowerCase() === namaLow);
+          }
+        }
+      } catch (_) {}
+
+      // Fallback sisa piutang langsung dari SPMB jika belum disinkron ke SPP
+      let spmbSisa = 0, spmbTagihan = 0, spmbBayar = 0;
+      try {
+        const rawSpmb = localStorage.getItem('smkm_spmb_students') || localStorage.getItem('smkm_spmb_students_data');
+        if (rawSpmb) {
+          const arr = JSON.parse(rawSpmb);
+          const m = Array.isArray(arr) ? arr.find(x => String(x.nama || '').trim().toLowerCase() === namaLow) : null;
+          if (m) {
+            spmbTagihan = Number(m.tagihan || 0);
+            spmbBayar = Number(m.totalBayar || ((Number(m.pemb1) || 0) + (Number(m.pemb2) || 0) + (Number(m.pemb3) || 0)));
+            spmbSisa = Math.max(0, spmbTagihan - spmbBayar);
+          }
+        }
+      } catch (_) {}
+
+      return { sppRec, kuitansi, spmbSisa, spmbTagihan, spmbBayar };
+    }
+
+    function getStudentEkskulList(student) {
+      const nisStr = String(student.nis || '').trim();
+      const namaLow = String(student.nama || '').trim().toLowerCase();
+      const result = [];
+      try {
+        const master = JSON.parse(localStorage.getItem('kesiswaan_ekskul_list') || '[]');
+        const pilihan = JSON.parse(localStorage.getItem('kesiswaan_ekskul_pilihan') || '{}');
+        const masterMap = {};
+        if (Array.isArray(master)) master.forEach(e => { if (e && e.nama) masterMap[e.nama.toLowerCase()] = e; });
+
+        const picked = pilihan[nisStr] || pilihan[student.nama] || [];
+        const pickedArr = Array.isArray(picked) ? picked : (picked ? [picked] : []);
+        pickedArr.forEach(name => {
+          const info = masterMap[String(name).toLowerCase()] || {};
+          result.push({ nama: name, hari: info.hari || 'Jumat', sifat: info.sifat || 'Pilihan', pembina: info.pembina || '' });
+        });
+
+        // Juga cek ekstrakurikuler wajib jika belum masuk list
+        if (Array.isArray(master)) {
+          master.forEach(e => {
+            if (e && /wajib/i.test(String(e.sifat || '')) && !result.some(r => r.nama.toLowerCase() === String(e.nama || '').toLowerCase())) {
+              result.push({ nama: e.nama, hari: e.hari || 'Jumat', sifat: 'Wajib', pembina: e.pembina || '' });
+            }
+          });
+        }
+      } catch (_) {}
+      return result;
+    }
+
+    function getStudentKegiatanDanLuar(student) {
+      const nisStr = String(student.nis || '').trim();
+      const namaLow = String(student.nama || '').trim().toLowerCase();
+      const items = [];
+
+      // 1. PKL / Kegiatan Luar Sekolah dari Humas
+      try {
+        const h = JSON.parse(localStorage.getItem('smkm_humas_state_v1') || '{}');
+        const pklList = Array.isArray(h.pkl) ? h.pkl : [];
+        pklList.filter(p => String(p.nis || '').trim() === nisStr || String(p.nama || p.siswa || '').trim().toLowerCase() === namaLow).forEach(p => {
+          items.push({
+            tipe: 'PKL / DUDIKA',
+            badgeCls: 'bg-indigo-100 text-indigo-800',
+            judul: `PKL di ${p.dudika || p.tempat || 'Mitra Industri'}`,
+            sub: `${p.mulai || '-'} s/d ${p.selesai || '-'} • Pembimbing: ${p.pembimbing || '-'}`,
+            status: p.status || 'Aktif'
+          });
+        });
+      } catch (_) {}
+
+      // 2. Absensi Kegiatan Sekolah (Upacara, Gerak Jalan, Rapor, Outbond, dll.)
+      try {
+        const ak = JSON.parse(localStorage.getItem('smkm_absen_kegiatan_state_v1') || '{}');
+        const events = Array.isArray(ak.events) ? ak.events : (Array.isArray(ak.kegiatan) ? ak.kegiatan : []);
+        events.forEach(ev => {
+          const recs = ev.absensi || ev.records || {};
+          const stVal = recs[nisStr] || recs[student.nama];
+          if (stVal) {
+            items.push({
+              tipe: 'Kegiatan Sekolah',
+              badgeCls: 'bg-emerald-100 text-emerald-800',
+              judul: ev.nama || ev.judul || 'Kegiatan Sekolah',
+              sub: `${ev.tanggal || '-'} • ${ev.lokasi || 'SMK Muhammadiyah Denpasar'}`,
+              status: String(stVal).toUpperCase()
+            });
+          }
+        });
+      } catch (_) {}
+
+      // 3. Riwayat Izin Keluar Sekolah (Pantauan Orang Tua)
+      try {
+        const iz = JSON.parse(localStorage.getItem('smkm_ijin_keluar_siswa_v1') || '{}');
+        const recs = Array.isArray(iz.records) ? iz.records : [];
+        recs.filter(r => {
+          const rNis = String(r.nis || '');
+          const rNama = String(r.nama || '').toLowerCase();
+          return (nisStr && rNis.includes(nisStr)) || rNama.includes(namaLow);
+        }).slice(0, 6).forEach(r => {
+          items.push({
+            tipe: 'Izin Keluar Sekolah',
+            badgeCls: 'bg-amber-100 text-amber-900',
+            judul: `${r.kategori || 'Izin Keluar'} — ${r.alasan || '-'}`,
+            sub: `${r.tanggal || '-'} • Keluar ${r.jamKeluarAktual || r.jamKeluar || '-'} • Penjemput: ${r.penjemput || 'Mandiri'}`,
+            status: r.status === 'returned' ? 'Kembali' : (r.status === 'out' ? 'Di Luar' : (r.status === 'pulang_done' ? 'Pulang Awal' : (r.status || 'Izin')))
+          });
+        });
+      } catch (_) {}
+
+      return items;
     }
 
     function switchStudentTab(tab) {
@@ -865,20 +1052,109 @@
         `;
       }).join('') || '<div class="py-5 text-center text-slate-400">Belum ada riwayat pelanggaran atau prestasi tercatat.</div>';
 
-      // Tab Layanan — Opsional SPP
+      // Tab Aktivitas — Ekstrakurikuler & Kegiatan Luar / Sekolah
+      const ekskuls = getStudentEkskulList(s);
+      const ekBadge = document.getElementById('ekskulCountBadge');
+      if (ekBadge) ekBadge.textContent = `${ekskuls.length} Ekskul`;
+      const ekBox = document.getElementById('studentEkskulList');
+      if (ekBox) {
+        ekBox.innerHTML = ekskuls.map(e => `
+          <div class="p-2.5 rounded-xl border border-indigo-100 bg-indigo-50/50 flex items-center justify-between gap-2">
+            <div><div class="font-bold text-slate-900">${escHtml(e.nama)}</div><div class="text-[10.5px] text-slate-500">Hari ${escHtml(e.hari)}${e.pembina ? ' • Pembina: ' + escHtml(e.pembina) : ''}</div></div>
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${/wajib/i.test(e.sifat) ? 'bg-indigo-600 text-white' : 'bg-white border border-indigo-200 text-indigo-700'}">${escHtml(e.sifat)}</span>
+          </div>
+        `).join('') || '<div class="py-3 text-center text-slate-400">Belum ada data ekstrakurikuler tercatat untuk siswa ini.</div>';
+      }
+
+      const kegList = getStudentKegiatanDanLuar(s);
+      const kegBadge = document.getElementById('kegiatanLuarBadge');
+      if (kegBadge) kegBadge.textContent = `${kegList.length} Catatan`;
+      const kegBox = document.getElementById('studentKegiatanLuarList');
+      if (kegBox) {
+        kegBox.innerHTML = kegList.map(k => `
+          <div class="p-2.5 rounded-xl border border-slate-200 bg-slate-50/70 space-y-1">
+            <div class="flex items-center justify-between gap-2">
+              <span class="px-2 py-0.5 rounded-full text-[9.5px] font-extrabold ${k.badgeCls}">${escHtml(k.tipe)}</span>
+              <span class="text-[10px] font-bold text-slate-600">${escHtml(k.status)}</span>
+            </div>
+            <div class="font-bold text-slate-900">${escHtml(k.judul)}</div>
+            <div class="text-[10.5px] text-slate-500">${escHtml(k.sub)}</div>
+          </div>
+        `).join('') || '<div class="py-4 text-center text-slate-400">Belum ada catatan PKL, kegiatan luar, atau izin keluar sekolah.</div>';
+      }
+
+      // Tab Biaya/Layanan — Laporan Lengkap SPP, Mengaji & Biaya Terhutang
       const sppSec = document.getElementById('sppStudentSection');
       if (sppSec) {
         sppSec.classList.toggle('hidden', !siswaAppConfig.showSpp);
         if (siswaAppConfig.showSpp) {
-          const sppRec = getStudentSppInfo(s);
-          const paidObj = (sppRec && (sppRec.sppMonths || sppRec.months || sppRec.paidMonths)) || {};
-          let lunasCount = 0;
+          const bundle = getStudentSppBundle(s);
+          const sppRec = bundle.sppRec;
+          const klsStr = normKelas(s.kelas);
+          const isKls12 = klsStr.startsWith('XII');
+          const sppPokok = sppRec ? (sppRec.sppPokok !== undefined ? Number(sppRec.sppPokok) : Number(sppRec.sppTarif || 300000)) : 300000;
+          const biayaMengaji = sppRec && sppRec.biayaMengaji !== undefined ? Number(sppRec.biayaMengaji) : (isKls12 ? 0 : 70000);
+          const tarifNgajiCek = biayaMengaji > 0 ? biayaMengaji : 70000;
+          const paidSppMap = (sppRec && sppRec.sppPaid) || {};
+          const paidNgajiMap = (sppRec && sppRec.mengajiPaid) || {};
+          const legacyPaidObj = (sppRec && (sppRec.sppMonths || sppRec.months || sppRec.paidMonths)) || {};
+
+          const MONTH_KEYS = ['jul', 'agu', 'sep', 'okt', 'nov', 'des', 'jan', 'feb', 'mar', 'apr', 'mei', 'jun'];
+          let sppLunasCnt = 0, ngajiLunasCnt = 0;
+          let belumSppNom = 0, belumNgajiNom = 0;
+
+          document.getElementById('sppTarifLbl').textContent = `${fmtRpId(sppPokok)}/bln`;
           document.getElementById('sppMonthsGrid').innerHTML = SPP_MONTHS.map((m, idx) => {
-            const isPaid = !!(paidObj[m] || paidObj[idx] || paidObj[idx + 1] || (Array.isArray(paidObj) && paidObj.includes(m)));
-            if (isPaid) lunasCount++;
+            const mk = MONTH_KEYS[idx];
+            const valSpp = Number(paidSppMap[mk] || 0);
+            const isPaid = sppPokok === 0 || valSpp >= sppPokok || !!(legacyPaidObj[m] || legacyPaidObj[idx]);
+            if (isPaid) sppLunasCnt++; else belumSppNom += Math.max(0, sppPokok - valSpp);
             return `<div class="p-2 rounded-xl border text-center font-bold ${isPaid ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : 'bg-slate-50 border-slate-200 text-slate-500'}">${m}<div class="text-[9px] font-normal">${isPaid ? '✓ Lunas' : 'Belum'}</div></div>`;
           }).join('');
-          document.getElementById('sppSummaryBadge').textContent = `${lunasCount}/12 Bulan Lunas`;
+          document.getElementById('sppSummaryBadge').textContent = `${sppLunasCnt}/12 Bln SPP`;
+
+          const ngajiTitle = document.getElementById('mengajiBlockTitle');
+          if (ngajiTitle) ngajiTitle.textContent = isKls12 ? '2. Mengaji / TPQ (Tunggakan Kelas XI)' : `2. Mengaji / TPQ (${fmtRpId(tarifNgajiCek)}/bln)`;
+          document.getElementById('mengajiMonthsGrid').innerHTML = SPP_MONTHS.map((m, idx) => {
+            const mk = MONTH_KEYS[idx];
+            const valNgaji = Number(paidNgajiMap[mk] || 0);
+            const isPaid = valNgaji >= tarifNgajiCek;
+            if (isPaid) ngajiLunasCnt++;
+            else if (!isKls12 && biayaMengaji > 0) belumNgajiNom += Math.max(0, biayaMengaji - valNgaji);
+            return `<div class="p-2 rounded-xl border text-center font-bold ${isPaid ? 'bg-sky-50 border-sky-200 text-sky-800' : 'bg-slate-50 border-slate-200 text-slate-400'}">${m}<div class="text-[9px] font-normal">${isPaid ? '✓ Lunas' : (isKls12 ? '-' : 'Belum')}</div></div>`;
+          }).join('');
+          document.getElementById('mengajiSummaryBadge').textContent = `${ngajiLunasCnt}/12 Bln`;
+
+          const piutangSpmb = sppRec
+            ? Math.max(0, (Number(sppRec.piutangSpmbAwal) || 0) - (Number(sppRec.piutangSpmbDibayar) || 0))
+            : bundle.spmbSisa;
+
+          const debtBox = document.getElementById('sppDebtSummaryBox');
+          if (debtBox) {
+            debtBox.innerHTML = `
+              <div class="p-2.5 rounded-2xl ${piutangSpmb > 0 ? 'bg-rose-50 border border-rose-200' : 'bg-emerald-50 border border-emerald-200'}">
+                <div class="text-[9.5px] font-bold uppercase ${piutangSpmb > 0 ? 'text-rose-700' : 'text-emerald-700'}">Sisa Piutang / Biaya Lain</div>
+                <div class="text-sm font-black font-mono ${piutangSpmb > 0 ? 'text-rose-800' : 'text-emerald-800'} mt-0.5">${piutangSpmb > 0 ? fmtRpId(piutangSpmb) : 'Lunas (Rp 0)'}</div>
+              </div>
+              <div class="p-2.5 rounded-2xl bg-amber-50 border border-amber-200">
+                <div class="text-[9.5px] font-bold uppercase text-amber-800">Sisa SPP + Mengaji (1 Thn)</div>
+                <div class="text-sm font-black font-mono text-amber-900 mt-0.5">${fmtRpId(belumSppNom + belumNgajiNom)}</div>
+              </div>
+            `;
+          }
+
+          const payHistBox = document.getElementById('studentPaymentHistoryList');
+          if (payHistBox) {
+            payHistBox.innerHTML = bundle.kuitansi.slice(0, 5).map(k => `
+              <div class="p-2 rounded-xl border border-slate-200 bg-slate-50/70 flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="font-bold text-slate-900 truncate">${escHtml(k.rincian || 'Pembayaran SPP')}</div>
+                  <div class="text-[10px] text-slate-500">${escHtml(k.tgl || '-')} • ${escHtml(k.noKuitansi || '-')} • ${escHtml(k.metode || '')}</div>
+                </div>
+                <span class="font-mono font-extrabold text-emerald-700 shrink-0">${fmtRpId(k.total || 0)}</span>
+              </div>
+            `).join('') || '<div class="text-center text-slate-400 py-2">Belum ada riwayat kuitansi SPP tercatat.</div>';
+          }
         }
       }
 
@@ -891,9 +1167,17 @@
           await window.SkemsaCloud.pullSingleKey(SISWA_APP_CFG_KEY);
           await window.SkemsaCloud.pullSingleKey('smkm_kurikulum_state_v1');
           await window.SkemsaCloud.pullSingleKey('kesiswaan_poin_history');
+          await window.SkemsaCloud.pullSingleKey('kesiswaan_ekskul_list');
+          await window.SkemsaCloud.pullSingleKey('kesiswaan_ekskul_pilihan');
+          await window.SkemsaCloud.pullSingleKey('smkm_absen_kegiatan_state_v1');
+          await window.SkemsaCloud.pullSingleKey('smkm_humas_state_v1');
           await window.SkemsaCloud.pullSingleKey('simtu_papan_informasi');
           await window.SkemsaCloud.pullSingleKey('smkm_ijin_keluar_siswa_v1');
-          if (siswaAppConfig.showSpp) await window.SkemsaCloud.pullSingleKey('smkm_spp_app_state_v1');
+          if (siswaAppConfig.showSpp) {
+            await window.SkemsaCloud.pullSingleKey('smkm_spp_app_state_v1');
+            await window.SkemsaCloud.pullSingleKey('smkm_spmb_students');
+            await window.SkemsaCloud.pullSingleKey('smkm_spmb_students_data');
+          }
         } catch (_) {}
       }
       loadSiswaAppConfig();
