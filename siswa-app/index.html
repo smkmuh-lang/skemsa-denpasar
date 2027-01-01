@@ -833,11 +833,16 @@
           result.push({ nama: name, hari: info.hari || 'Jumat', sifat: info.sifat || 'Pilihan', pembina: info.pembina || '' });
         });
 
-        // Juga cek ekstrakurikuler wajib jika belum masuk list
+        // Juga cek ekstrakurikuler wajib sesuai tingkat kelas (default hanya X & XI; XII tidak wajib)
+        const kStr = String(student.kelas || '').toUpperCase().trim();
+        const sTingkat = /^XII\b|^XII[A-Z0-9]|^12\b/.test(kStr) ? 'XII' : (/^XI\b|^XI[A-Z0-9]|^11\b/.test(kStr) ? 'XI' : (/^X\b|^X[A-Z0-9]|^10\b/.test(kStr) ? 'X' : ''));
         if (Array.isArray(master)) {
           master.forEach(e => {
-            if (e && /wajib/i.test(String(e.sifat || '')) && !result.some(r => r.nama.toLowerCase() === String(e.nama || '').toLowerCase())) {
-              result.push({ nama: e.nama, hari: e.hari || 'Jumat', sifat: 'Wajib', pembina: e.pembina || '' });
+            if (!e || !/wajib/i.test(String(e.sifat || ''))) return;
+            const wTingkat = (Array.isArray(e.wajibTingkat) && e.wajibTingkat.length > 0) ? e.wajibTingkat : ['X', 'XI'];
+            if (sTingkat && !wTingkat.includes(sTingkat)) return;
+            if (!result.some(r => r.nama.toLowerCase() === String(e.nama || '').toLowerCase())) {
+              result.push({ nama: e.nama, hari: e.hari || 'Jumat', sifat: `Wajib (${wTingkat.join(', ')})`, pembina: e.pembina || '' });
             }
           });
         }

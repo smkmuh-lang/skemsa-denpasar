@@ -1058,6 +1058,7 @@
                 <th class="py-3 px-3 text-center">Sifat</th>
                 <th class="py-3 px-3 text-center">Total Siswa Aktif</th>
                 <th class="py-3 px-4">Guru Pembina</th>
+                <th class="py-3 px-3 text-center">Absensi</th>
                 <th class="py-3 px-3 text-center">Aksi</th>
               </tr>
             </thead>
@@ -1073,7 +1074,7 @@
         <div class="bg-white p-4 rounded-2xl border border-slate-200 flex justify-between items-center">
           <div>
             <h4 class="font-bold text-slate-900 text-xs uppercase">Anggota Ekstrakurikuler Pilihan</h4>
-            <p class="text-[11px] text-slate-500">Catatan: Hizbul Wathan, Tapak Suci & TPQ otomatis diikuti seluruh siswa aktif.</p>
+            <p class="text-[11px] text-slate-500">Catatan: Ekskul WAJIB otomatis mengikuti tingkat kelas yang dipilih (default Kelas X &amp; XI; Kelas XII tidak wajib).</p>
           </div>
           <button onclick="openModalAddEkskulSiswa()" class="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl text-xs flex items-center gap-1">
             <i data-lucide="user-plus" class="w-3.5 h-3.5"></i> Daftarkan Siswa
@@ -1783,7 +1784,7 @@
             <label class="block font-semibold text-slate-700 mb-1">Sifat Ekstrakurikuler *</label>
             <select id="ekskulFormSifat" onchange="onAddEkskulSifatChange()" class="w-full px-3 py-2 border border-slate-300 rounded-xl font-bold bg-white text-xs">
               <option value="Pilihan">Pilihan (Minat &amp; Bakat)</option>
-              <option value="WAJIB">WAJIB (Diikuti Seluruh Siswa)</option>
+              <option value="WAJIB">WAJIB (Sesuai Kelas Dipilih)</option>
             </select>
           </div>
           <div>
@@ -1791,6 +1792,15 @@
             <input type="number" id="ekskulFormAnggota" value="10" min="0" class="w-full px-3 py-2 border border-slate-300 rounded-xl font-mono text-xs">
             <span id="ekskulFormAnggotaHint" class="text-[10px] text-slate-400 block mt-1">*Otomatis mengikuti siswa aktif jika WAJIB</span>
           </div>
+        </div>
+        <div id="addEkskulTingkatWrap" class="hidden p-3 rounded-2xl bg-indigo-50/70 border border-indigo-200 space-y-1.5">
+          <label class="block font-bold text-indigo-950 text-[11px]">Tingkat Kelas Wajib Mengikuti *</label>
+          <div class="flex flex-wrap items-center gap-3 text-xs font-bold text-slate-800">
+            <label class="inline-flex items-center gap-1.5 cursor-pointer"><input type="checkbox" name="addEkskulTingkat" value="X" checked onchange="onAddEkskulSifatChange()" class="rounded text-indigo-600"> Kelas X</label>
+            <label class="inline-flex items-center gap-1.5 cursor-pointer"><input type="checkbox" name="addEkskulTingkat" value="XI" checked onchange="onAddEkskulSifatChange()" class="rounded text-indigo-600"> Kelas XI</label>
+            <label class="inline-flex items-center gap-1.5 cursor-pointer"><input type="checkbox" name="addEkskulTingkat" value="XII" onchange="onAddEkskulSifatChange()" class="rounded text-indigo-600"> Kelas XII</label>
+          </div>
+          <p class="text-[10px] text-indigo-700">Default hanya Kelas X &amp; XI (Kelas XII tidak wajib ekskul). Otomatis masuk ke E-Rapor SMK siswa terkait.</p>
         </div>
         <div>
           <label class="block font-semibold text-slate-700 mb-1">Nama Guru Pembina</label>
@@ -1853,7 +1863,7 @@
           <div>
             <label class="block font-semibold text-slate-700 mb-1">Sifat Ekstrakurikuler *</label>
             <select id="editEkskulSifat" onchange="onEditEkskulSifatChange()" class="w-full px-3 py-2 border border-slate-300 rounded-xl font-bold bg-white text-xs focus:ring-2 focus:ring-amber-500">
-              <option value="WAJIB">WAJIB (Diikuti Seluruh Siswa)</option>
+              <option value="WAJIB">WAJIB (Sesuai Kelas Dipilih)</option>
               <option value="Pilihan">Pilihan (Minat &amp; Bakat)</option>
             </select>
           </div>
@@ -1864,6 +1874,15 @@
           </div>
         </div>
 
+        <div id="editEkskulTingkatWrap" class="hidden p-3 rounded-2xl bg-indigo-50/70 border border-indigo-200 space-y-1.5">
+          <label class="block font-bold text-indigo-950 text-[11px]">Tingkat Kelas Wajib Mengikuti *</label>
+          <div class="flex flex-wrap items-center gap-3 text-xs font-bold text-slate-800">
+            <label class="inline-flex items-center gap-1.5 cursor-pointer"><input type="checkbox" name="editEkskulTingkat" value="X" checked onchange="onEditEkskulSifatChange()" class="rounded text-indigo-600"> Kelas X</label>
+            <label class="inline-flex items-center gap-1.5 cursor-pointer"><input type="checkbox" name="editEkskulTingkat" value="XI" checked onchange="onEditEkskulSifatChange()" class="rounded text-indigo-600"> Kelas XI</label>
+            <label class="inline-flex items-center gap-1.5 cursor-pointer"><input type="checkbox" name="editEkskulTingkat" value="XII" onchange="onEditEkskulSifatChange()" class="rounded text-indigo-600"> Kelas XII</label>
+          </div>
+          <p class="text-[10px] text-indigo-700">Pilih kelas yang wajib mengikuti. Hanya siswa di kelas terpilih yang otomatis masuk E-Rapor SMK.</p>
+        </div>
         <div>
           <label class="block font-semibold text-slate-700 mb-1">Nama Guru Pembina / Pelatih</label>
           <input type="text" id="editEkskulPembina" placeholder="Nama Guru / Pelatih Pembina" class="w-full px-3 py-2 border border-slate-300 rounded-xl font-medium focus:ring-2 focus:ring-amber-500">
@@ -1879,6 +1898,74 @@
     </div>
   </div>
 
+  <!-- MODAL: ABSENSI KEGIATAN EKSTRAKURIKULER -->
+  <div id="modalAbsensiEkskul" class="modal-backdrop fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4" style="display: none; pointer-events: none;" aria-hidden="true">
+    <div class="bg-white rounded-3xl max-w-3xl w-full max-h-[90vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="px-6 py-4 bg-amber-50 border-b border-amber-100 flex items-center justify-between shrink-0">
+        <div>
+          <h3 class="font-extrabold text-slate-900 text-base flex items-center gap-2">
+            <i data-lucide="clipboard-check" class="w-5 h-5 text-amber-600"></i> Absensi Ekstrakurikuler: <span id="absensiEkskulTitle" class="text-amber-800">-</span>
+          </h3>
+          <p id="absensiEkskulSub" class="text-[11px] text-slate-500 mt-0.5">Catat kehadiran siswa per pertemuan (otomatis menjadi dasar predikat E-Rapor SMK).</p>
+        </div>
+        <button type="button" onclick="closeModal('modalAbsensiEkskul')" class="text-slate-400 hover:text-slate-700 p-1"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+
+      <div class="p-5 overflow-y-auto space-y-4 text-xs flex-1">
+        <input type="hidden" id="absensiEkskulIdx">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-slate-50 p-3.5 rounded-2xl border border-slate-200">
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Tanggal Pertemuan *</label>
+            <input type="date" id="absensiEkskulTanggal" onchange="loadAbsensiEkskulByDate()" class="w-full px-3 py-1.5 border border-slate-300 rounded-xl bg-white font-semibold">
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block font-bold text-slate-700 mb-1">Materi / Kegiatan Pertemuan</label>
+            <input type="text" id="absensiEkskulMateri" placeholder="Contoh: Latihan jurus dasar / PBB / Tahsin..." class="w-full px-3 py-1.5 border border-slate-300 rounded-xl bg-white">
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-2 text-[11px] font-bold" id="absensiEkskulSummaryBar">
+            <span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800">Hadir: <span id="absSumH">0</span></span>
+            <span class="px-2.5 py-1 rounded-full bg-sky-100 text-sky-800">Izin: <span id="absSumI">0</span></span>
+            <span class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-800">Sakit: <span id="absSumS">0</span></span>
+            <span class="px-2.5 py-1 rounded-full bg-rose-100 text-rose-800">Alpa: <span id="absSumA">0</span></span>
+          </div>
+          <div class="flex items-center gap-2">
+            <select id="absensiEkskulHistorySelect" onchange="onSelectAbsensiEkskulHistory()" class="px-2.5 py-1.5 border border-slate-300 rounded-xl bg-white text-[11px] font-semibold">
+              <option value="">Riwayat Pertemuan...</option>
+            </select>
+            <button type="button" onclick="markAllAbsensiEkskulHadir()" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-[11px] font-bold transition">✓ Semua Hadir</button>
+          </div>
+        </div>
+
+        <div class="border border-slate-200 rounded-2xl overflow-hidden">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead class="bg-slate-100 text-slate-600 font-bold uppercase text-[10px]">
+              <tr>
+                <th class="py-2 px-3 text-center w-10">No</th>
+                <th class="py-2 px-3">Nama Siswa</th>
+                <th class="py-2 px-2 text-center w-20">Kelas</th>
+                <th class="py-2 px-2 text-center w-20">Rekap H</th>
+                <th class="py-2 px-3 text-center w-44">Status Kehadiran</th>
+              </tr>
+            </thead>
+            <tbody id="absensiEkskulTableBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="px-6 py-3.5 bg-slate-50 border-t border-slate-200 flex items-center justify-between gap-2 shrink-0">
+        <span class="text-[11px] text-slate-500">Data tersimpan ke Cloud &amp; otomatis tersinkron ke E-Rapor SMK.</span>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="closeModal('modalAbsensiEkskul')" class="px-4 py-2 border border-slate-300 text-slate-700 rounded-xl font-bold text-xs hover:bg-white">Tutup</button>
+          <button type="button" onclick="saveAbsensiEkskulSession()" class="px-5 py-2 bg-amber-600 hover:bg-amber-700 text-white rounded-xl font-bold text-xs shadow-sm flex items-center gap-1.5">
+            <i data-lucide="save" class="w-4 h-4"></i> Simpan Absensi
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
   <!-- MODAL: DAFTARKAN SISWA KE EKSKUL PILIHAN -->
   <div id="modalAddEkskulSiswa" class="modal-backdrop fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden items-center justify-center p-4" style="display: none; pointer-events: none;" aria-hidden="true">
     <div class="bg-white rounded-3xl max-w-md w-full shadow-2xl border border-slate-200 p-6 space-y-4">

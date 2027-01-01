@@ -1,4 +1,4 @@
-﻿// app.js - Logika Aplikasi E-Rapor SMK Muhammadiyah Denpasar
+// app.js - Logika Aplikasi E-Rapor SMK Muhammadiyah Denpasar
 
 // Inisialisasi State
 let schoolInfo = {};
@@ -426,7 +426,117 @@ function loadData() {
     p5Projects = typeof defaultP5Projects !== 'undefined' ? JSON.parse(JSON.stringify(defaultP5Projects)) : [];
   }
 
+  syncEkskulFromKesiswaan(false);
   calculateAllStats();
+}
+
+// ==========================================
+// SINKRONISASI OTOMATIS EKSTRAKURIKULER & ABSENSI DARI SIM KESISWAAN
+// ==========================================
+function getKesiswaanTingkat(kelasStr) {
+  const k = String(kelasStr || '').toUpperCase().trim();
+  if (/^XII\b|^XII[A-Z0-9]|^12\b/.test(k)) return 'XII';
+  if (/^XI\b|^XI[A-Z0-9]|^11\b/.test(k)) return 'XI';
+  if (/^X\b|^X[A-Z0-9]|^10\b/.test(k)) return 'X';
+  return '';
+}
+
+function syncEkskulFromKesiswaan(forceOverwrite = false) {
+  try {
+    const rawMaster = localStorage.getItem('kesiswaan_ekskul_list');
+    if (!rawMaster) return 0;
+    const masterList = JSON.parse(rawMaster);
+    if (!Array.isArray(masterList) || masterList.length === 0) return 0;
+
+    let pilihanList = [];
+    try {
+      const rawPil = localStorage.getItem('kesiswaan_ekskul_pilihan');
+      const parsedPil = rawPil ? JSON.parse(rawPil) : [];
+      pilihanList = Array.isArray(parsedPil) ? parsedPil : [];
+    } catch (_) {}
+
+    let absensiMap = {};
+    try {
+      const rawAbs = localStorage.getItem('kesiswaan_ekskul_absensi_v1');
+      const parsedAbs = rawAbs ? JSON.parse(rawAbs) : {};
+      if (parsedAbs && typeof parsedAbs === 'object') absensiMap = parsedAbs;
+    } catch (_) {}
+
+    const curClassObj = (classList && classList.find(c => c.id === activeClassId)) || {};
+    const curTingkat = getKesiswaanTingkat(curClassObj.tingkat || curClassObj.nama || schoolInfo.kelas || '');
+    let syncedCount = 0;
+
+    (students || []).forEach(s => {
+      if (!s) return;
+      const nisStr = String(s.nis || '').trim();
+      const namaLow = String(s.nama || '').trim().toLowerCase();
+      const matchedEkskuls = [];
+
+      // 1. Ekstrakurikuler WAJIB sesuai tingkat kelas (default hanya X & XI; XII tidak wajib)
+      masterList.forEach(e => {
+        if (!e || !e.nama) return;
+        const isWajib = String(e.sifat || '').toUpperCase() === 'WAJIB';
+        if (isWajib) {
+          const wTingkat = (Array.isArray(e.wajibTingkat) && e.wajibTingkat.length > 0) ? e.wajibTingkat : ['X', 'XI'];
+          if (!curTingkat || wTingkat.includes(curTingkat)) {
+            matchedEkskuls.push(e.nama);
+          }
+        }
+      });
+
+      // 2. Ekstrakurikuler PILIHAN yang diikuti siswa
+      pilihanList.forEach(p => {
+        if (!p || !p.ekskul) return;
+        const matchNis = nisStr && String(p.nis || '').trim() === nisStr;
+        const matchNama = namaLow && String(p.nama || '').trim().toLowerCase() === namaLow;
+        if ((matchNis || matchNama) && !matchedEkskuls.some(x => x.toLowerCase() === String(p.ekskul).toLowerCase())) {
+          matchedEkskuls.push(p.ekskul);
+        }
+      });
+
+      // Jangan timpa manual kecuali forceOverwrite atau belum pernah diisi predikat/masih default
+      const hasManualPred = Array.isArray(s.ekskul) && s.ekskul.some(item => item && item.predikat && item.predikat !== '-' && !item.fromKesiswaan);
+      if (hasManualPred && !forceOverwrite) return;
+
+      const built = matchedEkskuls.slice(0, 4).map(ekNama => {
+        const sessions = Array.isArray(absensiMap[ekNama]) ? absensiMap[ekNama] : [];
+        let pred = 'B';
+        let ket = `Mengikuti kegiatan ${ekNama} dengan baik.`;
+        if (sessions.length > 0) {
+          const hadir = sessions.filter(sess => sess.records && sess.records[nisStr] === 'H').length;
+          const pct = Math.round((hadir / sessions.length) * 100);
+          if (pct >= 85) {
+            pred = 'A';
+            ket = `Sangat aktif mengikuti kegiatan ${ekNama} (Kehadiran ${pct}%).`;
+          } else if (pct >= 70) {
+            pred = 'B';
+            ket = `Aktif mengikuti kegiatan ${ekNama} (Kehadiran ${pct}%).`;
+          } else {
+            pred = 'C';
+            ket = `Cukup aktif mengikuti kegiatan ${ekNama} (Kehadiran ${pct}%). Perlu peningkatan kehadiran.`;
+          }
+        }
+        return { nama: ekNama, predikat: pred, keterangan: ket, fromKesiswaan: true };
+      });
+
+      while (built.length < 4) {
+        built.push({ nama: '', predikat: '-', keterangan: '-', fromKesiswaan: true });
+      }
+      s.ekskul = built;
+      syncedCount++;
+    });
+
+    if (forceOverwrite) {
+      persistData();
+      if (typeof renderKarakterSheet === 'function') renderKarakterSheet();
+      if (typeof renderLegerTable === 'function') renderLegerTable();
+      if (typeof showToast === 'function') showToast(`Ekstrakurikuler ${syncedCount} siswa berhasil disinkronkan dari Kesiswaan!`);
+    }
+    return syncedCount;
+  } catch (err) {
+    console.warn('Gagal sinkron ekskul dari Kesiswaan:', err);
+    return 0;
+  }
 }
 
 // Simpan Data ke LocalStorage
@@ -1693,7 +1803,7 @@ function renderKarakterSheet() {
   for (let i = 0; i < 4; i++) {
     const e = student.ekskul && student.ekskul[i] ? student.ekskul[i] : { nama: "", predikat: "-", keterangan: "-" };
     const globalName = ekskulList[i]?.nama || "";
-    const displayName = e.nama || globalName;
+    const displayName = e.fromKesiswaan ? (e.nama || "") : (e.nama || globalName);
     const isBlank = !displayName || displayName.trim() === "";
     
     ekskulRows += `
@@ -1732,6 +1842,7 @@ function renderKarakterSheet() {
       <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
         <h3 style="font-size: 0.95rem; font-weight: 700; color: #1e3a8a; margin: 0;">A. KEGIATAN EKSTRAKURIKULER (4)</h3>
         <div class="no-print" style="display: flex; gap: 6px;">
+          <button class="btn btn-outline btn-sm" onclick="syncEkskulFromKesiswaan(true)" title="Tarik otomatis ekstrakurikuler &amp; kehadiran dari SIM Kesiswaan">🔄 Sync dari Kesiswaan</button>
           <button class="btn btn-outline btn-sm" onclick="openEditEkskulModal()">${ICONS.edit} Kelola Nama Ekstra</button>
           <button class="btn btn-primary btn-sm" onclick="openEditNilaiModalForActive('ekskul')">${ICONS.edit} Edit Nilai Ekstra Siswa Ini</button>
         </div>

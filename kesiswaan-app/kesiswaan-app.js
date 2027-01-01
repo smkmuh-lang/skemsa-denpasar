@@ -3291,20 +3291,79 @@ if (jurusan !== 'ALL') {
       if (window.lucide) lucide.createIcons();
     }
 
-        function renderEkskulTable() {
+    const EKSKUL_ABSENSI_KEY = 'kesiswaan_ekskul_absensi_v1';
+    let currentAbsensiRecordsDraft = {};
+
+    function getStudentTingkat(kelasStr) {
+      const k = String(kelasStr || '').toUpperCase().trim();
+      if (/^XII\b|^XII[A-Z0-9]|^12\b/.test(k)) return 'XII';
+      if (/^XI\b|^XI[A-Z0-9]|^11\b/.test(k)) return 'XI';
+      if (/^X\b|^X[A-Z0-9]|^10\b/.test(k)) return 'X';
+      return '';
+    }
+
+    function getEkskulWajibTingkat(e) {
+      if (e && Array.isArray(e.wajibTingkat) && e.wajibTingkat.length > 0) return e.wajibTingkat;
+      return ['X', 'XI'];
+    }
+
+    function getEkskulMembers(e) {
+      if (!e) return [];
+      const activeStudents = (masterStudents || []).filter(s => s && String(s.status || 'aktif').toLowerCase() === 'aktif');
+      const isWajib = String(e.sifat || '').toUpperCase() === 'WAJIB';
+      if (isWajib) {
+        const tingkatList = getEkskulWajibTingkat(e);
+        return activeStudents.filter(s => tingkatList.includes(getStudentTingkat(s.kelas)));
+      }
+      const targetName = String(e.nama || '').trim().toLowerCase();
+      const matchedNis = new Set();
+      (ekskulPilihanSiswa || []).forEach(p => {
+        const pEk = String(p.ekskul || '').trim().toLowerCase();
+        if (pEk && (pEk === targetName || pEk.includes(targetName) || targetName.includes(pEk))) {
+          if (p.nis) matchedNis.add(String(p.nis).trim());
+        }
+      });
+      return activeStudents.filter(s => matchedNis.has(String(s.nis).trim()));
+    }
+
+    function getEkskulAbsensiMap() {
+      try {
+        const raw = localStorage.getItem(EKSKUL_ABSENSI_KEY);
+        const parsed = raw ? JSON.parse(raw) : {};
+        return (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) ? parsed : {};
+      } catch (e) { return {}; }
+    }
+
+    function saveEkskulAbsensiMap(map) {
+      try {
+        localStorage.setItem(EKSKUL_ABSENSI_KEY, JSON.stringify(map || {}));
+        if (window.SkemsaCloud && typeof window.SkemsaCloud.pushSingleKey === 'function' && window.SkemsaCloud.isConfigured()) {
+          window.SkemsaCloud.pushSingleKey(EKSKUL_ABSENSI_KEY).catch(() => {});
+        }
+      } catch (e) {}
+    }
+
+    function renderEkskulTable() {
       const tbody = document.getElementById('ekskulMasterTableBody');
       if (!tbody) return;
       tbody.innerHTML = '';
-      const totalSiswa = masterStudents.filter(s => s.status === 'aktif').length;
 
-      // Update badge jumlah ekskul
       const countBadge = document.getElementById('ekskulCountBadge');
       if (countBadge) countBadge.textContent = masterEkskulList.length;
 
+      const absMap = getEkskulAbsensiMap();
+
       masterEkskulList.forEach((e, idx) => {
-        // Sync wajib anggota ke jumlah siswa aktif
-        if (e.sifat === 'WAJIB') e.anggota = totalSiswa;
-        const isWajib = e.sifat === 'WAJIB';
+        const isWajib = String(e.sifat || '').toUpperCase() === 'WAJIB';
+        const members = getEkskulMembers(e);
+        if (isWajib) {
+          e.wajibTingkat = getEkskulWajibTingkat(e);
+          e.anggota = members.length;
+        } else if (members.length > 0) {
+          e.anggota = members.length;
+        }
+        const sifatLabel = isWajib ? `WAJIB (${getEkskulWajibTingkat(e).join(', ')})` : 'Pilihan';
+        const sessions = Array.isArray(absMap[e.nama]) ? absMap[e.nama] : [];
         const tr = document.createElement('tr');
         tr.className = "hover:bg-slate-50 transition";
         tr.innerHTML = `
@@ -3312,18 +3371,30 @@ if (jurusan !== 'ALL') {
           <td class="py-3 px-4 font-bold text-slate-900">${e.nama}</td>
           <td class="py-3 px-3 font-semibold text-slate-700">${e.hari}</td>
           <td class="py-3 px-3 text-center">
-            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold ${isWajib ? 'bg-indigo-100 text-indigo-800 border border-indigo-200' : 'bg-amber-100 text-amber-800 border border-amber-200'}">${e.sifat}</span>
+            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold ${isWajib ? 'bg-indigo-100 text-indigo-800 border border-indigo-200' : 'bg-amber-100 text-amber-800 border border-amber-200'}">${sifatLabel}</span>
           </td>
           <td class="py-3 px-3 text-center font-mono font-bold text-slate-800">${e.anggota} Siswa</td>
           <td class="py-3 px-4 text-slate-600">${e.pembina || '-'}</td>
-          <td class="py-3 px-3 text-center flex items-center justify-center gap-1">
-            <button type="button" onclick="openEditEkskul(${idx})" class="p-1 hover:bg-blue-50 text-blue-600 rounded-lg transition" title="Edit Ekskul (Nama, Hari, Sifat, Pembina)"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
-            <button type="button" onclick="deleteEkskul(${idx})" class="p-1 hover:bg-rose-50 text-slate-400 hover:text-rose-600 rounded-lg transition" title="Hapus Ekskul"><i data-lucide="trash" class="w-3.5 h-3.5"></i></button>
+          <td class="py-3 px-3 text-center">
+            <button type="button" onclick="openModalAbsensiEkskul(${idx})" class="px-2.5 py-1 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 rounded-xl text-[11px] font-bold inline-flex items-center gap-1 transition" title="Catat & Lihat Absensi Pertemuan Ekstrakurikuler">
+              <i data-lucide="clipboard-check" class="w-3.5 h-3.5"></i> Absensi${sessions.length > 0 ? ` (${sessions.length})` : ''}
+            </button>
+          </td>
+          <td class="py-3 px-3 text-center">
+            <div class="flex items-center justify-center gap-1">
+              <button type="button" onclick="openEditEkskul(${idx})" class="p-1 hover:bg-blue-50 text-blue-600 rounded-lg transition" title="Edit Ekskul (Nama, Hari, Sifat, Kelas Wajib, Pembina)"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
+              <button type="button" onclick="deleteEkskul(${idx})" class="p-1 hover:bg-rose-50 text-slate-400 hover:text-rose-600 rounded-lg transition" title="Hapus Ekskul"><i data-lucide="trash" class="w-3.5 h-3.5"></i></button>
+            </div>
           </td>
         `;
         tbody.appendChild(tr);
       });
       if (window.lucide) lucide.createIcons();
+    }
+
+    function getCheckedTingkatValues(checkboxName) {
+      const els = document.querySelectorAll(`input[name="${checkboxName}"]:checked`);
+      return Array.from(els).map(el => el.value);
     }
 
     function onEditEkskulHariSelectChange() {
@@ -3338,23 +3409,25 @@ if (jurusan !== 'ALL') {
       const sifat = document.getElementById('editEkskulSifat').value;
       const anggotaInput = document.getElementById('editEkskulAnggota');
       const hint = document.getElementById('editEkskulAnggotaHint');
-      const totalAktif = masterStudents.filter(s => s.status === 'aktif').length;
+      const tingkatWrap = document.getElementById('editEkskulTingkatWrap');
       if (sifat === 'WAJIB') {
+        if (tingkatWrap) tingkatWrap.classList.remove('hidden');
+        const checked = getCheckedTingkatValues('editEkskulTingkat');
+        const count = (masterStudents || []).filter(s => s && String(s.status || 'aktif').toLowerCase() === 'aktif' && checked.includes(getStudentTingkat(s.kelas))).length;
         if (anggotaInput) {
-          anggotaInput.value = totalAktif;
+          anggotaInput.value = count;
           anggotaInput.readOnly = true;
           anggotaInput.classList.add('bg-slate-100', 'text-slate-500');
         }
-        if (hint) hint.textContent = `*Otomatis diisi seluruh siswa aktif (${totalAktif} siswa)`;
+        if (hint) hint.textContent = checked.length > 0 ? `*Otomatis diisi siswa aktif Kelas ${checked.join(', ')} (${count} siswa)` : `*Centang minimal 1 tingkat kelas wajib`;
       } else {
+        if (tingkatWrap) tingkatWrap.classList.add('hidden');
         if (anggotaInput) {
           anggotaInput.readOnly = false;
           anggotaInput.classList.remove('bg-slate-100', 'text-slate-500');
-          if (parseInt(anggotaInput.value) === totalAktif || !anggotaInput.value) {
-            anggotaInput.value = 10;
-          }
+          if (!anggotaInput.value) anggotaInput.value = 10;
         }
-        if (hint) hint.textContent = `*Masukkan estimasi jumlah siswa peminat`;
+        if (hint) hint.textContent = `*Otomatis mengikuti siswa terdaftar di Ekskul Pilihan`;
       }
     }
 
@@ -3374,8 +3447,12 @@ if (jurusan !== 'ALL') {
       const sifat = (e.sifat && e.sifat.toUpperCase() === 'WAJIB') ? 'WAJIB' : 'Pilihan';
       document.getElementById('editEkskulSifat').value = sifat;
 
-      const totalAktif = masterStudents.filter(s => s.status === 'aktif').length;
-      document.getElementById('editEkskulAnggota').value = (sifat === 'WAJIB') ? totalAktif : (e.anggota || 0);
+      const wajibTingkat = getEkskulWajibTingkat(e);
+      document.querySelectorAll('input[name="editEkskulTingkat"]').forEach(cb => {
+        cb.checked = wajibTingkat.includes(cb.value);
+      });
+
+      document.getElementById('editEkskulAnggota').value = e.anggota || 0;
       document.getElementById('editEkskulPembina').value = e.pembina || '';
 
       onEditEkskulSifatChange();
@@ -3392,16 +3469,22 @@ if (jurusan !== 'ALL') {
       const hari = document.getElementById('editEkskulHari').value.trim();
       const sifat = document.getElementById('editEkskulSifat').value;
       const pembina = document.getElementById('editEkskulPembina').value.trim() || '-';
-      const totalAktif = masterStudents.filter(s => s.status === 'aktif').length;
-      const anggota = (sifat === 'WAJIB') ? totalAktif : (parseInt(document.getElementById('editEkskulAnggota').value) || 0);
+      const wajibTingkat = sifat === 'WAJIB' ? getCheckedTingkatValues('editEkskulTingkat') : [];
 
       if (!nama) { alert('Nama ekstrakurikuler wajib diisi.'); return; }
       if (!hari) { alert('Hari pelaksanaan wajib diisi.'); return; }
+      if (sifat === 'WAJIB' && wajibTingkat.length === 0) {
+        alert('Pilih minimal 1 tingkat kelas (misal Kelas X & XI) untuk ekstrakurikuler WAJIB.');
+        return;
+      }
 
       masterEkskulList[idx].nama = nama;
       masterEkskulList[idx].hari = hari;
       masterEkskulList[idx].sifat = sifat;
-      masterEkskulList[idx].anggota = anggota;
+      masterEkskulList[idx].wajibTingkat = wajibTingkat;
+      masterEkskulList[idx].anggota = sifat === 'WAJIB'
+        ? getEkskulMembers(masterEkskulList[idx]).length
+        : (parseInt(document.getElementById('editEkskulAnggota').value) || 0);
       masterEkskulList[idx].pembina = pembina;
 
       // Sinkronkan nama dan hari ke daftar siswa ekskul pilihan jika nama cocok
@@ -3414,12 +3497,23 @@ if (jurusan !== 'ALL') {
         });
       }
 
+      // Pindahkan riwayat absensi jika nama berubah
+      if (oldNama && oldNama !== nama) {
+        const absMap = getEkskulAbsensiMap();
+        if (absMap[oldNama] && !absMap[nama]) {
+          absMap[nama] = absMap[oldNama];
+          delete absMap[oldNama];
+          saveEkskulAbsensiMap(absMap);
+        }
+      }
+
       saveStateToLocalStorage();
+      saveEkskulToLocalStorage();
       closeModal('modalEditEkskul');
       renderEkskulTable();
       renderEkskulPilihanTable();
       renderDashboardView();
-      alert(`Ekstrakurikuler "${nama}" berhasil diperbarui!\nHari: ${hari}\nSifat: ${sifat}`);
+      alert(`Ekstrakurikuler "${nama}" berhasil diperbarui!\nSifat: ${sifat === 'WAJIB' ? 'WAJIB (Kelas ' + wajibTingkat.join(', ') + ')' : 'Pilihan'}\nOtomatis tersinkron ke E-Rapor SMK.`);
     }
 
     function onAddEkskulHariSelectChange() {
@@ -3434,21 +3528,23 @@ if (jurusan !== 'ALL') {
       const sifat = document.getElementById('ekskulFormSifat').value;
       const anggotaInput = document.getElementById('ekskulFormAnggota');
       const hint = document.getElementById('ekskulFormAnggotaHint');
-      const totalAktif = masterStudents.filter(s => s.status === 'aktif').length;
+      const tingkatWrap = document.getElementById('addEkskulTingkatWrap');
       if (sifat === 'WAJIB') {
+        if (tingkatWrap) tingkatWrap.classList.remove('hidden');
+        const checked = getCheckedTingkatValues('addEkskulTingkat');
+        const count = (masterStudents || []).filter(s => s && String(s.status || 'aktif').toLowerCase() === 'aktif' && checked.includes(getStudentTingkat(s.kelas))).length;
         if (anggotaInput) {
-          anggotaInput.value = totalAktif;
+          anggotaInput.value = count;
           anggotaInput.readOnly = true;
           anggotaInput.classList.add('bg-slate-100', 'text-slate-500');
         }
-        if (hint) hint.textContent = `*Otomatis diisi seluruh siswa aktif (${totalAktif} siswa)`;
+        if (hint) hint.textContent = checked.length > 0 ? `*Otomatis diisi siswa aktif Kelas ${checked.join(', ')} (${count} siswa)` : `*Centang minimal 1 tingkat kelas wajib`;
       } else {
+        if (tingkatWrap) tingkatWrap.classList.add('hidden');
         if (anggotaInput) {
           anggotaInput.readOnly = false;
           anggotaInput.classList.remove('bg-slate-100', 'text-slate-500');
-          if (parseInt(anggotaInput.value) === totalAktif || !anggotaInput.value) {
-            anggotaInput.value = 10;
-          }
+          if (!anggotaInput.value) anggotaInput.value = 10;
         }
         if (hint) hint.textContent = `*Estimasi jumlah siswa yang berminat`;
       }
@@ -3458,6 +3554,9 @@ if (jurusan !== 'ALL') {
       document.getElementById('ekskulForm').reset();
       const selHari = document.getElementById('ekskulFormHariSelect');
       if (selHari) selHari.value = '';
+      document.querySelectorAll('input[name="addEkskulTingkat"]').forEach(cb => {
+        cb.checked = (cb.value === 'X' || cb.value === 'XI');
+      });
       onAddEkskulSifatChange();
       openModal('modalAddEkskul');
     }
@@ -3467,24 +3566,179 @@ if (jurusan !== 'ALL') {
       const nama = document.getElementById('ekskulFormNama').value.trim();
       const hari = document.getElementById('ekskulFormHari').value.trim();
       const sifat = document.getElementById('ekskulFormSifat').value;
-      const totalAktif = masterStudents.filter(s => s.status === 'aktif').length;
-      const anggota = (sifat === 'WAJIB') ? totalAktif : (parseInt(document.getElementById('ekskulFormAnggota').value) || 10);
+      const wajibTingkat = sifat === 'WAJIB' ? getCheckedTingkatValues('addEkskulTingkat') : [];
       const pembina = document.getElementById('ekskulFormPembina').value.trim() || "-";
 
       if (!nama) { alert('Nama ekstrakurikuler wajib diisi.'); return; }
       if (!hari) { alert('Hari pelaksanaan wajib diisi.'); return; }
+      if (sifat === 'WAJIB' && wajibTingkat.length === 0) {
+        alert('Pilih minimal 1 tingkat kelas (misal Kelas X & XI) untuk ekstrakurikuler WAJIB.');
+        return;
+      }
 
-      masterEkskulList.push({
+      const newObj = {
         no: masterEkskulList.length + 1,
-        nama, hari, sifat, anggota, pembina
-      });
+        nama, hari, sifat, wajibTingkat, anggota: 0, pembina
+      };
+      newObj.anggota = sifat === 'WAJIB'
+        ? getEkskulMembers(newObj).length
+        : (parseInt(document.getElementById('ekskulFormAnggota').value) || 0);
+
+      masterEkskulList.push(newObj);
       saveStateToLocalStorage();
+      saveEkskulToLocalStorage();
       closeModal('modalAddEkskul');
       renderEkskulTable();
       renderDashboardView();
-      alert(`Ekstrakurikuler "${nama}" (${sifat}) hari ${hari} berhasil didaftarkan!`);
+      alert(`Ekstrakurikuler "${nama}" (${sifat === 'WAJIB' ? 'WAJIB Kelas ' + wajibTingkat.join(', ') : 'Pilihan'}) berhasil didaftarkan!`);
     }
 
+    // ---- ABSENSI KEGIATAN EKSTRAKURIKULER ----
+    function openModalAbsensiEkskul(idx) {
+      const e = masterEkskulList[idx];
+      if (!e) return;
+      document.getElementById('absensiEkskulIdx').value = idx;
+      document.getElementById('absensiEkskulTitle').textContent = e.nama;
+      const isWajib = String(e.sifat || '').toUpperCase() === 'WAJIB';
+      const members = getEkskulMembers(e);
+      document.getElementById('absensiEkskulSub').textContent =
+        `${isWajib ? 'WAJIB Kelas ' + getEkskulWajibTingkat(e).join(', ') : 'Ekskul Pilihan'} • ${members.length} Siswa Tercatat • Pembina: ${e.pembina || '-'}`;
+
+      const todayIso = new Date().toISOString().slice(0, 10);
+      document.getElementById('absensiEkskulTanggal').value = todayIso;
+      populateAbsensiEkskulHistorySelect(e.nama);
+      loadAbsensiEkskulByDate();
+      openModal('modalAbsensiEkskul');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function populateAbsensiEkskulHistorySelect(ekskulNama) {
+      const sel = document.getElementById('absensiEkskulHistorySelect');
+      if (!sel) return;
+      const absMap = getEkskulAbsensiMap();
+      const sessions = Array.isArray(absMap[ekskulNama]) ? absMap[ekskulNama] : [];
+      sel.innerHTML = `<option value="">Riwayat Pertemuan (${sessions.length})...</option>` +
+        sessions.slice().sort((a, b) => String(b.tanggal).localeCompare(String(a.tanggal))).map(sess =>
+          `<option value="${sess.tanggal}">${sess.tanggal} — ${(sess.materi || 'Pertemuan').slice(0, 32)}</option>`
+        ).join('');
+    }
+
+    function onSelectAbsensiEkskulHistory() {
+      const sel = document.getElementById('absensiEkskulHistorySelect');
+      if (sel && sel.value) {
+        document.getElementById('absensiEkskulTanggal').value = sel.value;
+        loadAbsensiEkskulByDate();
+      }
+    }
+
+    function loadAbsensiEkskulByDate() {
+      const idx = parseInt(document.getElementById('absensiEkskulIdx').value);
+      const e = masterEkskulList[idx];
+      if (!e) return;
+      const tgl = document.getElementById('absensiEkskulTanggal').value || new Date().toISOString().slice(0, 10);
+      const absMap = getEkskulAbsensiMap();
+      const sessions = Array.isArray(absMap[e.nama]) ? absMap[e.nama] : [];
+      const existing = sessions.find(s => s.tanggal === tgl);
+
+      document.getElementById('absensiEkskulMateri').value = existing ? (existing.materi || '') : '';
+      currentAbsensiRecordsDraft = existing && existing.records ? Object.assign({}, existing.records) : {};
+      renderAbsensiEkskulRows(e, sessions);
+    }
+
+    function renderAbsensiEkskulRows(e, sessions) {
+      const tbody = document.getElementById('absensiEkskulTableBody');
+      if (!tbody) return;
+      const members = getEkskulMembers(e);
+      if (members.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" class="py-6 text-center text-slate-400">Belum ada siswa tercatat pada ekstrakurikuler ini. Tambahkan siswa di tab "Daftar Siswa Ekskul Pilihan" terlebih dahulu.</td></tr>`;
+        updateAbsensiEkskulSummary(members);
+        return;
+      }
+
+      tbody.innerHTML = members.map((s, i) => {
+        const nisKey = String(s.nis);
+        const cur = currentAbsensiRecordsDraft[nisKey] || 'H';
+        if (!currentAbsensiRecordsDraft[nisKey]) currentAbsensiRecordsDraft[nisKey] = cur;
+        const totalSess = (sessions || []).length;
+        const hadirCount = (sessions || []).filter(sess => sess.records && sess.records[nisKey] === 'H').length;
+        const btn = (code, label, activeCls) =>
+          `<button type="button" onclick="setAbsensiEkskulStatus('${nisKey}','${code}')" class="px-2 py-1 rounded-lg text-[10.5px] font-extrabold border transition ${cur === code ? activeCls : 'bg-white text-slate-500 border-slate-200 hover:bg-slate-50'}">${label}</button>`;
+        return `
+          <tr class="hover:bg-slate-50/70">
+            <td class="py-2 px-3 text-center text-slate-500 font-mono">${i + 1}</td>
+            <td class="py-2 px-3"><div class="font-bold text-slate-900">${s.nama}</div><div class="text-[10px] font-mono text-slate-400">NIS: ${s.nis}</div></td>
+            <td class="py-2 px-2 text-center font-semibold text-slate-700">${s.kelas}</td>
+            <td class="py-2 px-2 text-center font-mono text-[11px] font-bold text-emerald-700">${hadirCount}/${totalSess}</td>
+            <td class="py-2 px-3">
+              <div class="flex items-center justify-center gap-1">
+                ${btn('H', 'H', 'bg-emerald-600 text-white border-emerald-600')}
+                ${btn('I', 'I', 'bg-sky-600 text-white border-sky-600')}
+                ${btn('S', 'S', 'bg-amber-500 text-white border-amber-500')}
+                ${btn('A', 'A', 'bg-rose-600 text-white border-rose-600')}
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+      updateAbsensiEkskulSummary(members);
+    }
+
+    function setAbsensiEkskulStatus(nisKey, code) {
+      currentAbsensiRecordsDraft[String(nisKey)] = code;
+      const idx = parseInt(document.getElementById('absensiEkskulIdx').value);
+      const e = masterEkskulList[idx];
+      if (!e) return;
+      const absMap = getEkskulAbsensiMap();
+      renderAbsensiEkskulRows(e, Array.isArray(absMap[e.nama]) ? absMap[e.nama] : []);
+    }
+
+    function markAllAbsensiEkskulHadir() {
+      const idx = parseInt(document.getElementById('absensiEkskulIdx').value);
+      const e = masterEkskulList[idx];
+      if (!e) return;
+      getEkskulMembers(e).forEach(s => { currentAbsensiRecordsDraft[String(s.nis)] = 'H'; });
+      const absMap = getEkskulAbsensiMap();
+      renderAbsensiEkskulRows(e, Array.isArray(absMap[e.nama]) ? absMap[e.nama] : []);
+    }
+
+    function updateAbsensiEkskulSummary(members) {
+      let h = 0, iz = 0, sa = 0, a = 0;
+      (members || []).forEach(s => {
+        const st = currentAbsensiRecordsDraft[String(s.nis)] || 'H';
+        if (st === 'H') h++; else if (st === 'I') iz++; else if (st === 'S') sa++; else if (st === 'A') a++;
+      });
+      const setT = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+      setT('absSumH', h); setT('absSumI', iz); setT('absSumS', sa); setT('absSumA', a);
+    }
+
+    function saveAbsensiEkskulSession() {
+      const idx = parseInt(document.getElementById('absensiEkskulIdx').value);
+      const e = masterEkskulList[idx];
+      if (!e) return;
+      const tgl = document.getElementById('absensiEkskulTanggal').value;
+      if (!tgl) { alert('Pilih tanggal pertemuan terlebih dahulu.'); return; }
+      const materi = document.getElementById('absensiEkskulMateri').value.trim() || 'Latihan Rutin';
+
+      const absMap = getEkskulAbsensiMap();
+      if (!Array.isArray(absMap[e.nama])) absMap[e.nama] = [];
+      const existingIdx = absMap[e.nama].findIndex(s => s.tanggal === tgl);
+      const payload = {
+        id: 'ABS-EKS-' + tgl + '-' + Date.now(),
+        tanggal: tgl,
+        materi,
+        pembina: e.pembina || '-',
+        records: Object.assign({}, currentAbsensiRecordsDraft),
+        updatedAt: new Date().toISOString()
+      };
+      if (existingIdx >= 0) absMap[e.nama][existingIdx] = payload;
+      else absMap[e.nama].unshift(payload);
+
+      saveEkskulAbsensiMap(absMap);
+      populateAbsensiEkskulHistorySelect(e.nama);
+      renderAbsensiEkskulRows(e, absMap[e.nama]);
+      renderEkskulTable();
+      alert(`Absensi "${e.nama}" tanggal ${tgl} berhasil disimpan & disinkronkan ke Cloud & E-Rapor SMK!`);
+    }
     function deleteEkskul(idx) {
       const e = masterEkskulList[idx];
       if (!e) return;
@@ -5797,9 +6051,8 @@ const countKul = calonStudentsList.filter(s => normalizeProdi(s.prodi) === 'KUL'
       try { recalculateAllStudentsFromKatalog(); } catch(e) { console.warn(e); }
       // Sync jumlah anggota ekskul WAJIB ke jumlah siswa aktif sesungguhnya
       (function syncWajibAnggota() {
-        const aktif = (masterStudents || []).filter(s => s.status === 'aktif').length;
         if (Array.isArray(masterEkskulList)) {
-          masterEkskulList.forEach(e => { if (e.sifat === 'WAJIB') e.anggota = aktif; });
+          masterEkskulList.forEach(e => { if (String(e.sifat || '').toUpperCase() === 'WAJIB') { e.wajibTingkat = getEkskulWajibTingkat(e); e.anggota = getEkskulMembers(e).length; } });
         }
       })();
       try { populateDropdowns(); } catch(e){}
