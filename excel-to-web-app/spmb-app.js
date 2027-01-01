@@ -8739,7 +8739,10 @@ ${buildOfficialDocumentKopHtml()}
               <span>${k.nama}</span>
               <i data-lucide="external-link" class="w-3 h-3 text-slate-400 group-hover:text-indigo-600 opacity-60 group-hover:opacity-100 transition"></i>
             </button>
-            <span class="text-[10px] text-slate-400 uppercase font-semibold block">${k.prodi} | ${k.metode || 'Kasir'}</span>
+            <div class="flex items-center gap-1.5 flex-wrap mt-0.5">
+              <span class="text-[10px] text-slate-400 uppercase font-semibold">${k.prodi}</span>
+              <button type="button" onclick='quickSwitchMetodeKuitansi("${k.noKuitansi}")' title="Klik untuk ubah cepat Metode Pembayaran (Tunai ↔ Transfer Bank)" class="px-1.5 py-0.5 rounded-md text-[10px] font-bold border transition cursor-pointer ${/transfer|bank|qris/i.test(k.metode || '') ? 'bg-sky-50 text-sky-800 border-sky-200 hover:bg-sky-100' : 'bg-amber-50 text-amber-800 border-amber-200 hover:bg-amber-100'}">${/transfer|bank/i.test(k.metode || '') ? '🏦 Transfer Bank' : (/qris/i.test(k.metode || '') ? '📱 QRIS' : '💵 Tunai (Kasir)')} ⇄</button>
+            </div>
             ${titipanBadge}
           </td>
           <td class="py-2.5 px-2 text-slate-600 text-[11px] font-medium truncate max-w-[140px]" title="${alokasiText}">${alokasiText}</td>
@@ -9108,7 +9111,18 @@ ${buildOfficialDocumentKopHtml()}
 
       document.getElementById('kasNoKuitansi').value = k.noKuitansi;
       if (k.tgl) document.getElementById('kasTgl').value = k.tgl;
-      if (k.metode) document.getElementById('kasMetode').value = k.metode;
+      if (k.metode) {
+        const selM = document.getElementById('kasMetode');
+        if (selM) {
+          const opts = Array.from(selM.options);
+          const exact = opts.find(o => o.value === k.metode);
+          if (exact) selM.value = exact.value;
+          else if (/transfer|bank/i.test(k.metode)) selM.value = (opts.find(o => /transfer|bank/i.test(o.value)) || opts[0]).value;
+          else if (/qris/i.test(k.metode)) selM.value = (opts.find(o => /qris/i.test(o.value)) || opts[0]).value;
+          else if (/potongan|beasiswa|yayasan/i.test(k.metode)) selM.value = (opts.find(o => /beasiswa/i.test(o.value)) || opts[0]).value;
+          else selM.value = opts[0].value;
+        }
+      }
       if (k.penyetor) document.getElementById('kasPenyetor').value = k.penyetor;
       if (k.catatan) document.getElementById('kasCatatan').value = k.catatan;
 
@@ -11066,6 +11080,222 @@ ${buildOfficialDocumentKopHtml()}
       }
     }
 
+    function quickSwitchMetodeKuitansi(noKuitansi) {
+      const k = kuitansiList.find(x => x.noKuitansi === noKuitansi);
+      if (!k) return;
+      const isCurrentlyTransfer = /transfer|bank/i.test(k.metode || '');
+      const nextMetode = isCurrentlyTransfer
+        ? 'Tunai (Kasir)'
+        : 'Transfer Bank Muamalat (7510035364 a.n. SMK Muhammadiyah Penerimaan SPP)';
+      const nextLabel = isCurrentlyTransfer ? 'Tunai (Cash Kasir)' : 'Transfer Bank Muamalat';
+      if (!confirm(`Ubah metode pembayaran kuitansi ${k.noKuitansi} (${k.nama} — ${formatRupiah(k.bayar)}) menjadi:\n\n${nextLabel}?`)) return;
+      k.metode = nextMetode;
+      saveKuitansiList();
+      if (typeof syncStudentPaymentsFromKuitansi === 'function') syncStudentPaymentsFromKuitansi();
+      if (typeof recalculateNeracaFromKuitansi === 'function') recalculateNeracaFromKuitansi();
+      if (typeof renderAllViews === 'function') renderAllViews();
+      if (typeof filterKuitansiTable === 'function') filterKuitansiTable();
+    }
+
+    function downloadLiveLaporanSpmbDocx() {
+      const all = Array.isArray(spmbStudents) ? spmbStudents : [];
+      const active = all.filter(s => String(s.statusSiswa || '').toLowerCase() !== 'mundur');
+      const kList = Array.isArray(kuitansiList) ? kuitansiList : [];
+      const expList = Array.isArray(spmbPengeluaranList) ? spmbPengeluaranList : [];
+      const ta = (typeof globalTahunAjaran !== 'undefined' && globalTahunAjaran) ? globalTahunAjaran : '2026/2027';
+      const tglCetak = new Date().toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+      const isoDate = new Date().toISOString().slice(0, 10);
+
+      let totalPotensi = 0, totalBayarSiswa = 0, totalPiutang = 0;
+      let dkv = 0, kul = 0, htl = 0, muh = 0, nonMuh = 0, tmCount = 0, agCount = 0, asecCount = 0, lunasCount = 0;
+
+      const studentRowsHtml = active.map((s, idx) => {
+        const calc = typeof calculateStudentTagihan === 'function' ? calculateStudentTagihan(s) : { total: 0 };
+        const tagihan = Number(calc.total) || 0;
+        const bayar = (Number(s.pemb1) || 0) + (Number(s.pemb2) || 0) + (Number(s.pemb3) || 0);
+        const sisa = Math.max(0, tagihan - bayar);
+        const status = (tagihan > 0 && sisa <= 1000) ? 'Lunas' : (bayar > 0 ? 'Angsuran' : 'Belum Bayar');
+
+        totalPotensi += tagihan;
+        totalBayarSiswa += bayar;
+        totalPiutang += sisa;
+        if (status === 'Lunas') lunasCount++;
+
+        const p = String(s.prodi || '').toUpperCase();
+        if (p.includes('DKV') || p.includes('DESAIN')) dkv++;
+        else if (p.includes('KUL') || p.includes('BOGA')) kul++;
+        else if (p.includes('HTL') || p.includes('HOTEL') || p.includes('PH')) htl++;
+
+        const isM = typeof isStudentMuhammadiyah === 'function' ? isStudentMuhammadiyah(s) : Boolean(s.muh);
+        if (isM) muh++; else nonMuh++;
+        if (s.tm) tmCount++;
+        if (s.ag) agCount++;
+        if (s.asec || s.goldenTicketAsec) asecCount++;
+
+        const tags = [];
+        if (isM) tags.push('Alumni Muh.');
+        if (s.tm) tags.push('Kurang Mampu');
+        if (s.ag) tags.push('Anak Guru');
+        if (s.asec || s.goldenTicketAsec) tags.push('ASEC');
+        if (s.pindahan) tags.push('Pindahan');
+
+        return `<tr>
+          <td style="text-align:center;">${idx + 1}</td>
+          <td><strong>${s.nama || '-'}</strong></td>
+          <td style="text-align:center;">${s.prodi || '-'}</td>
+          <td>${s.sekolah || s.asalSekolah || '-'}</td>
+          <td>${tags.length ? tags.join(', ') : 'Reguler'}</td>
+          <td style="text-align:right;">${formatRupiah(tagihan)}</td>
+          <td style="text-align:right;">${formatRupiah(bayar)}</td>
+          <td style="text-align:right;">${formatRupiah(sisa)}</td>
+          <td style="text-align:center;">${status}</td>
+        </tr>`;
+      }).join('') || '<tr><td colspan="9" style="text-align:center;">Belum ada siswa aktif terdaftar.</td></tr>';
+
+      let kasTunai = 0, kasTransfer = 0, kasQris = 0, kasLain = 0;
+      const posTotals = {};
+      const kuitansiRowsHtml = kList.map((k, idx) => {
+        const nom = Number(k.bayar) || 0;
+        const m = String(k.metode || 'Tunai');
+        if (/transfer|bank/i.test(m)) kasTransfer += nom;
+        else if (/qris/i.test(m)) kasQris += nom;
+        else if (/potongan|beasiswa|yayasan/i.test(m)) kasLain += nom;
+        else kasTunai += nom;
+
+        if (k.items && typeof k.items === 'object') {
+          Object.entries(k.items).forEach(([pn, pv]) => {
+            const v = Number(pv) || 0;
+            if (v > 0) posTotals[pn] = (posTotals[pn] || 0) + v;
+          });
+        }
+        return `<tr>
+          <td style="text-align:center;">${idx + 1}</td>
+          <td>${k.noKuitansi || '-'}</td>
+          <td style="text-align:center;">${k.tgl || '-'}</td>
+          <td>${k.nama || '-'}</td>
+          <td>${m}</td>
+          <td style="text-align:right;">${formatRupiah(nom)}</td>
+        </tr>`;
+      }).join('') || '<tr><td colspan="6" style="text-align:center;">Belum ada kuitansi kas masuk.</td></tr>';
+
+      const totalKasKuitansi = kasTunai + kasTransfer + kasQris + kasLain;
+      const totalKasEfektif = Math.max(totalKasKuitansi, totalBayarSiswa);
+      const totalPengeluaran = expList.reduce((acc, x) => acc + (Number(x.nominal) || 0), 0);
+      const saldoKasBersih = totalKasEfektif - totalPengeluaran;
+
+      const posRowsHtml = Object.entries(posTotals)
+        .sort((a, b) => b[1] - a[1])
+        .map(([pn, pv], idx) => `<tr><td style="text-align:center;">${idx + 1}</td><td>${pn}</td><td style="text-align:right;">${formatRupiah(pv)}</td></tr>`)
+        .join('') || '<tr><td colspan="3" style="text-align:center;">Belum ada alokasi 19 pos.</td></tr>';
+
+      const bendaharaName = (typeof kuitansiConfig !== 'undefined' && kuitansiConfig.bendahara) ? kuitansiConfig.bendahara : 'Bendahara SPMB';
+
+      const htmlDoc = `<!DOCTYPE html>
+<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40">
+<head>
+<meta charset="utf-8">
+<title>Laporan Resmi SPMB &amp; Keuangan TA ${ta}</title>
+<style>
+  @page { size: A4; margin: 1.8cm; }
+  body { font-family: Calibri, Arial, sans-serif; font-size: 10.5pt; color: #0f172a; line-height: 1.4; }
+  h1, h2, h3 { margin: 0; color: #0f172a; }
+  .kop { text-align: center; border-bottom: 3px double #0f172a; padding-bottom: 10px; margin-bottom: 16px; }
+  .section-title { background: #1e293b; color: #ffffff; padding: 6px 10px; font-weight: bold; font-size: 11pt; margin-top: 16px; margin-bottom: 8px; }
+  table { width: 100%; border-collapse: collapse; margin-bottom: 12px; font-size: 9.5pt; }
+  th, td { border: 1px solid #94a3b8; padding: 5px 7px; }
+  th { background: #f1f5f9; font-weight: bold; text-align: left; }
+  .summary-grid td { width: 25%; vertical-align: top; background: #f8fafc; }
+  .num { font-size: 12pt; font-weight: bold; color: #0f172a; }
+  .muted { font-size: 8.5pt; color: #475569; }
+</style>
+</head>
+<body>
+  <div class="kop">
+    <div style="font-size:11pt;font-weight:bold;">MAJELIS PENDIDIKAN DASAR MENENGAH DAN PENDIDIKAN NONFORMAL</div>
+    <div style="font-size:14pt;font-weight:bold;">SMK MUHAMMADIYAH DENPASAR</div>
+    <div style="font-size:9pt;">NPSN: 69987343 &bull; Jl. Batanta No. 80, Denpasar, Bali</div>
+    <div style="font-size:12pt;font-weight:bold;margin-top:8px;">LAPORAN RESMI SPMB &amp; KEUANGAN (DATA LIVE)</div>
+    <div style="font-size:9.5pt;">Tahun Ajaran ${ta} &bull; Dicetak: ${tglCetak}</div>
+  </div>
+
+  <div class="section-title">1. RINGKASAN PENDAFTARAN SISWA BARU</div>
+  <table class="summary-grid">
+    <tr>
+      <td><div class="muted">Total Pendaftar Aktif</div><div class="num">${active.length} Siswa</div><div class="muted">Lunas: ${lunasCount} siswa</div></td>
+      <td><div class="muted">Per Jurusan (Prodi)</div><div class="num">DKV: ${dkv} | KUL: ${kul} | HTL: ${htl}</div><div class="muted">Kuota: ${prodiQuota.DKV}/${prodiQuota.KUL}/${prodiQuota.HTL}</div></td>
+      <td><div class="muted">Proporsi Muhammadiyah</div><div class="num">${muh} Siswa (${active.length ? Math.round((muh/active.length)*100) : 0}%)</div><div class="muted">Non-Muhammadiyah: ${nonMuh} siswa</div></td>
+      <td><div class="muted">Jalur Afirmasi / Khusus</div><div class="num">TM: ${tmCount} | AG: ${agCount} | ASEC: ${asecCount}</div><div class="muted">Tidak Mampu / Anak Guru / ASEC</div></td>
+    </tr>
+  </table>
+
+  <div class="section-title">2. RINGKASAN KEUANGAN &amp; ARUS KAS SPMB</div>
+  <table>
+    <tr><th style="width:55%;">Komponen Keuangan</th><th style="text-align:right;">Nominal (Rp)</th></tr>
+    <tr><td>Total Potensi Tagihan Seluruh Siswa Aktif</td><td style="text-align:right;font-weight:bold;">${formatRupiah(totalPotensi)}</td></tr>
+    <tr><td>Total Pemasukan Kas Masuk — <strong>Tunai (Cash Kasir)</strong></td><td style="text-align:right;">${formatRupiah(kasTunai)}</td></tr>
+    <tr><td>Total Pemasukan Kas Masuk — <strong>Transfer Bank</strong></td><td style="text-align:right;">${formatRupiah(kasTransfer)}</td></tr>
+    <tr><td>Total Pemasukan Kas Masuk — <strong>QRIS / Lainnya</strong></td><td style="text-align:right;">${formatRupiah(kasQris + kasLain)}</td></tr>
+    <tr style="background:#ecfdf5;"><td><strong>TOTAL PEMASUKAN KAS SAH TERVALIDASI</strong></td><td style="text-align:right;font-weight:bold;color:#047857;">${formatRupiah(totalKasEfektif)}</td></tr>
+    <tr><td>Total Sisa Piutang Belum Terbayar</td><td style="text-align:right;font-weight:bold;color:#b91c1c;">${formatRupiah(totalPiutang)}</td></tr>
+    <tr><td>Total Pengeluaran Operasional SPMB (${expList.length} transaksi)</td><td style="text-align:right;">${formatRupiah(totalPengeluaran)}</td></tr>
+    <tr style="background:#eff6ff;"><td><strong>SALDO KAS BERSIH SPMB SAAT INI</strong></td><td style="text-align:right;font-weight:bold;color:#1d4ed8;">${formatRupiah(saldoKasBersih)}</td></tr>
+  </table>
+
+  <div class="section-title">3. REKAPITULASI KAS MASUK PER POS PEMBIAYAAN (19 POS)</div>
+  <table>
+    <tr><th style="width:36px;text-align:center;">No</th><th>Nama Pos Pembiayaan</th><th style="text-align:right;width:150px;">Total Masuk</th></tr>
+    ${posRowsHtml}
+  </table>
+
+  <div class="section-title">4. DAFTAR CALON SISWA BARU AKTIF (${active.length} SISWA)</div>
+  <table>
+    <tr>
+      <th style="width:28px;text-align:center;">No</th>
+      <th>Nama Siswa</th>
+      <th style="text-align:center;width:48px;">Prodi</th>
+      <th>Asal Sekolah</th>
+      <th>Kriteria</th>
+      <th style="text-align:right;">Tagihan</th>
+      <th style="text-align:right;">Terbayar</th>
+      <th style="text-align:right;">Sisa</th>
+      <th style="text-align:center;">Status</th>
+    </tr>
+    ${studentRowsHtml}
+  </table>
+
+  <div class="section-title">5. RIWAYAT KUITANSI KAS MASUK SAH (${kList.length} KUITANSI)</div>
+  <table>
+    <tr>
+      <th style="width:28px;text-align:center;">No</th>
+      <th>No. Kuitansi</th>
+      <th style="text-align:center;">Tanggal</th>
+      <th>Nama Siswa</th>
+      <th>Metode Pembayaran</th>
+      <th style="text-align:right;">Nominal</th>
+    </tr>
+    ${kuitansiRowsHtml}
+  </table>
+
+  <table style="border:none;margin-top:24px;">
+    <tr>
+      <td style="border:none;width:50%;text-align:center;">Mengetahui,<br>Kepala SMK Muhammadiyah Denpasar<br><br><br><br><strong>Edy Suprayitno, S.Pd</strong></td>
+      <td style="border:none;width:50%;text-align:center;">Denpasar, ${tglCetak}<br>Bendahara / Operator SPMB<br><br><br><br><strong>${bendaharaName}</strong></td>
+    </tr>
+  </table>
+</body>
+</html>`;
+
+      const blob = new Blob(['\ufeff' + htmlDoc], { type: 'application/msword;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Laporan_Live_SPMB_Keuangan_SKeMSA_${isoDate}.doc`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
     function renderBannerBackupBendahara() {
       const el = document.getElementById('bannerBackupBendahara');
       if (!el) return;
@@ -11073,62 +11303,51 @@ ${buildOfficialDocumentKopHtml()}
       const dateStr = getIndonesianDateStr();
 
       if (!status.isToday) {
-        el.className = "rounded-2xl border-2 border-amber-300 bg-gradient-to-r from-amber-50 via-orange-50 to-amber-50 p-4 transition-all shadow-xs";
+        el.className = "rounded-2xl border border-amber-300 bg-amber-50/90 px-3.5 py-2.5 transition-all shadow-2xs";
         el.innerHTML = `
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div class="flex items-start gap-3">
-              <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0 border border-amber-300">
-                <i data-lucide="shield-alert" class="w-5 h-5 text-amber-600"></i>
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <div class="w-8 h-8 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0 border border-amber-300">
+                <i data-lucide="shield-alert" class="w-4 h-4 text-amber-600"></i>
               </div>
-              <div>
-                <div class="flex items-center gap-2">
-                  <span class="px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-amber-500 text-white animate-pulse">
-WAJIB HARIAN: BELUM DIBACKUP
-                  </span>
-                  <span class="text-[11px] font-semibold text-amber-800">${dateStr}</span>
+              <div class="min-w-0">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="px-2 py-0.5 rounded-full text-[9.5px] font-black uppercase tracking-wider bg-amber-500 text-white">BELUM BACKUP HARI INI</span>
+                  <span class="text-xs font-extrabold text-amber-950 truncate">Cadangkan data kas &amp; kuitansi sebelum tutup kerja</span>
+                  <span class="text-[11px] font-medium text-amber-700 hidden md:inline">• ${dateStr}</span>
                 </div>
-                <h4 class="text-sm font-black text-amber-950 mt-0.5">Data Kas & Kuitansi Hari Ini Belum Dicadangkan!</h4>
-                <p class="text-[11px] text-amber-800 leading-tight mt-0.5">
-                  Sesuai SOP keuangan sekolah, operator bendahara wajib mengunduh file cadangan (*backup*) data kas setiap hari sebelum menutup aplikasi.
-                </p>
               </div>
             </div>
             <div class="flex items-center gap-2 shrink-0">
-              <button onclick="executeDailyBackup('bendahara')" class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-black flex items-center gap-1.5 shadow-sm transition hover:shadow-md">
-                <i data-lucide="download" class="w-4 h-4"></i> Backup Harian Sekarang
+              <button type="button" onclick="executeDailyBackup('bendahara')" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-[11px] font-extrabold flex items-center gap-1.5 shadow-2xs transition">
+                <i data-lucide="download" class="w-3.5 h-3.5"></i> Backup Sekarang
               </button>
-              <button onclick="openModalBackupCenter('bendahara')" class="px-3 py-2 bg-white hover:bg-amber-100 text-amber-900 border border-amber-300 rounded-xl text-xs font-bold flex items-center gap-1.5 transition">
-                <i data-lucide="settings" class="w-3.5 h-3.5"></i> Opsi & Pulihkan
+              <button type="button" onclick="openModalBackupCenter('bendahara')" class="px-2.5 py-1.5 bg-white hover:bg-amber-100 text-amber-900 border border-amber-300 rounded-xl text-[11px] font-bold flex items-center gap-1 transition">
+                <i data-lucide="settings" class="w-3.5 h-3.5"></i> Pulihkan
               </button>
             </div>
           </div>
         `;
       } else {
-        el.className = "rounded-2xl border-2 border-emerald-300 bg-gradient-to-r from-emerald-50 via-teal-50 to-emerald-50 p-4 transition-all shadow-xs";
+        el.className = "rounded-2xl border border-emerald-300 bg-emerald-50/90 px-3.5 py-2.5 transition-all shadow-2xs";
         el.innerHTML = `
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div class="flex items-start gap-3">
-              <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0 border border-emerald-300">
-                <i data-lucide="shield-check" class="w-5 h-5 text-emerald-600"></i>
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <div class="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0 border border-emerald-300">
+                <i data-lucide="shield-check" class="w-4 h-4 text-emerald-600"></i>
               </div>
-              <div>
-                <div class="flex items-center gap-2">
-                  <span class="px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-emerald-600 text-white">
-DATA HARI INI AMAN
-                  </span>
-                  <span class="text-[11px] font-semibold text-emerald-800">${dateStr}</span>
+              <div class="min-w-0">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="px-2 py-0.5 rounded-full text-[9.5px] font-black uppercase tracking-wider bg-emerald-600 text-white">BACKUP KAS AMAN</span>
+                  <span class="text-xs font-extrabold text-emerald-950 truncate">Pukul ${status.time} WITA (${status.kuitansiCount || 0} kuitansi • ${formatRupiah(status.totalKas || 0)})</span>
                 </div>
-                <h4 class="text-sm font-black text-emerald-950 mt-0.5">Data Kas Telah Dicadangkan Hari Ini (Pukul ${status.time} WITA)</h4>
-                <p class="text-[11px] text-emerald-800 leading-tight mt-0.5 font-mono">
-                  File: <strong class="text-emerald-950">${status.filename}</strong> (${status.kuitansiCount || 0} kuitansi, Total: ${formatRupiah(status.totalKas || 0)})
-                </p>
               </div>
             </div>
             <div class="flex items-center gap-2 shrink-0">
-              <button onclick="executeDailyBackup('bendahara')" class="px-3 py-2 bg-emerald-700 hover:bg-emerald-800 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-2xs transition" title="Unduh backup versi terbaru jika ada transaksi kas baru">
-                <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Unduh Cadangan Terbaru
+              <button type="button" onclick="executeDailyBackup('bendahara')" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-[11px] font-bold flex items-center gap-1.5 transition" title="Unduh backup terbaru jika ada transaksi baru">
+                <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Backup Ulang
               </button>
-              <button onclick="openModalBackupCenter('bendahara')" class="px-3 py-2 bg-white hover:bg-emerald-100 text-emerald-900 border border-emerald-300 rounded-xl text-xs font-bold flex items-center gap-1.5 transition">
+              <button type="button" onclick="openModalBackupCenter('bendahara')" class="px-2.5 py-1.5 bg-white hover:bg-emerald-100 text-emerald-900 border border-emerald-300 rounded-xl text-[11px] font-bold flex items-center gap-1 transition">
                 <i data-lucide="folder-archive" class="w-3.5 h-3.5"></i> Pusat Cadangan
               </button>
             </div>
