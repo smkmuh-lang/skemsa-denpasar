@@ -1207,7 +1207,11 @@
             <td class="py-2.5 px-3 font-bold text-slate-900">
               <div class="flex items-center gap-1.5 flex-wrap">
                 <span>${s.nama}</span>
-                <span class="px-1.5 py-0.2 rounded text-[9px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">Kader</span>
+                <span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">Kader</span>
+                ${s.tm ? '<span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-rose-50 text-rose-700 border border-rose-200">Afirmasi / Tidak Mampu</span>' : ''}
+                ${s.ag ? '<span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-purple-50 text-purple-700 border border-purple-200">Anak Guru</span>' : ''}
+                ${(s.asec || s.goldenTicketAsec) ? '<span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-amber-50 text-amber-700 border border-amber-200">ASEC</span>' : ''}
+                ${s.pindahan ? '<span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-sky-50 text-sky-700 border border-sky-200">Pindahan</span>' : ''}
               </div>
             </td>
             <td class="py-2.5 px-3 text-slate-700 font-medium">
@@ -9149,20 +9153,27 @@ ${buildOfficialDocumentKopHtml()}
       // Re-trigger agar pos lock state tidak mengunci item kuitansi yang sedang diedit
       onKasSiswaChanged();
 
-      // Isi nilai 19 pos dari item kuitansi yang sedang diedit
+      // Isi nilai 19 pos dari item kuitansi yang sedang diedit (cocokkan fleksibel agar tidak kosong 0)
+      let filledEditTotal = 0;
       pos19Master.forEach(p => {
         const inp = document.getElementById(`pos_${p.key}`);
         if (inp) {
           let val = 0;
-          if (k.items) {
+          if (k.items && typeof k.items === 'object') {
             if (k.items[p.name] !== undefined) val = Number(k.items[p.name]) || 0;
             else if (k.items[p.key] !== undefined) val = Number(k.items[p.key]) || 0;
             else {
-              const matched = Object.keys(k.items).find(x => x.toLowerCase().trim() === p.name.toLowerCase().trim() || x.toLowerCase().trim() === p.key.toLowerCase().trim());
+              const pNameNorm = String(p.name || '').toLowerCase().trim();
+              const pKeyNorm = String(p.key || '').toLowerCase().trim();
+              const matched = Object.keys(k.items).find(x => {
+                const xn = x.toLowerCase().trim();
+                return xn === pNameNorm || xn === pKeyNorm || (pKeyNorm.length >= 3 && xn.includes(pKeyNorm)) || (pNameNorm.length >= 4 && xn.includes(pNameNorm));
+              });
               if (matched) val = Number(k.items[matched]) || 0;
             }
           }
           if (val > 0) {
+            filledEditTotal += val;
             inp.value = val;
             inp.disabled = false;
             inp.readOnly = false;
@@ -9170,6 +9181,18 @@ ${buildOfficialDocumentKopHtml()}
           }
         }
       });
+
+      // Fallback jika k.items kosong / tidak cocok nama pos namun k.bayar > 0
+      const origBayar = Number(k.bayar || k.total || 0);
+      if (filledEditTotal <= 0 && origBayar > 0) {
+        const fallbackInp = document.getElementById(origBayar <= 300000 ? 'pos_pendaftaran' : 'pos_titipan') || document.getElementById('pos_titipan') || document.getElementById('pos_pendaftaran');
+        if (fallbackInp) {
+          fallbackInp.value = origBayar;
+          fallbackInp.disabled = false;
+          fallbackInp.readOnly = false;
+          fallbackInp.className = "w-full px-2.5 py-1.5 border-2 border-indigo-400 rounded-xl font-mono-num font-bold text-slate-900 bg-white focus:ring-2 focus:ring-indigo-500";
+        }
+      }
 
       // Update tampilan judul dan tombol
       const mTitle = document.getElementById('kasModalTitle');
@@ -9825,6 +9848,18 @@ ${buildOfficialDocumentKopHtml()}
 
           itemsObj[p.name] = val;
           totalMasuk += val;
+        }
+      }
+
+      if (totalMasuk <= 0 && isEditing && editNo) {
+        const prevK = kuitansiList.find(x => x.noKuitansi === editNo);
+        if (prevK && Number(prevK.bayar || prevK.total || 0) > 0) {
+          totalMasuk = Number(prevK.bayar || prevK.total || 0);
+          if (prevK.items && typeof prevK.items === 'object' && Object.keys(prevK.items).length > 0) {
+            Object.assign(itemsObj, prevK.items);
+          } else {
+            itemsObj['Pendaftaran'] = totalMasuk;
+          }
         }
       }
 
