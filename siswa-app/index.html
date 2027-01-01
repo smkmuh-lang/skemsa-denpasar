@@ -187,6 +187,32 @@
           <h3 class="text-xs font-black text-slate-900 uppercase flex items-center gap-1.5"><i data-lucide="megaphone" class="w-3.5 h-3.5 text-amber-500"></i> Pengumuman Sekolah</h3>
           <div id="homePengumumanBox" class="space-y-2 text-xs"></div>
         </div>
+
+        <!-- LAPORAN PROGRAM KERJA PR IPM (DIKETAHUI ORANG TUA & SISWA, BISA DI-HIDE) -->
+        <div class="bg-white p-4 rounded-3xl border border-amber-200 shadow-2xs space-y-2.5">
+          <button type="button" onclick="toggleStudentIpmProgram()" class="w-full flex items-center justify-between gap-2 text-left">
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <i data-lucide="award" class="w-4 h-4 text-amber-600 shrink-0"></i>
+                <h3 class="text-xs font-black text-slate-900 uppercase">Program Kerja PR IPM</h3>
+                <span id="siswaIpmCountBadge" class="px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200 text-[9.5px] font-bold">0 Program</span>
+              </div>
+              <p class="text-[10.5px] text-slate-500 mt-0.5">Laporan kegiatan &amp; progres organisasi siswa (transparan untuk Orang Tua).</p>
+            </div>
+            <span id="siswaIpmChevron" class="px-2.5 py-1 rounded-xl bg-amber-50 text-amber-800 text-[10px] font-extrabold shrink-0">Lihat &#9662;</span>
+          </button>
+          <div id="siswaIpmPengurusBanner" class="hidden p-2.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-[11px] text-emerald-900 font-semibold"></div>
+          <div id="siswaIpmProgramWrap" class="hidden pt-2 border-t border-slate-100 space-y-2.5">
+            <div id="siswaIpmBidangSummary" class="grid grid-cols-2 gap-1.5 text-[10.5px]"></div>
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[10.5px] font-extrabold text-slate-700 uppercase">Daftar Program Disetujui</span>
+              <select id="siswaIpmBidangFilter" onchange="renderIpmProgramForParents()" class="px-2 py-1 rounded-lg border border-slate-300 bg-white text-[10.5px] font-bold max-w-[165px]">
+                <option value="">Semua Bidang</option>
+              </select>
+            </div>
+            <div id="siswaIpmProgramList" class="space-y-2 text-xs"></div>
+          </div>
+        </div>
       </section>
 
       <!-- TAB 2: JADWAL PELAJARAN & GURU TERSEDIA -->
@@ -393,6 +419,7 @@
   </div>
 
   <script src="../kesiswaan-app/kesiswaan-data.js"></script>
+  <script src="../ipm-app/ipm-data.js"></script>
   <script src="../skemsa-portal-auth.js"></script>
   <script src="../skemsa-cloud-sync.js"></script>
   <script>
@@ -1158,7 +1185,101 @@
         }
       }
 
+      renderIpmProgramForParents();
+
       if (typeof lucide !== 'undefined') lucide.createIcons();
+    }
+
+    function toggleStudentIpmProgram() {
+      const wrap = document.getElementById('siswaIpmProgramWrap');
+      const chev = document.getElementById('siswaIpmChevron');
+      if (!wrap) return;
+      const nowHidden = wrap.classList.toggle('hidden');
+      if (chev) chev.innerHTML = nowHidden ? 'Lihat &#9662;' : 'Tutup &#9652;';
+    }
+
+    function renderIpmProgramForParents() {
+      const badge = document.getElementById('siswaIpmCountBadge');
+      const banner = document.getElementById('siswaIpmPengurusBanner');
+      const sumBox = document.getElementById('siswaIpmBidangSummary');
+      const listBox = document.getElementById('siswaIpmProgramList');
+      const sel = document.getElementById('siswaIpmBidangFilter');
+      if (!listBox || !sumBox) return;
+
+      let prokerList = [];
+      let membersList = [];
+      try {
+        const raw = localStorage.getItem('smkm_ipm_state_v1');
+        if (raw) {
+          const p = JSON.parse(raw);
+          if (p && Array.isArray(p.proker) && p.proker.length > 0) prokerList = p.proker;
+          if (p && Array.isArray(p.members) && p.members.length > 0) membersList = p.members;
+        }
+      } catch (_) {}
+      if (prokerList.length === 0 && typeof DEFAULT_IPM_PROKER !== 'undefined') prokerList = DEFAULT_IPM_PROKER;
+      if (membersList.length === 0 && typeof DEFAULT_IPM_MEMBERS !== 'undefined') membersList = DEFAULT_IPM_MEMBERS;
+
+      // Info khusus orang tua jika ananda tercatat sebagai Pengurus PR IPM
+      if (banner && activeStudent) {
+        const nisStr = String(activeStudent.nis || '').trim();
+        const me = membersList.find(m => String(m.nis || '').trim() === nisStr && m.status === 'Aktif');
+        if (me) {
+          banner.classList.remove('hidden');
+          banner.innerHTML = me.peran === 'Pengurus'
+            ? `🌟 <strong>${escHtml(activeStudent.nama)}</strong> tercatat aktif sebagai <strong>${escHtml(me.jabatan || 'Pengurus')} (${escHtml(me.bidang || 'PR IPM')})</strong> — otomatis memperoleh +${Number(me.poinKesiswaan) || 40} poin prestasi Kesiswaan.`
+            : `🤝 <strong>${escHtml(activeStudent.nama)}</strong> tercatat sebagai <strong>Anggota Aktif PR IPM</strong> (${escHtml(me.bidang || '-')}).`;
+        } else {
+          banner.classList.add('hidden');
+        }
+      }
+
+      const approved = prokerList.filter(p => p && p.keputusan === 'Disetujui');
+      const avgAll = approved.length > 0
+        ? Math.round(approved.reduce((a, b) => a + (Number(b.progres) || 0), 0) / approved.length)
+        : 0;
+      if (badge) badge.textContent = `${approved.length} Program • ${avgAll}%`;
+
+      const bidangList = (typeof IPM_BIDANG_RAKER !== 'undefined' && Array.isArray(IPM_BIDANG_RAKER))
+        ? IPM_BIDANG_RAKER
+        : Array.from(new Set(approved.map(p => p.bidang).filter(Boolean)));
+
+      if (sel && sel.options.length <= 1) {
+        sel.innerHTML = '<option value="">Semua Bidang</option>' +
+          bidangList.map(b => `<option value="${escHtml(b)}">${escHtml(b)}</option>`).join('');
+      }
+
+      sumBox.innerHTML = bidangList.map(b => {
+        const items = approved.filter(p => p.bidang === b);
+        const avg = items.length > 0 ? Math.round(items.reduce((acc, x) => acc + (Number(x.progres) || 0), 0) / items.length) : 0;
+        return `
+          <div class="p-2 rounded-xl bg-slate-50 border border-slate-200">
+            <div class="font-bold text-slate-800 truncate">${escHtml(b)}</div>
+            <div class="flex items-center justify-between text-[10px] text-slate-500 mt-0.5">
+              <span>${items.length} Program</span>
+              <span class="font-mono font-extrabold text-indigo-700">${avg}%</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const fBid = sel ? sel.value : '';
+      const rows = approved.filter(p => !fBid || p.bidang === fBid);
+      listBox.innerHTML = rows.map(p => {
+        const prog = Number(p.progres) || 0;
+        const st = p.statusPelaksanaan || 'Sedang Berjalan';
+        const stCls = st === 'Tuntas' ? 'bg-emerald-100 text-emerald-800' : (st === 'Ditunda' ? 'bg-rose-100 text-rose-800' : 'bg-sky-50 text-sky-800');
+        return `
+          <div class="p-2.5 rounded-2xl border border-slate-200 bg-slate-50/60 space-y-1">
+            <div class="flex items-center justify-between gap-1.5">
+              <span class="text-[10px] font-extrabold text-amber-800 truncate">${escHtml(p.bidang)}</span>
+              <span class="px-2 py-0.5 rounded-full text-[9.5px] font-bold shrink-0 ${stCls}">${escHtml(st)} • ${prog}%</span>
+            </div>
+            <div class="font-bold text-slate-900 leading-snug">${escHtml(p.nama)}</div>
+            <div class="text-[10.5px] text-slate-500">${escHtml(p.kategori || '-')} • Jadwal: ${escHtml(p.jadwal || '-')}</div>
+            ${p.dokumentasi ? `<div class="text-[10.5px] text-indigo-700 break-all">Catatan/Dok: ${escHtml(p.dokumentasi)}</div>` : ''}
+          </div>
+        `;
+      }).join('') || '<div class="py-3 text-center text-slate-400">Belum ada program kerja PR IPM untuk bidang ini.</div>';
     }
 
     async function syncStudentCloud(silent = true) {
@@ -1173,6 +1294,7 @@
           await window.SkemsaCloud.pullSingleKey('smkm_humas_state_v1');
           await window.SkemsaCloud.pullSingleKey('simtu_papan_informasi');
           await window.SkemsaCloud.pullSingleKey('smkm_ijin_keluar_siswa_v1');
+          await window.SkemsaCloud.pullSingleKey('smkm_ipm_state_v1');
           if (siswaAppConfig.showSpp) {
             await window.SkemsaCloud.pullSingleKey('smkm_spp_app_state_v1');
             await window.SkemsaCloud.pullSingleKey('smkm_spmb_students');
