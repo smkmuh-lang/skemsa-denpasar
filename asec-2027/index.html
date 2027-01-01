@@ -1,0 +1,906 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SKeMSA ASEC 2027 — Pendaftaran Lomba &amp; QR Agen | SMK Muhammadiyah Denpasar</title>
+  <meta name="theme-color" content="#0b1d45">
+  <link rel="icon" href="../kesiswaan-app/logo-smk.png">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="stylesheet" href="../skemsa-ui.css">
+  <style>
+    body { font-family: 'Plus Jakarta Sans', sans-serif; }
+    .font-mono-num { font-family: 'JetBrains Mono', monospace; }
+    .hidden { display: none !important; }
+    @media print {
+      @page { size: A4 portrait; margin: 12mm; }
+      body { background: #fff !important; color: #0f172a !important; }
+      .no-print { display: none !important; }
+      .qr-print-card { break-inside: avoid; page-break-inside: avoid; border: 1px solid #cbd5e1 !important; }
+      body.print-table-mode > *:not(#printAsecArea) { display: none !important; }
+      body.print-table-mode #printAsecArea { display: block !important; }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col antialiased">
+
+  <!-- ====================================================================== -->
+  <!-- MODE A: FORMULIR PENDAFTARAN SISWA ASEC 2027 (SAAT SCAN QR / LINK)     -->
+  <!-- ====================================================================== -->
+  <div id="publicAsecView" class="hidden min-h-screen flex flex-col justify-between py-6 px-4 bg-gradient-to-b from-blue-950 via-slate-900 to-slate-100">
+    <div class="max-w-2xl w-full mx-auto space-y-5">
+      <!-- Banner Header ASEC 2027 -->
+      <div class="text-center text-white space-y-2.5">
+        <div class="w-16 h-16 mx-auto rounded-2xl bg-white/10 ring-1 ring-white/20 p-2 shadow-md flex items-center justify-center">
+          <img src="../kesiswaan-app/logo-smk.png" alt="Logo SMK" class="w-full h-full object-contain">
+        </div>
+        <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-400/20 text-amber-300 border border-amber-400/40 text-[10.5px] font-extrabold uppercase tracking-wider">
+          SMK Muhammadiyah Denpasar &bull; Berprestasi, Berkarakter, Berkemajuan
+        </div>
+        <h1 class="text-2xl sm:text-3xl font-black tracking-tight text-white">SKeMSA ASEC 2027</h1>
+        <p class="text-xs sm:text-sm text-amber-200 font-bold">Ajang Kreativitas, Kompetensi, dan Inovasi Siswa SMP/MTs &bull; Show Your Talent, Create Your Future!</p>
+        <div id="publicRefBadge" class="hidden inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-200 border border-emerald-400/40 text-xs font-bold">
+          <i data-lucide="user-check" class="w-3.5 h-3.5"></i>
+          <span>Referensi / Pendamping: <strong id="publicRefName">-</strong></span>
+        </div>
+      </div>
+
+      <!-- Form Pendaftaran -->
+      <form id="publicAsecForm" onsubmit="submitPublicAsec(event)" class="bg-white rounded-3xl border border-slate-200 shadow-xl p-5 sm:p-6 space-y-4">
+        <div class="border-b border-slate-100 pb-3">
+          <h2 class="text-sm sm:text-base font-black text-slate-900">Formulir Pendaftaran Peserta Lomba ASEC 2027</h2>
+          <p class="text-xs text-slate-500">Pilih cabang lomba terlebih dahulu — kolom peserta &amp; biaya kontribusi menyesuaikan otomatis sesuai brosur.</p>
+        </div>
+
+        <!-- 1. Pilih Cabang Lomba -->
+        <div class="space-y-1.5">
+          <label class="block text-xs font-extrabold text-slate-700">1. Pilih Cabang Lomba *</label>
+          <select id="asecCabang" required onchange="onCabangChange()" class="w-full px-3.5 py-2.5 rounded-xl border-2 border-indigo-200 bg-indigo-50/40 text-sm font-extrabold text-slate-900 outline-none focus:border-indigo-600">
+            <option value="jajanan">ART — Penataan Jajanan Bali (Individu • Rp 50.000/peserta)</option>
+            <option value="towel">ART — Towel Art (Tim 2 Orang • Rp 100.000/tim)</option>
+            <option value="poster">ART — Poster Digital (Individu • Rp 50.000/peserta)</option>
+            <option value="futsal">SPORT — Turnamen Futsal (Tim 5 Inti + maks. 5 Cadangan • Rp 350.000/tim)</option>
+            <option value="bisnis">ENTREPRENEUR — Proposal Bisnis (Individu/Tim maks. 3 Orang • Rp 250.000/tim)</option>
+          </select>
+          <div id="cabangInfoBox" class="p-3 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-950 space-y-1"></div>
+        </div>
+
+        <!-- 2. Data Sekolah & Kontak -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Asal Sekolah (SMP / MTs) *</label>
+            <input type="text" id="asecSmp" required placeholder="Contoh: SMP Muhammadiyah 1 Denpasar" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Kelas Peserta *</label>
+            <select id="asecKelas" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white font-semibold">
+              <option value="IX">Kelas IX (9)</option>
+              <option value="VIII">Kelas VIII (8)</option>
+              <option value="VII">Kelas VII (7)</option>
+              <option value="Campuran">Campuran (VII–IX)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- 3. Data Peserta / Anggota Tim (Dinamis sesuai cabang) -->
+        <div class="space-y-2.5 p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
+          <div class="flex items-center justify-between">
+            <span id="pesertaSectionTitle" class="text-xs font-black text-slate-900 uppercase">Data Peserta</span>
+            <span id="pesertaQuotaNote" class="text-[10.5px] font-bold text-indigo-700">-</span>
+          </div>
+          <div>
+            <label id="pesertaMainLabel" class="block text-xs font-bold text-slate-700 mb-1">Nama Lengkap Peserta *</label>
+            <input type="text" id="asecNamaUtama" required placeholder="Nama lengkap sesuai rapor / kartu pelajar" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-semibold">
+          </div>
+          <div id="asecTimWrap" class="hidden space-y-2">
+            <div>
+              <label id="asecAnggotaLabel" class="block text-xs font-bold text-slate-700 mb-1">Daftar Anggota Tim</label>
+              <textarea id="asecAnggota" rows="3" placeholder="Tuliskan nama anggota tim lainnya (pisahkan dengan baris baru atau koma)..." class="w-full px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-xs"></textarea>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">No. WhatsApp Peserta / Pendamping *</label>
+            <input type="tel" id="asecWa" required placeholder="Contoh: 081234567890" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-mono-num">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Nama Guru Pendamping / Pelatih (Opsional)</label>
+            <input type="text" id="asecPendamping" placeholder="Bpk/Ibu Guru Pendamping" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
+          </div>
+        </div>
+
+        <!-- 4. Info Pembayaran 1 Pintu Sekolah -->
+        <div class="p-3.5 rounded-2xl bg-sky-50 border border-sky-200 text-xs text-sky-950 space-y-1.5">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <span class="font-black text-sky-900">🏦 Pembayaran Kontribusi 1 Pintu (Rekening Resmi Sekolah)</span>
+            <button type="button" onclick="copySchoolAccount()" class="px-2.5 py-1 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-[10.5px] font-bold">Salin No. Rek</button>
+          </div>
+          <div>Bank: <strong>Bank Muamalat</strong> &bull; No. Rek: <strong class="font-mono text-sm">7510035364</strong></div>
+          <div>a.n. <strong>SMK Muhammadiyah Penerimaan SPP</strong> &bull; WA Konfirmasi: <strong class="font-mono">085119308504</strong></div>
+        </div>
+
+        <!-- 5. Golden Ticket SPMB -->
+        <label class="flex items-start gap-2.5 p-3 rounded-2xl bg-emerald-50 border border-emerald-200 cursor-pointer text-xs text-emerald-950">
+          <input type="checkbox" id="asecGoldenTicket" checked class="mt-0.5 rounded border-emerald-400">
+          <span><strong>Info Golden Ticket &amp; Beasiswa SPMB:</strong> Saya berminat mendapatkan informasi pendaftaran &amp; jalur prestasi Golden Ticket ASEC SMK Muhammadiyah Denpasar (DKV, Kuliner, Perhotelan).</span>
+        </label>
+
+        <button type="submit" id="btnSubmitAsec" class="w-full py-3.5 rounded-2xl bg-blue-900 hover:bg-blue-800 text-white font-extrabold text-sm shadow-md transition flex items-center justify-center gap-2">
+          <i data-lucide="send" class="w-4 h-4"></i>
+          <span>Daftar SKeMSA ASEC 2027 Sekarang</span>
+        </button>
+      </form>
+
+      <!-- Layar Sukses Setelah Daftar -->
+      <div id="publicAsecSuccess" class="hidden bg-white rounded-3xl border-2 border-emerald-300 shadow-xl p-6 text-center space-y-4">
+        <div class="w-14 h-14 mx-auto rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center">
+          <i data-lucide="check-circle-2" class="w-8 h-8"></i>
+        </div>
+        <div>
+          <span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10.5px] font-extrabold uppercase">Pendaftaran Tercatat</span>
+          <h2 class="text-xl font-black text-slate-900 mt-1">Terima Kasih, Pendaftaran ASEC 2027 Berhasil!</h2>
+          <p class="text-xs text-slate-500 mt-1">Simpan kode pendaftaran di bawah ini dan kirim bukti transfer kontribusi ke WA resmi sekolah.</p>
+        </div>
+        <div id="successSummaryCard" class="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-left text-xs space-y-1.5"></div>
+        <div class="flex flex-col sm:flex-row gap-2.5 justify-center pt-1">
+          <a id="btnConfirmWaAsec" href="#" target="_blank" class="flex-1 py-3 px-4 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs flex items-center justify-center gap-2 shadow-sm">
+            <i data-lucide="message-circle" class="w-4 h-4"></i> Kirim Bukti Transfer via WA (085119308504)
+          </a>
+          <button type="button" onclick="resetPublicAsecForm()" class="py-3 px-4 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs">Daftar Peserta Lain</button>
+        </div>
+      </div>
+
+      <div class="text-center text-[11px] text-slate-500 pt-2">
+        Lokasi Pelaksanaan: <strong>SMK Muhammadiyah Denpasar</strong> (Jl. Batanta No. 80, Denpasar) &bull;
+        <button type="button" onclick="switchToAdminDashboard()" class="text-indigo-700 font-bold hover:underline">Dashboard Panitia / Generator QR &rarr;</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====================================================================== -->
+  <!-- MODE B: DASHBOARD PANITIA ASEC 2027 & GENERATOR QR (UTAMA + PER-GURU)  -->
+  <!-- ====================================================================== -->
+  <div id="adminAsecView" class="hidden flex-1 flex flex-col">
+    <header class="no-print bg-white/95 backdrop-blur-md border-b border-slate-200 sticky top-0 z-30">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <a href="../index.html" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold shrink-0">&larr; Portal</a>
+          <div class="w-8 h-8 rounded-xl bg-blue-900 text-amber-300 flex items-center justify-center font-black text-[10px] shrink-0">ASEC</div>
+          <div class="min-w-0">
+            <h1 class="font-black text-slate-900 text-xs sm:text-sm truncate">SKeMSA ASEC 2027 — QR PENDAFTARAN &amp; PANITIA</h1>
+            <p class="text-[10.5px] text-slate-500 truncate">QR Brosur &amp; Per-Guru • WA 085119308504 • Bank Muamalat 7510035364 (1 Pintu)</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <button type="button" onclick="openPublicPreview()" class="px-2.5 sm:px-3 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 text-xs font-extrabold">Lihat Form Siswa</button>
+          <button type="button" onclick="syncAsecCloud(false)" class="px-2.5 sm:px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold flex items-center gap-1">
+            <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> <span class="hidden sm:inline">Sync Cloud</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 border-t border-slate-100 bg-slate-50/70">
+        <div class="flex items-center gap-1.5 py-2 overflow-x-auto">
+          <button type="button" onclick="switchAdminTab('qr')" id="atab-qr" class="asec-tab-btn px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-slate-900 text-white">📱 Generator QR Brosur &amp; Per-Guru</button>
+          <button type="button" onclick="switchAdminTab('pendaftar')" id="atab-pendaftar" class="asec-tab-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-white text-slate-600 border border-slate-200">📋 Daftar Pendaftar &amp; Verifikasi Bayar</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 py-5 w-full flex-1 space-y-5">
+
+      <!-- KPI RINGKASAN -->
+      <section class="no-print bg-gradient-to-br from-blue-950 via-slate-900 to-indigo-950 text-white rounded-3xl p-5 shadow-md grid grid-cols-2 lg:grid-cols-5 gap-3">
+        <div class="bg-white/10 border border-white/10 rounded-2xl p-3.5">
+          <div class="text-[10px] uppercase text-amber-300 font-bold">Total Pendaftar</div>
+          <div id="kpiAsecTotal" class="text-xl font-black font-mono-num mt-1">0 Tim/Peserta</div>
+          <div id="kpiAsecSchools" class="text-[10.5px] text-slate-300 mt-0.5">0 Sekolah SMP/MTs</div>
+        </div>
+        <div class="bg-white/10 border border-white/10 rounded-2xl p-3.5">
+          <div class="text-[10px] uppercase text-emerald-300 font-bold">Kontribusi Lunas</div>
+          <div id="kpiAsecLunasRp" class="text-xl font-black font-mono-num text-emerald-300 mt-1">Rp 0</div>
+          <div id="kpiAsecLunasCnt" class="text-[10.5px] text-slate-300 mt-0.5">0 Terverifikasi</div>
+        </div>
+        <div class="bg-white/10 border border-white/10 rounded-2xl p-3.5">
+          <div class="text-[10px] uppercase text-amber-200 font-bold">Menunggu Bayar</div>
+          <div id="kpiAsecPendingRp" class="text-xl font-black font-mono-num text-amber-300 mt-1">Rp 0</div>
+          <div id="kpiAsecPendingCnt" class="text-[10.5px] text-slate-300 mt-0.5">0 Belum Lunas</div>
+        </div>
+        <div class="bg-white/10 border border-white/10 rounded-2xl p-3.5">
+          <div class="text-[10px] uppercase text-sky-200 font-bold">Minat Golden Ticket</div>
+          <div id="kpiAsecGolden" class="text-xl font-black font-mono-num text-sky-300 mt-1">0 Siswa</div>
+          <div class="text-[10.5px] text-slate-300 mt-0.5">Siap tarik ke Prospek SPMB</div>
+        </div>
+        <div class="bg-white/10 border border-white/10 rounded-2xl p-3.5 col-span-2 lg:col-span-1">
+          <div class="text-[10px] uppercase text-slate-300 font-bold">Pemasukan 1 Pintu</div>
+          <div class="text-xs font-mono font-black text-white mt-1">Muamalat 7510035364</div>
+          <div class="text-[10.5px] text-emerald-300 mt-0.5">WA: 085119308504</div>
+        </div>
+      </section>
+
+      <!-- TAB 1: GENERATOR QR BROSUR & PER-GURU -->
+      <section id="aview-qr" class="space-y-5">
+        <!-- QR UTAMA BROSUR / POSTER / INSTAGRAM -->
+        <div class="bg-white rounded-3xl border-2 border-amber-300 shadow-xs p-5 flex flex-col md:flex-row items-center gap-5 qr-print-card">
+          <div class="bg-white p-3 rounded-2xl border-2 border-blue-900 shadow-sm shrink-0 text-center">
+            <div id="qrMainBrochure" class="w-44 h-44 flex items-center justify-center"></div>
+            <div class="text-[10px] font-black text-blue-950 mt-1.5 uppercase">Scan Daftar ASEC 2027</div>
+          </div>
+          <div class="flex-1 space-y-2.5 text-xs">
+            <span class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 font-extrabold text-[10px] uppercase">QR Utama untuk Brosur, Spanduk &amp; Instagram</span>
+            <h2 class="text-base sm:text-lg font-black text-slate-900">QR Code Pendaftaran Resmi SKeMSA ASEC 2027</h2>
+            <p class="text-slate-600">Tempelkan gambar QR PNG ini langsung pada desain brosur/poster SKeMSA ASEC 2027. Link permanen mengarah ke formulir pendaftaran 5 cabang lomba + pembayaran 1 pintu Bank Muamalat <strong>7510035364</strong> &amp; WA <strong>085119308504</strong>.</p>
+            <div class="p-2.5 rounded-xl bg-slate-100 font-mono text-[11px] text-slate-800 break-all" id="mainAsecUrlLbl">-</div>
+            <div class="flex flex-wrap gap-2 pt-1 no-print">
+              <button type="button" onclick="downloadQrPng('qrMainBrochure', 'QR_UTAMA_BROSUR_ASEC_2027.png')" class="px-3.5 py-2 rounded-xl bg-blue-900 hover:bg-blue-800 text-white font-extrabold">⬇️ Unduh QR PNG (Brosur)</button>
+              <button type="button" onclick="copyTextValue(document.getElementById('mainAsecUrlLbl').textContent)" class="px-3 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold">Salin Link</button>
+              <button type="button" onclick="window.print()" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold">🖨️ Cetak Semua Kartu QR (A4)</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- QR PER-GURU & TIM ROADSHOW / PR IPM -->
+        <div class="bg-white rounded-3xl border border-slate-200 shadow-xs p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3 no-print">
+            <div>
+              <h3 class="text-sm font-black text-slate-900">QR Code Permanen Per-Guru, Tim Roadshow &amp; PR IPM</h3>
+              <p class="text-xs text-slate-500">Setiap peserta SMP yang scan QR guru tertentu otomatis tercatat membawa referensi guru tersebut.</p>
+            </div>
+            <button type="button" onclick="addCustomAsecRef()" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold">+ Tambah QR Kustom (IPM / SMP)</button>
+          </div>
+          <div id="teacherQrGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        </div>
+      </section>
+
+      <!-- TAB 2: DAFTAR PENDAFTAR & VERIFIKASI BAYAR -->
+      <section id="aview-pendaftar" class="hidden space-y-4">
+        <div class="bg-white rounded-3xl border border-slate-200 shadow-xs p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
+            <div>
+              <h3 class="text-sm font-black text-slate-900">Daftar Pendaftar SKeMSA ASEC 2027 (Real-Time)</h3>
+              <p class="text-xs text-slate-500">Verifikasi pembayaran 1 pintu (Bank Muamalat 7510035364) &amp; tarik peserta berminat ke Prospek Golden Ticket SPMB.</p>
+            </div>
+            <div class="flex flex-wrap gap-2 text-xs">
+              <button type="button" onclick="exportAsecCsv()" class="px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 font-bold">Export CSV</button>
+              <button type="button" onclick="printAsecParticipants()" class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold">🖨️ Cetak Daftar Peserta</button>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2 text-xs">
+            <input type="search" id="searchAsec" oninput="renderParticipantsTable()" placeholder="Cari nama peserta, sekolah SMP/MTs, kode, atau referensi..." class="flex-1 min-w-[200px] px-3 py-2 rounded-xl border border-slate-300">
+            <select id="filterAsecCabang" onchange="renderParticipantsTable()" class="px-3 py-2 rounded-xl border border-slate-300 bg-white font-semibold">
+              <option value="">Semua Cabang Lomba</option>
+              <option value="jajanan">Penataan Jajanan Bali</option>
+              <option value="towel">Towel Art</option>
+              <option value="poster">Poster Digital</option>
+              <option value="futsal">Turnamen Futsal</option>
+              <option value="bisnis">Proposal Bisnis</option>
+            </select>
+            <select id="filterAsecStatus" onchange="renderParticipantsTable()" class="px-3 py-2 rounded-xl border border-slate-300 bg-white font-semibold">
+              <option value="">Semua Status Bayar</option>
+              <option value="Lunas">Lunas</option>
+              <option value="Menunggu">Menunggu Bayar</option>
+            </select>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-900 text-white text-[10.5px] uppercase">
+                  <th class="py-2.5 px-2.5">Kode &amp; Tgl</th>
+                  <th class="py-2.5 px-2.5">Cabang &amp; Biaya</th>
+                  <th class="py-2.5 px-2.5">Peserta / Tim &amp; SMP</th>
+                  <th class="py-2.5 px-2.5">WA &amp; Referensi</th>
+                  <th class="py-2.5 px-2.5 text-center">Status Bayar</th>
+                  <th class="py-2.5 px-2.5 text-center">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="asecTableBody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- AREA CETAK DAFTAR PESERTA -->
+  <div id="printAsecArea" class="hidden"></div>
+
+  <div id="asecToast" class="fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-bold shadow-lg opacity-0 pointer-events-none transition-opacity duration-300 no-print"></div>
+
+  <script src="../skemsa-cloud-sync.js"></script>
+  <script src="../skemsa-portal-auth.js"></script>
+  <script>
+    const ASEC_DATA_KEY = 'smkm_asec_2027_registrations_v1';
+    const ASEC_CUSTOM_REFS_KEY = 'smkm_asec_2027_custom_refs_v1';
+    const SCHOOL_WA = '085119308504';
+    const SCHOOL_BANK_NAME = 'Bank Muamalat';
+    const SCHOOL_BANK_REK = '7510035364';
+    const SCHOOL_BANK_AN = 'SMK Muhammadiyah Penerimaan SPP';
+
+    const ASEC_BRANCHES = {
+      jajanan: {
+        nama: 'ART — Penataan Jajanan Bali',
+        tipe: 'Individu',
+        biaya: 50000,
+        satuan: 'peserta',
+        kuota: 'Maks. 2 peserta / sekolah',
+        info: 'Tema: Penyajian Jajanan Bali • Durasi 60 menit • Penilaian: kreativitas, estetika, kebersihan, penyajian.',
+        isTim: false
+      },
+      towel: {
+        nama: 'ART — Towel Art',
+        tipe: 'Tim (2 Orang)',
+        biaya: 100000,
+        satuan: 'tim',
+        kuota: 'Maks. 2 tim / sekolah (2 orang/tim)',
+        info: 'Tema: Indahnya Burung dan Bebungaan • Durasi 60 menit • Karya seni dari handuk + presentasi konsep.',
+        isTim: true,
+        anggotaHint: 'Tuliskan nama Anggota ke-2 (1 tim terdiri dari 2 orang)...'
+      },
+      poster: {
+        nama: 'ART — Poster Digital',
+        tipe: 'Individu',
+        biaya: 50000,
+        satuan: 'peserta',
+        kuota: 'Maks. 2 peserta / sekolah',
+        info: 'Tema: Cita-citaku • Durasi 120 menit • Peserta membuat poster digital dan mempresentasikan hasil karya.',
+        isTim: false
+      },
+      futsal: {
+        nama: 'SPORT — Turnamen Futsal',
+        tipe: 'Tim (5 Inti + maks. 5 Cadangan)',
+        biaya: 350000,
+        satuan: 'tim',
+        kuota: 'Maks. 1 tim / sekolah',
+        info: 'Peserta: SMP/MTs • Sistem: Fase grup & sistem gugur • Penghargaan: Top Scorer & Best Player.',
+        isTim: true,
+        anggotaHint: 'Tuliskan nama pemain lainnya (total 5 inti + maks. 5 cadangan)...'
+      },
+      bisnis: {
+        nama: 'ENTREPRENEUR — Proposal Bisnis',
+        tipe: 'Individu / Tim (maks. 3 Orang)',
+        biaya: 250000,
+        satuan: 'tim',
+        kuota: 'Maks. 2 tim / sekolah',
+        info: 'Proposal bisnis dengan 12 komponen wajib • Presentasi 10 menit + Tanya jawab 5 menit • Fasilitasi Investor Pemodal.',
+        isTim: true,
+        anggotaHint: 'Tuliskan nama Anggota Tim (jika berkelompok, maks. total 3 orang termasuk ketua)...'
+      }
+    };
+
+    let asecRegs = [];
+    let customRefs = [];
+    let activeRefParam = '';
+
+    function esc(s) {
+      return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+    }
+
+    function fmtRp(n) {
+      return 'Rp ' + (Number(n) || 0).toLocaleString('id-ID');
+    }
+
+    function fmtWa62(raw) {
+      const d = String(raw || '').replace(/[^0-9]/g, '');
+      if (!d) return '';
+      return d.startsWith('0') ? '62' + d.slice(1) : (d.startsWith('62') ? d : '62' + d);
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('asecToast');
+      if (!el) return;
+      el.textContent = msg;
+      el.style.opacity = '1';
+      clearTimeout(window._asecToastT);
+      window._asecToastT = setTimeout(() => { el.style.opacity = '0'; }, 2800);
+    }
+
+    function copyTextValue(txt) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).then(() => showToast('Berhasil disalin!')).catch(() => prompt('Salin teks berikut:', txt));
+      } else {
+        prompt('Salin teks berikut:', txt);
+      }
+    }
+
+    function copySchoolAccount() {
+      copyTextValue(SCHOOL_BANK_REK);
+      showToast('No. Rekening Bank Muamalat 7510035364 disalin!');
+    }
+
+    function getBaseAsecUrl() {
+      try {
+        const u = new URL(window.location.href);
+        if (u.protocol === 'http:' || u.protocol === 'https:') {
+          return u.origin + u.pathname;
+        }
+      } catch (_) {}
+      return 'https://smkmuh-lang.github.io/skemsa-denpasar/asec-2027/index.html';
+    }
+
+    function loadAsecLocal() {
+      try { asecRegs = JSON.parse(localStorage.getItem(ASEC_DATA_KEY) || '[]'); } catch (_) { asecRegs = []; }
+      if (!Array.isArray(asecRegs)) asecRegs = [];
+      try { customRefs = JSON.parse(localStorage.getItem(ASEC_CUSTOM_REFS_KEY) || '[]'); } catch (_) { customRefs = []; }
+      if (!Array.isArray(customRefs) || customRefs.length === 0) {
+        customRefs = [
+          { code: 'ipm', label: 'PR IPM SMK Muhammadiyah Denpasar', role: 'Tim Promosi IPM' },
+          { code: 'roadshow', label: 'Tim Roadshow SMP/MTs', role: 'Sosialisasi Sekolah' }
+        ];
+      }
+    }
+
+    function saveAsecLocal() {
+      localStorage.setItem(ASEC_DATA_KEY, JSON.stringify(asecRegs));
+      localStorage.setItem(ASEC_CUSTOM_REFS_KEY, JSON.stringify(customRefs));
+    }
+
+    async function pushAsecCloudSafe() {
+      if (window.SkemsaCloud && window.SkemsaCloud.isConfigured() && navigator.onLine) {
+        try {
+          await window.SkemsaCloud.pushSingleKey(ASEC_DATA_KEY, JSON.stringify(asecRegs));
+          await window.SkemsaCloud.pushSingleKey(ASEC_CUSTOM_REFS_KEY, JSON.stringify(customRefs));
+          return true;
+        } catch (_) {}
+      }
+      return false;
+    }
+
+    async function syncAsecCloud(silent = true) {
+      if (window.SkemsaCloud && window.SkemsaCloud.isConfigured() && navigator.onLine) {
+        try {
+          await window.SkemsaCloud.pullSingleKey(ASEC_DATA_KEY);
+          await window.SkemsaCloud.pullSingleKey(ASEC_CUSTOM_REFS_KEY);
+          loadAsecLocal();
+          renderAdminAll();
+          if (!silent) showToast('Data ASEC 2027 tersinkron dari Cloud Supabase!');
+        } catch (e) {
+          if (!silent) alert('Gagal sinkron Cloud: ' + e.message);
+        }
+      } else if (!silent) {
+        showToast('Mode lokal / offline — data tersimpan di browser ini.');
+      }
+    }
+
+    // =========================================================================
+    // MODE A: FORMULIR PENDAFTARAN PUBLIK
+    // =========================================================================
+    function onCabangChange() {
+      const code = document.getElementById('asecCabang').value;
+      const b = ASEC_BRANCHES[code] || ASEC_BRANCHES.jajanan;
+      document.getElementById('cabangInfoBox').innerHTML =
+        `<div><strong>${esc(b.nama)}</strong> &bull; Biaya: <strong class="font-mono text-indigo-800">${fmtRp(b.biaya)}/${esc(b.satuan)}</strong></div>` +
+        `<div>${esc(b.info)}</div>` +
+        `<div class="text-[11px] font-bold text-amber-800">Ketentuan: ${esc(b.tipe)} (${esc(b.kuota)})</div>`;
+      document.getElementById('pesertaSectionTitle').textContent = b.isTim ? 'Data Ketua / Kapten & Anggota Tim' : 'Data Peserta Individu';
+      document.getElementById('pesertaQuotaNote').textContent = b.kuota;
+      document.getElementById('pesertaMainLabel').textContent = b.isTim ? 'Nama Ketua / Kapten Tim *' : 'Nama Lengkap Peserta *';
+      const timWrap = document.getElementById('asecTimWrap');
+      timWrap.classList.toggle('hidden', !b.isTim);
+      if (b.isTim && b.anggotaHint) {
+        document.getElementById('asecAnggota').placeholder = b.anggotaHint;
+      }
+    }
+
+    async function submitPublicAsec(e) {
+      e.preventDefault();
+      const cabang = document.getElementById('asecCabang').value;
+      const b = ASEC_BRANCHES[cabang] || ASEC_BRANCHES.jajanan;
+      const smp = document.getElementById('asecSmp').value.trim();
+      const kelas = document.getElementById('asecKelas').value;
+      const namaUtama = document.getElementById('asecNamaUtama').value.trim();
+      const anggota = b.isTim ? document.getElementById('asecAnggota').value.trim() : '';
+      const wa = document.getElementById('asecWa').value.trim();
+      const pendamping = document.getElementById('asecPendamping').value.trim();
+      const golden = document.getElementById('asecGoldenTicket').checked;
+
+      const kode = 'ASEC27-' + Math.floor(1000 + Math.random() * 9000);
+      const now = new Date();
+      const tgl = now.toISOString().split('T')[0];
+
+      const rec = {
+        id: kode,
+        tgl,
+        createdAt: now.toISOString(),
+        cabang,
+        cabangNama: b.nama,
+        biaya: b.biaya,
+        smp,
+        kelas,
+        namaUtama,
+        anggota,
+        wa,
+        pendamping,
+        goldenTicket: golden,
+        ref: activeRefParam || 'Brosur / Umum',
+        statusBayar: 'Menunggu',
+        convertedToProspek: false
+      };
+
+      // Tarik terbaru dulu bila online agar tidak menimpa pendaftar lain
+      if (window.SkemsaCloud && window.SkemsaCloud.isConfigured() && navigator.onLine) {
+        try {
+          await window.SkemsaCloud.pullSingleKey(ASEC_DATA_KEY);
+          loadAsecLocal();
+        } catch (_) {}
+      }
+      asecRegs.unshift(rec);
+      saveAsecLocal();
+      await pushAsecCloudSafe();
+
+      // Tampilkan layar sukses + tombol WA 1-klik ke nomor sekolah
+      document.getElementById('publicAsecForm').classList.add('hidden');
+      document.getElementById('publicAsecSuccess').classList.remove('hidden');
+      document.getElementById('successSummaryCard').innerHTML = `
+        <div>Kode Pendaftaran: <strong class="font-mono text-indigo-800 text-sm">${esc(rec.id)}</strong></div>
+        <div>Cabang Lomba: <strong>${esc(rec.cabangNama)}</strong></div>
+        <div>Peserta / Tim: <strong>${esc(rec.namaUtama)}</strong> (${esc(rec.smp)} • Kelas ${esc(rec.kelas)})</div>
+        ${rec.anggota ? `<div>Anggota Tim: ${esc(rec.anggota)}</div>` : ''}
+        <div>Biaya Kontribusi: <strong class="font-mono text-emerald-700">${fmtRp(rec.biaya)}</strong></div>
+        <div>Transfer 1 Pintu: <strong>${SCHOOL_BANK_NAME} ${SCHOOL_BANK_REK}</strong> a.n. ${SCHOOL_BANK_AN}</div>
+        <div>Referensi: <strong>${esc(rec.ref)}</strong></div>
+      `;
+
+      const waMsg =
+        `Assalamu'alaikum Panitia SKeMSA ASEC 2027 SMK Muhammadiyah Denpasar,\n` +
+        `Saya mengonfirmasi pendaftaran peserta ASEC 2027:\n` +
+        `• Kode Daftar: *${rec.id}*\n` +
+        `• Cabang Lomba: *${rec.cabangNama}*\n` +
+        `• Asal Sekolah: *${rec.smp}*\n` +
+        `• Peserta / Ketua: *${rec.namaUtama}* (Kelas ${rec.kelas})\n` +
+        (rec.anggota ? `• Anggota: ${rec.anggota}\n` : '') +
+        `• Biaya Kontribusi: *${fmtRp(rec.biaya)}*\n` +
+        `• Referensi: ${rec.ref}\n\n` +
+        `Berikut saya lampirkan bukti transfer ke ${SCHOOL_BANK_NAME} ${SCHOOL_BANK_REK}. Terima kasih.`;
+
+      document.getElementById('btnConfirmWaAsec').href = `https://wa.me/${fmtWa62(SCHOOL_WA)}?text=${encodeURIComponent(waMsg)}`;
+      if (typeof lucide !== 'undefined') lucide.createIcons();
+    }
+
+    function resetPublicAsecForm() {
+      document.getElementById('publicAsecForm').reset();
+      onCabangChange();
+      document.getElementById('publicAsecSuccess').classList.add('hidden');
+      document.getElementById('publicAsecForm').classList.remove('hidden');
+    }
+
+    // =========================================================================
+    // MODE B: DASHBOARD PANITIA & GENERATOR QR
+    // =========================================================================
+    function switchAdminTab(tab) {
+      ['qr', 'pendaftar'].forEach(t => {
+        document.getElementById('aview-' + t)?.classList.toggle('hidden', t !== tab);
+        const btn = document.getElementById('atab-' + t);
+        if (btn) {
+          btn.className = t === tab
+            ? 'asec-tab-btn px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-slate-900 text-white'
+            : 'asec-tab-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-white text-slate-600 border border-slate-200';
+        }
+      });
+      if (tab === 'pendaftar') renderParticipantsTable();
+      if (typeof lucide !== 'undefined') lucide.createIcons();
+    }
+
+    function openPublicPreview() {
+      document.getElementById('adminAsecView').classList.add('hidden');
+      document.getElementById('publicAsecView').classList.remove('hidden');
+      onCabangChange();
+    }
+
+    function switchToAdminDashboard() {
+      document.getElementById('publicAsecView').classList.add('hidden');
+      document.getElementById('adminAsecView').classList.remove('hidden');
+      renderAdminAll();
+    }
+
+    function renderQrInto(elId, url, size = 160) {
+      const el = document.getElementById(elId);
+      if (!el || typeof QRCode === 'undefined') return;
+      el.innerHTML = '';
+      new QRCode(el, { text: url, width: size, height: size, colorDark: '#0b1d45', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.M });
+    }
+
+    function downloadQrPng(containerId, filename) {
+      const box = document.getElementById(containerId);
+      if (!box) return;
+      const canvas = box.querySelector('canvas');
+      const img = box.querySelector('img');
+      const dataUrl = canvas ? canvas.toDataURL('image/png') : (img ? img.src : '');
+      if (!dataUrl) return alert('QR belum siap, coba lagi.');
+      const a = document.createElement('a');
+      a.href = dataUrl;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      showToast('QR PNG berhasil diunduh!');
+    }
+
+    function getAllTeacherAgents() {
+      const list = [];
+      const seen = new Set();
+      if (window.SkemsaAuth && typeof window.SkemsaAuth.getUsers === 'function') {
+        const users = window.SkemsaAuth.getUsers();
+        const skip = new Set(['admin', 'bendahara', 'bendahara_ops', 'koperasi', 'tu', 'bk', 'guru', 'kaprodi_dkv', 'kaprodi_kul', 'kaprodi_htl']);
+        users.forEach(u => {
+          const uname = String(u.username || '').trim().toLowerCase();
+          if (!uname || skip.has(uname) || seen.has(uname)) return;
+          seen.add(uname);
+          list.push({ code: uname, label: u.nama || uname, role: u.jabatan || 'Guru SKeMSA' });
+        });
+      }
+      customRefs.forEach(c => {
+        const code = String(c.code || '').trim().toLowerCase();
+        if (!code || seen.has(code)) return;
+        seen.add(code);
+        list.push(c);
+      });
+      return list;
+    }
+
+    function addCustomAsecRef() {
+      const label = prompt('Nama Tim / Referensi QR (contoh: PR IPM / SMP Muh 1 / Instagram):');
+      if (!label || !label.trim()) return;
+      const code = label.trim().toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
+      customRefs.push({ code, label: label.trim(), role: 'QR Kustom ASEC' });
+      saveAsecLocal();
+      pushAsecCloudSafe();
+      renderQrCards();
+      showToast('QR Kustom berhasil ditambahkan!');
+    }
+
+    function renderQrCards() {
+      const base = getBaseAsecUrl();
+      const mainUrl = `${base}?daftar=1`;
+      document.getElementById('mainAsecUrlLbl').textContent = mainUrl;
+      renderQrInto('qrMainBrochure', mainUrl, 168);
+
+      const agents = getAllTeacherAgents();
+      const grid = document.getElementById('teacherQrGrid');
+      if (!grid) return;
+
+      grid.innerHTML = agents.map((a, i) => {
+        const url = `${base}?ref=${encodeURIComponent(a.code)}`;
+        const count = asecRegs.filter(r => String(r.ref || '').toLowerCase() === a.code.toLowerCase() || String(r.ref || '').toLowerCase() === a.label.toLowerCase()).length;
+        const qrId = `qrAgent_${i}`;
+        return `
+          <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50/70 flex flex-col items-center text-center gap-2.5 qr-print-card">
+            <div class="text-[10px] font-extrabold uppercase text-blue-900 bg-amber-100 px-2.5 py-0.5 rounded-full">QR ASEC 2027 • ${esc(a.role)}</div>
+            <div class="font-black text-slate-900 text-xs leading-snug">${esc(a.label)}</div>
+            <div class="bg-white p-2.5 rounded-2xl border border-slate-300 shadow-2xs">
+              <div id="${qrId}" class="w-36 h-36 flex items-center justify-center"></div>
+            </div>
+            <div class="text-[10px] font-mono text-slate-500">Kode: <strong>${esc(a.code)}</strong> &bull; Pendaftar: <strong class="text-emerald-700">${count}</strong></div>
+            <div class="flex flex-wrap justify-center gap-1.5 w-full no-print">
+              <button type="button" onclick="downloadQrPng('${qrId}', 'QR_ASEC27_${esc(a.code)}.png')" class="px-2.5 py-1.5 rounded-xl bg-slate-900 text-white text-[10.5px] font-bold">Unduh PNG</button>
+              <button type="button" onclick="copyTextValue('${esc(url)}')" class="px-2.5 py-1.5 rounded-xl bg-white border border-slate-300 text-slate-700 text-[10.5px] font-bold">Salin Link</button>
+              <a href="https://wa.me/?text=${encodeURIComponent('Yuk daftar SKeMSA ASEC 2027 SMK Muhammadiyah Denpasar (5 Cabang Lomba SMP/MTs)! Daftar langsung di sini: ' + url)}" target="_blank" class="px-2.5 py-1.5 rounded-xl bg-emerald-600 text-white text-[10.5px] font-bold">Share WA</a>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      agents.forEach((a, i) => {
+        const url = `${base}?ref=${encodeURIComponent(a.code)}`;
+        renderQrInto(`qrAgent_${i}`, url, 140);
+      });
+    }
+
+    function renderAdminKpis() {
+      const schools = new Set(asecRegs.map(r => String(r.smp || '').trim().toLowerCase()).filter(Boolean));
+      const lunas = asecRegs.filter(r => r.statusBayar === 'Lunas');
+      const pending = asecRegs.filter(r => r.statusBayar !== 'Lunas');
+      const lunasRp = lunas.reduce((a, x) => a + (Number(x.biaya) || 0), 0);
+      const pendingRp = pending.reduce((a, x) => a + (Number(x.biaya) || 0), 0);
+      const golden = asecRegs.filter(r => r.goldenTicket).length;
+
+      document.getElementById('kpiAsecTotal').textContent = `${asecRegs.length} Tim/Peserta`;
+      document.getElementById('kpiAsecSchools').textContent = `${schools.size} Sekolah SMP/MTs`;
+      document.getElementById('kpiAsecLunasRp').textContent = fmtRp(lunasRp);
+      document.getElementById('kpiAsecLunasCnt').textContent = `${lunas.length} Terverifikasi`;
+      document.getElementById('kpiAsecPendingRp').textContent = fmtRp(pendingRp);
+      document.getElementById('kpiAsecPendingCnt').textContent = `${pending.length} Belum Lunas`;
+      document.getElementById('kpiAsecGolden').textContent = `${golden} Siswa`;
+    }
+
+    function renderParticipantsTable() {
+      const q = String(document.getElementById('searchAsec')?.value || '').trim().toLowerCase();
+      const fCab = document.getElementById('filterAsecCabang')?.value || '';
+      const fSt = document.getElementById('filterAsecStatus')?.value || '';
+
+      const rows = asecRegs.filter(r => {
+        if (fCab && r.cabang !== fCab) return false;
+        if (fSt && r.statusBayar !== fSt) return false;
+        if (q && !(`${r.id} ${r.namaUtama} ${r.anggota} ${r.smp} ${r.cabangNama} ${r.ref}`).toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      const tbody = document.getElementById('asecTableBody');
+      if (!tbody) return;
+      if (rows.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" class="py-8 text-center text-slate-400">Belum ada pendaftar ASEC 2027 untuk filter ini.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = rows.map(r => `
+        <tr class="hover:bg-slate-50 transition">
+          <td class="py-2.5 px-2.5 whitespace-nowrap">
+            <div class="font-mono font-black text-indigo-800">${esc(r.id)}</div>
+            <div class="text-[10px] text-slate-400">${esc(r.tgl || '-')}</div>
+          </td>
+          <td class="py-2.5 px-2.5">
+            <div class="font-bold text-slate-900">${esc(r.cabangNama)}</div>
+            <div class="font-mono text-[11px] font-extrabold text-emerald-700">${fmtRp(r.biaya)}</div>
+          </td>
+          <td class="py-2.5 px-2.5">
+            <div class="font-bold text-slate-900">${esc(r.namaUtama)} <span class="text-[10px] text-slate-500">(Kls ${esc(r.kelas)})</span></div>
+            <div class="text-[11px] font-semibold text-indigo-700">${esc(r.smp)}</div>
+            ${r.anggota ? `<div class="text-[10.5px] text-slate-500 mt-0.5">Anggota: ${esc(r.anggota)}</div>` : ''}
+          </td>
+          <td class="py-2.5 px-2.5">
+            <div class="font-mono text-[11px]">${esc(r.wa)}</div>
+            <div class="text-[10.5px] text-slate-500">Ref: <strong>${esc(r.ref || '-')}</strong></div>
+            ${r.goldenTicket ? '<span class="inline-block mt-0.5 px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 text-[9.5px] font-extrabold">Golden Ticket SPMB</span>' : ''}
+          </td>
+          <td class="py-2.5 px-2.5 text-center">
+            <button type="button" onclick="toggleBayarStatus('${esc(r.id)}')" class="px-2.5 py-1 rounded-full text-[10.5px] font-extrabold ${r.statusBayar === 'Lunas' ? 'bg-emerald-100 text-emerald-800 border border-emerald-300' : 'bg-amber-100 text-amber-900 border border-amber-300'}">${r.statusBayar === 'Lunas' ? '✓ Lunas' : 'Menunggu Bayar'}</button>
+          </td>
+          <td class="py-2.5 px-2.5 text-center whitespace-nowrap space-x-1">
+            <a href="https://wa.me/${fmtWa62(r.wa)}?text=${encodeURIComponent('Assalamu\'alaikum ' + r.namaUtama + ' (' + r.smp + '), terima kasih sudah mendaftar SKeMSA ASEC 2027 cabang ' + r.cabangNama + ' (Kode ' + r.id + ').')}" target="_blank" class="inline-block px-2 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold text-[10.5px]">WA</a>
+            ${!r.convertedToProspek ? `<button type="button" onclick="convertAsecToProspek('${esc(r.id)}')" class="px-2 py-1 rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-200 font-bold text-[10.5px]" title="Tarik ke Prospek Golden Ticket SPMB">+SPMB</button>` : '<span class="text-[10px] font-bold text-slate-400">Di SPMB</span>'}
+            <button type="button" onclick="deleteAsecReg('${esc(r.id)}')" class="px-2 py-1 rounded-lg bg-rose-50 text-rose-700 font-bold text-[10.5px]">Hapus</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    async function toggleBayarStatus(id) {
+      const r = asecRegs.find(x => x.id === id);
+      if (!r) return;
+      r.statusBayar = r.statusBayar === 'Lunas' ? 'Menunggu' : 'Lunas';
+      saveAsecLocal();
+      await pushAsecCloudSafe();
+      renderAdminKpis();
+      renderParticipantsTable();
+      showToast(`Status ${r.id} diubah menjadi ${r.statusBayar}`);
+    }
+
+    async function convertAsecToProspek(id) {
+      const r = asecRegs.find(x => x.id === id);
+      if (!r) return;
+      try {
+        const leads = JSON.parse(localStorage.getItem('smkm_prospek_spmb_v1') || '[]');
+        leads.unshift({
+          id: 'LEAD-ASEC-' + Date.now().toString(36).toUpperCase(),
+          tgl: new Date().toISOString().split('T')[0],
+          nama: r.namaUtama,
+          smp: r.smp,
+          wa: r.wa,
+          prodi: 'Belum Yakin',
+          jalur: 'Golden Ticket ASEC',
+          agen: r.ref || 'ASEC 2027',
+          catatan: `Peserta ASEC 2027 — ${r.cabangNama} (${r.id})`,
+          status: 'Baru'
+        });
+        localStorage.setItem('smkm_prospek_spmb_v1', JSON.stringify(leads));
+        r.convertedToProspek = true;
+        saveAsecLocal();
+        await pushAsecCloudSafe();
+        if (window.SkemsaCloud && window.SkemsaCloud.isConfigured() && navigator.onLine) {
+          await window.SkemsaCloud.pushSingleKey('smkm_prospek_spmb_v1', JSON.stringify(leads));
+        }
+        renderParticipantsTable();
+        showToast(`${r.namaUtama} berhasil dikirim ke Prospek Golden Ticket SPMB!`);
+      } catch (e) {
+        alert('Gagal mengirim ke Prospek SPMB: ' + e.message);
+      }
+    }
+
+    async function deleteAsecReg(id) {
+      if (!confirm(`Hapus pendaftar ${id}?`)) return;
+      asecRegs = asecRegs.filter(x => x.id !== id);
+      saveAsecLocal();
+      await pushAsecCloudSafe();
+      renderAdminAll();
+    }
+
+    function exportAsecCsv() {
+      const hdr = ['Kode', 'Tanggal', 'Cabang Lomba', 'Biaya', 'Nama Utama/Ketua', 'Anggota Tim', 'SMP/MTs', 'Kelas', 'No WA', 'Pendamping', 'Referensi', 'Status Bayar', 'Golden Ticket'];
+      const rows = asecRegs.map(r => [r.id, r.tgl, r.cabangNama, r.biaya, r.namaUtama, r.anggota || '', r.smp, r.kelas, r.wa, r.pendamping || '', r.ref, r.statusBayar, r.goldenTicket ? 'Ya' : 'Tidak'].map(v => `"${String(v).replace(/"/g, '""')}"`).join(','));
+      const blob = new Blob(['\uFEFF' + [hdr.join(','), ...rows].join('\n')], { type: 'text/csv;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `PENDAFTAR_ASEC_2027_${new Date().toISOString().split('T')[0]}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    function printAsecParticipants() {
+      const area = document.getElementById('printAsecArea');
+      if (!area) return;
+      area.innerHTML = `
+        <div style="text-align:center; border-bottom:3px double #0f172a; padding-bottom:10px; margin-bottom:14px;">
+          <div style="font-size:15px; font-weight:900;">DAFTAR PESERTA SKeMSA ASEC 2027</div>
+          <div style="font-size:11px; color:#475569;">SMK Muhammadiyah Denpasar • Total: ${asecRegs.length} Tim/Peserta</div>
+        </div>
+        <table style="width:100%; border-collapse:collapse; font-size:10.5px;">
+          <thead><tr>
+            <th style="border:1px solid #334155; background:#0f172a; color:#fff; padding:5px;">No</th>
+            <th style="border:1px solid #334155; background:#0f172a; color:#fff; padding:5px;">Kode</th>
+            <th style="border:1px solid #334155; background:#0f172a; color:#fff; padding:5px;">Cabang Lomba</th>
+            <th style="border:1px solid #334155; background:#0f172a; color:#fff; padding:5px;">Peserta / Tim &amp; SMP</th>
+            <th style="border:1px solid #334155; background:#0f172a; color:#fff; padding:5px;">WA / Ref</th>
+            <th style="border:1px solid #334155; background:#0f172a; color:#fff; padding:5px;">Status</th>
+          </tr></thead>
+          <tbody>
+            ${asecRegs.map((r, i) => `<tr>
+              <td style="border:1px solid #cbd5e1; padding:4px; text-align:center;">${i + 1}</td>
+              <td style="border:1px solid #cbd5e1; padding:4px;">${esc(r.id)}</td>
+              <td style="border:1px solid #cbd5e1; padding:4px;">${esc(r.cabangNama)}<br><strong>${fmtRp(r.biaya)}</strong></td>
+              <td style="border:1px solid #cbd5e1; padding:4px;"><strong>${esc(r.namaUtama)}</strong> (${esc(r.smp)})<br>${esc(r.anggota || '')}</td>
+              <td style="border:1px solid #cbd5e1; padding:4px;">${esc(r.wa)}<br>Ref: ${esc(r.ref)}</td>
+              <td style="border:1px solid #cbd5e1; padding:4px; text-align:center;">${esc(r.statusBayar)}</td>
+            </tr>`).join('')}
+          </tbody>
+        </table>
+      `;
+      document.body.classList.add('print-table-mode');
+      window.print();
+      setTimeout(() => document.body.classList.remove('print-table-mode'), 500);
+    }
+
+    function renderAdminAll() {
+      renderAdminKpis();
+      renderQrCards();
+      renderParticipantsTable();
+      if (typeof lucide !== 'undefined') lucide.createIcons();
+    }
+
+    // =========================================================================
+    // INIT ROUTER (MODE A PUBLIK vs MODE B DASHBOARD PANITIA)
+    // =========================================================================
+    document.addEventListener('DOMContentLoaded', async () => {
+      loadAsecLocal();
+      const params = new URLSearchParams(window.location.search);
+      const ref = (params.get('ref') || params.get('agen') || '').trim();
+      const daftar = params.get('daftar');
+      const cabang = params.get('cabang');
+      const hasSession = Boolean(window.SkemsaAuth && window.SkemsaAuth.getSession());
+
+      if (cabang && ASEC_BRANCHES[cabang]) {
+        document.getElementById('asecCabang').value = cabang;
+      }
+
+      if (ref || daftar === '1' || !hasSession) {
+        activeRefParam = ref;
+        if (ref) {
+          const agents = getAllTeacherAgents();
+          const found = agents.find(a => a.code.toLowerCase() === ref.toLowerCase());
+          document.getElementById('publicRefName').textContent = found ? found.label : ref;
+          document.getElementById('publicRefBadge').classList.remove('hidden');
+        }
+        document.getElementById('publicAsecView').classList.remove('hidden');
+        onCabangChange();
+      } else {
+        document.getElementById('adminAsecView').classList.remove('hidden');
+        renderAdminAll();
+        await syncAsecCloud(true);
+      }
+
+      if (typeof lucide !== 'undefined') lucide.createIcons();
+    });
+  </script>
+</body>
+</html>

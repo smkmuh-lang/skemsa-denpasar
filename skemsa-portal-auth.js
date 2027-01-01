@@ -10,7 +10,7 @@ const PORTAL_DELETED_USERS_KEY = "smkm_portal_deleted_users_v1";
 const PORTAL_SESSION_KEY = "smkm_portal_active_session_v1";
 
 const ALL_APP_IDS = [
-  "spmb", "prospek_spmb", "spmb_online", "dikdasmen", "spp", "tutup_buku", "rab_spmb", "komite", "operasional", "koperasi", "kegiatan_sekolah",
+  "spmb", "prospek_spmb", "asec_2027", "spmb_online", "dikdasmen", "spp", "tutup_buku", "rab_spmb", "komite", "operasional", "koperasi", "kegiatan_sekolah",
   "kesiswaan", "ipm", "bk", "seragam", "perlengkapan",
   "humas", "simtu", "ijin_keluar", "absensi_kegiatan", "rapat", "sarpras",
   "kurikulum", "kaprodi", "pinjam_alat", "buku_guru", "media_ajar", "perpustakaan", "siswa_hub", "siswa_mobile", "erapor", "guru_ajar", "penilaian_ai", "sertifikat",
@@ -18,7 +18,7 @@ const ALL_APP_IDS = [
 ];
 
 const GURU_DEFAULT_APP_IDS = [
-  "buku_guru", "erapor", "media_ajar", "guru_ajar", "perpustakaan", "siswa_hub", "penilaian_ai", "sertifikat", "prospek_spmb", "doc_panduan"
+  "buku_guru", "erapor", "media_ajar", "guru_ajar", "perpustakaan", "siswa_hub", "penilaian_ai", "sertifikat", "prospek_spmb", "asec_2027", "doc_panduan"
 ];
 
 const SKEMSA_REAL_TEACHER_ACCOUNTS = [
@@ -275,7 +275,7 @@ window.SkemsaAuth = {
   logoutAndRedirect(targetUrl) {
     if (!confirm("Keluar (Logout) dari akun SKeMSA sekarang?")) return;
     this.logout();
-    const isRootPortal = !/\/(excel-to-web-app|spp-app|sistem-seragam|kesiswaan-app|ipm-app|buku-guru-app|humas-app|kurikulum-app|sim-tu-muhammadiyah|resume-rapat-app|sarpras-app|kaprodi-app|komite-app|operasional-app|koperasi-app|kegiatan-sekolah-app|bk-konseling-app|perpustakaan-app|pinjam-alat-app|guru-ajar-smk-muhammadiyah|ijin-keluar-app|absensi-kegiatan-app|e-rapor-smk|prospek-spmb)\//i.test(window.location.pathname || "");
+    const isRootPortal = !/\/(excel-to-web-app|spp-app|sistem-seragam|kesiswaan-app|ipm-app|asec-2027|buku-guru-app|humas-app|kurikulum-app|sim-tu-muhammadiyah|resume-rapat-app|sarpras-app|kaprodi-app|komite-app|operasional-app|koperasi-app|kegiatan-sekolah-app|bk-konseling-app|perpustakaan-app|pinjam-alat-app|guru-ajar-smk-muhammadiyah|ijin-keluar-app|absensi-kegiatan-app|e-rapor-smk|prospek-spmb)\//i.test(window.location.pathname || "");
     window.location.href = targetUrl || (isRootPortal ? "./index.html" : "../index.html");
   },
 
