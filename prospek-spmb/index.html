@@ -97,6 +97,10 @@
           <h2 class="text-lg font-extrabold text-slate-900">Terima Kasih, Data Anda Terkirim!</h2>
           <p id="publicSuccessDesc" class="text-xs text-slate-600 mt-1">Panitia SPMB SMK Muhammadiyah Denpasar akan segera menghubungi Anda via WhatsApp.</p>
         </div>
+        <div id="publicSuccessDocsBox" class="hidden text-left p-3.5 rounded-2xl bg-indigo-50/70 border border-indigo-200 space-y-2">
+          <div class="text-[11px] font-extrabold text-indigo-900 uppercase">📎 Brosur &amp; Informasi Biaya Pendaftaran</div>
+          <div id="publicSuccessDocsList" class="flex flex-col gap-1.5"></div>
+        </div>
         <div class="flex flex-col gap-2.5 pt-2">
           <a id="btnPublicWaChannel" href="#" target="_blank" class="hidden w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center justify-center gap-2">
             <i data-lucide="radio" class="w-4 h-4"></i> Ikuti Saluran WhatsApp Resmi SKeMSA
@@ -260,6 +264,35 @@
             <label class="block text-xs font-bold text-slate-700">Template Pesan Sapaan WA (1 Klik)</label>
             <textarea id="cfgWaTemplate" rows="5" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs"></textarea>
           </div>
+
+          <!-- LAMPIRAN DOKUMEN: LINK BROSUR / HARGA + ATTACH FILE LANGSUNG -->
+          <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+            <div>
+              <div class="text-xs font-extrabold text-slate-900">📎 Lampiran Dokumen (Brosur SPMB &amp; File Harga Pendaftaran)</div>
+              <p class="text-[11px] text-slate-500">Link brosur/biaya otomatis ikut terkirim di pesan WA 1-klik. File yang di-attach juga langsung bisa diunduh calon siswa setelah scan QR.</p>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-[11px] font-bold text-slate-700 mb-1">Link Brosur SPMB (URL / GDrive)</label>
+                <input type="url" id="cfgBrosurUrl" placeholder="https://.../flyer-spmb-2027-bg.jpg" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs">
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-slate-700 mb-1">Link File Harga Pendaftaran (PDF / GDrive)</label>
+                <input type="url" id="cfgBiayaUrl" placeholder="https://drive.google.com/..." class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs">
+              </div>
+            </div>
+            <div class="space-y-2 pt-1 border-t border-slate-200">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <label class="text-[11px] font-bold text-slate-700">Attach File Dokumen Langsung (PDF / Gambar Brosur / Daftar Harga):</label>
+                <label class="px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-[11px] font-extrabold cursor-pointer">
+                  + Attach File (PDF / JPG / PNG)
+                  <input type="file" id="cfgAttachFileInput" accept=".pdf,image/*" class="hidden" onchange="handleAddLeadAttachment(this)">
+                </label>
+              </div>
+              <div id="cfgAttachmentsList" class="space-y-1.5 text-xs"></div>
+            </div>
+          </div>
+
           <button type="submit" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">Simpan Pengaturan</button>
         </form>
       </section>
@@ -336,6 +369,9 @@
     const DEFAULT_CFG = {
       hotlineWa: '085119308504',
       waChannel: '',
+      brosurUrl: 'https://smkmuh-lang.github.io/skemsa-denpasar/prospek-spmb/flyer-spmb-2027-bg.jpg',
+      biayaUrl: '',
+      attachments: [],
       waTemplate: 'Assalamualaikum Wr. Wb. Halo {nama} dari {smp}! Perkenalkan saya dari Panitia SPMB SMK Muhammadiyah Denpasar. Terima kasih sudah berminat di jurusan {prodi} (referensi {agen}). Apakah ada yang ingin ditanyakan tentang biaya, beasiswa, atau jadwal kunjungan sekolah?'
     };
 
@@ -492,6 +528,7 @@
       const hotline = formatWaNumber(leadCfg.hotlineWa || '085119308504');
       const waText = `Halo Panitia SPMB SMK Muhammadiyah Denpasar, saya ${rec.nama} dari ${rec.smp} berminat di jurusan ${rec.prodi} (referensi: ${rec.agenRef}). Mohon info pendaftarannya.`;
       document.getElementById('btnPublicChatPanitia').href = `https://wa.me/${hotline}?text=${encodeURIComponent(waText)}`;
+      renderPublicSuccessDocs();
       if (btn) btn.disabled = false;
       if (typeof lucide !== 'undefined') lucide.createIcons();
     }
@@ -624,11 +661,14 @@
       if (!rec) return;
       const phone = formatWaNumber(rec.wa);
       if (!phone) { alert('Nomor WA calon siswa belum valid.'); return; }
-      const msg = String(leadCfg.waTemplate || DEFAULT_CFG.waTemplate)
+      let msg = String(leadCfg.waTemplate || DEFAULT_CFG.waTemplate)
         .replace(/\{nama\}/g, rec.nama || '')
         .replace(/\{prodi\}/g, rec.prodi || '')
         .replace(/\{smp\}/g, rec.smp || '')
         .replace(/\{agen\}/g, rec.agenRef || 'Panitia SPMB');
+      if (leadCfg.brosurUrl) msg += `\n\n📄 Brosur SPMB: ${leadCfg.brosurUrl}`;
+      if (leadCfg.biayaUrl) msg += `\n💰 Rincian Biaya Pendaftaran: ${leadCfg.biayaUrl}`;
+      if (leadCfg.waChannel) msg += `\n📢 Saluran WA Resmi Sekolah: ${leadCfg.waChannel}`;
       if ((rec.status || 'Baru Masuk') === 'Baru Masuk') {
         rec.status = 'Sudah Disapa';
         saveLeads();
@@ -788,21 +828,148 @@
     }
 
     // --- TAB 3: SETTINGS ---
+    function renderPublicSuccessDocs() {
+      const box = document.getElementById('publicSuccessDocsBox');
+      const list = document.getElementById('publicSuccessDocsList');
+      if (!box || !list) return;
+      const items = [];
+      if (leadCfg.brosurUrl) {
+        items.push(`<a href="${esc(leadCfg.brosurUrl)}" target="_blank" class="px-3 py-2 rounded-xl bg-white border border-indigo-200 hover:bg-indigo-50 text-xs font-bold text-indigo-800 flex items-center justify-between"><span>🖼️ Lihat / Unduh Brosur SPMB</span><span>&rarr;</span></a>`);
+      }
+      if (leadCfg.biayaUrl) {
+        items.push(`<a href="${esc(leadCfg.biayaUrl)}" target="_blank" class="px-3 py-2 rounded-xl bg-white border border-emerald-200 hover:bg-emerald-50 text-xs font-bold text-emerald-800 flex items-center justify-between"><span>💰 Rincian Biaya Pendaftaran</span><span>&rarr;</span></a>`);
+      }
+      const atts = Array.isArray(leadCfg.attachments) ? leadCfg.attachments : [];
+      atts.forEach((a, idx) => {
+        items.push(`<button type="button" onclick="downloadLeadAttachment(${idx})" class="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-xs font-bold text-slate-800 flex items-center justify-between text-left"><span>📎 ${esc(a.name)} (${esc(a.sizeLabel || '')})</span><span class="text-indigo-600">Unduh</span></button>`);
+      });
+      if (items.length > 0) {
+        list.innerHTML = items.join('');
+        box.classList.remove('hidden');
+      } else {
+        box.classList.add('hidden');
+      }
+    }
+
+    function renderSettingsAttachments() {
+      const box = document.getElementById('cfgAttachmentsList');
+      if (!box) return;
+      const atts = Array.isArray(leadCfg.attachments) ? leadCfg.attachments : [];
+      if (atts.length === 0) {
+        box.innerHTML = '<div class="text-[11px] text-slate-400 italic">Belum ada file dokumen yang di-attach. Klik "+ Attach File" untuk melampirkan Brosur / PDF Harga.</div>';
+        return;
+      }
+      box.innerHTML = atts.map((a, idx) => `
+        <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-white border border-slate-200">
+          <div class="min-w-0">
+            <div class="font-bold text-slate-900 truncate">📎 ${esc(a.name)}</div>
+            <div class="text-[10px] text-slate-500">${esc(a.type || 'Dokumen')} • ${esc(a.sizeLabel || '-')}</div>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" onclick="shareOrDownloadAttachment(${idx})" class="px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-[10.5px] font-bold">Bagikan / Unduh</button>
+            <button type="button" onclick="removeLeadAttachment(${idx})" class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-[10.5px] font-bold">Hapus</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function handleAddLeadAttachment(input) {
+      const file = input?.files?.[0];
+      if (!file) return;
+      if (!Array.isArray(leadCfg.attachments)) leadCfg.attachments = [];
+      const isImg = file.type.startsWith('image/');
+      if (!isImg && file.size > 1500000) {
+        alert('Ukuran file PDF maksimal 1,5 MB agar tetap ringan di browser & Cloud. Jika lebih besar, unggah ke Google Drive lalu tempel linknya di kolom Link File Harga di atas.');
+        input.value = '';
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        if (isImg) {
+          const img = new Image();
+          img.onload = () => {
+            const maxW = 1000;
+            const scale = img.width > maxW ? (maxW / img.width) : 1;
+            const c = document.createElement('canvas');
+            c.width = Math.round(img.width * scale);
+            c.height = Math.round(img.height * scale);
+            c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+            const dataUrl = c.toDataURL('image/jpeg', 0.78);
+            const kb = Math.round((dataUrl.length * 3) / 4 / 1024);
+            leadCfg.attachments.push({ name: file.name, type: 'image/jpeg', sizeLabel: `${kb} KB`, dataUrl });
+            renderSettingsAttachments();
+            toast(`Lampiran "${file.name}" (${kb} KB) siap disimpan!`);
+          };
+          img.src = reader.result;
+        } else {
+          const kb = Math.round(file.size / 1024);
+          leadCfg.attachments.push({ name: file.name, type: file.type || 'application/pdf', sizeLabel: `${kb} KB`, dataUrl: reader.result });
+          renderSettingsAttachments();
+          toast(`Lampiran "${file.name}" (${kb} KB) siap disimpan!`);
+        }
+        input.value = '';
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function removeLeadAttachment(idx) {
+      if (!Array.isArray(leadCfg.attachments)) return;
+      leadCfg.attachments.splice(idx, 1);
+      renderSettingsAttachments();
+    }
+
+    function downloadLeadAttachment(idx) {
+      const a = (leadCfg.attachments || [])[idx];
+      if (!a || !a.dataUrl) return;
+      const link = document.createElement('a');
+      link.href = a.dataUrl;
+      link.download = a.name || 'Dokumen_SPMB_SKeMSA';
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+    }
+
+    async function shareOrDownloadAttachment(idx) {
+      const a = (leadCfg.attachments || [])[idx];
+      if (!a || !a.dataUrl) return;
+      try {
+        if (navigator.share && navigator.canShare) {
+          const res = await fetch(a.dataUrl);
+          const blob = await res.blob();
+          const f = new File([blob], a.name || 'Brosur_SPMB', { type: a.type || blob.type });
+          if (navigator.canShare({ files: [f] })) {
+            await navigator.share({ files: [f], title: a.name, text: 'Informasi & Brosur SPMB SMK Muhammadiyah Denpasar' });
+            return;
+          }
+        }
+      } catch (_) {}
+      downloadLeadAttachment(idx);
+    }
+
     function populateSettingsForm() {
       document.getElementById('cfgHotlineWa').value = leadCfg.hotlineWa || '';
       document.getElementById('cfgWaChannel').value = leadCfg.waChannel || '';
+      document.getElementById('cfgBrosurUrl').value = leadCfg.brosurUrl || '';
+      document.getElementById('cfgBiayaUrl').value = leadCfg.biayaUrl || '';
       document.getElementById('cfgWaTemplate').value = leadCfg.waTemplate || DEFAULT_CFG.waTemplate;
+      renderSettingsAttachments();
     }
 
-    function saveLeadSettings(e) {
+    async function saveLeadSettings(e) {
       e.preventDefault();
       leadCfg = {
         hotlineWa: document.getElementById('cfgHotlineWa').value.trim() || DEFAULT_CFG.hotlineWa,
         waChannel: document.getElementById('cfgWaChannel').value.trim(),
+        brosurUrl: document.getElementById('cfgBrosurUrl').value.trim(),
+        biayaUrl: document.getElementById('cfgBiayaUrl').value.trim(),
+        attachments: Array.isArray(leadCfg.attachments) ? leadCfg.attachments : [],
         waTemplate: document.getElementById('cfgWaTemplate').value.trim() || DEFAULT_CFG.waTemplate
       };
       localStorage.setItem(LEADS_CFG_KEY, JSON.stringify(leadCfg));
-      toast('Pengaturan template WA & Channel berhasil disimpan!');
+      if (window.SkemsaCloud && window.SkemsaCloud.isConfigured() && navigator.onLine) {
+        try { await window.SkemsaCloud.pushSingleKey(LEADS_CFG_KEY, JSON.stringify(leadCfg)); } catch (_) {}
+      }
+      toast('Pengaturan WA, link brosur & lampiran dokumen berhasil disimpan!');
     }
 
     // --- MODAL IMPOR MASSAL DARI GRUP WA ---
