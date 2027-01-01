@@ -41,6 +41,7 @@
       text-align: center;
       gap: 4px;
     }
+    .qr-pos-tr-clean { right: 6.5mm; top: 31mm; }
     .qr-pos-br { right: 9mm; bottom: 13mm; }
     .qr-pos-tr { right: 8mm; top: 8mm; }
     .qr-pos-bl { left: 9mm; bottom: 13mm; }
@@ -95,15 +96,17 @@
           <option value="">QR Utama Brosur (Umum)</option>
         </select>
         <select id="flyerPosSelect" onchange="updateQrStyle()" class="px-2.5 py-1.5 rounded-xl bg-slate-800 border border-slate-600 text-white font-bold">
+          <option value="qr-pos-tr-clean" selected>Posisi: Kanan Atas (Area Kosong)</option>
+          <option value="qr-pos-tr">Posisi: Pojok Kanan Atas</option>
           <option value="qr-pos-br">Posisi: Kanan Bawah</option>
           <option value="qr-pos-bc">Posisi: Tengah Bawah</option>
           <option value="qr-pos-bl">Posisi: Kiri Bawah</option>
-          <option value="qr-pos-tr">Posisi: Kanan Atas</option>
         </select>
         <select id="flyerSizeSelect" onchange="rebuildFlyerQr()" class="px-2.5 py-1.5 rounded-xl bg-slate-800 border border-slate-600 text-white font-bold">
-          <option value="110">QR Sedang (Ideal A4)</option>
-          <option value="92">QR Kecil (Ringkas)</option>
-          <option value="132">QR Besar (Spanduk)</option>
+          <option value="96" selected>QR Pas Area Kosong (Default)</option>
+          <option value="84">QR Kecil (Sangat Ringkas)</option>
+          <option value="112">QR Sedang</option>
+          <option value="132">QR Besar</option>
         </select>
         <button type="button" onclick="window.print()" class="px-4 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black shadow-sm">
           🖨️ Cetak / Simpan PDF A4
@@ -117,7 +120,7 @@
     <img src="./flyer-asec-2027-bg.jpg" alt="Flyer SKeMSA ASEC 2027" class="a4-bg">
 
     <!-- KOTAK QR UTAMA ASEC 2027 -->
-    <div id="qrOverlayCard" class="qr-overlay qr-pos-br">
+    <div id="qrOverlayCard" class="qr-overlay qr-pos-tr-clean">
       <div class="qr-badge-top">SCAN DAFTAR ASEC 2027</div>
       <div id="flyerQrBox" style="background:#fff; padding:3px; border-radius:8px;"></div>
       <div class="qr-sub">WA Panitia: 0851-1930-8504</div>
@@ -154,13 +157,13 @@
 
     function updateQrStyle() {
       const card = document.getElementById('qrOverlayCard');
-      const pos = document.getElementById('flyerPosSelect')?.value || 'qr-pos-br';
+      const pos = document.getElementById('flyerPosSelect')?.value || 'qr-pos-tr-clean';
       if (card) card.className = 'qr-overlay ' + pos;
     }
 
     function rebuildFlyerQr() {
       const ref = document.getElementById('flyerRefSelect')?.value || '';
-      const size = parseInt(document.getElementById('flyerSizeSelect')?.value || '110', 10) || 110;
+      const size = parseInt(document.getElementById('flyerSizeSelect')?.value || '96', 10) || 96;
       const base = getAsecFormBaseUrl();
       const targetUrl = ref ? `${base}?ref=${encodeURIComponent(ref)}` : `${base}?daftar=1`;
 
