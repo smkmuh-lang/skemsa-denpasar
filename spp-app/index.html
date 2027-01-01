@@ -176,9 +176,9 @@
             <div id="kpiSiswaSub" class="text-[10.5px] text-slate-400 mt-0.5">Kelas X / XI / XII</div>
           </div>
           <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
-            <span class="text-[10.5px] font-bold uppercase text-emerald-600 block">Kas Masuk SPP</span>
+            <span class="text-[10.5px] font-bold uppercase text-emerald-600 block">Kas Masuk SPP &amp; Mengaji</span>
             <div id="kpiMasukSpp" class="text-xl font-black text-emerald-700 font-mono-num mt-1">Rp 0</div>
-            <div class="text-[10.5px] text-slate-400 mt-0.5">Realisasi SPP bulanan</div>
+            <div id="kpiMasukSppSub" class="text-[10px] text-slate-500 mt-0.5 font-mono-num">SPP: Rp 0 &bull; Mengaji: Rp 0</div>
           </div>
           <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
             <span class="text-[10.5px] font-bold uppercase text-indigo-600 block">Pelunasan Piutang SPMB</span>
@@ -245,8 +245,10 @@
               <option value="HTL">HTL</option>
             </select>
           </div>
-          <div class="flex items-center gap-2 text-[10.5px] font-bold">
+          <div class="flex items-center gap-1.5 flex-wrap text-[10px] font-bold">
             <span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800">L = Lunas</span>
+            <span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800" title="SPP sudah lunas, Mengaji belum">S = SPP Saja</span>
+            <span class="px-2 py-0.5 rounded bg-sky-100 text-sky-800" title="Mengaji sudah lunas, SPP belum">M = Mengaji Saja</span>
             <span class="px-2 py-0.5 rounded bg-blue-100 text-blue-800">B = Bebas</span>
             <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-500">- = Belum</span>
           </div>
@@ -301,6 +303,7 @@
                   <th class="py-2.5 px-3">Metode</th>
                   <th class="py-2.5 px-3">Rincian</th>
                   <th class="py-2.5 px-3 text-right">SPP</th>
+                  <th class="py-2.5 px-3 text-right text-sky-700">Mengaji</th>
                   <th class="py-2.5 px-3 text-right">Piutang SPMB</th>
                   <th class="py-2.5 px-3 text-right">Total</th>
                   <th class="py-2.5 px-3 text-center">Aksi</th>
@@ -412,15 +415,24 @@
           </div>
         </div>
 
-        <div id="paySiswaInfoBox" class="p-3 rounded-2xl bg-slate-50 border border-slate-200 grid grid-cols-3 gap-2 text-center">
-          <div><span class="text-[10px] text-slate-500 block">Tarif SPP/Bln</span><strong id="payInfoTarif" class="font-mono-num text-indigo-700">Rp 0</strong></div>
+        <div id="paySiswaInfoBox" class="p-3 rounded-2xl bg-slate-50 border border-slate-200 grid grid-cols-2 sm:grid-cols-4 gap-2 text-center">
+          <div><span class="text-[10px] text-slate-500 block">SPP Pokok/Bln</span><strong id="payInfoTarif" class="font-mono-num text-indigo-700">Rp 0</strong></div>
+          <div><span class="text-[10px] text-slate-500 block">Mengaji/Bln</span><strong id="payInfoMengaji" class="font-mono-num text-sky-700">Rp 0</strong></div>
           <div><span class="text-[10px] text-slate-500 block">Sisa Piutang SPMB</span><strong id="payInfoPiutang" class="font-mono-num text-rose-700">Rp 0</strong></div>
           <div><span class="text-[10px] text-slate-500 block">Deposit Lebih Bayar</span><strong id="payInfoDeposit" class="font-mono-num text-emerald-700">Rp 0</strong></div>
         </div>
 
         <div>
-          <label class="block font-bold text-slate-700 mb-1.5">Centang Bulan SPP yang Dibayar (Juli – Juni):</label>
+          <label class="block font-bold text-slate-700 mb-1.5">1. Centang Bulan SPP Pokok yang Dibayar (Juli – Juni):</label>
           <div id="payBulanGrid" class="grid grid-cols-3 sm:grid-cols-4 gap-2"></div>
+        </div>
+
+        <div id="payMengajiSection" class="hidden pt-2 border-t border-sky-100">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+            <label class="font-bold text-sky-800">2. Centang Bulan Mengaji / TPQ (<span id="payMengajiTarifLbl">Rp 70.000</span>/bln):</label>
+            <button type="button" onclick="syncMengajiCheckboxesToSpp()" class="px-2.5 py-1 rounded-lg bg-sky-100 hover:bg-sky-200 text-sky-900 font-bold text-[10.5px] transition">✓ Samakan dengan Bulan SPP</button>
+          </div>
+          <div id="payMengajiGrid" class="grid grid-cols-3 sm:grid-cols-4 gap-2"></div>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-slate-100">
@@ -500,6 +512,6 @@
   <div id="printReceiptArea" class="hidden p-6 bg-white text-slate-900"></div>
 
   <script src="../skemsa-cloud-sync.js?v=20261230b"></script>
-  <script src="spp-app.js?v=20270101a"></script>
+  <script src="spp-app.js?v=20270101c"></script>
 </body>
 </html>

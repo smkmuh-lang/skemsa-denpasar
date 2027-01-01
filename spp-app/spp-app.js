@@ -352,6 +352,25 @@ function syncFromKesiswaanLama() {
   alert(`Sinkronisasi Siswa Lama selesai!\n- Kelas X & XI (Lama): SPP Rp 300.000 + Mengaji Rp 70.000 = Rp 370.000/bln\n- Kelas XII (Lama): SPP Rp 300.000/bln\n- Ditambahkan: ${added} siswa | Diperbarui: ${updated} siswa`);
 }
 
+function getStudentMonthlyRates(st) {
+  const biayaMengaji = Number(st.biayaMengaji) || 0;
+  let sppPokok = st.sppPokok !== undefined ? (Number(st.sppPokok) || 0) : Math.max(0, (Number(st.sppTarif) || 0) - biayaMengaji);
+  return { sppPokok, biayaMengaji, totalBulanan: sppPokok + biayaMengaji };
+}
+
+function getStudentMonthStatus(st, bulanKey) {
+  const { sppPokok, biayaMengaji } = getStudentMonthlyRates(st);
+  const paidSppRaw = Number((st.sppPaid && st.sppPaid[bulanKey]) || 0);
+  let paidNgaji = Number((st.mengajiPaid && st.mengajiPaid[bulanKey]) || 0);
+  // Kompatibilitas data lama jika dulu SPP+Mengaji dibayar dalam 1 angka gabungan di sppPaid
+  if (biayaMengaji > 0 && paidNgaji === 0 && paidSppRaw >= (sppPokok + biayaMengaji)) {
+    paidNgaji = biayaMengaji;
+  }
+  const sppLunas = sppPokok === 0 || paidSppRaw >= sppPokok;
+  const ngajiLunas = biayaMengaji === 0 || paidNgaji >= biayaMengaji;
+  return { sppPokok, biayaMengaji, paidSpp: Math.min(paidSppRaw, sppPokok), paidNgaji, sppLunas, ngajiLunas };
+}
+
 function getSisaPiutangSpmb(st) {
   return Math.max(0, (Number(st.piutangSpmbAwal) || 0) - (Number(st.piutangSpmbDibayar) || 0));
 }
@@ -372,7 +391,7 @@ function renderAll() {
 }
 
 function renderDashboard() {
-  let masukSpp = 0, bayarPiutang = 0, sisaPiutang = 0, sisaSpp = 0;
+  let masukSpp = 0, masukMengaji = 0, bayarPiutang = 0, sisaPiutang = 0, sisaSpp = 0;
   let kX = 0, kXI = 0, kXII = 0;
 
   sppState.students.forEach(st => {
@@ -380,22 +399,25 @@ function renderDashboard() {
     else if (st.kelas === 'XI') kXI++;
     else if (st.kelas === 'XII') kXII++;
 
-    const tarif = Number(st.sppTarif) || 0;
     sisaPiutang += getSisaPiutangSpmb(st);
     BULAN_LIST.forEach(b => {
-      const paid = Number((st.sppPaid && st.sppPaid[b.key]) || 0);
-      if (tarif > 0) sisaSpp += Math.max(0, tarif - paid);
+      const ms = getStudentMonthStatus(st, b.key);
+      if (ms.sppPokok > 0) sisaSpp += Math.max(0, ms.sppPokok - ms.paidSpp);
+      if (ms.biayaMengaji > 0) sisaSpp += Math.max(0, ms.biayaMengaji - ms.paidNgaji);
     });
   });
 
   sppState.kuitansi.forEach(k => {
     masukSpp += Number(k.nominalSpp || 0);
+    masukMengaji += Number(k.nominalMengaji || 0);
     bayarPiutang += Number(k.nominalPiutang || 0);
   });
 
   document.getElementById('kpiSiswaCount').textContent = sppState.students.length;
   document.getElementById('kpiSiswaSub').textContent = `X: ${kX} | XI: ${kXI} | XII: ${kXII}`;
-  document.getElementById('kpiMasukSpp').textContent = fmtRp(masukSpp);
+  document.getElementById('kpiMasukSpp').textContent = fmtRp(masukSpp + masukMengaji);
+  const subEl = document.getElementById('kpiMasukSppSub');
+  if (subEl) subEl.textContent = `SPP: ${fmtRp(masukSpp)} • Mengaji: ${fmtRp(masukMengaji)}`;
   document.getElementById('kpiBayarPiutang').textContent = fmtRp(bayarPiutang);
   document.getElementById('kpiSisaPiutangSpmb').textContent = fmtRp(sisaPiutang);
   document.getElementById('kpiSisaSpp').textContent = fmtRp(sisaSpp);
@@ -437,12 +459,15 @@ function renderMatriks() {
   }
 
   tbody.innerHTML = filtered.map(st => {
-    const tarif = Number(st.sppTarif) || 0;
+    const { sppPokok, biayaMengaji, totalBulanan } = getStudentMonthlyRates(st);
+    const tarif = totalBulanan;
     const sisaP = getSisaPiutangSpmb(st);
     const cells = BULAN_LIST.map(b => {
-      const paid = Number((st.sppPaid && st.sppPaid[b.key]) || 0);
+      const ms = getStudentMonthStatus(st, b.key);
       if (tarif === 0) return '<td class="py-2 px-1 text-center"><span class="inline-block w-6 py-0.5 rounded bg-blue-100 text-blue-700 font-bold text-[10px]" title="Bebas SPP">B</span></td>';
-      if (paid >= tarif) return `<td class="py-2 px-1 text-center"><span class="inline-block w-6 py-0.5 rounded bg-emerald-100 text-emerald-700 font-bold text-[10px]" title="Lunas ${fmtRp(paid)}">L</span></td>`;
+      if (ms.sppLunas && ms.ngajiLunas) return `<td class="py-2 px-1 text-center"><span class="inline-block w-6 py-0.5 rounded bg-emerald-100 text-emerald-700 font-bold text-[10px]" title="${biayaMengaji > 0 ? 'SPP & Mengaji Lunas' : 'SPP Lunas'}">L</span></td>`;
+      if (ms.sppLunas && !ms.ngajiLunas) return `<td class="py-2 px-1 text-center"><span class="inline-block w-6 py-0.5 rounded bg-amber-100 text-amber-800 font-bold text-[10px]" title="SPP Lunas, Mengaji (${fmtRp(biayaMengaji)}) belum">S</span></td>`;
+      if (!ms.sppLunas && ms.ngajiLunas && biayaMengaji > 0) return `<td class="py-2 px-1 text-center"><span class="inline-block w-6 py-0.5 rounded bg-sky-100 text-sky-800 font-bold text-[10px]" title="Mengaji Lunas, SPP (${fmtRp(sppPokok)}) belum">M</span></td>`;
       return '<td class="py-2 px-1 text-center"><span class="inline-block w-6 py-0.5 rounded bg-slate-100 text-slate-400 font-bold text-[10px]">-</span></td>';
     }).join('');
 
@@ -462,6 +487,8 @@ function renderMatriks() {
         ${cells}
         <td class="py-2 px-2 text-center whitespace-nowrap space-x-1">
           <button type="button" onclick="openBayarSppModal('${st.id}')" class="px-2 py-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-[10px] font-bold">Bayar</button>
+          <button type="button" onclick="printKartuSppA5('${st.id}')" class="px-2 py-1 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 rounded-lg text-[10px] font-bold" title="Cetak Kartu SPP &amp; Mengaji ukuran A5">Kartu A5</button>
+          <button type="button" onclick="kirimLaporanSppOrtu('${st.id}')" class="px-2 py-1 bg-green-50 hover:bg-green-100 text-green-800 border border-green-300 rounded-lg text-[10px] font-bold" title="Kirim Laporan SPP, Mengaji &amp; Piutang ke HP Orang Tua via WA">WA Ortu</button>
           <button type="button" onclick="openEditStudentModal('${st.id}')" class="px-1.5 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-[10px] font-bold" title="Edit tarif / kategori / piutang">Edit</button>
         </td>
       </tr>
@@ -472,7 +499,7 @@ function renderMatriks() {
 function renderKuitansi() {
   const tbody = document.getElementById('kuitansiBody');
   if (sppState.kuitansi.length === 0) {
-    tbody.innerHTML = '<tr><td colspan="9" class="py-8 text-center text-slate-400">Belum ada kuitansi SPP yang diterbitkan.</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="10" class="py-8 text-center text-slate-400">Belum ada kuitansi SPP yang diterbitkan.</td></tr>';
     return;
   }
   tbody.innerHTML = sppState.kuitansi.map(k => `
@@ -483,6 +510,7 @@ function renderKuitansi() {
       <td class="py-2 px-3 text-[11px] text-slate-500">${k.metode}</td>
       <td class="py-2 px-3 text-slate-600">${k.rincian}</td>
       <td class="py-2 px-3 text-right font-mono-num">${fmtRp(k.nominalSpp)}</td>
+      <td class="py-2 px-3 text-right font-mono-num text-sky-700">${fmtRp(k.nominalMengaji || 0)}</td>
       <td class="py-2 px-3 text-right font-mono-num text-indigo-700">${fmtRp(k.nominalPiutang)}</td>
       <td class="py-2 px-3 text-right font-mono-num font-bold text-emerald-700">${fmtRp(k.total)}</td>
       <td class="py-2 px-3 text-center whitespace-nowrap">
@@ -508,15 +536,17 @@ function renderTunggakan() {
   const rows = [];
 
   sppState.students.forEach(st => {
-    const tarif = Number(st.sppTarif) || 0;
     const belumBulan = [];
     let tunggakanSpp = 0;
     for (let i = 0; i <= maxIdx; i++) {
       const b = BULAN_LIST[i];
-      const paid = Number((st.sppPaid && st.sppPaid[b.key]) || 0);
-      if (tarif > 0 && paid < tarif) {
-        belumBulan.push(b.label);
-        tunggakanSpp += (tarif - paid);
+      const ms = getStudentMonthStatus(st, b.key);
+      const sKurang = Math.max(0, ms.sppPokok - ms.paidSpp);
+      const mKurang = Math.max(0, ms.biayaMengaji - ms.paidNgaji);
+      if (sKurang > 0 || mKurang > 0) {
+        const tag = (sKurang > 0 && mKurang > 0) ? b.label : (sKurang > 0 ? `${b.label} (SPP)` : `${b.label} (Ngaji)`);
+        belumBulan.push(tag);
+        tunggakanSpp += (sKurang + mKurang);
       }
     }
     const sisaP = getSisaPiutangSpmb(st);
@@ -566,6 +596,206 @@ function kirimWaTunggakan(studentId, bulanStr, tunggakanSpp, sisaP) {
 }
 
 // =========================================================================
+// CETAK KARTU SPP & MENGAJI (UKURAN A5) + LAPORAN LENGKAP KE HP ORANG TUA
+// =========================================================================
+function getMonthReceiptInfo(st, bulanKey, type) {
+  const stName = (st.nama || '').trim().toLowerCase();
+  const match = sppState.kuitansi.find(k => {
+    const sameSt = k.studentId === st.id || (k.nama || '').trim().toLowerCase() === stName;
+    if (!sameSt) return false;
+    const arr = type === 'mengaji' ? (k.mengajiKeys || []) : (k.bulanKeys || []);
+    return arr.includes(bulanKey);
+  });
+  return match ? { tgl: match.tgl || '', no: match.noKuitansi || '' } : null;
+}
+
+function printKartuSppA5(studentId) {
+  const st = sppState.students.find(x => x.id === studentId);
+  if (!st) return;
+  const { sppPokok, biayaMengaji } = getStudentMonthlyRates(st);
+  const hasMengaji = biayaMengaji > 0;
+  const sisaP = getSisaPiutangSpmb(st);
+  const tglCetak = new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+  let ttdKepsek = '';
+  try { ttdKepsek = localStorage.getItem('smkm_global_ttd_kepsek') || ''; } catch (_) {}
+
+  // Injeksi aturan cetak tepat ukuran kertas A5 Portrait
+  let styleEl = document.getElementById('dynamicSppPrintPageStyle');
+  if (!styleEl) {
+    styleEl = document.createElement('style');
+    styleEl.id = 'dynamicSppPrintPageStyle';
+    document.head.appendChild(styleEl);
+  }
+  styleEl.textContent = '@media print { @page { size: A5 portrait; margin: 7mm; } }';
+
+  const rowsHtml = BULAN_LIST.map((b, idx) => {
+    const ms = getStudentMonthStatus(st, b.key);
+    const rSpp = getMonthReceiptInfo(st, b.key, 'spp');
+    const rNgaji = hasMengaji ? getMonthReceiptInfo(st, b.key, 'mengaji') : null;
+    const sppCell = ms.sppPokok === 0
+      ? '<span style="color:#1d4ed8;font-weight:700;">BEBAS</span>'
+      : (ms.sppLunas
+          ? `<span style="color:#047857;font-weight:800;">✓ LUNAS</span>${rSpp ? `<div style="font-size:8px;color:#475569;">${rSpp.tgl} (${rSpp.no})</div>` : ''}`
+          : '<span style="color:#94a3b8;">Belum</span>');
+    if (hasMengaji) {
+      const ngajiCell = ms.ngajiLunas
+        ? `<span style="color:#0369a1;font-weight:800;">✓ LUNAS</span>${rNgaji ? `<div style="font-size:8px;color:#475569;">${rNgaji.tgl}</div>` : ''}`
+        : '<span style="color:#94a3b8;">Belum</span>';
+      return `
+        <tr>
+          <td style="border:1px solid #94a3b8;padding:4px 5px;text-align:center;">${idx + 1}</td>
+          <td style="border:1px solid #94a3b8;padding:4px 6px;font-weight:700;">${b.label}</td>
+          <td style="border:1px solid #94a3b8;padding:4px 6px;text-align:center;">${sppCell}</td>
+          <td style="border:1px solid #94a3b8;padding:4px 6px;text-align:center;">${ngajiCell}</td>
+          <td style="border:1px solid #94a3b8;padding:4px 6px;text-align:center;"></td>
+        </tr>`;
+    }
+    return `
+      <tr>
+        <td style="border:1px solid #94a3b8;padding:4.5px 5px;text-align:center;">${idx + 1}</td>
+        <td style="border:1px solid #94a3b8;padding:4.5px 6px;font-weight:700;">${b.label}</td>
+        <td style="border:1px solid #94a3b8;padding:4.5px 6px;text-align:right;font-family:monospace;">${fmtRp(sppPokok)}</td>
+        <td style="border:1px solid #94a3b8;padding:4.5px 6px;text-align:center;">${sppCell}</td>
+        <td style="border:1px solid #94a3b8;padding:4.5px 6px;text-align:center;"></td>
+      </tr>`;
+  }).join('');
+
+  const area = document.getElementById('printReceiptArea');
+  area.innerHTML = `
+    <div style="width:100%;max-width:136mm;margin:0 auto;font-family:Arial,sans-serif;color:#0f172a;border:2px solid #0f172a;border-radius:8px;padding:10px 12px;box-sizing:border-box;">
+      <div style="display:flex;align-items:center;gap:10px;border-bottom:2.5px double #0f172a;padding-bottom:7px;margin-bottom:8px;">
+        <img src="../kesiswaan-app/logo-smk.png" style="width:42px;height:42px;object-fit:contain;" onerror="this.style.display='none'">
+        <div style="flex:1;text-align:center;">
+          <div style="font-size:12.5px;font-weight:900;letter-spacing:0.3px;">SMK MUHAMMADIYAH DENPASAR</div>
+          <div style="font-size:8.5px;color:#475569;">NPSN: 69987343 &bull; Jl. Batanta No. 80, Denpasar, Bali</div>
+          <div style="font-size:11px;font-weight:900;margin-top:3px;color:#0f172a;">KARTU PEMBAYARAN ${hasMengaji ? 'SPP &amp; MENGAJI (TPQ)' : 'SPP BULANAN'}</div>
+          <div style="font-size:9px;font-weight:700;color:#334155;">Tahun Ajaran ${sppState.tahunAjaran}</div>
+        </div>
+      </div>
+
+      <table style="width:100%;font-size:10px;margin-bottom:8px;line-height:1.45;">
+        <tr>
+          <td style="width:22%;font-weight:700;">Nama Siswa</td><td style="width:43%;">: <strong>${st.nama}</strong></td>
+          <td style="width:15%;font-weight:700;">Kelas</td><td>: <strong>${st.kelas} ${st.prodi}</strong></td>
+        </tr>
+        <tr>
+          <td style="font-weight:700;">NIS / NISN</td><td>: ${st.nisn || '-'}</td>
+          <td style="font-weight:700;">SPP/Bln</td><td>: <strong>${fmtRp(sppPokok)}</strong></td>
+        </tr>
+        <tr>
+          <td style="font-weight:700;">Kategori</td><td>: ${formatTarifSubLabel(st)}</td>
+          <td style="font-weight:700;">${hasMengaji ? 'Mengaji/Bln' : 'Sisa SPMB'}</td><td>: <strong>${hasMengaji ? fmtRp(biayaMengaji) : (sisaP > 0 ? fmtRp(sisaP) : 'Lunas')}</strong></td>
+        </tr>
+        ${hasMengaji && sisaP > 0 ? `<tr><td style="font-weight:700;">Sisa Piutang</td><td colspan="3">: <strong style="color:#b91c1c;">${fmtRp(sisaP)}</strong></td></tr>` : ''}
+      </table>
+
+      <table style="width:100%;border-collapse:collapse;font-size:9.5px;">
+        <thead>
+          <tr style="background:#f1f5f9;">
+            <th style="border:1px solid #64748b;padding:4px;width:24px;text-align:center;">No</th>
+            <th style="border:1px solid #64748b;padding:4px 6px;text-align:left;width:72px;">Bulan</th>
+            ${hasMengaji
+              ? `<th style="border:1px solid #64748b;padding:4px;text-align:center;">SPP (${fmtRp(sppPokok)})</th><th style="border:1px solid #64748b;padding:4px;text-align:center;">Mengaji (${fmtRp(biayaMengaji)})</th>`
+              : `<th style="border:1px solid #64748b;padding:4px;text-align:right;width:78px;">Nominal</th><th style="border:1px solid #64748b;padding:4px;text-align:center;">Status &amp; Tgl Bayar</th>`}
+            <th style="border:1px solid #64748b;padding:4px;text-align:center;width:62px;">Paraf</th>
+          </tr>
+        </thead>
+        <tbody>${rowsHtml}</tbody>
+      </table>
+
+      <div style="margin-top:7px;padding:5px 7px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:6px;font-size:8.5px;color:#334155;">
+        <strong>Rekening Resmi Sekolah:</strong> Bank Muamalat No. Rek <strong>7510035364</strong> a.n. <em>SMK Muhammadiyah Penerimaan SPP</em>. Harap membawa kartu ini setiap kali melakukan pembayaran di Kasir Sekolah.
+      </div>
+
+      <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-top:10px;font-size:9.5px;text-align:center;">
+        <div style="width:46%;">
+          Mengetahui,<br>Kepala Sekolah
+          <div style="height:34px;display:flex;align-items:center;justify-content:center;">
+            ${ttdKepsek ? `<img src="${ttdKepsek}" style="max-height:32px;object-fit:contain;">` : ''}
+          </div>
+          <strong>Edy Suprayitno, S.Pd</strong>
+        </div>
+        <div style="width:46%;">
+          Denpasar, ${tglCetak}<br>Bendahara Sekolah
+          <div style="height:34px;"></div>
+          <strong>(_______________________)</strong>
+        </div>
+      </div>
+    </div>
+  `;
+  area.classList.remove('hidden');
+  setTimeout(() => {
+    window.print();
+    area.classList.add('hidden');
+    styleEl.textContent = '';
+  }, 180);
+}
+
+function kirimLaporanSppOrtu(studentId) {
+  const st = sppState.students.find(x => x.id === studentId);
+  if (!st) return;
+  let phone = String(st.telp || '').replace(/[^0-9]/g, '');
+  if (!phone) {
+    const inputHp = prompt(`Nomor WhatsApp Orang Tua untuk ${st.nama} belum diisi.\nMasukkan nomor HP/WA orang tua (contoh: 081234567890):`, '');
+    if (!inputHp) return;
+    st.telp = inputHp.trim();
+    saveSppState();
+    phone = st.telp.replace(/[^0-9]/g, '');
+  }
+  if (phone.startsWith('0')) phone = '62' + phone.slice(1);
+
+  const { sppPokok, biayaMengaji } = getStudentMonthlyRates(st);
+  const sppLunasList = [], sppBelumList = [];
+  const ngajiLunasList = [], ngajiBelumList = [];
+  let totalBelumSpp = 0, totalBelumNgaji = 0;
+
+  BULAN_LIST.forEach(b => {
+    const ms = getStudentMonthStatus(st, b.key);
+    if (ms.sppLunas) sppLunasList.push(b.label);
+    else { sppBelumList.push(b.label); totalBelumSpp += Math.max(0, ms.sppPokok - ms.paidSpp); }
+    if (biayaMengaji > 0) {
+      if (ms.ngajiLunas) ngajiLunasList.push(b.label);
+      else { ngajiBelumList.push(b.label); totalBelumNgaji += Math.max(0, ms.biayaMengaji - ms.paidNgaji); }
+    }
+  });
+
+  const sisaP = getSisaPiutangSpmb(st);
+  const awalP = Number(st.piutangSpmbAwal) || 0;
+  const bayarP = Number(st.piutangSpmbDibayar) || 0;
+
+  let msg = `*LAPORAN KARTU PEMBAYARAN ${biayaMengaji > 0 ? 'SPP & MENGAJI' : 'SPP'}*\n` +
+    `*SMK MUHAMMADIYAH DENPASAR (TA ${sppState.tahunAjaran})*\n\n` +
+    `Assalamu'alaikum Wr. Wb.\n` +
+    `Yth. Orang Tua/Wali dari:\n` +
+    `Nama: *${st.nama}*\n` +
+    `Kelas/Prodi: *${st.kelas} ${st.prodi}*\n` +
+    `Tarif SPP: *${fmtRp(sppPokok)}/bln*` + (biayaMengaji > 0 ? ` | Mengaji: *${fmtRp(biayaMengaji)}/bln*` : '') + `\n\n` +
+    `📌 *STATUS SPP (12 Bulan):*\n` +
+    `✅ Sudah Lunas (${sppLunasList.length} bln): ${sppLunasList.length ? sppLunasList.join(', ') : 'Belum ada'}\n` +
+    `⏳ Belum Lunas (${sppBelumList.length} bln): ${sppBelumList.length ? sppBelumList.join(', ') : 'LUNAS SEMUA'}\n`;
+
+  if (biayaMengaji > 0) {
+    msg += `\n📖 *STATUS MENGAJI / TPQ (Rp 70.000/bln):*\n` +
+      `✅ Sudah Lunas (${ngajiLunasList.length} bln): ${ngajiLunasList.length ? ngajiLunasList.join(', ') : 'Belum ada'}\n` +
+      `⏳ Belum Lunas (${ngajiBelumList.length} bln): ${ngajiBelumList.length ? ngajiBelumList.join(', ') : 'LUNAS SEMUA'}\n`;
+  }
+
+  if (awalP > 0 || sisaP > 0) {
+    msg += `\n🧾 *RIWAYAT PIUTANG SPMB:*\n` +
+      `• Piutang Awal: ${fmtRp(awalP)}\n` +
+      `• Sudah Dicicil: ${fmtRp(bayarP)}\n` +
+      `• Sisa Piutang: *${sisaP > 0 ? fmtRp(sisaP) : 'LUNAS'}*\n`;
+  }
+
+  msg += `\n🏦 *Transfer Resmi Sekolah:*\n` +
+    `Bank Muamalat No. Rek *7510035364*\n` +
+    `a.n. _SMK Muhammadiyah Penerimaan SPP_\n\n` +
+    `Terima kasih atas perhatian & kerja sama Bapak/Ibu.\nWassalamu'alaikum Wr. Wb.`;
+
+  window.open(`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`, '_blank');
+}
+
+// =========================================================================
 // KASIR GABUNGAN SPP + CICILAN PIUTANG SPMB
 // =========================================================================
 function openBayarSppModal(preselectedId) {
@@ -586,9 +816,11 @@ function onPaySiswaChange() {
   const id = document.getElementById('paySelectSiswa').value;
   const st = sppState.students.find(x => x.id === id);
   if (!st) return;
-  const tarif = Number(st.sppTarif) || 0;
+  const { sppPokok, biayaMengaji } = getStudentMonthlyRates(st);
   const sisaP = getSisaPiutangSpmb(st);
-  document.getElementById('payInfoTarif').textContent = fmtRp(tarif);
+  document.getElementById('payInfoTarif').textContent = fmtRp(sppPokok);
+  const elNgajiInfo = document.getElementById('payInfoMengaji');
+  if (elNgajiInfo) elNgajiInfo.textContent = biayaMengaji > 0 ? fmtRp(biayaMengaji) : 'Rp 0 (Tidak ada)';
   document.getElementById('payInfoPiutang').textContent = fmtRp(sisaP);
   document.getElementById('payInfoDeposit').textContent = fmtRp(st.depositAwal || 0);
 
@@ -599,8 +831,8 @@ function onPaySiswaChange() {
 
   const grid = document.getElementById('payBulanGrid');
   grid.innerHTML = BULAN_LIST.map(b => {
-    const paid = Number((st.sppPaid && st.sppPaid[b.key]) || 0);
-    const lunas = tarif === 0 || paid >= tarif;
+    const ms = getStudentMonthStatus(st, b.key);
+    const lunas = ms.sppLunas;
     return `
       <label class="flex items-center gap-2 p-2 rounded-xl border ${lunas ? 'bg-emerald-50 border-emerald-200 text-emerald-700 opacity-75 cursor-not-allowed' : 'bg-white border-slate-200 hover:border-emerald-400 cursor-pointer'}">
         <input type="checkbox" value="${b.key}" ${lunas ? 'disabled checked' : 'onchange="recalcPayTotal()"'} class="pay-bulan-chk rounded text-emerald-600">
@@ -609,6 +841,38 @@ function onPaySiswaChange() {
       </label>
     `;
   }).join('');
+
+  const ngajiSec = document.getElementById('payMengajiSection');
+  const ngajiGrid = document.getElementById('payMengajiGrid');
+  const ngajiLbl = document.getElementById('payMengajiTarifLbl');
+  if (ngajiSec && ngajiGrid) {
+    if (biayaMengaji > 0) {
+      ngajiSec.classList.remove('hidden');
+      if (ngajiLbl) ngajiLbl.textContent = fmtRp(biayaMengaji);
+      ngajiGrid.innerHTML = BULAN_LIST.map(b => {
+        const ms = getStudentMonthStatus(st, b.key);
+        const lunas = ms.ngajiLunas;
+        return `
+          <label class="flex items-center gap-2 p-2 rounded-xl border ${lunas ? 'bg-sky-50 border-sky-200 text-sky-700 opacity-75 cursor-not-allowed' : 'bg-white border-sky-200 hover:border-sky-400 cursor-pointer'}">
+            <input type="checkbox" value="${b.key}" ${lunas ? 'disabled checked' : 'onchange="recalcPayTotal()"'} class="pay-mengaji-chk rounded text-sky-600">
+            <span class="font-bold text-[11px]">${b.label}</span>
+            ${lunas ? '<span class="ml-auto text-[9px] font-black">LUNAS</span>' : ''}
+          </label>
+        `;
+      }).join('');
+    } else {
+      ngajiSec.classList.add('hidden');
+      ngajiGrid.innerHTML = '';
+    }
+  }
+  recalcPayTotal();
+}
+
+function syncMengajiCheckboxesToSpp() {
+  const sppChecked = new Set(Array.from(document.querySelectorAll('.pay-bulan-chk:not(:disabled):checked')).map(el => el.value));
+  document.querySelectorAll('.pay-mengaji-chk:not(:disabled)').forEach(el => {
+    el.checked = sppChecked.has(el.value);
+  });
   recalcPayTotal();
 }
 
@@ -616,11 +880,13 @@ function recalcPayTotal() {
   const id = document.getElementById('paySelectSiswa').value;
   const st = sppState.students.find(x => x.id === id);
   if (!st) return;
-  const tarif = Number(st.sppTarif) || 0;
-  const checked = Array.from(document.querySelectorAll('.pay-bulan-chk:not(:disabled):checked'));
-  const nomSpp = checked.length * tarif;
+  const { sppPokok, biayaMengaji } = getStudentMonthlyRates(st);
+  const checkedSpp = Array.from(document.querySelectorAll('.pay-bulan-chk:not(:disabled):checked'));
+  const checkedNgaji = Array.from(document.querySelectorAll('.pay-mengaji-chk:not(:disabled):checked'));
+  const nomSpp = checkedSpp.length * sppPokok;
+  const nomMengaji = checkedNgaji.length * biayaMengaji;
   const nomPiutang = Math.max(0, Number(document.getElementById('payPiutangNominal').value) || 0);
-  document.getElementById('payGrandTotal').textContent = fmtRp(nomSpp + nomPiutang);
+  document.getElementById('payGrandTotal').textContent = fmtRp(nomSpp + nomMengaji + nomPiutang);
 }
 
 function submitBayarSpp(e) {
@@ -629,24 +895,31 @@ function submitBayarSpp(e) {
   const st = sppState.students.find(x => x.id === id);
   if (!st) return;
 
-  const tarif = Number(st.sppTarif) || 0;
-  const checked = Array.from(document.querySelectorAll('.pay-bulan-chk:not(:disabled):checked')).map(el => el.value);
-  const nomSpp = checked.length * tarif;
+  const { sppPokok, biayaMengaji } = getStudentMonthlyRates(st);
+  const checkedSpp = Array.from(document.querySelectorAll('.pay-bulan-chk:not(:disabled):checked')).map(el => el.value);
+  const checkedNgaji = Array.from(document.querySelectorAll('.pay-mengaji-chk:not(:disabled):checked')).map(el => el.value);
+  const nomSpp = checkedSpp.length * sppPokok;
+  const nomMengaji = checkedNgaji.length * biayaMengaji;
   const sisaP = getSisaPiutangSpmb(st);
   const nomPiutang = Math.min(sisaP, Math.max(0, Number(document.getElementById('payPiutangNominal').value) || 0));
-  const total = nomSpp + nomPiutang;
+  const total = nomSpp + nomMengaji + nomPiutang;
 
   if (total <= 0) {
-    alert('Pilih minimal 1 bulan SPP atau isi nominal cicilan piutang SPMB.');
+    alert('Pilih minimal 1 bulan SPP, 1 bulan Mengaji, atau isi nominal cicilan piutang SPMB.');
     return;
   }
 
-  checked.forEach(bk => { st.sppPaid[bk] = tarif; });
+  if (!st.sppPaid) st.sppPaid = {};
+  if (!st.mengajiPaid) st.mengajiPaid = {};
+  checkedSpp.forEach(bk => { st.sppPaid[bk] = sppPokok; });
+  checkedNgaji.forEach(bk => { st.mengajiPaid[bk] = biayaMengaji; });
   st.piutangSpmbDibayar = (Number(st.piutangSpmbDibayar) || 0) + nomPiutang;
 
-  const bulanNames = checked.map(bk => (BULAN_LIST.find(b => b.key === bk) || {}).label || bk);
+  const sppNames = checkedSpp.map(bk => (BULAN_LIST.find(b => b.key === bk) || {}).label || bk);
+  const ngajiNames = checkedNgaji.map(bk => (BULAN_LIST.find(b => b.key === bk) || {}).label || bk);
   const parts = [];
-  if (bulanNames.length > 0) parts.push(`SPP (${bulanNames.join(', ')})`);
+  if (sppNames.length > 0) parts.push(`SPP (${sppNames.join(', ')})`);
+  if (ngajiNames.length > 0) parts.push(`Mengaji (${ngajiNames.join(', ')})`);
   if (nomPiutang > 0) parts.push(`Cicilan Piutang SPMB`);
 
   const noK = `SPP-${String(sppState.kuitansi.length + 1).padStart(4, '0')}`;
@@ -669,8 +942,10 @@ function submitBayarSpp(e) {
     kelas: st.kelas,
     prodi: st.prodi,
     metode: document.getElementById('payMetode').value,
-    bulanKeys: checked,
+    bulanKeys: checkedSpp,
+    mengajiKeys: checkedNgaji,
     nominalSpp: nomSpp,
+    nominalMengaji: nomMengaji,
     nominalPiutang: nomPiutang,
     total,
     rincian: parts.join(' + '),
@@ -686,10 +961,11 @@ function submitBayarSpp(e) {
 
 function deleteKuitansi(noK) {
   const k = sppState.kuitansi.find(x => x.noKuitansi === noK);
-  if (!k || !confirm(`Hapus kuitansi ${noK} (${k.nama} - ${fmtRp(k.total)})? Status bulan SPP & piutang siswa akan dikembalikan.`)) return;
+  if (!k || !confirm(`Hapus kuitansi ${noK} (${k.nama} - ${fmtRp(k.total)})? Status bulan SPP, Mengaji & piutang siswa akan dikembalikan.`)) return;
   const st = sppState.students.find(x => x.id === k.studentId);
   if (st) {
-    (k.bulanKeys || []).forEach(bk => { st.sppPaid[bk] = 0; });
+    if (st.sppPaid) (k.bulanKeys || []).forEach(bk => { st.sppPaid[bk] = 0; });
+    if (st.mengajiPaid) (k.mengajiKeys || []).forEach(bk => { st.mengajiPaid[bk] = 0; });
     st.piutangSpmbDibayar = Math.max(0, (Number(st.piutangSpmbDibayar) || 0) - (Number(k.nominalPiutang) || 0));
     if (Number(k.nominalPiutang) > 0) {
       pushPiutangHistory(st, { tipe: 'batal', noRef: noK, nominal: Number(k.nominalPiutang), keterangan: `Pembatalan kuitansi ${noK}` });
@@ -724,7 +1000,8 @@ function printKuitansiByNo(noK) {
       <table style="width:100%;border-collapse:collapse;font-size:12px;margin-bottom:14px;">
         <thead><tr style="background:#f1f5f9;border-top:1px solid #cbd5e1;border-bottom:1px solid #cbd5e1;"><th style="padding:6px;text-align:left;">Komponen</th><th style="padding:6px;text-align:right;">Nominal</th></tr></thead>
         <tbody>
-          ${k.nominalSpp > 0 ? `<tr style="border-bottom:1px solid #e2e8f0;"><td style="padding:6px;">Pembayaran SPP Bulanan (${k.rincian})</td><td style="padding:6px;text-align:right;font-family:monospace;font-weight:700;">${fmtRp(k.nominalSpp)}</td></tr>` : ''}
+          ${k.nominalSpp > 0 ? `<tr style="border-bottom:1px solid #e2e8f0;"><td style="padding:6px;">Pembayaran SPP Bulanan</td><td style="padding:6px;text-align:right;font-family:monospace;font-weight:700;">${fmtRp(k.nominalSpp)}</td></tr>` : ''}
+          ${(Number(k.nominalMengaji) || 0) > 0 ? `<tr style="border-bottom:1px solid #e2e8f0;"><td style="padding:6px;">Pembayaran Mengaji / TPQ Bulanan</td><td style="padding:6px;text-align:right;font-family:monospace;font-weight:700;">${fmtRp(k.nominalMengaji)}</td></tr>` : ''}
           ${k.nominalPiutang > 0 ? `<tr style="border-bottom:1px solid #e2e8f0;"><td style="padding:6px;">Pelunasan / Cicilan Piutang SPMB</td><td style="padding:6px;text-align:right;font-family:monospace;font-weight:700;">${fmtRp(k.nominalPiutang)}</td></tr>` : ''}
           <tr style="background:#f8fafc;font-weight:900;"><td style="padding:8px;">TOTAL DITERIMA</td><td style="padding:8px;text-align:right;font-family:monospace;font-size:14px;">${fmtRp(k.total)}</td></tr>
         </tbody>
@@ -1024,14 +1301,15 @@ window.addEventListener('storage', (e) => {
 function prosesKenaikanKelas() {
   if (!confirm('Proses kenaikan kelas sekarang?\n- Kelas X -> XI, XI -> XII, XII -> Lulus\n- Sisa SPP tahun ini yang belum lunas akan ditambahkan ke Saldo Piutang agar tetap tercatat.\n- Matriks 12 bulan akan direset untuk tahun ajaran baru.\n\nPastikan Anda sudah mengunduh Backup JSON terlebih dahulu!')) return;
   sppState.students = sppState.students.filter(st => st.kelas !== 'XII').map(st => {
-    const tarif = Number(st.sppTarif) || 0;
     let tunggakanTahunIni = 0;
     BULAN_LIST.forEach(b => {
-      const paid = Number((st.sppPaid && st.sppPaid[b.key]) || 0);
-      if (tarif > 0 && paid < tarif) tunggakanTahunIni += (tarif - paid);
+      const ms = getStudentMonthStatus(st, b.key);
+      if (ms.sppPokok > 0 && ms.paidSpp < ms.sppPokok) tunggakanTahunIni += (ms.sppPokok - ms.paidSpp);
+      if (ms.biayaMengaji > 0 && ms.paidNgaji < ms.biayaMengaji) tunggakanTahunIni += (ms.biayaMengaji - ms.paidNgaji);
     });
     const newPaid = {};
-    BULAN_LIST.forEach(b => { newPaid[b.key] = 0; });
+    const newMengajiPaid = {};
+    BULAN_LIST.forEach(b => { newPaid[b.key] = 0; newMengajiPaid[b.key] = 0; });
     const nextKelas = st.kelas === 'X' ? 'XI' : 'XII';
     const nextRule = computeSppTarifByRule(st.statusAngkatan === 'lama' ? 'lama' : 'baru', nextKelas, st.kategori || 'reguler');
     const nextHist = Array.isArray(st.piutangHistory) ? [...st.piutangHistory] : [];
@@ -1042,7 +1320,7 @@ function prosesKenaikanKelas() {
         noRef: 'NAIK-KELAS',
         metode: '-',
         nominal: tunggakanTahunIni,
-        keterangan: `Carry-over tunggakan SPP kelas ${st.kelas} saat kenaikan kelas ke ${nextKelas}`
+        keterangan: `Carry-over tunggakan SPP/Mengaji kelas ${st.kelas} saat kenaikan kelas ke ${nextKelas}`
       });
     }
     return {
@@ -1054,6 +1332,7 @@ function prosesKenaikanKelas() {
       piutangSpmbAwal: getSisaPiutangSpmb(st) + tunggakanTahunIni,
       piutangSpmbDibayar: 0,
       sppPaid: newPaid,
+      mengajiPaid: newMengajiPaid,
       piutangHistory: nextHist
     };
   });
@@ -1102,8 +1381,8 @@ function exportSppExcel() {
     ...rows
   ]), 'Matriks SPP');
   XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([
-    ['No Kuitansi', 'Tanggal', 'Siswa', 'Kelas', 'Prodi', 'Metode', 'Rincian', 'SPP', 'Piutang SPMB', 'Total'],
-    ...sppState.kuitansi.map(k => [k.noKuitansi, k.tgl, k.nama, k.kelas, k.prodi, k.metode, k.rincian, k.nominalSpp, k.nominalPiutang, k.total])
+    ['No Kuitansi', 'Tanggal', 'Siswa', 'Kelas', 'Prodi', 'Metode', 'Rincian', 'SPP', 'Mengaji', 'Piutang SPMB', 'Total'],
+    ...sppState.kuitansi.map(k => [k.noKuitansi, k.tgl, k.nama, k.kelas, k.prodi, k.metode, k.rincian, k.nominalSpp, Number(k.nominalMengaji || 0), k.nominalPiutang, k.total])
   ]), 'Riwayat Kuitansi');
   const tgl = new Date().toISOString().split('T')[0];
   XLSX.writeFile(wb, `LAPORAN_SPP_SMKM_${tgl}.xlsx`);
