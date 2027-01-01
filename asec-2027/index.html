@@ -179,6 +179,7 @@
           </div>
         </div>
         <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <a href="../excel-to-web-app/index.html" target="_blank" class="hidden md:inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-bold">Tracker SPMB ASEC &rarr;</a>
           <button type="button" onclick="openPublicPreview()" class="px-2.5 sm:px-3 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 text-xs font-extrabold">Lihat Form Siswa</button>
           <button type="button" onclick="syncAsecCloud(false)" class="px-2.5 sm:px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold flex items-center gap-1">
             <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> <span class="hidden sm:inline">Sync Cloud</span>
@@ -669,6 +670,7 @@
       asecRegs.unshift(rec);
       saveAsecLocal();
       await pushAsecCloudSafe();
+      await syncRegToSpmbAsecEventList(rec);
 
       // Tampilkan layar sukses + tombol WA 1-klik ke nomor sekolah
       document.getElementById('publicAsecForm').classList.add('hidden');
@@ -704,6 +706,45 @@
       onCabangChange();
       document.getElementById('publicAsecSuccess').classList.add('hidden');
       document.getElementById('publicAsecForm').classList.remove('hidden');
+    }
+
+    async function syncRegToSpmbAsecEventList(rec) {
+      try {
+        if (window.SkemsaCloud && window.SkemsaCloud.isConfigured() && navigator.onLine) {
+          try { await window.SkemsaCloud.pullSingleKey('smkm_asec_event_list'); } catch (_) {}
+        }
+        const list = JSON.parse(localStorage.getItem('smkm_asec_event_list') || '[]');
+        const arr = Array.isArray(list) ? list : [];
+        if (arr.some(x => String(x.follow || '').includes(rec.id))) return;
+        const newId = arr.length > 0 ? Math.max(...arr.map(x => Number(x.id) || 0)) + 1 : 1;
+        const cLow = String(rec.cabangNama || '').toLowerCase();
+        const kat = cLow.includes('sport') || cLow.includes('futsal') || cLow.includes('esport')
+          ? 'Sport'
+          : (cLow.includes('entrepreneur') || cLow.includes('bisnis') ? 'Entrepreneur' : 'Art');
+        arr.push({
+          id: newId,
+          cabang: rec.cabangNama,
+          kat,
+          smp: rec.smp,
+          peserta: rec.anggota ? `${rec.namaUtama} (Tim)` : rec.namaUtama,
+          wa: rec.wa,
+          prestasi: 'Peserta Terdaftar (QR Online)',
+          tiket: rec.goldenTicket ? 'Golden Ticket' : 'Peserta',
+          hadiahTipe: 'none',
+          hadiahNominal: 0,
+          hadiahFormulir: false,
+          minat: rec.goldenTicket ? 'Tinggi' : 'Sedang',
+          prodiMinat: 'DKV',
+          follow: `Daftar QR [${rec.id}] • Ref: ${rec.ref || 'Brosur'} • Biaya ${fmtRp(rec.biaya)}`,
+          claimedToSpmb: false,
+          spmbNis: null
+        });
+        const json = JSON.stringify(arr);
+        localStorage.setItem('smkm_asec_event_list', json);
+        if (window.SkemsaCloud && window.SkemsaCloud.isConfigured() && navigator.onLine) {
+          await window.SkemsaCloud.pushSingleKey('smkm_asec_event_list', json);
+        }
+      } catch (_) {}
     }
 
     // =========================================================================
