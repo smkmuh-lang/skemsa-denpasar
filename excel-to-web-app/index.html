@@ -394,6 +394,9 @@
           <button type="button" onclick="switchTab('asec')" class="px-3 py-2 bg-white/10 hover:bg-white/20 text-white rounded-xl text-xs font-bold transition flex items-center gap-1.5 border border-white/15" title="Buka Tracker Event Lomba ASEC 2027">
             <i data-lucide="trophy" class="w-3.5 h-3.5 text-amber-300"></i> <span id="quickNavAsecTitle">ASEC 2027</span>
           </button>
+          <button type="button" onclick="openModalLaporanTunaiTransfer()" class="px-3 py-2 bg-white/10 hover:bg-white/20 text-white rounded-xl text-xs font-bold transition flex items-center gap-1.5 border border-white/15" title="Laporan Khusus Penerimaan Tunai vs Transfer Bank (Cetak &amp; Excel)">
+            <i data-lucide="landmark" class="w-3.5 h-3.5 text-emerald-300"></i> Tunai &amp; Transfer
+          </button>
           <button type="button" onclick="printKasRekap()" class="px-3 py-2 bg-white/10 hover:bg-white/20 text-white rounded-xl text-xs font-bold transition flex items-center gap-1.5 border border-white/15" title="Cetak Rekap Kas Masuk &amp; Kuitansi">
             <i data-lucide="printer" class="w-3.5 h-3.5 text-sky-300"></i> Rekap Kas
           </button>
@@ -1932,6 +1935,9 @@
             <p class="text-xs text-slate-500">Kasir: <strong id="viewBendaharaKasirName" class="text-emerald-700">Siti Kurnia Ningsih, S.Kom</strong> &bull; Pencatatan kas masuk, validasi piutang, &amp; penerbitan kuitansi sah.</p>
           </div>
           <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <button type="button" onclick="openModalLaporanTunaiTransfer()" class="px-3 py-2 bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 rounded-xl text-xs font-bold flex items-center gap-1.5 transition" title="Buka Laporan Khusus Penerimaan Tunai vs Transfer Bank">
+              <i data-lucide="landmark" class="w-4 h-4 text-sky-600"></i> Laporan Tunai/Bank
+            </button>
             <button type="button" onclick="openModalNeracaKeuangan('all')" class="px-3 py-2 bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 rounded-xl text-xs font-bold flex items-center gap-1.5 transition" title="Buka Neraca Keuangan Bulanan &amp; Arus Kas">
               <i data-lucide="scale" class="w-4 h-4 text-indigo-600"></i> Neraca Bulanan
             </button>
@@ -6302,7 +6308,7 @@
   <script src="../skemsa-cloud-sync.js?v=20261230b"></script>
   <script src="shared-config.js"></script>
   <script src="spmb-data.js?v=20261231a"></script>
-  <script src="spmb-app.js?v=20270101e"></script>
+  <script src="spmb-app.js?v=20270101f"></script>
 </body>
 </html>
 

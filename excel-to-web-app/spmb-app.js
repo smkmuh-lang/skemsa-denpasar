@@ -11353,6 +11353,339 @@ ${buildOfficialDocumentKopHtml()}
       URL.revokeObjectURL(url);
     }
 
+    // =========================================================================
+    // LAPORAN KHUSUS PENERIMAAN TUNAI VS TRANSFER BANK (AUDIT & REKONSILIASI)
+    // =========================================================================
+    function parseReceiptDateToIso(tglStr) {
+      const s = String(tglStr || '').trim();
+      if (!s) return '';
+      if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0, 10);
+      const m = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2,4})/);
+      if (m) {
+        const dd = String(m[1]).padStart(2, '0');
+        const mm = String(m[2]).padStart(2, '0');
+        const yy = m[3].length === 2 ? ('20' + m[3]) : m[3];
+        return `${yy}-${mm}-${dd}`;
+      }
+      return '';
+    }
+
+    function collectTunaiTransferData(dateFrom, dateTo, includePemasukanLain) {
+      let srcK = (typeof kuitansiList !== 'undefined' && Array.isArray(kuitansiList)) ? kuitansiList : [];
+      if (srcK.length === 0) {
+        try {
+          const raw = localStorage.getItem('smkm_kuitansi_list');
+          if (raw) {
+            const p = JSON.parse(raw);
+            if (Array.isArray(p)) srcK = p;
+          }
+        } catch (_) {}
+      }
+
+      const transferRows = [];
+      const tunaiRows = [];
+      const lainnyaRows = [];
+
+      const inRange = (iso) => {
+        if (!dateFrom && !dateTo) return true;
+        if (!iso) return true;
+        if (dateFrom && iso < dateFrom) return false;
+        if (dateTo && iso > dateTo) return false;
+        return true;
+      };
+
+      srcK.forEach(k => {
+        const iso = parseReceiptDateToIso(k.tgl);
+        if (!inRange(iso)) return;
+        const nom = Number(k.bayar !== undefined ? k.bayar : (k.total || k.nominal || 0)) || 0;
+        const mStr = String(k.metode || k.metodeBayar || 'Tunai (Kasir)');
+        const posSummary = (k.items && typeof k.items === 'object')
+          ? Object.entries(k.items).filter(([, v]) => Number(v) > 0).map(([pn, v]) => `${pn} (${formatRupiah(v)})`).join(', ')
+          : (k.catatan || 'Pembayaran SPMB');
+        const row = {
+          noRef: k.noKuitansi || '-',
+          tgl: k.tgl || '-',
+          iso,
+          nama: k.nama || '-',
+          prodi: k.prodi || '-',
+          sumber: 'Kuitansi Siswa',
+          rincian: posSummary || '-',
+          penyetor: k.penyetor || '-',
+          kasir: k.kasir || (typeof kuitansiConfig !== 'undefined' ? kuitansiConfig.bendahara : 'Bendahara'),
+          metode: mStr,
+          nominal: nom
+        };
+        if (/transfer|bank|muamalat|rekening/i.test(mStr)) transferRows.push(row);
+        else if (/qris|potongan|beasiswa|yayasan/i.test(mStr)) lainnyaRows.push(row);
+        else tunaiRows.push(row);
+      });
+
+      if (includePemasukanLain && typeof spmbPemasukanLainList !== 'undefined' && Array.isArray(spmbPemasukanLainList)) {
+        spmbPemasukanLainList.forEach((it, idx) => {
+          const iso = parseReceiptDateToIso(it.tgl);
+          if (!inRange(iso)) return;
+          const nom = Number(it.nominal) || 0;
+          const mStr = String(it.verif || 'Kas Tunai');
+          const row = {
+            noRef: `PM-${String(idx + 1).padStart(3, '0')}`,
+            tgl: it.tgl || '-',
+            iso,
+            nama: it.desc || it.kat || 'Pemasukan Lain',
+            prodi: 'NON-SISWA',
+            sumber: it.kat || 'Pemasukan Lain',
+            rincian: it.desc || '-',
+            penyetor: '-',
+            kasir: 'Bendahara',
+            metode: mStr,
+            nominal: nom
+          };
+          if (/transfer|bank|muamalat|rekening/i.test(mStr)) transferRows.push(row);
+          else if (/qris/i.test(mStr)) lainnyaRows.push(row);
+          else tunaiRows.push(row);
+        });
+      }
+
+      const sumArr = arr => arr.reduce((a, r) => a + (Number(r.nominal) || 0), 0);
+      const totalTransfer = sumArr(transferRows);
+      const totalTunai = sumArr(tunaiRows);
+      const totalLainnya = sumArr(lainnyaRows);
+      return {
+        transferRows,
+        tunaiRows,
+        lainnyaRows,
+        totalTransfer,
+        totalTunai,
+        totalLainnya,
+        grandTotal: totalTransfer + totalTunai + totalLainnya,
+        totalCount: transferRows.length + tunaiRows.length + lainnyaRows.length
+      };
+    }
+
+    function openModalLaporanTunaiTransfer() {
+      let ov = document.getElementById('modalLaporanTunaiTransfer');
+      if (ov) ov.remove();
+      ov = document.createElement('div');
+      ov.id = 'modalLaporanTunaiTransfer';
+      ov.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(15,23,42,0.75);display:flex;align-items:center;justify-content:center;padding:16px;';
+      ov.onclick = (e) => { if (e.target === ov) ov.remove(); };
+      ov.innerHTML = `
+        <div style="background:#fff;border-radius:24px;width:100%;max-width:1020px;max-height:92vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 25px 50px -12px rgba(0,0,0,0.45);border:1px solid #cbd5e1;">
+          <div style="padding:16px 22px;background:linear-gradient(90deg,#0f172a,#1e3a8a,#065f46);color:#fff;display:flex;align-items:center;justify-content:space-between;gap:12px;">
+            <div>
+              <h3 style="margin:0;font-size:16px;font-weight:900;">🏦 Laporan Khusus Penerimaan Tunai &amp; Transfer Bank</h3>
+              <p style="margin:2px 0 0 0;font-size:11px;color:#cbd5e1;">Pemisahan otomatis untuk rekonsiliasi mutasi Bank Muamalat &amp; cek fisik laci kasir.</p>
+            </div>
+            <button type="button" onclick="document.getElementById('modalLaporanTunaiTransfer').remove()" style="padding:6px 11px;border-radius:10px;background:rgba(255,255,255,0.16);color:#fff;border:none;font-size:14px;font-weight:900;cursor:pointer;">✕</button>
+          </div>
+          <div style="padding:12px 22px;background:#f8fafc;border-bottom:1px solid #e2e8f0;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;font-size:12px;">
+            <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
+              <label style="font-weight:700;color:#334155;">Periode:</label>
+              <input type="date" id="lapTtFrom" onchange="renderLaporanTunaiTransferBody()" style="padding:5px 8px;border:1px solid #cbd5e1;border-radius:10px;font-size:11px;background:#fff;">
+              <span style="color:#64748b;">s/d</span>
+              <input type="date" id="lapTtTo" onchange="renderLaporanTunaiTransferBody()" style="padding:5px 8px;border:1px solid #cbd5e1;border-radius:10px;font-size:11px;background:#fff;">
+              <button type="button" onclick="document.getElementById('lapTtFrom').value='';document.getElementById('lapTtTo').value='';renderLaporanTunaiTransferBody();" style="padding:5px 10px;border-radius:10px;border:1px solid #cbd5e1;background:#fff;font-size:11px;font-weight:700;color:#334155;cursor:pointer;">Semua</button>
+              <label style="display:inline-flex;align-items:center;gap:5px;margin-left:6px;font-size:11px;font-weight:700;color:#334155;cursor:pointer;">
+                <input type="checkbox" id="lapTtIncLain" checked onchange="renderLaporanTunaiTransferBody()"> Sertakan Pemasukan Lain
+              </label>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <button type="button" onclick="exportLaporanTunaiTransferExcel()" style="padding:7px 12px;border-radius:10px;background:#059669;color:#fff;border:none;font-size:11px;font-weight:800;cursor:pointer;">📊 Ekspor Excel</button>
+              <button type="button" onclick="printLaporanTunaiTransfer()" style="padding:7px 14px;border-radius:10px;background:#1e293b;color:#fff;border:none;font-size:11px;font-weight:800;cursor:pointer;">🖨️ Cetak / PDF</button>
+            </div>
+          </div>
+          <div id="lapTunaiTransferBody" style="padding:18px 22px;overflow-y:auto;flex:1;font-size:12px;" class="space-y-5"></div>
+        </div>
+      `;
+      document.body.appendChild(ov);
+      renderLaporanTunaiTransferBody();
+    }
+
+    function renderLaporanTunaiTransferBody() {
+      const box = document.getElementById('lapTunaiTransferBody');
+      if (!box) return;
+      const from = document.getElementById('lapTtFrom')?.value || '';
+      const to = document.getElementById('lapTtTo')?.value || '';
+      const incLain = document.getElementById('lapTtIncLain')?.checked ?? true;
+      const d = collectTunaiTransferData(from, to, incLain);
+
+      const buildTable = (rows, emptyMsg, accentBg, accentText, subtotalLbl, subtotalVal) => `
+        <div class="rounded-2xl border border-slate-200 overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs text-left border-collapse">
+              <thead>
+                <tr class="${accentBg} ${accentText} border-b border-slate-200 text-[10px] uppercase">
+                  <th class="py-2 px-2.5 text-center w-9">No</th>
+                  <th class="py-2 px-2.5">No. Kuitansi</th>
+                  <th class="py-2 px-2.5">Tanggal</th>
+                  <th class="py-2 px-2.5">Nama Siswa / Sumber</th>
+                  <th class="py-2 px-2.5">Rincian Pos</th>
+                  <th class="py-2 px-2.5">Kasir</th>
+                  <th class="py-2 px-2.5 text-right">Nominal</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                ${rows.length ? rows.map((r, i) => `
+                  <tr class="hover:bg-slate-50">
+                    <td class="py-2 px-2.5 text-center text-slate-400 font-mono">${i + 1}</td>
+                    <td class="py-2 px-2.5 font-mono font-bold text-indigo-700">${r.noRef}</td>
+                    <td class="py-2 px-2.5 font-mono text-slate-600">${r.tgl}</td>
+                    <td class="py-2 px-2.5">
+                      <div class="font-bold text-slate-900">${r.nama}</div>
+                      <div class="text-[10px] text-slate-400">${r.prodi} • ${r.metode}</div>
+                    </td>
+                    <td class="py-2 px-2.5 text-[11px] text-slate-600 max-w-[240px]">${r.rincian}</td>
+                    <td class="py-2 px-2.5 text-[11px] text-slate-600">${r.kasir}</td>
+                    <td class="py-2 px-2.5 text-right font-mono-num font-extrabold text-slate-900">${formatRupiah(r.nominal)}</td>
+                  </tr>
+                `).join('') : `<tr><td colspan="7" class="py-6 text-center text-slate-400 italic">${emptyMsg}</td></tr>`}
+              </tbody>
+              <tfoot>
+                <tr class="${accentBg} border-t-2 border-slate-200 font-black ${accentText}">
+                  <td colspan="6" class="py-2.5 px-3 text-right uppercase text-[11px]">${subtotalLbl} (${rows.length} transaksi)</td>
+                  <td class="py-2.5 px-2.5 text-right font-mono-num text-sm">${formatRupiah(subtotalVal)}</td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+        </div>
+      `;
+
+      box.innerHTML = `
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          <div class="p-3.5 rounded-2xl bg-sky-50 border border-sky-200">
+            <div class="text-[10px] font-extrabold uppercase text-sky-800">🏦 Transfer Bank</div>
+            <div class="text-xl font-black font-mono-num text-sky-900 mt-0.5">${formatRupiah(d.totalTransfer)}</div>
+            <div class="text-[10.5px] text-sky-700">${d.transferRows.length} transaksi (Rek. Muamalat)</div>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200">
+            <div class="text-[10px] font-extrabold uppercase text-emerald-800">💵 Tunai (Laci Kasir)</div>
+            <div class="text-xl font-black font-mono-num text-emerald-900 mt-0.5">${formatRupiah(d.totalTunai)}</div>
+            <div class="text-[10.5px] text-emerald-700">${d.tunaiRows.length} transaksi (Cash Fisik)</div>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-purple-50 border border-purple-200">
+            <div class="text-[10px] font-extrabold uppercase text-purple-800">📱 QRIS / Lainnya</div>
+            <div class="text-xl font-black font-mono-num text-purple-900 mt-0.5">${formatRupiah(d.totalLainnya)}</div>
+            <div class="text-[10.5px] text-purple-700">${d.lainnyaRows.length} transaksi</div>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-slate-900 text-white">
+            <div class="text-[10px] font-extrabold uppercase text-slate-300">Grand Total Penerimaan</div>
+            <div class="text-xl font-black font-mono-num text-white mt-0.5">${formatRupiah(d.grandTotal)}</div>
+            <div class="text-[10.5px] text-slate-300">${d.totalCount} total transaksi</div>
+          </div>
+        </div>
+
+        <div class="space-y-2">
+          <h4 class="text-xs font-black uppercase text-sky-900 flex items-center gap-1.5">🏦 Bagian A — Penerimaan Transfer Bank (Rek. Muamalat 7510035364)</h4>
+          ${buildTable(d.transferRows, 'Belum ada penerimaan via Transfer Bank pada periode ini.', 'bg-sky-50', 'text-sky-900', 'Total Penerimaan Transfer Bank', d.totalTransfer)}
+        </div>
+
+        <div class="space-y-2">
+          <h4 class="text-xs font-black uppercase text-emerald-900 flex items-center gap-1.5">💵 Bagian B — Penerimaan Tunai / Cash Laci Kasir</h4>
+          ${buildTable(d.tunaiRows, 'Belum ada penerimaan Tunai pada periode ini.', 'bg-emerald-50', 'text-emerald-900', 'Total Penerimaan Tunai', d.totalTunai)}
+        </div>
+
+        ${d.lainnyaRows.length > 0 ? `
+          <div class="space-y-2">
+            <h4 class="text-xs font-black uppercase text-purple-900 flex items-center gap-1.5">📱 Bagian C — Penerimaan QRIS / Beasiswa / Lainnya</h4>
+            ${buildTable(d.lainnyaRows, 'Tidak ada transaksi.', 'bg-purple-50', 'text-purple-900', 'Total QRIS / Lainnya', d.totalLainnya)}
+          </div>
+        ` : ''}
+      `;
+    }
+
+    function printLaporanTunaiTransfer() {
+      const from = document.getElementById('lapTtFrom')?.value || '';
+      const to = document.getElementById('lapTtTo')?.value || '';
+      const incLain = document.getElementById('lapTtIncLain')?.checked ?? true;
+      const d = collectTunaiTransferData(from, to, incLain);
+      const periodeLbl = (from || to) ? `${from || 'Awal'} s/d ${to || 'Sekarang'}` : 'Seluruh Periode Aktif';
+      const tglCetak = new Date().toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+      const bendaharaName = (typeof kuitansiConfig !== 'undefined' && kuitansiConfig.bendahara) ? kuitansiConfig.bendahara : 'Bendahara SPMB';
+      const printableArea = document.getElementById('printableArea');
+      if (!printableArea) { window.print(); return; }
+
+      const mkRows = (rows, emptyTxt) => rows.length ? rows.map((r, i) => `
+        <tr>
+          <td style="border:1px solid #cbd5e1;padding:5px;text-align:center;">${i + 1}</td>
+          <td style="border:1px solid #cbd5e1;padding:5px;font-family:monospace;font-weight:bold;">${r.noRef}</td>
+          <td style="border:1px solid #cbd5e1;padding:5px;text-align:center;">${r.tgl}</td>
+          <td style="border:1px solid #cbd5e1;padding:5px;"><strong>${r.nama}</strong> (${r.prodi})</td>
+          <td style="border:1px solid #cbd5e1;padding:5px;font-size:10px;">${r.rincian}</td>
+          <td style="border:1px solid #cbd5e1;padding:5px;text-align:right;font-weight:bold;">${formatRupiah(r.nominal)}</td>
+        </tr>
+      `).join('') : `<tr><td colspan="6" style="border:1px solid #cbd5e1;padding:8px;text-align:center;color:#64748b;">${emptyTxt}</td></tr>`;
+
+      printableArea.innerHTML = `
+        <div style="font-family:Arial,sans-serif;color:#0f172a;padding:12px;">
+          <div style="text-align:center;border-bottom:3px double #0f172a;padding-bottom:8px;margin-bottom:14px;">
+            <div style="font-size:12px;font-weight:bold;">SMK MUHAMMADIYAH DENPASAR</div>
+            <div style="font-size:15px;font-weight:900;margin-top:2px;">LAPORAN PENERIMAAN KAS TUNAI &amp; TRANSFER BANK (SPMB)</div>
+            <div style="font-size:11px;color:#475569;">Periode: ${periodeLbl} &bull; Dicetak: ${tglCetak}</div>
+          </div>
+
+          <table style="width:100%;border-collapse:collapse;margin-bottom:14px;font-size:11px;">
+            <tr style="background:#f1f5f9;">
+              <th style="border:1px solid #94a3b8;padding:6px;text-align:left;">Transfer Bank (${d.transferRows.length} trx)</th>
+              <th style="border:1px solid #94a3b8;padding:6px;text-align:left;">Tunai Kasir (${d.tunaiRows.length} trx)</th>
+              <th style="border:1px solid #94a3b8;padding:6px;text-align:left;">QRIS / Lainnya (${d.lainnyaRows.length} trx)</th>
+              <th style="border:1px solid #94a3b8;padding:6px;text-align:left;">GRAND TOTAL (${d.totalCount} trx)</th>
+            </tr>
+            <tr>
+              <td style="border:1px solid #94a3b8;padding:7px;font-size:13px;font-weight:900;color:#0369a1;">${formatRupiah(d.totalTransfer)}</td>
+              <td style="border:1px solid #94a3b8;padding:7px;font-size:13px;font-weight:900;color:#047857;">${formatRupiah(d.totalTunai)}</td>
+              <td style="border:1px solid #94a3b8;padding:7px;font-size:13px;font-weight:900;color:#6d28d9;">${formatRupiah(d.totalLainnya)}</td>
+              <td style="border:1px solid #94a3b8;padding:7px;font-size:13px;font-weight:900;">${formatRupiah(d.grandTotal)}</td>
+            </tr>
+          </table>
+
+          <h4 style="margin:12px 0 6px 0;font-size:12px;text-transform:uppercase;">A. Penerimaan Transfer Bank (Rek. Bank Muamalat 7510035364)</h4>
+          <table style="width:100%;border-collapse:collapse;font-size:11px;margin-bottom:14px;">
+            <thead><tr style="background:#e0f2fe;"><th style="border:1px solid #94a3b8;padding:5px;width:28px;">No</th><th style="border:1px solid #94a3b8;padding:5px;">No. Kuitansi</th><th style="border:1px solid #94a3b8;padding:5px;">Tanggal</th><th style="border:1px solid #94a3b8;padding:5px;">Nama Siswa / Sumber</th><th style="border:1px solid #94a3b8;padding:5px;">Rincian Pos</th><th style="border:1px solid #94a3b8;padding:5px;text-align:right;">Nominal</th></tr></thead>
+            <tbody>${mkRows(d.transferRows, 'Tidak ada penerimaan Transfer Bank.')}</tbody>
+            <tfoot><tr style="background:#e0f2fe;font-weight:bold;"><td colspan="5" style="border:1px solid #94a3b8;padding:6px;text-align:right;">SUBTOTAL TRANSFER BANK</td><td style="border:1px solid #94a3b8;padding:6px;text-align:right;">${formatRupiah(d.totalTransfer)}</td></tr></tfoot>
+          </table>
+
+          <h4 style="margin:12px 0 6px 0;font-size:12px;text-transform:uppercase;">B. Penerimaan Tunai / Cash Laci Kasir</h4>
+          <table style="width:100%;border-collapse:collapse;font-size:11px;margin-bottom:14px;">
+            <thead><tr style="background:#d1fae5;"><th style="border:1px solid #94a3b8;padding:5px;width:28px;">No</th><th style="border:1px solid #94a3b8;padding:5px;">No. Kuitansi</th><th style="border:1px solid #94a3b8;padding:5px;">Tanggal</th><th style="border:1px solid #94a3b8;padding:5px;">Nama Siswa / Sumber</th><th style="border:1px solid #94a3b8;padding:5px;">Rincian Pos</th><th style="border:1px solid #94a3b8;padding:5px;text-align:right;">Nominal</th></tr></thead>
+            <tbody>${mkRows(d.tunaiRows, 'Tidak ada penerimaan Tunai.')}</tbody>
+            <tfoot><tr style="background:#d1fae5;font-weight:bold;"><td colspan="5" style="border:1px solid #94a3b8;padding:6px;text-align:right;">SUBTOTAL TUNAI KASIR</td><td style="border:1px solid #94a3b8;padding:6px;text-align:right;">${formatRupiah(d.totalTunai)}</td></tr></tfoot>
+          </table>
+
+          <div style="display:flex;justify-content:space-between;margin-top:28px;text-align:center;font-size:11px;">
+            <div style="width:45%;">Mengetahui,<br>Kepala SMK Muhammadiyah Denpasar<br><br><br><br><strong>Edy Suprayitno, S.Pd</strong></div>
+            <div style="width:45%;">Denpasar, ${tglCetak}<br>Bendahara / Kasir SPMB<br><br><br><br><strong>${bendaharaName}</strong></div>
+          </div>
+        </div>
+      `;
+      const ov = document.getElementById('modalLaporanTunaiTransfer');
+      if (ov) ov.style.display = 'none';
+      window.print();
+      if (ov) ov.style.display = 'flex';
+    }
+
+    function exportLaporanTunaiTransferExcel() {
+      if (typeof XLSX === 'undefined') { alert('Library Excel belum termuat.'); return; }
+      const from = document.getElementById('lapTtFrom')?.value || '';
+      const to = document.getElementById('lapTtTo')?.value || '';
+      const incLain = document.getElementById('lapTtIncLain')?.checked ?? true;
+      const d = collectTunaiTransferData(from, to, incLain);
+      const wb = XLSX.utils.book_new();
+
+      const summaryRows = [
+        { Kategori: 'Transfer Bank (Rek. Muamalat)', Jumlah_Transaksi: d.transferRows.length, Total_Nominal: d.totalTransfer },
+        { Kategori: 'Tunai (Laci Kasir)', Jumlah_Transaksi: d.tunaiRows.length, Total_Nominal: d.totalTunai },
+        { Kategori: 'QRIS / Lainnya', Jumlah_Transaksi: d.lainnyaRows.length, Total_Nominal: d.totalLainnya },
+        { Kategori: 'GRAND TOTAL PENERIMAAN', Jumlah_Transaksi: d.totalCount, Total_Nominal: d.grandTotal }
+      ];
+      const mapRow = (r, i) => ({ No: i + 1, No_Kuitansi: r.noRef, Tanggal: r.tgl, Nama: r.nama, Prodi: r.prodi, Metode: r.metode, Rincian_Pos: r.rincian, Kasir: r.kasir, Nominal: r.nominal });
+
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(summaryRows), 'Ringkasan');
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(d.transferRows.length ? d.transferRows.map(mapRow) : [{ Info: 'Belum ada transaksi Transfer Bank' }]), 'Transfer_Bank');
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(d.tunaiRows.length ? d.tunaiRows.map(mapRow) : [{ Info: 'Belum ada transaksi Tunai' }]), 'Tunai_Kasir');
+      XLSX.writeFile(wb, `LAPORAN_TUNAI_TRANSFER_SPMB_${new Date().toISOString().slice(0, 10)}.xlsx`);
+    }
+
     function renderBannerBackupBendahara() {
       const el = document.getElementById('bannerBackupBendahara');
       if (!el) return;
