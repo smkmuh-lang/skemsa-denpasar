@@ -152,9 +152,15 @@
             <h2 class="text-xl font-black mt-1">DASHBOARD PEMBAYARAN SPP BULANAN &amp; PIUTANG SPMB</h2>
             <p class="text-xs text-slate-300">Pemantauan pembayaran SPP 12 bulan (Juli–Juni) terintegrasi dengan saldo sisa tunggakan siswa dari SPMB.</p>
           </div>
-          <div class="flex items-center gap-2 shrink-0">
-            <button type="button" onclick="syncFromSpmb()" class="px-3.5 py-2 bg-white/10 hover:bg-white/20 text-white border border-white/20 rounded-xl text-xs font-bold flex items-center gap-1.5">
-              <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Tarik Data SPMB
+          <div class="flex items-center gap-2 flex-wrap">
+            <button type="button" onclick="syncFromKesiswaanLama()" class="px-3 py-2 bg-white/10 hover:bg-white/20 text-white border border-white/20 rounded-xl text-xs font-bold flex items-center gap-1.5" title="Tarik siswa lama (X, XI, XII) dengan tarif 300rb + Ngaji 70rb (X & XI)">
+              <i data-lucide="users" class="w-3.5 h-3.5"></i> Tarik Siswa Lama
+            </button>
+            <button type="button" onclick="syncFromSpmb()" class="px-3 py-2 bg-white/10 hover:bg-white/20 text-white border border-white/20 rounded-xl text-xs font-bold flex items-center gap-1.5" title="Tarik siswa baru dari SPMB dengan tarif 375rb (potongan otomatis Afirmasi / Anak Guru)">
+              <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Tarik Siswa Baru (SPMB)
+            </button>
+            <button type="button" onclick="openModalRiwayatPiutang()" class="px-3 py-2 bg-rose-500/20 hover:bg-rose-500/30 text-rose-100 border border-rose-400/30 rounded-xl text-xs font-bold flex items-center gap-1.5" title="Lihat riwayat & mutasi seluruh sisa piutang siswa">
+              <i data-lucide="history" class="w-3.5 h-3.5"></i> History Piutang
             </button>
             <button type="button" onclick="openBayarSppModal()" class="px-3.5 py-2 bg-emerald-500 hover:bg-emerald-600 text-white rounded-xl text-xs font-black flex items-center gap-1.5 shadow-md">
               <i data-lucide="wallet" class="w-3.5 h-3.5"></i> Input Pembayaran
@@ -179,10 +185,13 @@
             <div id="kpiBayarPiutang" class="text-xl font-black text-indigo-700 font-mono-num mt-1">Rp 0</div>
             <div class="text-[10.5px] text-slate-400 mt-0.5">Cicilan carry-over masuk</div>
           </div>
-          <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
-            <span class="text-[10.5px] font-bold uppercase text-rose-600 block">Sisa Piutang SPMB</span>
+          <div onclick="openModalRiwayatPiutang()" class="bg-white hover:bg-rose-50/40 p-4 rounded-2xl border border-slate-200 hover:border-rose-300 shadow-xs cursor-pointer transition group" title="Klik untuk melihat riwayat & mutasi sisa piutang">
+            <span class="text-[10.5px] font-bold uppercase text-rose-600 flex items-center justify-between">
+              <span>Sisa Piutang SPMB</span>
+              <span class="text-[9.5px] text-rose-500 group-hover:underline">History &rarr;</span>
+            </span>
             <div id="kpiSisaPiutangSpmb" class="text-xl font-black text-rose-700 font-mono-num mt-1">Rp 0</div>
-            <div class="text-[10.5px] text-slate-400 mt-0.5">Belum dilunasi siswa</div>
+            <div class="text-[10.5px] text-slate-400 mt-0.5">Klik untuk lihat riwayat mutasi</div>
           </div>
           <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
             <span class="text-[10.5px] font-bold uppercase text-amber-600 block">Sisa Tagihan SPP (12 Bln)</span>
@@ -357,8 +366,11 @@
           <div class="bg-white rounded-3xl border border-slate-200 shadow-xs p-5 space-y-4">
             <h3 class="text-sm font-black text-slate-900">Backup, Restore &amp; Sinkronisasi</h3>
             <div class="space-y-2">
+              <button type="button" onclick="syncFromKesiswaanLama()" class="w-full px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold flex items-center justify-center gap-2">
+                <i data-lucide="users" class="w-4 h-4"></i> Tarik Siswa Lama (X, XI, XII: 300rb + Ngaji 70rb X/XI)
+              </button>
               <button type="button" onclick="syncFromSpmb()" class="w-full px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold flex items-center justify-center gap-2">
-                <i data-lucide="refresh-cw" class="w-4 h-4"></i> Tarik / Sinkron Siswa Aktif &amp; Piutang dari SPMB
+                <i data-lucide="refresh-cw" class="w-4 h-4"></i> Tarik / Sinkron Siswa Baru SPMB (375rb + Diskon Afirmasi/Guru)
               </button>
               <button type="button" onclick="backupSppJson()" class="w-full px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 rounded-xl text-xs font-bold flex items-center justify-center gap-2">
                 <i data-lucide="download" class="w-4 h-4 text-indigo-600"></i> Unduh Backup Data SPP (.JSON)
@@ -444,19 +456,41 @@
         <button type="button" onclick="closeModal('modalAddStudent')" class="p-1 text-slate-400 hover:text-slate-700"><i data-lucide="x" class="w-4 h-4"></i></button>
       </div>
       <form onsubmit="submitAddStudent(event)" class="p-5 space-y-3 text-xs">
+        <input type="hidden" id="addEditId" value="">
         <div><label class="block font-bold mb-1">Nama Lengkap *</label><input type="text" id="addNama" required class="w-full px-3 py-2 border border-slate-300 rounded-xl"></div>
         <div class="grid grid-cols-2 gap-2">
-          <div><label class="block font-bold mb-1">Kelas</label><select id="addKelas" class="w-full px-3 py-2 border border-slate-300 rounded-xl"><option value="X">X</option><option value="XI">XI</option><option value="XII">XII</option></select></div>
-          <div><label class="block font-bold mb-1">Prodi</label><select id="addProdi" class="w-full px-3 py-2 border border-slate-300 rounded-xl"><option value="DKV">DKV</option><option value="KUL">KUL</option><option value="HTL">HTL</option></select></div>
+          <div>
+            <label class="block font-bold mb-1">Status Angkatan</label>
+            <select id="addAngkatan" onchange="autoCalcAddStudentTarif()" class="w-full px-3 py-2 border border-slate-300 rounded-xl font-bold bg-white">
+              <option value="baru">Siswa Baru (SPP Rp 375.000)</option>
+              <option value="lama">Siswa Lama (SPP Rp 300.000 + Ngaji 70rb X/XI)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-bold mb-1">Kategori Potongan</label>
+            <select id="addKategori" onchange="autoCalcAddStudentTarif()" class="w-full px-3 py-2 border border-slate-300 rounded-xl font-bold bg-white">
+              <option value="reguler">Reguler / Umum (0%)</option>
+              <option value="afirmasi">Afirmasi / Tidak Mampu (Diskon 50%)</option>
+              <option value="anak_guru">Anak Guru / Karyawan (Diskon 50%)</option>
+            </select>
+          </div>
         </div>
         <div class="grid grid-cols-2 gap-2">
-          <div><label class="block font-bold mb-1">Tarif SPP/Bln (Rp)</label><input type="number" id="addTarif" value="300000" min="0" class="w-full px-3 py-2 border border-slate-300 rounded-xl font-mono-num"></div>
-          <div><label class="block font-bold mb-1">Sisa Piutang SPMB (Rp)</label><input type="number" id="addPiutang" value="0" min="0" class="w-full px-3 py-2 border border-slate-300 rounded-xl font-mono-num"></div>
+          <div><label class="block font-bold mb-1">Kelas</label><select id="addKelas" onchange="autoCalcAddStudentTarif()" class="w-full px-3 py-2 border border-slate-300 rounded-xl"><option value="X">X</option><option value="XI">XI</option><option value="XII">XII</option></select></div>
+          <div><label class="block font-bold mb-1">Prodi</label><select id="addProdi" class="w-full px-3 py-2 border border-slate-300 rounded-xl"><option value="DKV">DKV</option><option value="KUL">KUL</option><option value="HTL">HTL</option></select></div>
         </div>
-        <div><label class="block font-bold mb-1">No. WhatsApp Ortu</label><input type="text" id="addTelp" placeholder="08..." class="w-full px-3 py-2 border border-slate-300 rounded-xl"></div>
+        <div class="grid grid-cols-3 gap-2">
+          <div><label class="block font-bold mb-1">SPP Pokok (Rp)</label><input type="number" id="addSppPokok" value="375000" min="0" oninput="syncAddTotalTarif()" class="w-full px-2.5 py-2 border border-slate-300 rounded-xl font-mono-num"></div>
+          <div><label class="block font-bold mb-1">Mengaji (Rp)</label><input type="number" id="addMengaji" value="0" min="0" oninput="syncAddTotalTarif()" class="w-full px-2.5 py-2 border border-slate-300 rounded-xl font-mono-num"></div>
+          <div><label class="block font-bold mb-1 text-indigo-700">Total/Bln (Rp)</label><input type="number" id="addTarif" value="375000" min="0" class="w-full px-2.5 py-2 border border-indigo-300 bg-indigo-50 rounded-xl font-mono-num font-bold text-indigo-900"></div>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div><label class="block font-bold mb-1">Sisa Piutang SPMB (Rp)</label><input type="number" id="addPiutang" value="0" min="0" class="w-full px-3 py-2 border border-slate-300 rounded-xl font-mono-num"></div>
+          <div><label class="block font-bold mb-1">No. WhatsApp Ortu</label><input type="text" id="addTelp" placeholder="08..." class="w-full px-3 py-2 border border-slate-300 rounded-xl"></div>
+        </div>
         <div class="flex justify-end gap-2 pt-2">
           <button type="button" onclick="closeModal('modalAddStudent')" class="px-3.5 py-2 border border-slate-200 rounded-xl font-bold">Batal</button>
-          <button type="submit" class="px-4 py-2 bg-slate-900 text-white rounded-xl font-bold">Simpan Siswa</button>
+          <button type="submit" id="btnSubmitAddStudent" class="px-4 py-2 bg-slate-900 text-white rounded-xl font-bold">Simpan Siswa</button>
         </div>
       </form>
     </div>
@@ -465,7 +499,7 @@
   <!-- AREA CETAK KUITANSI RESMI -->
   <div id="printReceiptArea" class="hidden p-6 bg-white text-slate-900"></div>
 
-  <script src="../skemsa-cloud-sync.js?v=20261227auto"></script>
-  <script src="spp-app.js"></script>
+  <script src="../skemsa-cloud-sync.js?v=20261230b"></script>
+  <script src="spp-app.js?v=20270101a"></script>
 </body>
 </html>
