@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Flyer SPMB 2027/2028 &amp; Studio QR Guru (A4 1 Halaman)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800;900&family=JetBrains+Mono:wght@700&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+    body { font-family: 'Plus Jakarta Sans', sans-serif; background: #0f172a; margin: 0; padding: 0; }
+    .a4-sheet {
+      width: 210mm;
+      height: 297mm;
+      margin: 18px auto 28px;
+      position: relative;
+      overflow: hidden;
+      background: #0b1d45;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+    .a4-sheet.a4-landscape {
+      width: 297mm;
+      height: 210mm;
+    }
+    .a4-sheet.a5-portrait {
+      width: 148mm;
+      height: 210mm;
+    }
+    .a4-sheet.a5-landscape {
+      width: 210mm;
+      height: 148mm;
+    }
+    .a4-sheet.is-a5 .qr-overlay {
+      transform: scale(0.74);
+      transform-origin: bottom right;
+    }
+    .a4-sheet.is-a5 .qr-overlay.anchor-bl { transform-origin: bottom left; }
+    .a4-sheet.is-a5 .qr-overlay.anchor-tr { transform-origin: top right; }
+    .a4-sheet.is-a5 .qr-overlay.anchor-tl { transform-origin: top left; }
+    .a4-bg {
+      width: 100%;
+      height: 100%;
+      object-fit: fill;
+      display: block;
+    }
+    .qr-overlay {
+      position: absolute;
+      z-index: 10;
+      background: rgba(255, 255, 255, 0.97);
+      border: 2.5px solid #0b1d45;
+      border-radius: 10px;
+      padding: 4px 5px 4px;
+      box-shadow: 0 8px 22px rgba(11, 29, 69, 0.45);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 2px;
+    }
+    .qr-badge-top {
+      background: #0b1d45;
+      color: #fde047;
+      font-size: 6.5pt;
+      font-weight: 900;
+      letter-spacing: 0.3px;
+      padding: 1.5px 6px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+    .qr-sub {
+      font-size: 6pt;
+      font-weight: 800;
+      color: #0f172a;
+      line-height: 1.1;
+      white-space: nowrap;
+    }
+    .qr-ref-tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 6.5pt;
+      font-weight: 700;
+      color: #1d4ed8;
+      max-width: 110px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    @media print {
+      html, body { margin: 0; padding: 0; background: #fff !important; overflow: hidden; }
+      .no-print { display: none !important; }
+      .a4-sheet { margin: 0; box-shadow: none; page-break-after: avoid; }
+    }
+  </style>
+  <style id="dynamicPageOrientation">@page { size: A4 portrait; margin: 0; }</style>
+</head>
+<body>
+
+  <!-- TOOLBAR STUDIO FLYER + QR GURU (TIDAK IKUT TERCETAK) -->
+  <div class="no-print bg-slate-900 border-b border-slate-700 text-white px-4 py-3 sticky top-0 z-40">
+    <div class="max-w-6xl mx-auto space-y-2.5 text-xs">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+          <a href="./index.html" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 font-bold">&larr; Kembali ke Prospek &amp; QR</a>
+          <div>
+            <div class="font-black text-amber-300">STUDIO FLYER SPMB + QR AGEN GURU (A4 1 HALAMAN)</div>
+            <div class="text-[11px] text-slate-400">Bisa pakai Flyer SPMB 2027/2028 atau unggah gambar flyer baru kapan saja, atur posisi QR guru, lalu cetak PDF A4.</div>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <label class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-extrabold cursor-pointer">
+            🖼️ Ganti / Upload Flyer Baru
+            <input type="file" accept="image/*" class="hidden" onchange="handleCustomFlyerUpload(this)">
+          </label>
+          <button type="button" onclick="resetDefaultFlyer()" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 font-bold">Default SPMB</button>
+          <button type="button" onclick="window.print()" id="btnPrintSpmbFlyer" class="px-4 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black shadow-sm">🖨️ Cetak / Save as PDF (A4)</button>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-800">
+        <select id="spmbTargetType" onchange="rebuildSpmbFlyerQr()" class="px-2.5 py-1.5 rounded-xl bg-slate-800 border border-slate-600 text-white font-bold">
+          <option value="spmb">Tujuan QR: Pendaftaran SPMB (Prospek)</option>
+          <option value="asec">Tujuan QR: Pendaftaran ASEC 2027</option>
+        </select>
+        <select id="spmbAgenSelect" onchange="rebuildSpmbFlyerQr()" class="px-2.5 py-1.5 rounded-xl bg-slate-800 border border-slate-600 text-white font-bold">
+          <option value="">QR Utama Sekolah (Umum)</option>
+        </select>
+        <select id="spmbPaperSelect" onchange="applyPaperAndOrientation()" class="px-2.5 py-1.5 rounded-xl bg-slate-800 border border-amber-400/60 text-amber-200 font-extrabold">
+          <option value="A4" selected>Ukuran: A4 (210×297 mm)</option>
+          <option value="A5">Ukuran: A5 (148×210 mm)</option>
+        </select>
+        <select id="spmbOrientSelect" onchange="applyPaperAndOrientation()" class="px-2.5 py-1.5 rounded-xl bg-slate-800 border border-slate-600 text-white font-bold">
+          <option value="portrait" selected>Orientasi: Portrait</option>
+          <option value="landscape">Orientasi: Landscape</option>
+        </select>
+        <select id="spmbPosPreset" onchange="applyPosPreset()" class="px-2.5 py-1.5 rounded-xl bg-slate-800 border border-slate-600 text-white font-bold">
+          <option value="spmb_link" selected>Posisi: Kanan Bawah (Link Pendaftaran)</option>
+          <option value="br">Posisi: Pojok Kanan Bawah</option>
+          <option value="bl">Posisi: Pojok Kiri Bawah</option>
+          <option value="tr">Posisi: Pojok Kanan Atas</option>
+          <option value="tl">Posisi: Pojok Kiri Atas</option>
+        </select>
+        <select id="spmbSizeSelect" onchange="rebuildSpmbFlyerQr()" class="px-2.5 py-1.5 rounded-xl bg-slate-800 border border-slate-600 text-white font-bold">
+          <option value="86" selected>QR Sedang (86px)</option>
+          <option value="74">QR Kecil (74px)</option>
+          <option value="100">QR Besar (100px)</option>
+        </select>
+        <div class="flex items-center gap-1 bg-slate-800 border border-slate-700 px-2 py-1 rounded-xl">
+          <span class="text-[10px] text-slate-400">Geser X:</span>
+          <input type="number" id="qrPosRight" value="6" step="1" oninput="applyManualPos()" class="w-12 px-1 py-0.5 rounded bg-slate-900 text-white font-mono text-center text-[11px]">
+          <span class="text-[10px] text-slate-400">Y:</span>
+          <input type="number" id="qrPosBottom" value="28" step="1" oninput="applyManualPos()" class="w-12 px-1 py-0.5 rounded bg-slate-900 text-white font-mono text-center text-[11px]">
+          <span class="text-[10px] text-slate-400">mm</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- LEMBAR FLYER A4 1 HALAMAN -->
+  <div id="a4Sheet" class="a4-sheet">
+    <img id="flyerBgImg" src="./flyer-spmb-2027-bg.jpg" alt="Flyer SPMB SMK Muhammadiyah Denpasar" class="a4-bg">
+
+    <!-- KOTAK QR AGEN GURU / UTAMA -->
+    <div id="qrOverlayCard" class="qr-overlay" style="right:6mm; bottom:28mm;">
+      <div style="display:flex; align-items:center; gap:3px;">
+        <img src="../kesiswaan-app/logo-smk.png" alt="Logo SMK" style="width:14px; height:14px; object-fit:contain;">
+        <div id="qrTopBadgeText" class="qr-badge-top">SCAN DAFTAR SPMB</div>
+      </div>
+      <div id="flyerQrBox" style="background:#fff; padding:2px; border-radius:4px;"></div>
+      <div class="qr-sub">WA: 0851-1930-8504</div>
+      <div id="flyerAgenLabel" class="qr-ref-tag hidden">Agen: -</div>
+    </div>
+  </div>
+
+  <script src="../skemsa-portal-auth.js"></script>
+  <script>
+    function getTargetBaseUrl(type) {
+      const rel = type === 'asec' ? '../asec-2027/index.html' : './index.html';
+      try {
+        const u = new URL(rel, window.location.href);
+        if (u.protocol === 'http:' || u.protocol === 'https:') return u.origin + u.pathname;
+      } catch (_) {}
+      return type === 'asec'
+        ? 'https://smkmuh-lang.github.io/skemsa-denpasar/asec-2027/index.html'
+        : 'https://smkmuh-lang.github.io/skemsa-denpasar/prospek-spmb/index.html';
+    }
+
+    function populateAgenDropdown() {
+      const sel = document.getElementById('spmbAgenSelect');
+      if (!sel) return;
+      const opts = ['<option value="">QR Utama Sekolah (Umum)</option>'];
+      if (window.SkemsaAuth && typeof window.SkemsaAuth.getUsers === 'function') {
+        const skip = new Set(['admin', 'bendahara', 'bendahara_ops', 'koperasi', 'tu', 'bk', 'guru', 'kaprodi_dkv', 'kaprodi_kul', 'kaprodi_htl']);
+        window.SkemsaAuth.getUsers().forEach(u => {
+          const uname = String(u.username || '').trim().toLowerCase();
+          if (!uname || skip.has(uname)) return;
+          opts.push(`<option value="${uname}">QR Guru: ${u.nama || uname}</option>`);
+        });
+      }
+      opts.push('<option value="ipm">QR Tim PR IPM</option>');
+      sel.innerHTML = opts.join('');
+    }
+
+    function applyPaperAndOrientation() {
+      const paper = document.getElementById('spmbPaperSelect')?.value || 'A4';
+      const orient = document.getElementById('spmbOrientSelect')?.value || 'portrait';
+      const sheet = document.getElementById('a4Sheet');
+      const st = document.getElementById('dynamicPageOrientation');
+      const btn = document.getElementById('btnPrintSpmbFlyer');
+      if (sheet) {
+        sheet.className = 'a4-sheet';
+        if (paper === 'A4' && orient === 'landscape') sheet.classList.add('a4-landscape');
+        if (paper === 'A5' && orient === 'portrait') sheet.classList.add('a5-portrait', 'is-a5');
+        if (paper === 'A5' && orient === 'landscape') sheet.classList.add('a5-landscape', 'is-a5');
+      }
+      if (st) st.textContent = `@page { size: ${paper} ${orient}; margin: 0; }`;
+      if (btn) btn.textContent = `🖨️ Cetak / Save as PDF (${paper})`;
+      applyPosPreset();
+    }
+
+    function applyPosPreset() {
+      const p = document.getElementById('spmbPosPreset')?.value || 'spmb_link';
+      const isA5 = (document.getElementById('spmbPaperSelect')?.value || 'A4') === 'A5';
+      const card = document.getElementById('qrOverlayCard');
+      const inX = document.getElementById('qrPosRight');
+      const inY = document.getElementById('qrPosBottom');
+      if (!card) return;
+      card.style.left = '';
+      card.style.top = '';
+      card.style.right = '';
+      card.style.bottom = '';
+      card.className = 'qr-overlay';
+      if (p === 'spmb_link') {
+        const rx = isA5 ? 4 : 6;
+        const by = isA5 ? 20 : 28;
+        inX.value = rx; inY.value = by;
+        card.style.right = rx + 'mm'; card.style.bottom = by + 'mm';
+      } else if (p === 'br') {
+        const d = isA5 ? 4 : 5;
+        inX.value = d; inY.value = d;
+        card.style.right = d + 'mm'; card.style.bottom = d + 'mm';
+      } else if (p === 'bl') {
+        const d = isA5 ? 4 : 5;
+        inX.value = d; inY.value = d;
+        card.classList.add('anchor-bl');
+        card.style.left = d + 'mm'; card.style.bottom = d + 'mm';
+      } else if (p === 'tr') {
+        const d = isA5 ? 4 : 5;
+        inX.value = d; inY.value = d;
+        card.classList.add('anchor-tr');
+        card.style.right = d + 'mm'; card.style.top = d + 'mm';
+      } else if (p === 'tl') {
+        const d = isA5 ? 4 : 5;
+        inX.value = d; inY.value = d;
+        card.classList.add('anchor-tl');
+        card.style.left = d + 'mm'; card.style.top = d + 'mm';
+      }
+    }
+
+    function applyManualPos() {
+      const p = document.getElementById('spmbPosPreset')?.value || 'spmb_link';
+      const card = document.getElementById('qrOverlayCard');
+      const x = Number(document.getElementById('qrPosRight')?.value) || 0;
+      const y = Number(document.getElementById('qrPosBottom')?.value) || 0;
+      if (!card) return;
+      card.style.left = '';
+      card.style.top = '';
+      card.style.right = '';
+      card.style.bottom = '';
+      card.className = 'qr-overlay';
+      if (p === 'bl') { card.classList.add('anchor-bl'); card.style.left = x + 'mm'; card.style.bottom = y + 'mm'; }
+      else if (p === 'tr') { card.classList.add('anchor-tr'); card.style.right = x + 'mm'; card.style.top = y + 'mm'; }
+      else if (p === 'tl') { card.classList.add('anchor-tl'); card.style.left = x + 'mm'; card.style.top = y + 'mm'; }
+      else { card.style.right = x + 'mm'; card.style.bottom = y + 'mm'; }
+    }
+
+    function handleCustomFlyerUpload(input) {
+      const file = input?.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = document.getElementById('flyerBgImg');
+        if (img) {
+          img.onload = () => {
+            const orient = img.naturalWidth > img.naturalHeight ? 'landscape' : 'portrait';
+            const sel = document.getElementById('spmbOrientSelect');
+            if (sel) sel.value = orient;
+            applyPaperAndOrientation();
+          };
+          img.src = reader.result;
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function resetDefaultFlyer() {
+      const img = document.getElementById('flyerBgImg');
+      if (img) img.src = './flyer-spmb-2027-bg.jpg';
+      document.getElementById('spmbPaperSelect').value = 'A4';
+      document.getElementById('spmbOrientSelect').value = 'portrait';
+      document.getElementById('spmbPosPreset').value = 'spmb_link';
+      applyPaperAndOrientation();
+    }
+
+    function rebuildSpmbFlyerQr() {
+      const type = document.getElementById('spmbTargetType')?.value || 'spmb';
+      const agen = document.getElementById('spmbAgenSelect')?.value || '';
+      const size = parseInt(document.getElementById('spmbSizeSelect')?.value || '86', 10) || 86;
+      const base = getTargetBaseUrl(type);
+      let url = base;
+      if (type === 'asec') {
+        url = agen ? `${base}?ref=${encodeURIComponent(agen)}` : `${base}?daftar=1`;
+      } else {
+        url = agen ? `${base}?agen=${encodeURIComponent(agen)}` : `${base}?agen=Sekolah`;
+      }
+
+      document.getElementById('qrTopBadgeText').textContent = type === 'asec' ? 'SCAN DAFTAR ASEC' : 'SCAN DAFTAR SPMB';
+      const box = document.getElementById('flyerQrBox');
+      if (box) {
+        box.innerHTML = '';
+        new QRCode(box, { text: url, width: size, height: size, colorDark: '#0b1d45', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.M });
+      }
+      const lbl = document.getElementById('flyerAgenLabel');
+      if (lbl) {
+        if (agen) {
+          const sel = document.getElementById('spmbAgenSelect');
+          const txt = sel?.options?.[sel.selectedIndex]?.text.replace(/^QR Guru:\s*/i, '') || agen;
+          lbl.textContent = txt;
+          lbl.classList.remove('hidden');
+        } else {
+          lbl.classList.add('hidden');
+        }
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      populateAgenDropdown();
+      const params = new URLSearchParams(window.location.search);
+      const ag = (params.get('agen') || '').trim().toLowerCase();
+      if (ag) {
+        const sel = document.getElementById('spmbAgenSelect');
+        if (sel && Array.from(sel.options).some(o => o.value === ag)) sel.value = ag;
+      }
+      applyPaperAndOrientation();
+      rebuildSpmbFlyerQr();
+    });
+  </script>
+</body>
+</html>

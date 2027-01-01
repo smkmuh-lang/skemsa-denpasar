@@ -2985,7 +2985,7 @@ if (jurusan !== 'ALL') {
           <td class="py-2.5 px-2 text-center font-mono text-slate-500">${l.nis}</td>
           <td class="py-2.5 px-2 text-center font-semibold text-slate-700">${l.kelas}</td>
           <td class="py-2.5 px-2 text-center font-mono font-bold ${isPlus ? 'text-emerald-700' : 'text-rose-700'}">${l.kode}</td>
-          <td class="py-2.5 px-4 font-medium text-slate-800">${l.ket}</td>
+          <td class="py-2.5 px-4 font-medium text-slate-800">${l.ket}${l.fotoBukti ? ` <button type="button" onclick="openFotoBuktiModal(${idx})" class="ml-1.5 inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-[10px] font-bold align-middle" title="Lihat Foto Bukti">📷 Foto Bukti</button>` : ''}</td>
           <td class="py-2.5 px-2 text-center font-mono">${l.qty || 1}x</td>
           <td class="py-2.5 px-3 text-right font-mono font-black ${isPlus ? 'text-emerald-700' : 'text-rose-700'}">${isPlus ? '+' + l.total : l.total}</td>
           <td class="py-2.5 px-3 text-slate-600 text-[11px]">${l.pelapor || 'Kesiswaan'}</td>
@@ -3139,6 +3139,7 @@ if (jurusan !== 'ALL') {
       const today = new Date().toISOString().split('T')[0];
       document.getElementById('catatPoinTanggal').value = today;
       document.getElementById('catatPoinQty').value = 1;
+      clearCatatPoinFoto();
       populateDropdowns();
       handleKatalogSelectChange();
       openModal('modalCatatPoin');
@@ -3157,6 +3158,71 @@ if (jurusan !== 'ALL') {
       const val = parseInt(document.getElementById('catatPoinNilai').value) || 0;
       const qty = parseInt(document.getElementById('catatPoinQty').value) || 1;
       document.getElementById('catatPoinTotal').value = val * qty;
+    }
+
+    let pendingCatatPoinFotoDataUrl = '';
+
+    function clearCatatPoinFoto() {
+      pendingCatatPoinFotoDataUrl = '';
+      const inp = document.getElementById('catatPoinFotoInput');
+      if (inp) inp.value = '';
+      document.getElementById('catatPoinFotoPreviewWrap')?.classList.add('hidden');
+      const info = document.getElementById('catatPoinFotoSizeInfo');
+      if (info) info.textContent = 'Auto-kompres ringan (<60 KB)';
+    }
+
+    function handleCatatPoinFotoChange(input) {
+      const file = input && input.files && input.files[0];
+      if (!file) { clearCatatPoinFoto(); return; }
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const maxW = 640;
+          const scale = img.width > maxW ? (maxW / img.width) : 1;
+          const canvas = document.createElement('canvas');
+          canvas.width = Math.round(img.width * scale);
+          canvas.height = Math.round(img.height * scale);
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          pendingCatatPoinFotoDataUrl = canvas.toDataURL('image/jpeg', 0.65);
+          const kb = Math.round((pendingCatatPoinFotoDataUrl.length * 3) / 4 / 1024);
+          const prevImg = document.getElementById('catatPoinFotoPreviewImg');
+          if (prevImg) prevImg.src = pendingCatatPoinFotoDataUrl;
+          document.getElementById('catatPoinFotoPreviewWrap')?.classList.remove('hidden');
+          const info = document.getElementById('catatPoinFotoSizeInfo');
+          if (info) info.textContent = `Terkompresi: ~${kb} KB (siap simpan)`;
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function openFotoBuktiModal(idx) {
+      const l = poinLogHistory[idx];
+      if (!l || !l.fotoBukti) return;
+      let ov = document.getElementById('kesiswaanFotoLightbox');
+      if (!ov) {
+        ov = document.createElement('div');
+        ov.id = 'kesiswaanFotoLightbox';
+        ov.className = 'fixed inset-0 z-[999] bg-slate-950/80 backdrop-blur-xs flex items-center justify-center p-4';
+        ov.onclick = (ev) => { if (ev.target === ov) ov.classList.add('hidden'); };
+        ov.innerHTML = `
+          <div class="bg-white rounded-3xl max-w-lg w-full p-4 space-y-3 shadow-2xl">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+              <div id="kesFotoLbTitle" class="text-xs font-black text-slate-900">Foto Bukti Kejadian</div>
+              <button type="button" onclick="document.getElementById('kesiswaanFotoLightbox').classList.add('hidden')" class="px-2 py-1 rounded-lg bg-slate-100 text-slate-600 font-bold text-xs">Tutup &times;</button>
+            </div>
+            <img id="kesFotoLbImg" src="" alt="Foto Bukti" class="w-full max-h-[65vh] object-contain rounded-2xl bg-slate-100">
+            <div id="kesFotoLbMeta" class="text-[11px] text-slate-600"></div>
+          </div>
+        `;
+        document.body.appendChild(ov);
+      }
+      document.getElementById('kesFotoLbTitle').textContent = `Foto Bukti — ${l.nama} (${l.kelas})`;
+      document.getElementById('kesFotoLbImg').src = l.fotoBukti;
+      document.getElementById('kesFotoLbMeta').textContent = `${l.tgl} • ${l.kode}: ${l.ket} • Pelapor: ${l.pelapor || 'Kesiswaan'}`;
+      ov.classList.remove('hidden');
     }
 
     function saveCatatPoin(e) {
@@ -3187,8 +3253,10 @@ if (jurusan !== 'ALL') {
         nilai: k.poin,
         qty,
         total,
-        pelapor
+        pelapor,
+        fotoBukti: pendingCatatPoinFotoDataUrl || ''
       });
+      clearCatatPoinFoto();
 
       // Update student totals
       if (total > 0) s.plus += total;
