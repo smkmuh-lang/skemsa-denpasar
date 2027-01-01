@@ -355,8 +355,13 @@ function syncFromKesiswaanLama() {
 }
 
 function getStudentMonthlyRates(st) {
-  const biayaMengaji = Number(st.biayaMengaji) || 0;
-  let sppPokok = st.sppPokok !== undefined ? (Number(st.sppPokok) || 0) : Math.max(0, (Number(st.sppTarif) || 0) - biayaMengaji);
+  const kls = normalizeKelasTingkat(st.kelas);
+  let biayaMengaji = st.biayaMengaji !== undefined ? (Number(st.biayaMengaji) || 0) : ((kls === 'X' || kls === 'XI') ? 70000 : 0);
+  // Jika siswa Kelas X/XI lama punya sppTarif (misal 150rb/300rb) dan biayaMengaji sempat tersimpan 0 saat migrasi, tetap pakai 70rb untuk X/XI kecuali explicitly nonaktif
+  if ((kls === 'X' || kls === 'XI') && biayaMengaji === 0 && st.sppPokok === undefined) {
+    biayaMengaji = 70000;
+  }
+  const sppPokok = st.sppPokok !== undefined ? (Number(st.sppPokok) || 0) : (Number(st.sppTarif) || 0);
   return { sppPokok, biayaMengaji, totalBulanan: sppPokok + biayaMengaji };
 }
 
@@ -369,7 +374,8 @@ function getStudentMonthStatus(st, bulanKey) {
     paidNgaji = biayaMengaji;
   }
   const sppLunas = sppPokok === 0 || paidSppRaw >= sppPokok;
-  const ngajiLunas = biayaMengaji === 0 || paidNgaji >= biayaMengaji;
+  const tarifNgajiCek = biayaMengaji > 0 ? biayaMengaji : 70000;
+  const ngajiLunas = paidNgaji >= tarifNgajiCek;
   return { sppPokok, biayaMengaji, paidSpp: Math.min(paidSppRaw, sppPokok), paidNgaji, sppLunas, ngajiLunas };
 }
 
@@ -467,8 +473,8 @@ function renderMatriks() {
     const cells = BULAN_LIST.map(b => {
       const ms = getStudentMonthStatus(st, b.key);
       if (tarif === 0) return '<td class="py-2 px-1 text-center"><span class="inline-block w-6 py-0.5 rounded bg-blue-100 text-blue-700 font-bold text-[10px]" title="Bebas SPP">B</span></td>';
-      if (ms.sppLunas && ms.ngajiLunas) return `<td class="py-2 px-1 text-center"><span class="inline-block w-6 py-0.5 rounded bg-emerald-100 text-emerald-700 font-bold text-[10px]" title="${biayaMengaji > 0 ? 'SPP & Mengaji Lunas' : 'SPP Lunas'}">L</span></td>`;
-      if (ms.sppLunas && !ms.ngajiLunas) return `<td class="py-2 px-1 text-center"><span class="inline-block w-6 py-0.5 rounded bg-amber-100 text-amber-800 font-bold text-[10px]" title="SPP Lunas, Mengaji (${fmtRp(biayaMengaji)}) belum">S</span></td>`;
+      if (ms.sppLunas && (biayaMengaji === 0 || ms.ngajiLunas)) return `<td class="py-2 px-1 text-center"><span class="inline-block w-6 py-0.5 rounded bg-emerald-100 text-emerald-700 font-bold text-[10px]" title="${biayaMengaji > 0 ? 'SPP & Mengaji Lunas' : 'SPP Lunas'}">L</span></td>`;
+      if (ms.sppLunas && biayaMengaji > 0 && !ms.ngajiLunas) return `<td class="py-2 px-1 text-center"><span class="inline-block w-6 py-0.5 rounded bg-amber-100 text-amber-800 font-bold text-[10px]" title="SPP Lunas, Mengaji (${fmtRp(biayaMengaji)}) belum">S</span></td>`;
       if (!ms.sppLunas && ms.ngajiLunas && biayaMengaji > 0) return `<td class="py-2 px-1 text-center"><span class="inline-block w-6 py-0.5 rounded bg-sky-100 text-sky-800 font-bold text-[10px]" title="Mengaji Lunas, SPP (${fmtRp(sppPokok)}) belum">M</span></td>`;
       return '<td class="py-2 px-1 text-center"><span class="inline-block w-6 py-0.5 rounded bg-slate-100 text-slate-400 font-bold text-[10px]">-</span></td>';
     }).join('');
@@ -813,10 +819,12 @@ function onPaySiswaChange() {
   const st = sppState.students.find(x => x.id === id);
   if (!st) return;
   const { sppPokok, biayaMengaji } = getStudentMonthlyRates(st);
+  const klsInfo = normalizeKelasTingkat(st.kelas);
+  const tarifNgajiInfo = biayaMengaji > 0 ? biayaMengaji : 70000;
   const sisaP = getSisaPiutangSpmb(st);
   document.getElementById('payInfoTarif').textContent = fmtRp(sppPokok);
   const elNgajiInfo = document.getElementById('payInfoMengaji');
-  if (elNgajiInfo) elNgajiInfo.textContent = biayaMengaji > 0 ? fmtRp(biayaMengaji) : 'Rp 0 (Tidak ada)';
+  if (elNgajiInfo) elNgajiInfo.textContent = klsInfo === 'XII' ? `${fmtRp(tarifNgajiInfo)} (Tunggakan XI)` : fmtRp(tarifNgajiInfo);
   document.getElementById('payInfoPiutang').textContent = fmtRp(sisaP);
   document.getElementById('payInfoDeposit').textContent = fmtRp(st.depositAwal || 0);
 
@@ -849,9 +857,8 @@ function onPaySiswaChange() {
     ngajiSec.classList.remove('hidden');
     if (ngajiLbl) ngajiLbl.textContent = isKls12 ? `${fmtRp(tarifNgajiBayar)} — Tunggakan Kelas XI` : fmtRp(tarifNgajiBayar);
     ngajiGrid.innerHTML = BULAN_LIST.map(b => {
-      const paidNgajiVal = Number((st.mengajiPaid && st.mengajiPaid[b.key]) || 0);
       const ms = getStudentMonthStatus(st, b.key);
-      const lunas = isKls12 ? (paidNgajiVal >= tarifNgajiBayar) : ms.ngajiLunas;
+      const lunas = ms.paidNgaji >= tarifNgajiBayar;
       return `
         <label class="flex items-center gap-2 p-2 rounded-xl border ${lunas ? 'bg-sky-50 border-sky-200 text-sky-700 opacity-75 cursor-not-allowed' : 'bg-white border-sky-200 hover:border-sky-400 cursor-pointer'}">
           <input type="checkbox" value="${b.key}" ${lunas ? 'disabled checked' : 'onchange="recalcPayTotal()"'} class="pay-mengaji-chk rounded text-sky-600">

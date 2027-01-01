@@ -65,7 +65,7 @@
         </div>
       </div>
 
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
         <div class="bg-white/10 border border-white/10 rounded-2xl p-3.5">
           <div class="text-[10px] uppercase text-emerald-200 font-bold">Total Pemasukan</div>
           <div id="kpiOpsMasuk" class="text-lg sm:text-xl font-black font-mono-num text-emerald-300 mt-0.5">Rp 0</div>
@@ -81,6 +81,11 @@
           <div id="kpiOpsSaldo" class="text-lg sm:text-xl font-black font-mono-num text-white mt-0.5">Rp 0</div>
           <div class="text-[10px] text-slate-300 mt-0.5">Saldo riil siap pakai</div>
         </div>
+        <a href="#sectionKasMengajiOps" class="bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/30 rounded-2xl p-3.5 transition block">
+          <div class="text-[10px] uppercase text-sky-200 font-bold">📖 Kas Mengaji / TPQ (SPP)</div>
+          <div id="kpiOpsMengajiTotal" class="text-lg sm:text-xl font-black font-mono-num text-sky-200 mt-0.5">Rp 0</div>
+          <div id="kpiOpsMengajiSub" class="text-[10px] text-sky-100/80 mt-0.5">0 transaksi dari Aplikasi SPP</div>
+        </a>
       </div>
     </section>
 
@@ -110,6 +115,52 @@
             </tr>
           </thead>
           <tbody id="opsTableBody" class="divide-y divide-slate-100"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- LAPORAN KAS MENGAJI / TPQ (SINKRON OTOMATIS DARI APLIKASI SPP) -->
+    <section id="sectionKasMengajiOps" class="bg-white rounded-3xl border border-sky-200 shadow-xs overflow-hidden">
+      <div class="p-4 sm:p-5 bg-gradient-to-r from-sky-50 to-emerald-50/60 border-b border-sky-200 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <span class="px-2 py-0.5 rounded-full text-[10px] font-black uppercase bg-sky-600 text-white">Sinkron Otomatis • Aplikasi SPP</span>
+          <h3 class="text-sm sm:text-base font-black text-slate-900 mt-1">📖 Laporan Penerimaan Kas Mengaji / TPQ</h3>
+          <p class="text-xs text-slate-600">Rekap penerimaan iuran Mengaji siswa (Rp 70.000/bln) untuk pemantauan &amp; penyetoran honor guru mengaji oleh Bendahara Operasional.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 text-xs">
+          <button type="button" onclick="renderKasMengajiPanel()" class="px-3 py-1.5 rounded-xl bg-white hover:bg-sky-50 text-sky-800 border border-sky-300 font-bold">🔄 Refresh</button>
+          <button type="button" onclick="syncMengajiToOperasional()" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold">+ Tarik ke Buku Kas Ops</button>
+          <button type="button" onclick="printLaporanKasMengaji()" class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold">🖨️ Cetak Laporan</button>
+        </div>
+      </div>
+      <div class="p-4 grid grid-cols-1 sm:grid-cols-3 gap-3 border-b border-slate-100 text-xs">
+        <div class="p-3 rounded-2xl bg-sky-50 border border-sky-200">
+          <div class="text-[10px] font-bold uppercase text-sky-800">Total Penerimaan Mengaji</div>
+          <div id="mengajiPanelTotal" class="text-lg font-black font-mono-num text-sky-900 mt-0.5">Rp 0</div>
+        </div>
+        <div class="p-3 rounded-2xl bg-emerald-50 border border-emerald-200">
+          <div class="text-[10px] font-bold uppercase text-emerald-800">💵 Tunai (Kasir)</div>
+          <div id="mengajiPanelTunai" class="text-lg font-black font-mono-num text-emerald-900 mt-0.5">Rp 0</div>
+        </div>
+        <div class="p-3 rounded-2xl bg-indigo-50 border border-indigo-200">
+          <div class="text-[10px] font-bold uppercase text-indigo-800">🏦 Transfer Bank</div>
+          <div id="mengajiPanelTransfer" class="text-lg font-black font-mono-num text-indigo-900 mt-0.5">Rp 0</div>
+        </div>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-xs text-left border-collapse">
+          <thead>
+            <tr class="bg-slate-50 text-slate-600 border-b border-slate-200 text-[10px] uppercase">
+              <th class="py-2.5 px-3 w-10 text-center">No</th>
+              <th class="py-2.5 px-3">No. Kuitansi</th>
+              <th class="py-2.5 px-3">Tanggal</th>
+              <th class="py-2.5 px-3">Nama Siswa &amp; Kelas</th>
+              <th class="py-2.5 px-3">Bulan Mengaji</th>
+              <th class="py-2.5 px-3">Metode</th>
+              <th class="py-2.5 px-3 text-right">Nominal Mengaji</th>
+            </tr>
+          </thead>
+          <tbody id="opsMengajiTableBody" class="divide-y divide-slate-100"></tbody>
         </table>
       </div>
     </section>
@@ -263,7 +314,123 @@
       document.getElementById('kpiOpsKeluarCnt').textContent = `${keluarCnt} pengeluaran tercatat`;
       document.getElementById('kpiOpsSaldo').textContent = formatRp(masuk - keluar);
       renderOpsTable();
+      renderKasMengajiPanel();
       if (typeof lucide !== 'undefined') lucide.createIcons();
+    }
+
+    function getKasMengajiFromSpp() {
+      let rows = [];
+      let total = 0, tunai = 0, transfer = 0;
+      try {
+        const raw = localStorage.getItem('smkm_spp_app_state_v1');
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          const kList = Array.isArray(parsed?.kuitansi) ? parsed.kuitansi : [];
+          kList.forEach(k => {
+            const nom = Number(k.nominalMengaji) || 0;
+            if (nom <= 0) return;
+            const isTrf = /transfer|bank|muamalat|qris/i.test(k.metode || '');
+            total += nom;
+            if (isTrf) transfer += nom; else tunai += nom;
+            const bulanLbl = Array.isArray(k.mengajiKeys) && k.mengajiKeys.length
+              ? k.mengajiKeys.map(b => b.toUpperCase()).join(', ')
+              : (k.rincian || 'Mengaji');
+            rows.push({
+              noKuitansi: k.noKuitansi || '-',
+              tgl: k.tgl || '-',
+              nama: k.nama || '-',
+              kelas: `${k.kelas || ''} ${k.prodi || ''}`.trim(),
+              bulan: bulanLbl,
+              metode: k.metode || 'Tunai (Kasir)',
+              nominal: nom
+            });
+          });
+        }
+      } catch (_) {}
+      return { rows, total, tunai, transfer };
+    }
+
+    function renderKasMengajiPanel() {
+      const d = getKasMengajiFromSpp();
+      const kpiTot = document.getElementById('kpiOpsMengajiTotal');
+      const kpiSub = document.getElementById('kpiOpsMengajiSub');
+      if (kpiTot) kpiTot.textContent = formatRp(d.total);
+      if (kpiSub) kpiSub.textContent = `${d.rows.length} transaksi dari Aplikasi SPP`;
+      const pTot = document.getElementById('mengajiPanelTotal');
+      const pTun = document.getElementById('mengajiPanelTunai');
+      const pTrf = document.getElementById('mengajiPanelTransfer');
+      if (pTot) pTot.textContent = formatRp(d.total);
+      if (pTun) pTun.textContent = formatRp(d.tunai);
+      if (pTrf) pTrf.textContent = formatRp(d.transfer);
+
+      const tbody = document.getElementById('opsMengajiTableBody');
+      if (!tbody) return;
+      if (d.rows.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="7" class="py-7 text-center text-slate-400">Belum ada pembayaran Mengaji tercatat dari Aplikasi SPP.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = d.rows.map((r, i) => `
+        <tr class="hover:bg-sky-50/40">
+          <td class="py-2 px-3 text-center font-mono text-slate-400">${i + 1}</td>
+          <td class="py-2 px-3 font-mono font-bold text-indigo-700">${r.noKuitansi}</td>
+          <td class="py-2 px-3 font-mono text-slate-600">${r.tgl}</td>
+          <td class="py-2 px-3"><strong class="text-slate-900">${r.nama}</strong> <span class="text-[10px] text-slate-400">(${r.kelas})</span></td>
+          <td class="py-2 px-3 text-sky-800 font-semibold">${r.bulan}</td>
+          <td class="py-2 px-3 text-[11px] text-slate-600">${r.metode}</td>
+          <td class="py-2 px-3 text-right font-mono font-extrabold text-sky-900">${formatRp(r.nominal)}</td>
+        </tr>
+      `).join('');
+    }
+
+    function syncMengajiToOperasional() {
+      const d = getKasMengajiFromSpp();
+      if (d.total <= 0) {
+        alert('Belum ada penerimaan Kas Mengaji dari Aplikasi SPP untuk ditarik.');
+        return;
+      }
+      const autoId = 'AUTO-MENGAJI-SPP';
+      const idx = opsState.transactions.findIndex(t => t.sourceId === autoId);
+      const entry = {
+        id: idx >= 0 ? opsState.transactions[idx].id : ('OPS-NGJ-' + Date.now()),
+        sourceId: autoId,
+        auto: true,
+        tipe: 'masuk',
+        tanggal: new Date().toISOString().split('T')[0],
+        kategori: 'Otomatis Kas Mengaji (SPP)',
+        ket: `Rekap penerimaan Kas Mengaji / TPQ dari Aplikasi SPP (${d.rows.length} kuitansi • Tunai: ${formatRp(d.tunai)} | Transfer: ${formatRp(d.transfer)})`,
+        nominal: d.total
+      };
+      if (idx >= 0) opsState.transactions[idx] = entry;
+      else opsState.transactions.unshift(entry);
+      saveOpsState();
+      renderAll();
+      alert(`Berhasil menarik Kas Mengaji sebesar ${formatRp(d.total)} (${d.rows.length} kuitansi) ke Buku Kas Operasional!`);
+    }
+
+    function printLaporanKasMengaji() {
+      const d = getKasMengajiFromSpp();
+      const tglCetak = new Date().toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+      const w = window.open('', '_blank', 'width=850,height=700');
+      if (!w) { window.print(); return; }
+      w.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>Laporan Kas Mengaji / TPQ</title><style>body{font-family:Arial,sans-serif;font-size:11px;color:#0f172a;padding:18px;}table{width:100%;border-collapse:collapse;margin-top:10px;}th,td{border:1px solid #94a3b8;padding:5px 7px;}th{background:#f1f5f9;}</style></head><body>
+        <div style="text-align:center;border-bottom:3px double #0f172a;padding-bottom:8px;margin-bottom:12px;">
+          <div style="font-size:13px;font-weight:900;">SMK MUHAMMADIYAH DENPASAR</div>
+          <div style="font-size:15px;font-weight:900;margin-top:2px;">LAPORAN PENERIMAAN KAS MENGAJI / TPQ (BENDAHARA OPERASIONAL)</div>
+          <div style="font-size:10px;color:#475569;">TA ${getGlobalTA()} &bull; Dicetak: ${tglCetak}</div>
+        </div>
+        <table><tr><th>Total Penerimaan Mengaji</th><th>Tunai (Kasir)</th><th>Transfer Bank</th><th>Jumlah Kuitansi</th></tr>
+        <tr><td style="font-weight:900;font-size:13px;">${formatRp(d.total)}</td><td style="font-weight:bold;color:#047857;">${formatRp(d.tunai)}</td><td style="font-weight:bold;color:#1d4ed8;">${formatRp(d.transfer)}</td><td style="text-align:center;font-weight:bold;">${d.rows.length}</td></tr></table>
+        <table><thead><tr><th style="width:28px;">No</th><th>No. Kuitansi</th><th>Tanggal</th><th>Nama Siswa</th><th>Bulan Mengaji</th><th>Metode</th><th style="text-align:right;">Nominal</th></tr></thead><tbody>
+        ${d.rows.length ? d.rows.map((r, i) => `<tr><td style="text-align:center;">${i + 1}</td><td>${r.noKuitansi}</td><td>${r.tgl}</td><td><strong>${r.nama}</strong> (${r.kelas})</td><td>${r.bulan}</td><td>${r.metode}</td><td style="text-align:right;font-weight:bold;">${formatRp(r.nominal)}</td></tr>`).join('') : '<tr><td colspan="7" style="text-align:center;">Belum ada transaksi Mengaji.</td></tr>'}
+        </tbody></table>
+        <div style="display:flex;justify-content:space-between;margin-top:32px;text-align:center;">
+          <div style="width:45%;">Mengetahui,<br>Kepala SMK Muhammadiyah Denpasar<br><br><br><br><strong>Edy Suprayitno, S.Pd</strong></div>
+          <div style="width:45%;">Denpasar, ${tglCetak}<br>Bendahara Operasional<br><br><br><br><strong>(_______________________)</strong></div>
+        </div>
+      </body></html>`);
+      w.document.close();
+      w.focus();
+      setTimeout(() => w.print(), 250);
     }
 
     function renderOpsTable() {
