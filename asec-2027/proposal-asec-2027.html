@@ -40,12 +40,13 @@
     .tbl-pro td { padding: 5.5px 8px; border: 1px solid #cbd5e1; vertical-align: top; }
     .tbl-pro tr:nth-child(even) td { background: #f8fafc; }
     [contenteditable="true"]:hover { outline: 1.5px dashed #3b82f6; background: rgba(219, 234, 254, 0.35); border-radius: 4px; }
-    [contenteditable="true"]:focus { outline: 2px solid #2563eb; background: #eff6ff; border-radius: 4px; }
+    [contenteditable="true"]:focus { outline: 2px solid #2563eb; background: #eff6ff; color: #0f172a; border-radius: 4px; }
+    body.show-edit-hints [contenteditable="true"] { outline: 1px dashed rgba(59, 130, 246, 0.55); border-radius: 4px; }
     @media print {
       @page { size: A4 portrait; margin: 0; }
       body { background: #fff !important; }
       .no-print { display: none !important; }
-      .page-a4 { margin: 0; box-shadow: none; width: 210mm; min-height: 297mm; }
+      .page-a4 { margin: 0; box-shadow: none; width: 210mm; height: 297mm; min-height: 297mm; max-height: 297mm; }
       [contenteditable="true"] { outline: none !important; background: transparent !important; }
     }
   </style>
@@ -68,8 +69,11 @@
           <option value="instansi">Tujuan: Instansi Pemerintah / Perusahaan / Sponsor</option>
           <option value="sekolah">Tujuan: Kepala SMP / MTs se-Bali (Undangan Lomba)</option>
         </select>
-        <button type="button" onclick="downloadProposalDocx()" class="px-3.5 py-1.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-black shadow-sm">
-          📝 Simpan Word (.docx)
+        <button type="button" id="btnToggleEditHints" onclick="toggleEditHints()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-sky-300 font-bold" title="Sorot semua bagian yang bisa diklik &amp; diedit">
+          ✏️ Sorot Area Edit
+        </button>
+        <button type="button" onclick="resetProposalEdits()" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-rose-900 border border-slate-600 text-slate-300 font-bold" title="Kembalikan teks ke draf standar">
+          ↺ Reset
         </button>
         <button type="button" onclick="window.print()" class="px-4 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black shadow-sm">
           🖨️ Cetak / Save as PDF (A4)
@@ -79,27 +83,25 @@
   </div>
 
   <!-- ====================================================================== -->
-  <!-- HALAMAN 1: SAMPUL PROPOSAL EKSEKUTIF (COVER PAGE)                      -->
+  <!-- HALAMAN 1: SAMPUL PROPOSAL EKSEKUTIF + KOP RESMI MUHAMMADIYAH          -->
   <!-- ====================================================================== -->
-  <section class="page-a4 flex flex-col justify-between" style="background: linear-gradient(155deg, #0b1d45 0%, #102a63 52%, #07132e 100%); color: #ffffff;">
-    <!-- Top Accent Bar -->
-    <div style="height: 8mm; background: linear-gradient(90deg, #f59e0b 0%, #fde047 50%, #0284c7 100%);"></div>
-
-    <!-- Header Logos -->
-    <div class="px-12 pt-8 flex items-center justify-between">
-      <div class="flex items-center gap-3.5">
-        <div class="w-20 h-20 rounded-2xl bg-white p-2 shadow-lg flex items-center justify-center">
+  <section class="page-a4 flex flex-col justify-between" style="background: linear-gradient(160deg, #0b1d45 0%, #102a63 58%, #07132e 100%); color: #ffffff;">
+    <!-- KOP SURAT RESMI MUHAMMADIYAH (PUTIH BERSIH & 100% EDITABLE) -->
+    <div class="bg-white text-slate-900 px-10 pt-5 pb-4 border-b-4 border-amber-400 shadow-md">
+      <div class="flex items-center justify-between gap-4 pb-3 border-b-[3px] border-double border-slate-900">
+        <div class="w-[74px] h-[74px] shrink-0 flex items-center justify-center">
           <img src="../kesiswaan-app/logo-smk.png" alt="Logo SMK Muhammadiyah Denpasar" class="w-full h-full object-contain">
         </div>
-        <div>
-          <div class="text-xs font-extrabold tracking-widest text-amber-300 uppercase">Majelis Dikdasmen &amp; PNF Muhammadiyah</div>
-          <div class="text-lg font-black tracking-tight text-white">SMK MUHAMMADIYAH DENPASAR</div>
-          <div class="text-xs text-sky-200 italic font-semibold">School Of Experts, Mandiri, Sukses dan Berakhlak Islami</div>
-          <div class="text-[10.5px] text-slate-300 mt-0.5">NPSN: 69987343 &bull; Terakreditasi A &ldquo;Unggul&rdquo; &bull; DKV, Kuliner &amp; Perhotelan</div>
+        <div class="flex-1 text-center leading-tight">
+          <div data-edit-key="kop1" contenteditable="true" class="text-[9.5pt] font-extrabold tracking-wide text-blue-950 uppercase">MAJELIS PENDIDIKAN DASAR MENENGAH DAN PENDIDIKAN NONFORMAL</div>
+          <div data-edit-key="kop2" contenteditable="true" class="text-[9.5pt] font-extrabold tracking-wide text-blue-950 uppercase">PIMPINAN DAERAH MUHAMMADIYAH KOTA DENPASAR</div>
+          <div data-edit-key="kop3" contenteditable="true" class="text-[15.5pt] font-black tracking-tight text-slate-950 mt-0.5">SMK MUHAMMADIYAH DENPASAR</div>
+          <div data-edit-key="kop4" contenteditable="true" class="text-[8.5pt] font-bold italic text-amber-700">School Of Experts, Mandiri, Sukses dan Berakhlak Islami</div>
+          <div data-edit-key="kop5" contenteditable="true" class="text-[7.8pt] text-slate-600 mt-0.5">Jl. Batanta No. 80, Kota Denpasar &bull; NPSN: 69987343 &bull; Terakreditasi A &ldquo;Unggul&rdquo; &bull; WA: 0851-1930-8504</div>
         </div>
-      </div>
-      <div class="w-24 h-24 rounded-3xl bg-white p-1.5 shadow-xl ring-4 ring-amber-400/50 flex items-center justify-center overflow-hidden">
-        <img src="./logo-asec.jpg" alt="Logo SKeMSA ASEC 2027" class="w-full h-full object-contain">
+        <div class="w-[76px] h-[76px] shrink-0 flex items-center justify-center">
+          <img src="./logo-asec.jpg" alt="Logo SKeMSA ASEC 2027" class="w-full h-full object-contain rounded-xl">
+        </div>
       </div>
     </div>
 
@@ -174,10 +176,16 @@
   <!-- ====================================================================== -->
   <section class="page-a4 page-pad flex flex-col justify-between">
     <div class="space-y-4">
-      <!-- Mini Header -->
-      <div class="flex items-center justify-between border-b-2 border-slate-900 pb-2 text-[10px]">
-        <div class="font-black text-blue-950">PROPOSAL SKeMSA ASEC 2027 — SMK MUHAMMADIYAH DENPASAR</div>
-        <div class="font-mono text-slate-500">Halaman 2 dari 4</div>
+      <!-- Mini Header Resmi -->
+      <div class="flex items-center justify-between border-b-2 border-slate-900 pb-2 text-[9.5px]">
+        <div class="flex items-center gap-2">
+          <img src="../kesiswaan-app/logo-smk.png" alt="Logo SMK" class="w-6 h-6 object-contain">
+          <div class="leading-tight">
+            <div class="font-black text-blue-950">SMK MUHAMMADIYAH DENPASAR &bull; PROPOSAL SKeMSA ASEC 2027</div>
+            <div class="text-[8.5px] text-slate-500">Majelis Dikdasmen &amp; PNF PDM Kota Denpasar</div>
+          </div>
+        </div>
+        <div class="font-mono font-bold text-slate-500">Halaman 2 dari 4</div>
       </div>
 
       <div>
@@ -240,9 +248,15 @@
   <!-- ====================================================================== -->
   <section class="page-a4 page-pad flex flex-col justify-between">
     <div class="space-y-4">
-      <div class="flex items-center justify-between border-b-2 border-slate-900 pb-2 text-[10px]">
-        <div class="font-black text-blue-950">PROPOSAL SKeMSA ASEC 2027 — SMK MUHAMMADIYAH DENPASAR</div>
-        <div class="font-mono text-slate-500">Halaman 3 dari 4</div>
+      <div class="flex items-center justify-between border-b-2 border-slate-900 pb-2 text-[9.5px]">
+        <div class="flex items-center gap-2">
+          <img src="../kesiswaan-app/logo-smk.png" alt="Logo SMK" class="w-6 h-6 object-contain">
+          <div class="leading-tight">
+            <div class="font-black text-blue-950">SMK MUHAMMADIYAH DENPASAR &bull; PROPOSAL SKeMSA ASEC 2027</div>
+            <div class="text-[8.5px] text-slate-500">Majelis Dikdasmen &amp; PNF PDM Kota Denpasar</div>
+          </div>
+        </div>
+        <div class="font-mono font-bold text-slate-500">Halaman 3 dari 4</div>
       </div>
 
       <div class="grid grid-cols-2 gap-4">
@@ -319,9 +333,15 @@
   <!-- ====================================================================== -->
   <section class="page-a4 page-pad flex flex-col justify-between">
     <div class="space-y-4">
-      <div class="flex items-center justify-between border-b-2 border-slate-900 pb-2 text-[10px]">
-        <div class="font-black text-blue-950">PROPOSAL SKeMSA ASEC 2027 — SMK MUHAMMADIYAH DENPASAR</div>
-        <div class="font-mono text-slate-500">Halaman 4 dari 4</div>
+      <div class="flex items-center justify-between border-b-2 border-slate-900 pb-2 text-[9.5px]">
+        <div class="flex items-center gap-2">
+          <img src="../kesiswaan-app/logo-smk.png" alt="Logo SMK" class="w-6 h-6 object-contain">
+          <div class="leading-tight">
+            <div class="font-black text-blue-950">SMK MUHAMMADIYAH DENPASAR &bull; PROPOSAL SKeMSA ASEC 2027</div>
+            <div class="text-[8.5px] text-slate-500">Majelis Dikdasmen &amp; PNF PDM Kota Denpasar</div>
+          </div>
+        </div>
+        <div class="font-mono font-bold text-slate-500">Halaman 4 dari 4</div>
       </div>
 
       <div>
@@ -503,7 +523,46 @@
     document.addEventListener('DOMContentLoaded', () => {
       renderProposalBranches();
       renderCoverQr();
+      initProposalEditablePersistence();
     });
+
+    const PROP_EDITS_KEY = 'smkm_asec_proposal_edits_v1';
+
+    function toggleEditHints() {
+      const on = document.body.classList.toggle('show-edit-hints');
+      const btn = document.getElementById('btnToggleEditHints');
+      if (btn) btn.textContent = on ? '✅ Mode Sorot Aktif' : '✏️ Sorot Area Edit';
+    }
+
+    function initProposalEditablePersistence() {
+      // Jadikan seluruh paragraf, list, & sel isi proposal editable agar bebas disesuaikan sebelum Save as PDF
+      document.querySelectorAll('.page-a4 p, .page-a4 li, .page-a4 h1, .page-a4 h2, .page-a4 td').forEach(el => {
+        if (!el.closest('#proposalBranchesBody') && !el.querySelector('img')) {
+          el.setAttribute('contenteditable', 'true');
+        }
+      });
+      // Pulihkan teks tersimpan untuk elemen ber-key atau ber-id
+      let saved = {};
+      try { saved = JSON.parse(localStorage.getItem(PROP_EDITS_KEY) || '{}'); } catch (_) {}
+      document.querySelectorAll('[contenteditable="true"]').forEach((el, idx) => {
+        const key = el.getAttribute('data-edit-key') || el.id || ('ce_' + idx);
+        el.setAttribute('data-save-key', key);
+        if (saved[key] != null) el.innerHTML = saved[key];
+        el.addEventListener('input', () => {
+          try {
+            const cur = JSON.parse(localStorage.getItem(PROP_EDITS_KEY) || '{}');
+            cur[key] = el.innerHTML;
+            localStorage.setItem(PROP_EDITS_KEY, JSON.stringify(cur));
+          } catch (_) {}
+        });
+      });
+    }
+
+    function resetProposalEdits() {
+      if (!confirm('Kembalikan seluruh teks Kop Surat & isi Proposal ke draf standar awal?')) return;
+      localStorage.removeItem(PROP_EDITS_KEY);
+      location.reload();
+    }
 
     // =========================================================================
     // EXPORT REAL .DOCX (OPENXML VALID — BISA DIBUKA LANGSUNG DI MS WORD)
