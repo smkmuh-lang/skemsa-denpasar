@@ -417,30 +417,26 @@
 
   <!-- MODAL PENEMPATAN PKL -->
   <div id="modalPkl" class="fixed inset-0 bg-slate-900/50 backdrop-blur-[2px] z-50 hidden flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl max-w-lg w-full shadow-2xl border border-slate-200 p-5 space-y-4">
+    <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[92vh] overflow-y-auto shadow-2xl border border-slate-200 p-5 space-y-4">
       <div class="flex items-center justify-between border-b border-slate-100 pb-3">
         <h3 class="text-sm font-black text-slate-900">Penempatan &amp; Monitoring PKL Siswa</h3>
         <button type="button" onclick="closeModal('modalPkl')" class="p-1 text-slate-400 hover:text-slate-700"><i data-lucide="x" class="w-4 h-4"></i></button>
       </div>
       <form onsubmit="submitPkl(event)" class="space-y-3 text-xs">
         <input type="hidden" id="pklId">
-        <div>
-          <label class="block font-bold mb-1">Pilih Siswa (Data SIM Kesiswaan) *</label>
-          <select id="pklSiswaSelect" required class="w-full px-3 py-2 border border-slate-300 rounded-xl bg-white font-bold"></select>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div>
+            <label class="block font-bold mb-1">Pilih Siswa (Data SIM Kesiswaan) *</label>
+            <select id="pklSiswaSelect" required class="w-full px-3 py-2 border border-slate-300 rounded-xl bg-white font-bold"></select>
+          </div>
+          <div>
+            <label class="block font-bold mb-1">Tempat PKL (Mitra DUDIKA) *</label>
+            <select id="pklDudikaSelect" required class="w-full px-3 py-2 border border-slate-300 rounded-xl bg-white font-bold"></select>
+          </div>
         </div>
-        <div>
-          <label class="block font-bold mb-1">Tempat PKL (Mitra DUDIKA) *</label>
-          <select id="pklDudikaSelect" required class="w-full px-3 py-2 border border-slate-300 rounded-xl bg-white font-bold"></select>
-        </div>
-        <div class="grid grid-cols-2 gap-2">
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
           <div><label class="block font-bold mb-1">Tanggal Mulai PKL</label><input type="date" id="pklMulai" class="w-full px-2.5 py-2 border border-slate-300 rounded-xl font-mono"></div>
           <div><label class="block font-bold mb-1">Tanggal Selesai PKL</label><input type="date" id="pklSelesai" class="w-full px-2.5 py-2 border border-slate-300 rounded-xl font-mono"></div>
-        </div>
-        <div class="grid grid-cols-3 gap-2">
-          <div class="col-span-2"><label class="block font-bold mb-1">Guru Pembimbing</label><input type="text" id="pklPembimbing" placeholder="Nama Guru Pembimbing..." class="w-full px-3 py-2 border border-slate-300 rounded-xl"></div>
-          <div><label class="block font-bold mb-1">Nilai Industri</label><input type="number" id="pklNilai" min="0" max="100" placeholder="0-100" class="w-full px-2.5 py-2 border border-slate-300 rounded-xl font-mono font-bold text-center"></div>
-        </div>
-        <div class="grid grid-cols-3 gap-2">
           <div>
             <label class="block font-bold mb-1">Status PKL</label>
             <select id="pklStatus" class="w-full px-2.5 py-2 border border-slate-300 rounded-xl bg-white font-bold">
@@ -449,11 +445,29 @@
               <option value="Ditarik">Ditarik / Pindah</option>
             </select>
           </div>
-          <div class="col-span-2"><label class="block font-bold mb-1">Catatan Monitoring Pembimbing</label><input type="text" id="pklCatatan" placeholder="Kehadiran baik, kinerja sesuai SOP..." class="w-full px-3 py-2 border border-slate-300 rounded-xl"></div>
+          <div><label class="block font-bold mb-1">Nilai Industri</label><input type="number" id="pklNilai" min="0" max="100" placeholder="0-100" class="w-full px-2.5 py-2 border border-slate-300 rounded-xl font-mono font-bold text-center"></div>
         </div>
+        <div>
+          <label class="block font-bold mb-1">Guru Pembimbing (Pilih dari Daftar Guru SKeMSA) *</label>
+          <select id="pklPembimbing" required class="w-full px-3 py-2 border border-slate-300 rounded-xl bg-white font-bold"></select>
+        </div>
+
+        <!-- SESI MONITORING BULANAN PEMBIMBING + ATTACH FILE -->
+        <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-2">
+            <div>
+              <div class="font-black text-slate-900 text-xs">📅 Sesi Monitoring Bulanan Pembimbing &amp; Lampiran File</div>
+              <div class="text-[10.5px] text-slate-500">Catat hasil monitoring per bulan beserta bukti foto kunjungan / laporan PDF.</div>
+            </div>
+            <button type="button" onclick="addPklMonitoringSession()" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-extrabold shrink-0">+ Tambah Sesi Bulan</button>
+          </div>
+          <div id="pklMonitoringSessionsList" class="space-y-2.5"></div>
+        </div>
+
+        <input type="hidden" id="pklCatatan">
         <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
           <button type="button" onclick="closeModal('modalPkl')" class="px-4 py-2 rounded-xl bg-slate-100 font-bold text-slate-600">Batal</button>
-          <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-600 text-white font-bold">Simpan PKL</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold">Simpan PKL &amp; Monitoring</button>
         </div>
       </form>
     </div>
@@ -640,6 +654,7 @@
   <div id="printHumasArea" class="hidden"></div>
 
   <script src="../kesiswaan-app/kesiswaan-data.js"></script>
+  <script src="../skemsa-portal-auth.js"></script>
   <script src="./humas-app.js"></script>
   <script src="../skemsa-cloud-sync.js"></script>
 </body>

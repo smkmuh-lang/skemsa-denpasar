@@ -320,6 +320,188 @@ function downloadMouFile(id) {
 // =========================================================================
 // 3. PENEMPATAN & MONITORING PKL
 // =========================================================================
+let draftPklMonitoringSessions = [];
+
+function getHumasTeacherList() {
+  const map = new Map();
+  const skip = new Set(['admin', 'bendahara', 'bendahara_ops', 'koperasi', 'tu', 'bk', 'guru', 'kaprodi_dkv', 'kaprodi_kul', 'kaprodi_htl']);
+  try {
+    const users = (window.SkemsaAuth && typeof window.SkemsaAuth.getUsers === 'function')
+      ? window.SkemsaAuth.getUsers()
+      : JSON.parse(localStorage.getItem('smkm_portal_users_v1') || '[]');
+    (Array.isArray(users) ? users : []).forEach(u => {
+      if (!u || skip.has(String(u.username || '').toLowerCase())) return;
+      const isGuru = (window.SkemsaAuth && window.SkemsaAuth.isTeacherAccount) ? window.SkemsaAuth.isTeacherAccount(u) : (u.staffCategory !== 'staf');
+      if (!isGuru) return;
+      const nm = String(u.nama || '').trim();
+      if (nm) map.set(nm.toLowerCase(), nm);
+    });
+  } catch (_) {}
+  try {
+    const kur = JSON.parse(localStorage.getItem('smkm_kurikulum_state_v1') || '{}');
+    (kur.tugas || []).forEach(t => {
+      const nm = String(t.guru || '').trim();
+      if (nm && !map.has(nm.toLowerCase())) map.set(nm.toLowerCase(), nm);
+    });
+  } catch (_) {}
+  return Array.from(map.values()).sort((a, b) => a.localeCompare(b));
+}
+
+function formatMonthLabelId(ym) {
+  if (!ym || !/^\d{4}-\d{2}$/.test(ym)) return ym || 'Bulan belum dipilih';
+  const months = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+  const [y, m] = ym.split('-');
+  return `${months[(parseInt(m, 10) || 1) - 1] || m} ${y}`;
+}
+
+function renderPklMonitoringSessionsUI() {
+  const box = document.getElementById('pklMonitoringSessionsList');
+  if (!box) return;
+  if (!Array.isArray(draftPklMonitoringSessions) || draftPklMonitoringSessions.length === 0) {
+    box.innerHTML = '<div class="p-3 rounded-xl bg-white border border-dashed border-slate-300 text-center text-[11px] text-slate-400">Belum ada sesi monitoring bulanan. Klik <strong>+ Tambah Sesi Bulan</strong> untuk mencatat kunjungan &amp; lampiran file.</div>';
+    return;
+  }
+  const esc = s => String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  box.innerHTML = draftPklMonitoringSessions.map((ses, idx) => `
+    <div class="p-3 rounded-2xl bg-white border border-slate-200 space-y-2 shadow-2xs">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <span class="px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-800 border border-indigo-200 text-[10px] font-extrabold">Sesi #${idx + 1} • ${esc(formatMonthLabelId(ses.bulan))}</span>
+        <button type="button" onclick="removePklMonitoringSession(${idx})" class="px-2 py-0.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-[10px] font-bold">Hapus Sesi</button>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+        <div>
+          <label class="block text-[10.5px] font-bold text-slate-600 mb-0.5">Bulan Monitoring *</label>
+          <input type="month" value="${esc(ses.bulan || '')}" onchange="updatePklSessionField(${idx}, 'bulan', this.value)" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-xl font-mono text-xs">
+        </div>
+        <div>
+          <label class="block text-[10.5px] font-bold text-slate-600 mb-0.5">Tanggal Kunjungan</label>
+          <input type="date" value="${esc(ses.tanggal || '')}" onchange="updatePklSessionField(${idx}, 'tanggal', this.value)" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-xl font-mono text-xs">
+        </div>
+      </div>
+      <div>
+        <label class="block text-[10.5px] font-bold text-slate-600 mb-0.5">Catatan Monitoring Pembimbing</label>
+        <textarea rows="2" onchange="updatePklSessionField(${idx}, 'catatan', this.value)" placeholder="Kehadiran, sikap kerja, kesesuaian SOP, kendala di DUDIKA..." class="w-full px-2.5 py-1.5 border border-slate-300 rounded-xl text-xs">${esc(ses.catatan || '')}</textarea>
+      </div>
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-100">
+        <div class="flex items-center gap-2 min-w-0">
+          ${ses.fileData ? `
+            <span class="text-[10.5px] font-bold text-emerald-800 bg-emerald-50 border border-emerald-200 px-2 py-1 rounded-lg truncate max-w-[200px]">📎 ${esc(ses.fileName || 'Lampiran')} (${esc(ses.fileSize || '')})</span>
+            <button type="button" onclick="openPklSessionAttachment(${idx})" class="px-2 py-1 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 text-[10.5px] font-bold shrink-0">Lihat / Unduh</button>
+            <button type="button" onclick="clearPklSessionAttachment(${idx})" class="px-2 py-1 rounded-lg bg-rose-50 text-rose-700 text-[10.5px] font-bold shrink-0">×</button>
+          ` : '<span class="text-[10.5px] text-slate-400">Belum ada lampiran file monitoring</span>'}
+        </div>
+        <label class="px-2.5 py-1 rounded-xl bg-slate-100 hover:bg-indigo-50 text-slate-700 hover:text-indigo-700 border border-slate-200 text-[10.5px] font-bold cursor-pointer shrink-0">
+          📎 Attach File (Foto / PDF)
+          <input type="file" accept="image/*,.pdf" class="hidden" onchange="handlePklSessionFileUpload(${idx}, this)">
+        </label>
+      </div>
+    </div>
+  `).join('');
+}
+
+function addPklMonitoringSession() {
+  const now = new Date();
+  let nextYm = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+  if (draftPklMonitoringSessions.length > 0) {
+    const lastYm = draftPklMonitoringSessions[draftPklMonitoringSessions.length - 1].bulan;
+    if (lastYm && /^\d{4}-\d{2}$/.test(lastYm)) {
+      const [y, m] = lastYm.split('-').map(Number);
+      const d = new Date(y, m, 1); // +1 bulan
+      nextYm = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+    }
+  }
+  draftPklMonitoringSessions.push({
+    id: 'MON-' + Date.now().toString(36),
+    bulan: nextYm,
+    tanggal: now.toISOString().split('T')[0],
+    catatan: '',
+    fileName: '',
+    fileType: '',
+    fileSize: '',
+    fileData: ''
+  });
+  renderPklMonitoringSessionsUI();
+}
+
+function removePklMonitoringSession(idx) {
+  draftPklMonitoringSessions.splice(idx, 1);
+  renderPklMonitoringSessionsUI();
+}
+
+function updatePklSessionField(idx, field, val) {
+  if (!draftPklMonitoringSessions[idx]) return;
+  draftPklMonitoringSessions[idx][field] = val;
+  if (field === 'bulan') renderPklMonitoringSessionsUI();
+}
+
+function clearPklSessionAttachment(idx) {
+  const s = draftPklMonitoringSessions[idx];
+  if (!s) return;
+  s.fileName = ''; s.fileType = ''; s.fileSize = ''; s.fileData = '';
+  renderPklMonitoringSessionsUI();
+}
+
+function handlePklSessionFileUpload(idx, input) {
+  const file = input && input.files && input.files[0];
+  const s = draftPklMonitoringSessions[idx];
+  if (!file || !s) return;
+  const isImg = file.type.startsWith('image/');
+  if (!isImg && file.size > 1200000) {
+    alert('Ukuran file PDF maksimal 1,2 MB agar tetap ringan di penyimpanan & Cloud Supabase.');
+    input.value = '';
+    return;
+  }
+  const reader = new FileReader();
+  reader.onload = () => {
+    if (isImg) {
+      const img = new Image();
+      img.onload = () => {
+        const maxW = 720;
+        const scale = img.width > maxW ? (maxW / img.width) : 1;
+        const c = document.createElement('canvas');
+        c.width = Math.round(img.width * scale);
+        c.height = Math.round(img.height * scale);
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        const dataUrl = c.toDataURL('image/jpeg', 0.68);
+        const kb = Math.round((dataUrl.length * 3) / 4 / 1024);
+        s.fileName = file.name;
+        s.fileType = 'image/jpeg';
+        s.fileSize = `${kb} KB`;
+        s.fileData = dataUrl;
+        renderPklMonitoringSessionsUI();
+      };
+      img.src = reader.result;
+    } else {
+      const kb = Math.round(file.size / 1024);
+      s.fileName = file.name;
+      s.fileType = file.type || 'application/pdf';
+      s.fileSize = `${kb} KB`;
+      s.fileData = reader.result;
+      renderPklMonitoringSessionsUI();
+    }
+    input.value = '';
+  };
+  reader.readAsDataURL(file);
+}
+
+function openPklSessionAttachment(idx) {
+  const s = draftPklMonitoringSessions[idx];
+  if (!s || !s.fileData) return;
+  const a = document.createElement('a');
+  a.href = s.fileData;
+  a.download = s.fileName || 'File_Monitoring_PKL';
+  if (s.fileType && s.fileType.startsWith('image/')) {
+    const w = window.open('', '_blank');
+    if (w) {
+      w.document.write(`<title>${s.fileName}</title><body style="margin:0;background:#0f172a;display:flex;align-items:center;justify-content:center;min-height:100vh;"><img src="${s.fileData}" style="max-width:100%;max-height:95vh;object-fit:contain;"></body>`);
+      return;
+    }
+  }
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+}
+
 function renderPklView() {
   const tbody = document.getElementById('pklTableBody');
   const list = humasState.pkl || [];
@@ -329,16 +511,28 @@ function renderPklView() {
   }
   tbody.innerHTML = list.map(p => {
     const badge = p.status === 'Aktif' ? 'bg-emerald-100 text-emerald-800' : (p.status === 'Selesai' ? 'bg-indigo-100 text-indigo-800' : 'bg-rose-100 text-rose-800');
+    const sessions = Array.isArray(p.monitoringSessions) ? p.monitoringSessions : [];
+    const fileCnt = sessions.filter(x => x && x.fileData).length;
+    const latestNote = sessions.length > 0
+      ? `[${formatMonthLabelId(sessions[sessions.length - 1].bulan)}] ${sessions[sessions.length - 1].catatan || '-'}`
+      : (p.catatan || '-');
     return `
       <tr class="hover:bg-slate-50">
         <td class="py-2.5 px-3"><div class="font-bold text-slate-900">${p.namaSiswa}</div><div class="text-[10.5px] text-slate-400 font-mono">NIS ${p.nis} &bull; ${p.kelas} (${p.prodi})</div></td>
         <td class="py-2.5 px-3 font-bold text-slate-800">${p.dudikaNama}</td>
-        <td class="py-2.5 px-3 text-[11px]"><div class="font-mono">${p.mulai || '-'} s.d. ${p.selesai || '-'}</div><div class="text-slate-500">Pembimbing: ${p.pembimbing || '-'}</div></td>
-        <td class="py-2.5 px-3 text-[11px]"><div>Nilai: <strong class="font-mono text-indigo-700">${p.nilai || '-'}</strong></div><div class="text-slate-500 truncate max-w-xs">${p.catatan || '-'}</div></td>
+        <td class="py-2.5 px-3 text-[11px]"><div class="font-mono">${p.mulai || '-'} s.d. ${p.selesai || '-'}</div><div class="text-slate-500">Pembimbing: <strong>${p.pembimbing || '-'}</strong></div></td>
+        <td class="py-2.5 px-3 text-[11px]">
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <span>Nilai: <strong class="font-mono text-indigo-700">${p.nilai || '-'}</strong></span>
+            <span class="px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 text-[10px] font-bold">📅 ${sessions.length} Sesi</span>
+            ${fileCnt > 0 ? `<span class="px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 text-[10px] font-bold">📎 ${fileCnt} File</span>` : ''}
+          </div>
+          <div class="text-slate-500 truncate max-w-xs mt-0.5">${latestNote}</div>
+        </td>
         <td class="py-2.5 px-3 text-center"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${badge}">${p.status}</span></td>
-        <td class="py-2.5 px-3 text-right space-x-1">
+        <td class="py-2.5 px-3 text-right space-x-1 whitespace-nowrap">
           <button type="button" onclick="printSuratPengantarPkl('${p.id}')" class="px-2 py-1 bg-indigo-50 text-indigo-700 rounded-lg text-[10.5px] font-bold" title="Cetak Surat Pengantar PKL">Surat</button>
-          <button type="button" onclick="openPklModal('${p.id}')" class="px-2 py-1 bg-slate-100 text-slate-700 rounded-lg text-[10.5px] font-bold">Edit</button>
+          <button type="button" onclick="openPklModal('${p.id}')" class="px-2 py-1 bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-lg text-[10.5px] font-bold">Monitoring / Edit</button>
           <button type="button" onclick="deletePkl('${p.id}')" class="px-2 py-1 bg-rose-50 text-rose-700 rounded-lg text-[10.5px] font-bold">Hapus</button>
         </td>
       </tr>
@@ -355,6 +549,18 @@ function openPklModal(id) {
   dSel.innerHTML = (humasState.dudika || []).map(d => `<option value="${d.nama}">${d.nama} (${d.prodi})</option>`).join('') || '<option value="Mitra DUDIKA">Mitra DUDIKA</option>';
 
   const item = id ? humasState.pkl.find(p => p.id === id) : null;
+
+  // Populate Guru Pembimbing dropdown dari daftar guru SKeMSA
+  const teachers = getHumasTeacherList();
+  const pSel = document.getElementById('pklPembimbing');
+  const curPemb = item ? String(item.pembimbing || '').trim() : '';
+  const teacherOpts = [...teachers];
+  if (curPemb && !teacherOpts.some(t => t.toLowerCase() === curPemb.toLowerCase())) {
+    teacherOpts.unshift(curPemb);
+  }
+  pSel.innerHTML = '<option value="">-- Pilih Guru Pembimbing --</option>' +
+    teacherOpts.map(t => `<option value="${t.replace(/"/g, '&quot;')}">${t}</option>`).join('');
+
   document.getElementById('pklId').value = item ? item.id : '';
   if (item) {
     const matchOpt = Array.from(sSel.options).find(o => o.value.startsWith(item.nis + '|'));
@@ -363,10 +569,27 @@ function openPklModal(id) {
   }
   document.getElementById('pklMulai').value = item ? item.mulai : new Date().toISOString().split('T')[0];
   document.getElementById('pklSelesai').value = item ? item.selesai : '';
-  document.getElementById('pklPembimbing').value = item ? item.pembimbing : '';
+  pSel.value = curPemb;
   document.getElementById('pklNilai').value = item ? item.nilai : '';
   document.getElementById('pklStatus').value = item ? item.status : 'Aktif';
   document.getElementById('pklCatatan').value = item ? item.catatan : '';
+
+  // Muat sesi monitoring bulanan (migrasi otomatis catatan lama jika ada)
+  if (item && Array.isArray(item.monitoringSessions) && item.monitoringSessions.length > 0) {
+    draftPklMonitoringSessions = JSON.parse(JSON.stringify(item.monitoringSessions));
+  } else if (item && item.catatan && item.catatan.trim()) {
+    const ym = (item.mulai && /^\d{4}-\d{2}/.test(item.mulai)) ? item.mulai.slice(0, 7) : new Date().toISOString().slice(0, 7);
+    draftPklMonitoringSessions = [{
+      id: 'MON-LEGACY',
+      bulan: ym,
+      tanggal: item.mulai || new Date().toISOString().split('T')[0],
+      catatan: item.catatan.trim(),
+      fileName: '', fileType: '', fileSize: '', fileData: ''
+    }];
+  } else {
+    draftPklMonitoringSessions = [];
+  }
+  renderPklMonitoringSessionsUI();
   openModal('modalPkl');
 }
 
@@ -374,6 +597,10 @@ function submitPkl(e) {
   e.preventDefault();
   const id = document.getElementById('pklId').value;
   const parts = String(document.getElementById('pklSiswaSelect').value || '').split('|');
+  const cleanSessions = (draftPklMonitoringSessions || []).map(s => ({ ...s }));
+  const summaryCatatan = cleanSessions.length > 0
+    ? cleanSessions.map(s => `${formatMonthLabelId(s.bulan)}: ${s.catatan || '-'}`).join(' | ')
+    : (document.getElementById('pklCatatan').value || '').trim();
   const obj = {
     id: id || ('PKL-' + Date.now()),
     nis: parts[0] || '-',
@@ -386,7 +613,8 @@ function submitPkl(e) {
     pembimbing: document.getElementById('pklPembimbing').value.trim(),
     nilai: document.getElementById('pklNilai').value,
     status: document.getElementById('pklStatus').value,
-    catatan: document.getElementById('pklCatatan').value.trim()
+    catatan: summaryCatatan,
+    monitoringSessions: cleanSessions
   };
   if (id) {
     const idx = humasState.pkl.findIndex(p => p.id === id);
