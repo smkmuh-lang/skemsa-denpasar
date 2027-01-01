@@ -27,6 +27,50 @@
       object-fit: fill;
       display: block;
     }
+    .flyer-top-logo-patch {
+      position: absolute;
+      left: 4mm;
+      top: 2.5mm;
+      width: 24.5mm;
+      height: 24.5mm;
+      background: #ffffff;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1mm;
+      z-index: 8;
+    }
+    .flyer-top-logo-patch img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+    .flyer-top-visi-patch {
+      position: absolute;
+      left: 29.5mm;
+      top: 5mm;
+      width: 86mm;
+      background: #ffffff;
+      padding: 1.5mm 2mm 1.5mm 1.5mm;
+      border-radius: 6px;
+      z-index: 8;
+    }
+    .flyer-top-visi-school {
+      font-size: 11pt;
+      font-weight: 900;
+      color: #0b1d45;
+      letter-spacing: 0.2px;
+      line-height: 1.15;
+    }
+    .flyer-top-visi-text {
+      font-size: 7.4pt;
+      font-weight: 800;
+      font-style: italic;
+      color: #1e3a8a;
+      line-height: 1.25;
+      margin-top: 1px;
+    }
     .qr-overlay {
       position: absolute;
       z-index: 10;
@@ -118,6 +162,15 @@
   <!-- LEMBAR FLYER A4 1 HALAMAN (297mm x 210mm) -->
   <div class="a4-sheet">
     <img src="./flyer-asec-2027-bg.jpg" alt="Flyer SKeMSA ASEC 2027" class="a4-bg">
+
+    <!-- PATCH LOGO RESMI SMK MUHAMMADIYAH & TEKS VISI -->
+    <div class="flyer-top-logo-patch">
+      <img src="../kesiswaan-app/logo-smk.png" alt="Logo SMK Muhammadiyah Denpasar">
+    </div>
+    <div class="flyer-top-visi-patch">
+      <div class="flyer-top-visi-school">SMK MUHAMMADIYAH DENPASAR</div>
+      <div class="flyer-top-visi-text">School Of Experts, Mandiri, Sukses dan Berakhlak Islami</div>
+    </div>
 
     <!-- KOTAK QR UTAMA ASEC 2027 -->
     <div id="qrOverlayCard" class="qr-overlay qr-pos-tr-clean">
