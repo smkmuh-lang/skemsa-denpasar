@@ -11091,7 +11091,9 @@ ${buildOfficialDocumentKopHtml()}
       saveKuitansiList();
       if (typeof syncStudentPaymentsFromKuitansi === 'function') syncStudentPaymentsFromKuitansi();
       if (typeof recalculateNeracaFromKuitansi === 'function') recalculateNeracaFromKuitansi();
-      if (typeof renderAllViews === 'function') renderAllViews();
+      if (typeof renderBendaharaTables === 'function') renderBendaharaTables();
+      if (typeof renderSpmbTable === 'function') renderSpmbTable();
+      if (typeof renderManajemenDashboard === 'function') renderManajemenDashboard();
       if (typeof filterKuitansiTable === 'function') filterKuitansiTable();
     }
 
