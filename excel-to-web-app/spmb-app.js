@@ -871,31 +871,53 @@
           kbSaldoBersih.className = `text-2xl font-black font-mono-num ${saldoKasRiil >= 0 ? 'text-blue-800' : 'text-rose-600'}`;
         }
 
-        // Pemisahan Laci Tunai vs Rekening Bank
-        let masukBank = 0;
-        if (typeof kuitansiList !== 'undefined' && Array.isArray(kuitansiList)) {
-          kuitansiList.forEach(k => {
-            const nom = parseFloat(k.bayar !== undefined ? k.bayar : (k.total || k.nominal)) || 0;
-            if (/transfer|bank|qris|muamalat/i.test(k.metode || '')) masukBank += nom;
-          });
+        // Pemisahan Laci Tunai vs Rekening Bank (baca live dari kuitansiList + fallback localStorage)
+        let activeKList = (typeof kuitansiList !== 'undefined' && Array.isArray(kuitansiList)) ? kuitansiList : [];
+        if (activeKList.length === 0) {
+          try {
+            const rawK = localStorage.getItem('smkm_kuitansi_list');
+            if (rawK) {
+              const parsedK = JSON.parse(rawK);
+              if (Array.isArray(parsedK) && parsedK.length > 0) activeKList = parsedK;
+            }
+          } catch (_) {}
         }
+        let masukBank = 0;
+        let masukTunai = 0;
+        activeKList.forEach(k => {
+          const nom = parseFloat(k.bayar !== undefined ? k.bayar : (k.total || k.nominal)) || 0;
+          const mStr = String(k.metode || k.metodeBayar || k.caraBayar || '');
+          if (/transfer|bank|qris|muamalat|rekening|non.?tunai/i.test(mStr)) masukBank += nom;
+          else masukTunai += nom;
+        });
         if (typeof spmbPemasukanLainList !== 'undefined' && Array.isArray(spmbPemasukanLainList)) {
           spmbPemasukanLainList.forEach(it => {
-            if (/transfer|bank|rekening|muamalat/i.test(it.verif || '')) masukBank += (parseFloat(it.nominal) || 0);
+            const nom = parseFloat(it.nominal) || 0;
+            if (/transfer|bank|rekening|muamalat|qris/i.test(it.verif || '')) masukBank += nom;
+            else masukTunai += nom;
           });
         }
         let keluarBank = 0;
+        let keluarTunai = 0;
         if (typeof spmbPengeluaranList !== 'undefined' && Array.isArray(spmbPengeluaranList)) {
           spmbPengeluaranList.forEach(it => {
-            if (/transfer|bank|rekening|muamalat/i.test(it.verif || '')) keluarBank += (parseFloat(it.nominal) || 0);
+            const nom = parseFloat(it.nominal) || 0;
+            if (/transfer|bank|rekening|muamalat|qris/i.test(it.verif || '')) keluarBank += nom;
+            else keluarTunai += nom;
           });
         }
         const saldoBank = masukBank - keluarBank;
         const saldoTunai = saldoKasRiil - saldoBank;
         const elSaldoTunai = document.getElementById('kbSaldoTunai');
-        if (elSaldoTunai) elSaldoTunai.textContent = formatRupiah(saldoTunai);
+        if (elSaldoTunai) {
+          elSaldoTunai.textContent = formatRupiah(saldoTunai);
+          elSaldoTunai.parentElement.title = `Masuk Tunai: ${formatRupiah(masukTunai)} | Keluar Tunai: ${formatRupiah(keluarTunai)}`;
+        }
         const elSaldoBank = document.getElementById('kbSaldoBank');
-        if (elSaldoBank) elSaldoBank.textContent = formatRupiah(saldoBank);
+        if (elSaldoBank) {
+          elSaldoBank.textContent = formatRupiah(saldoBank);
+          elSaldoBank.parentElement.title = `Masuk Bank: ${formatRupiah(masukBank)} | Keluar Bank: ${formatRupiah(keluarBank)}`;
+        }
         if (typeof renderWeeklyBackupReminder === 'function') renderWeeklyBackupReminder();
         const elCadanganHpp = document.getElementById('kbCadanganHpp');
         if (elCadanganHpp) elCadanganHpp.textContent = formatRupiah(sisaHutangHppVendor);
