@@ -2715,7 +2715,11 @@
     <!-- ========================================== -->
     <section id="view-asec" class="hidden space-y-6">
       <!-- HEADER BANNER ASEC -->
-      <div class="bg-gradient-to-r from-amber-950 via-slate-900 to-amber-950 text-white p-6 rounded-3xl shadow-sm border border-amber-500/20 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+      <div class="bg-gradient-to-r from-blue-950 via-slate-900 to-amber-950 text-white p-5 sm:p-6 rounded-3xl shadow-sm border border-amber-500/20 flex flex-col xl:flex-row items-start xl:items-center justify-between gap-4">
+        <div class="flex items-start gap-4 min-w-0 flex-1">
+          <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-white p-1.5 shadow-md ring-2 ring-amber-300/60 shrink-0 flex items-center justify-center overflow-hidden">
+            <img src="../asec-2027/logo-asec.jpg" alt="Logo SKeMSA ASEC 2027" class="w-full h-full object-contain">
+          </div>
         <div>
           <div class="flex items-center gap-2 flex-wrap">
             <span class="bg-amber-500/20 text-amber-300 border border-amber-400/30 text-[10px] font-bold px-2.5 py-0.5 rounded-full uppercase flex items-center gap-1">
@@ -2727,12 +2731,16 @@
             <i data-lucide="trophy" class="w-6 h-6 text-amber-400"></i> <span id="asecHeaderTitle">TRACKER PESERTA & PIPELINE SISWA BARU ASEC 2027</span>
           </h2>
           <p id="asecHeaderDesc" class="text-xs text-amber-100/80 max-w-2xl mt-1 leading-relaxed">
-            Pusat manajemen peserta lomba tingkat SMP se-Bali: <strong>Sport (Futsal Cup)</strong>, <strong>Art (Fruit Carving Boga & Desain Poster Digital DKV)</strong>, dan <strong>Entrepreneurship (Business Pitching)</strong>. Pemenang dianugerahi <strong>Golden Ticket SKeMSA</strong> dengan integrasi langsung ke pendaftaran SPMB.
+            Halaman ini khusus mencatat peserta <strong>SKeMSA ASEC 2027</strong> yang sudah <strong>terdaftar &amp; terverifikasi LUNAS</strong> untuk pengelolaan prestasi, <strong>Golden Ticket SPMB</strong>, dan klaim diskon langsung di Kasir 19 Pos.
           </p>
         </div>
-        <div class="flex items-center gap-2 flex-wrap">
-          <a href="../asec-2027/index.html" target="_blank" class="px-3.5 py-2 bg-emerald-500 hover:bg-emerald-400 text-slate-950 rounded-xl text-xs font-black transition flex items-center gap-1.5 shadow-sm" title="Buka Generator QR Brosur & QR Per-Guru serta Form Pendaftaran Publik ASEC 2027">
-            <i data-lucide="qr-code" class="w-4 h-4 text-slate-950"></i> QR &amp; Form Publik ASEC
+        </div>
+        <div class="flex items-center gap-2 flex-wrap shrink-0 xl:max-w-md xl:justify-end">
+          <a href="../asec-2027/index.html" target="_blank" class="px-3 py-2 bg-emerald-500 hover:bg-emerald-400 text-slate-950 rounded-xl text-xs font-black transition flex items-center gap-1.5 shadow-sm" title="Buka Generator QR, Pengaturan Cabang Lomba, Kuitansi & Neraca ASEC 2027">
+            <i data-lucide="qr-code" class="w-3.5 h-3.5 text-slate-950"></i> Kelola ASEC &amp; QR
+          </a>
+          <a href="../asec-2027/flyer-asec-2027.html" target="_blank" class="px-3 py-2 bg-sky-400 hover:bg-sky-300 text-slate-950 rounded-xl text-xs font-black transition flex items-center gap-1.5 shadow-sm" title="Cetak Flyer Utama A4 + QR">
+            <i data-lucide="file-image" class="w-3.5 h-3.5 text-slate-950"></i> Flyer A4
           </a>
           <button onclick="openModalEditAsecConfig()" class="px-3.5 py-2 bg-amber-400 hover:bg-amber-300 text-slate-950 rounded-xl text-xs font-black transition flex items-center gap-1.5 shadow-sm" title="Pengaturan Nama Kompetisi, Tahun & KOP Surat ASEC (Berubah Setiap Tahun)">
             <i data-lucide="settings" class="w-4 h-4 text-slate-950"></i> Setting Event & KOP
@@ -2761,7 +2769,7 @@
             </span>
             <span id="asecStrategyTitle">Konsep Rencana Strategi ASEC 2027: Ajang Sport, Art & Entrepreneurship SMP se-Bali</span>
           </div>
-          <div class="flex items-center gap-2 flex-wrap"><a href="../asec-2027/index.html" target="_blank" class="px-3 py-1 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-[11px] font-bold flex items-center gap-1 shadow-2xs transition"><i data-lucide="sliders" class="w-3.5 h-3.5"></i> Kelola Jenis Lomba &amp; QR di ASEC 2027 &rarr;</a><span class="bg-emerald-100 text-emerald-900 border border-emerald-300 px-2.5 py-1 rounded-full text-[10px] font-bold flex items-center gap-1">Khusus Peserta Terdaftar &amp; Lunas Bayar</span><span class="bg-amber-100 text-amber-900 border border-amber-300 px-2.5 py-1 rounded-full text-[10px] font-bold flex items-center gap-1"><span id="asecGoldenTicketBadge" class="flex items-center gap-1"><i data-lucide="ticket" class="w-3 h-3"></i> Pemenang Diberikan Golden Ticket SKeMSA</span></span></div>
+          <div class="flex items-center gap-2 flex-wrap"><span class="bg-emerald-100 text-emerald-900 border border-emerald-300 px-2.5 py-1 rounded-full text-[10px] font-bold flex items-center gap-1">✓ Khusus Peserta Terdaftar &amp; Lunas Bayar</span><span class="bg-amber-100 text-amber-900 border border-amber-300 px-2.5 py-1 rounded-full text-[10px] font-bold flex items-center gap-1"><span id="asecGoldenTicketBadge" class="flex items-center gap-1"><i data-lucide="ticket" class="w-3 h-3"></i> Pemenang Diberikan Golden Ticket SKeMSA</span></span></div>
         </div>
 
         <div id="asecLombaCardsGrid" class="hidden grid grid-cols-1 md:grid-cols-3 gap-3">
