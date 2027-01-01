@@ -279,6 +279,18 @@
           <p id="poinStatusNote" class="text-[11px] text-white/90 pt-1 border-t border-white/15">Tidak ada peringatan / SP dari sekolah. Pertahankan kedisiplinan Anda!</p>
         </div>
 
+        <!-- RAPORT KARAKTER RESMI & KONFIRMASI ORANG TUA (TERHUBUNG QR CODE) -->
+        <div id="studentRaportRecordsCard" class="bg-white p-4 rounded-3xl border border-indigo-200 shadow-2xs space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h4 class="text-xs font-black text-indigo-950 uppercase">📄 Raport Karakter Resmi &amp; Konfirmasi Orang Tua</h4>
+              <p class="text-[10.5px] text-slate-500">Tercatat otomatis saat raport dicetak / dikirim Kesiswaan</p>
+            </div>
+            <span id="raportCountBadge" class="px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 text-[10px] font-bold shrink-0">0 Raport</span>
+          </div>
+          <div id="studentRaportRecordsList" class="space-y-2 text-xs"></div>
+        </div>
+
         <div class="bg-white p-4 rounded-3xl border border-slate-200 shadow-2xs space-y-2.5">
           <div class="flex items-center justify-between">
             <h4 class="text-xs font-black text-slate-900 uppercase">🎯 Kegiatan Tambahan &amp; Ekstrakurikuler</h4>
@@ -1069,15 +1081,17 @@
         ? 'bg-gradient-to-br from-rose-600 to-rose-800 text-white p-5 rounded-3xl shadow-sm space-y-2'
         : (merit.level === 'warn' ? 'bg-gradient-to-br from-amber-500 to-orange-600 text-white p-5 rounded-3xl shadow-sm space-y-2' : 'bg-gradient-to-br from-emerald-600 to-teal-700 text-white p-5 rounded-3xl shadow-sm space-y-2');
       document.getElementById('poinLogList').innerHTML = merit.logs.map(l => {
-        const delta = Number(l.poin ?? l.delta ?? 0);
+        const delta = Number(l.total ?? l.poin ?? l.delta ?? 0);
         const isPlus = delta >= 0 || String(l.tipe || l.type || '').toLowerCase().includes('prestasi');
         return `
           <div class="p-2.5 rounded-xl border border-slate-200 bg-slate-50/70 flex items-center justify-between gap-2">
-            <div><div class="font-bold text-slate-900">${escHtml(l.keterangan || l.namaKejadian || l.judul || 'Catatan')}</div><div class="text-[10.5px] text-slate-500">${escHtml(l.tanggal || '-')}</div></div>
+            <div><div class="font-bold text-slate-900">${escHtml(l.ket || l.keterangan || l.namaKejadian || l.judul || 'Catatan')}</div><div class="text-[10.5px] text-slate-500">${escHtml(l.tgl || l.tanggal || '-')}${l.kode ? ' • Kode ' + escHtml(l.kode) : ''}</div></div>
             <span class="px-2 py-0.5 rounded-full font-mono font-extrabold text-[10.5px] ${isPlus ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-700'}">${isPlus ? '+' : ''}${delta}</span>
           </div>
         `;
       }).join('') || '<div class="py-5 text-center text-slate-400">Belum ada riwayat pelanggaran atau prestasi tercatat.</div>';
+
+      renderStudentRaportRecords(s);
 
       // Tab Aktivitas — Ekstrakurikuler & Kegiatan Luar / Sekolah
       const ekskuls = getStudentEkskulList(s);
@@ -1287,7 +1301,9 @@
         try {
           await window.SkemsaCloud.pullSingleKey(SISWA_APP_CFG_KEY);
           await window.SkemsaCloud.pullSingleKey('smkm_kurikulum_state_v1');
+          await window.SkemsaCloud.pullSingleKey('kesiswaan_master_students_v3');
           await window.SkemsaCloud.pullSingleKey('kesiswaan_poin_history');
+          await window.SkemsaCloud.pullSingleKey('kesiswaan_raport_records_v1');
           await window.SkemsaCloud.pullSingleKey('kesiswaan_ekskul_list');
           await window.SkemsaCloud.pullSingleKey('kesiswaan_ekskul_pilihan');
           await window.SkemsaCloud.pullSingleKey('smkm_absen_kegiatan_state_v1');
@@ -1332,13 +1348,107 @@
       navigator.serviceWorker.register('./sw-siswa.js').catch(() => {});
     }
 
+    function getStudentRaportRecords(student) {
+      try {
+        const raw = localStorage.getItem('kesiswaan_raport_records_v1');
+        const list = raw ? JSON.parse(raw) : [];
+        if (!Array.isArray(list) || !student) return [];
+        const nisStr = String(student.nis || '').trim();
+        return list.filter(r => String(r.nis || '').trim() === nisStr);
+      } catch (_) { return []; }
+    }
+
+    function renderStudentRaportRecords(student) {
+      const box = document.getElementById('studentRaportRecordsList');
+      const badge = document.getElementById('raportCountBadge');
+      if (!box) return;
+      const params = new URLSearchParams(window.location.search);
+      const scannedDocId = params.get('doc') || '';
+      const records = getStudentRaportRecords(student);
+      if (badge) badge.textContent = `${records.length} Raport`;
+
+      if (records.length === 0) {
+        box.innerHTML = scannedDocId
+          ? `<div class="p-3 rounded-2xl bg-indigo-50 border border-indigo-200 text-indigo-900 space-y-1">
+               <div class="font-extrabold">✅ QR Raport Terverifikasi untuk ${escHtml(student.nama)} (NIS ${escHtml(student.nis)})</div>
+               <div class="text-[11px]">No. Dokumen: <span class="font-mono font-bold">${escHtml(scannedDocId)}</span>. Saldo poin karakter &amp; riwayat lengkap tampil real-time di halaman ini.</div>
+             </div>`
+          : '<div class="py-3 text-center text-slate-400">Belum ada raport karakter yang diterbitkan / dicatat oleh Kesiswaan.</div>';
+        return;
+      }
+
+      box.innerHTML = records.map(r => {
+        const isHighlighted = scannedDocId && r.docId === scannedDocId;
+        const tglTerbit = r.printedAt ? new Date(r.printedAt).toLocaleDateString('id-ID', {day:'numeric', month:'short', year:'numeric'}) : '-';
+        const tglAck = r.ortuAckAt ? new Date(r.ortuAckAt).toLocaleString('id-ID', {dateStyle:'medium', timeStyle:'short'}) : '';
+        return `
+          <div class="p-3 rounded-2xl border ${isHighlighted ? 'border-indigo-500 bg-indigo-50/70 ring-2 ring-indigo-200' : 'border-slate-200 bg-slate-50/70'} space-y-2">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <div class="font-extrabold text-slate-900">Raport Karakter TA ${escHtml(r.tahunAjaran || '-')} (${escHtml(r.semester || '-')})</div>
+                <div class="text-[10px] font-mono text-slate-500">${escHtml(r.docId)} &bull; Terbit: ${escHtml(tglTerbit)}</div>
+              </div>
+              <span class="px-2 py-0.5 rounded-full font-mono font-black text-[10.5px] bg-indigo-100 text-indigo-800 shrink-0">${Number(r.saldoAkhir || 1000)} Poin</span>
+            </div>
+            <div class="text-[11px] text-slate-700 bg-white/80 p-2 rounded-xl border border-slate-200/80">
+              <span class="font-bold text-slate-900">Catatan Sekolah:</span> ${escHtml(r.catatanSekolah || '-')}
+            </div>
+            ${r.ortuAck ? `
+              <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-[10.5px]">
+                <span class="font-extrabold">✅ Telah Diterima &amp; Diketahui Orang Tua (${escHtml(r.ortuAckName || 'Orang Tua / Wali')})</span>
+                <span class="text-[9.5px] text-emerald-700 shrink-0">${escHtml(tglAck)}</span>
+              </div>
+            ` : `
+              <button type="button" onclick="confirmRaportByParent('${escHtml(r.docId)}')" class="w-full py-2 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-[11px] shadow-xs transition">
+                ✅ Konfirmasi Telah Diterima &amp; Diketahui Orang Tua
+              </button>
+            `}
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function confirmRaportByParent(docId) {
+      const namaOrtu = prompt('Masukkan Nama Orang Tua / Wali Siswa untuk pencatatan konfirmasi raport:', '');
+      if (namaOrtu === null) return;
+      try {
+        const raw = localStorage.getItem('kesiswaan_raport_records_v1');
+        const list = raw ? JSON.parse(raw) : [];
+        const idx = Array.isArray(list) ? list.findIndex(r => r.docId === docId) : -1;
+        if (idx >= 0) {
+          list[idx].ortuAck = true;
+          list[idx].ortuAckAt = new Date().toISOString();
+          list[idx].ortuAckName = (namaOrtu || '').trim() || 'Orang Tua / Wali';
+          localStorage.setItem('kesiswaan_raport_records_v1', JSON.stringify(list));
+          if (window.SkemsaCloud && typeof window.SkemsaCloud.pushSingleKey === 'function' && window.SkemsaCloud.isConfigured()) {
+            await window.SkemsaCloud.pushSingleKey('kesiswaan_raport_records_v1').catch(() => {});
+          }
+          if (activeStudent) renderStudentRaportRecords(activeStudent);
+          alert('Terima kasih! Konfirmasi penerimaan raport berhasil dicatat & otomatis tersinkron ke Kesiswaan.');
+        }
+      } catch (e) {
+        alert('Gagal menyimpan konfirmasi: ' + e.message);
+      }
+    }
+
     window.addEventListener('DOMContentLoaded', async () => {
       loadSiswaAppConfig();
+      const urlParams = new URLSearchParams(window.location.search);
+      const qrRaportNis = (urlParams.get('raport') || '').trim();
       if (restoreStudentSession()) {
         showAppShell();
       }
       if (typeof lucide !== 'undefined') lucide.createIcons();
       await syncStudentCloud(true);
+      if (qrRaportNis) {
+        const foundQr = getAllStudents().find(s => String(s.nis || '').trim() === qrRaportNis);
+        if (foundQr) {
+          activeStudent = foundQr;
+          try { localStorage.setItem(STUDENT_SESS_KEY, JSON.stringify({ nis: foundQr.nis, kelas: foundQr.kelas })); } catch (_) {}
+          showAppShell();
+          switchStudentTab('poin');
+        }
+      }
     });
   </script>
 </body>

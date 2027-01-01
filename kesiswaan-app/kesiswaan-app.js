@@ -1,4 +1,4 @@
-﻿/**
+/**
  * ============================================================================
  * SIM KESISWAAN & KEDISIPLINAN - APPLICATION LOGIC & UI HANDLERS
  * SMK Muhammadiyah Denpasar
@@ -3661,6 +3661,9 @@ if (jurusan !== 'ALL') {
     // 12. RENDER VIEW 6: RAPORT DISIPLIN & SP RESMI (PERSIS FORMAT EXCEL)
     // ------------------------------------------
     const KOP_STORAGE_KEY = 'kesiswaan_kop_custom_v1';
+    const RAPORT_RECORDS_KEY = 'kesiswaan_raport_records_v1';
+    const RAPORT_NOTES_KEY = 'kesiswaan_raport_notes_v1';
+    const SKEMSA_ONLINE_BASE_URL = 'https://smkmuh-lang.github.io/skemsa-denpasar';
     let kopCustomSettings = null;
 
     function getKopCustom() {
@@ -3673,11 +3676,14 @@ if (jurusan !== 'ALL') {
       }
       const todayStr = new Date().toLocaleDateString('id-ID', {day: 'numeric', month: 'long', year: 'numeric'});
       return {
-        namaSekolah: kopCustomSettings.namaSekolah || schoolSettings.namaSekolah,
-        baris2: kopCustomSettings.baris2 || `Terakreditasi ${schoolSettings.akreditasi} \u2022 NPSN: ${schoolSettings.npsn}`,
-        baris3: kopCustomSettings.baris3 || `${schoolSettings.alamat} \u2022 Telp: ${schoolSettings.telp}`,
-        judulRaport: kopCustomSettings.judulRaport || 'LAPORAN REKAM JEJAK KEDISIPLINAN & PRESTASI SISWA',
-        subJudulRaport: kopCustomSettings.subJudulRaport || `Tahun Ajaran ${schoolSettings.tahunAjaran} \u2022 Semester ${schoolSettings.semester}`,
+        majelis: kopCustomSettings.majelis || 'MAJELIS PENDIDIKAN DASAR MENENGAH DAN PENDIDIKAN NONFORMAL',
+        pdm: kopCustomSettings.pdm || 'PIMPINAN DAERAH MUHAMMADIYAH KOTA DENPASAR',
+        namaSekolah: kopCustomSettings.namaSekolah || schoolSettings.namaSekolah || 'SMK MUHAMMADIYAH DENPASAR',
+        visi: kopCustomSettings.visi || 'School Of Experts, Mandiri, Sukses dan Berakhlak Islami',
+        baris2: kopCustomSettings.baris2 || `Terakreditasi ${schoolSettings.akreditasi || 'A'} "Unggul" \u2022 NPSN: ${schoolSettings.npsn || '69987343'}`,
+        baris3: kopCustomSettings.baris3 || `${schoolSettings.alamat || 'Jl. Batanta No. 80, Kota Denpasar'} \u2022 Telp: ${schoolSettings.telp || '0851-1930-8504'}`,
+        judulRaport: kopCustomSettings.judulRaport || 'RAPORT REKAM JEJAK KARAKTER & KEDISIPLINAN SISWA',
+        subJudulRaport: kopCustomSettings.subJudulRaport || `Tahun Ajaran ${schoolSettings.tahunAjaran || '2026/2027'} \u2022 Semester ${schoolSettings.semester || 'Ganjil'}`,
         kotaTanggal: kopCustomSettings.kotaTanggal || `Denpasar, ${todayStr}`
       };
     }
@@ -3704,24 +3710,245 @@ if (jurusan !== 'ALL') {
       renderDocumentPreview();
     }
 
-    function renderKopHeaderHtml(includeRaportTitle) {
+    function getRaportRecords() {
+      try {
+        const raw = localStorage.getItem(RAPORT_RECORDS_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveRaportRecords(list) {
+      try {
+        localStorage.setItem(RAPORT_RECORDS_KEY, JSON.stringify(Array.isArray(list) ? list : []));
+        if (window.SkemsaCloud && typeof window.SkemsaCloud.pushSingleKey === 'function' && window.SkemsaCloud.isConfigured()) {
+          window.SkemsaCloud.pushSingleKey(RAPORT_RECORDS_KEY).catch(() => {});
+        }
+      } catch (e) {}
+    }
+
+    function buildRaportDocId(nis) {
+      const taCode = String(schoolSettings.tahunAjaran || '2026/2027').replace(/[^0-9]/g, '').slice(0, 8) || '20262027';
+      const semCode = String(schoolSettings.semester || 'Ganjil').toLowerCase().includes('genap') ? 'S2' : 'S1';
+      return `DOC-RPT-${String(nis || '0').trim()}-${taCode}-${semCode}`;
+    }
+
+    function buildRaportVerifyUrl(nis, docId) {
+      return `${SKEMSA_ONLINE_BASE_URL}/siswa-app/index.html?raport=${encodeURIComponent(String(nis || '').trim())}&doc=${encodeURIComponent(docId)}`;
+    }
+
+    function getRaportNoteForStudent(nis) {
+      try {
+        const map = JSON.parse(localStorage.getItem(RAPORT_NOTES_KEY) || '{}') || {};
+        return map[String(nis)] || '';
+      } catch (e) {
+        return '';
+      }
+    }
+
+    function saveRaportNoteForStudent(nis, el) {
+      if (!el) return;
+      try {
+        const map = JSON.parse(localStorage.getItem(RAPORT_NOTES_KEY) || '{}') || {};
+        const val = el.innerText.trim();
+        if (val) map[String(nis)] = val;
+        else delete map[String(nis)];
+        localStorage.setItem(RAPORT_NOTES_KEY, JSON.stringify(map));
+      } catch (e) {}
+    }
+
+    function computeStudentRaportStatus(s, saldo) {
+      if (s.statusPreset === 'custom' && s.customStatusText) return s.customStatusText;
+      if (s.statusPreset && s.statusPreset !== 'auto') return s.statusPreset;
+      const sp1 = Number(schoolSettings.sp1Threshold) || 700;
+      const sp2 = Number(schoolSettings.sp2Threshold) || 500;
+      if (saldo > 1000) return 'BINTANG KELAS / SEKOLAH';
+      if (saldo <= sp2) return 'PERINGATAN SP 2 / PEMBINAAN KHUSUS';
+      if (saldo <= sp1) return 'PERINGATAN SP 1 / PEMANGGILAN ORTU';
+      if (saldo <= 850) return 'DALAM PENGAWASAN BK';
+      return 'AMAN / BAIK';
+    }
+
+    function recordRaportToParentPortal(showToast) {
+      const sel = document.getElementById('selectStudentDoc');
+      const nis = sel?.value || (masterStudents[0]?.nis);
+      const s = masterStudents.find(x => x.nis.toString() === nis?.toString());
+      if (!s) return null;
+
+      const saldo = s.saldoAwal + s.plus + s.minus;
+      const studentLogs = poinLogHistory.filter(l => l.nis.toString() === s.nis.toString());
+      const pelLogs = studentLogs.filter(l => l.total < 0);
+      const presLogs = studentLogs.filter(l => l.total > 0);
+      const docId = buildRaportDocId(s.nis);
+      const statusText = computeStudentRaportStatus(s, saldo);
+      const noteText = getRaportNoteForStudent(s.nis) || (saldo <= (Number(schoolSettings.sp1Threshold) || 700)
+        ? 'Mohon perhatian dan pendampingan orang tua bersama Guru BK untuk pembinaan kedisiplinan ananda.'
+        : 'Pertahankan kedisiplinan, akhlak islami, dan prestasi belajar ananda di sekolah maupun di rumah.');
+
+      const list = getRaportRecords();
+      const idx = list.findIndex(r => r.docId === docId);
+      const existing = idx >= 0 ? list[idx] : null;
+      const rec = {
+        docId,
+        nis: String(s.nis),
+        nama: s.nama,
+        kelas: s.kelas,
+        prodi: s.prodi || '',
+        tahunAjaran: schoolSettings.tahunAjaran || '2026/2027',
+        semester: schoolSettings.semester || 'Ganjil',
+        saldoAwal: s.saldoAwal,
+        plus: s.plus,
+        minus: s.minus,
+        saldoAkhir: saldo,
+        statusText,
+        pelanggaranCount: pelLogs.length,
+        prestasiCount: presLogs.length,
+        catatanSekolah: noteText,
+        verifyUrl: buildRaportVerifyUrl(s.nis, docId),
+        printedAt: new Date().toISOString(),
+        printedBy: schoolSettings.kaurKesiswaan || 'Kaur Kesiswaan',
+        ortuAck: existing ? Boolean(existing.ortuAck) : false,
+        ortuAckAt: existing ? (existing.ortuAckAt || null) : null,
+        ortuAckName: existing ? (existing.ortuAckName || '') : ''
+      };
+
+      if (idx >= 0) list[idx] = rec;
+      else list.unshift(rec);
+      saveRaportRecords(list);
+      renderRaportParentStatusBar(s, docId);
+      if (showToast) {
+        alert(`Raport Karakter "${s.nama}" (${docId}) berhasil dicatat & disinkronkan ke Portal Orang Tua / Siswa.\n\nOrang tua dapat langsung scan QR Code pada raport untuk melihat & mengonfirmasi penerimaan.`);
+      }
+      return rec;
+    }
+
+    function printAndRecordRaport() {
+      if (docPreviewMode === 'raport') {
+        recordRaportToParentPortal(false);
+      }
+      setTimeout(() => window.print(), 120);
+    }
+
+    function handleRaportStudentPhotoUpload(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const sel = document.getElementById('selectStudentDoc');
+      const nis = sel?.value || (masterStudents[0]?.nis);
+      const s = masterStudents.find(x => x.nis.toString() === nis?.toString());
+      if (!s) return;
+
+      const reader = new FileReader();
+      reader.onload = function(evt) {
+        const img = new Image();
+        img.onload = function() {
+          const canvas = document.createElement('canvas');
+          const maxW = 300;
+          const maxH = 400;
+          const ratio = Math.min(maxW / img.width, maxH / img.height, 1);
+          canvas.width = Math.round(img.width * ratio);
+          canvas.height = Math.round(img.height * ratio);
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          s.foto = canvas.toDataURL('image/jpeg', 0.82);
+          saveMasterStudentsToLocalStorage();
+          renderDocumentPreview(s.nis);
+          alert(`Pasfoto siswa "${s.nama}" berhasil diperbarui & tampil di Raport!`);
+        };
+        img.onerror = function() {
+          s.foto = evt.target.result;
+          saveMasterStudentsToLocalStorage();
+          renderDocumentPreview(s.nis);
+        };
+        img.src = evt.target.result;
+      };
+      reader.readAsDataURL(file);
+      e.target.value = '';
+    }
+
+    function renderRaportParentStatusBar(s, docId) {
+      const bar = document.getElementById('raportParentStatusBar');
+      if (!bar) return;
+      if (docPreviewMode !== 'raport' || !s) {
+        bar.classList.add('hidden');
+        return;
+      }
+      const rec = getRaportRecords().find(r => r.docId === docId);
+      bar.classList.remove('hidden');
+      if (!rec) {
+        bar.innerHTML = `
+          <div class="bg-slate-50 border border-slate-200 rounded-2xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div class="flex items-center gap-2 text-slate-600">
+              <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+              <span>Raport ini <strong>belum dicatat</strong> ke Portal Orang Tua. Klik <strong>Cetak / Simpan PDF</strong> atau <strong>Catat ke Portal Ortu</strong> agar langsung muncul &amp; terverifikasi saat QR discan.</span>
+            </div>
+            <span class="font-mono text-[10px] font-bold text-slate-500">${docId}</span>
+          </div>
+        `;
+      } else if (rec.ortuAck) {
+        const ackTime = rec.ortuAckAt ? new Date(rec.ortuAckAt).toLocaleString('id-ID', {dateStyle:'medium', timeStyle:'short'}) : '-';
+        bar.innerHTML = `
+          <div class="bg-emerald-50 border border-emerald-200 rounded-2xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div class="flex items-center gap-2 text-emerald-900">
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+              <span><strong>SUDAH DIKETAHUI ORANG TUA</strong> (${rec.ortuAckName || 'Orang Tua / Wali'} &bull; ${ackTime})</span>
+            </div>
+            <span class="font-mono text-[10px] font-bold text-emerald-700 bg-white px-2 py-0.5 rounded-lg border border-emerald-200">${docId}</span>
+          </div>
+        `;
+      } else {
+        const sentTime = rec.printedAt ? new Date(rec.printedAt).toLocaleString('id-ID', {dateStyle:'medium', timeStyle:'short'}) : '-';
+        bar.innerHTML = `
+          <div class="bg-sky-50 border border-sky-200 rounded-2xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div class="flex items-center gap-2 text-sky-900">
+              <span class="w-2.5 h-2.5 rounded-full bg-sky-500"></span>
+              <span><strong>Tercatat di Portal Orang Tua</strong> (${sentTime}) &bull; Menunggu konfirmasi baca dari Orang Tua via scan QR / Portal Siswa.</span>
+            </div>
+            <span class="font-mono text-[10px] font-bold text-sky-700 bg-white px-2 py-0.5 rounded-lg border border-sky-200">${docId}</span>
+          </div>
+        `;
+      }
+    }
+
+    function renderKopHeaderHtml(includeRaportTitle, docId, qrUrl) {
       const kop = getKopCustom();
       const editCls = 'cursor-text hover:outline-dashed hover:outline-1 hover:outline-indigo-300 focus:outline-solid focus:outline-2 focus:outline-indigo-500 focus:bg-indigo-50/40 rounded px-1 print:outline-none print:bg-transparent';
       return `
-          <!-- KOP SURAT RESMI (EDITABLE) -->
-          <div class="border-b-2 border-slate-900 pb-4 mb-6 text-center">
-            <div class="flex flex-col sm:grid sm:grid-cols-[112px_1fr_112px] items-center gap-2 mb-2">
-              <img src="logo-smk.png" alt="Logo SMK" class="w-28 h-28 object-contain shrink-0">
-              <div class="text-center">
-                <h1 contenteditable="true" onblur="saveKopField('namaSekolah', this)" title="Klik untuk edit nama sekolah" class="text-xl font-black text-slate-900 tracking-tight ${editCls}">${kop.namaSekolah}</h1>
-                <div contenteditable="true" onblur="saveKopField('baris2', this)" title="Klik untuk edit akreditasi / NPSN" class="text-xs font-bold text-slate-700 uppercase tracking-widest mt-0.5 ${editCls}">${kop.baris2}</div>
-                <div contenteditable="true" onblur="saveKopField('baris3', this)" title="Klik untuk edit alamat / telp" class="text-[10px] text-slate-500 ${editCls}">${kop.baris3}</div>
+          <!-- KOP SURAT RESMI MUHAMMADIYAH (EDITABLE) -->
+          <div class="mb-4">
+            <div class="grid grid-cols-[76px_1fr_76px] items-center gap-3 pb-2.5">
+              <div class="flex items-center justify-center">
+                <img src="logo-smk.png" alt="Logo SMK Muhammadiyah Denpasar" class="w-[72px] h-[72px] object-contain">
               </div>
-              <div class="hidden sm:block"></div>
+              <div class="text-center leading-tight">
+                <div contenteditable="true" onblur="saveKopField('majelis', this)" title="Klik untuk edit baris Majelis" class="text-[9px] font-bold text-slate-700 uppercase tracking-wider ${editCls}">${kop.majelis}</div>
+                <div contenteditable="true" onblur="saveKopField('pdm', this)" title="Klik untuk edit baris PDM" class="text-[9.5px] font-extrabold text-slate-800 uppercase tracking-wider mt-0.5 ${editCls}">${kop.pdm}</div>
+                <h1 contenteditable="true" onblur="saveKopField('namaSekolah', this)" title="Klik untuk edit nama sekolah" class="text-[19px] sm:text-[21px] font-black text-slate-950 tracking-tight mt-0.5 ${editCls}">${kop.namaSekolah}</h1>
+                <div contenteditable="true" onblur="saveKopField('visi', this)" title="Klik untuk edit visi sekolah" class="text-[10px] font-semibold italic text-indigo-800 mt-0.5 ${editCls}">${kop.visi}</div>
+                <div contenteditable="true" onblur="saveKopField('baris2', this)" title="Klik untuk edit akreditasi / NPSN" class="text-[9px] font-bold text-slate-600 mt-0.5 ${editCls}">${kop.baris2}</div>
+                <div contenteditable="true" onblur="saveKopField('baris3', this)" title="Klik untuk edit alamat / telp" class="text-[9px] text-slate-500 ${editCls}">${kop.baris3}</div>
+              </div>
+              <div class="flex flex-col items-center justify-center">
+                ${qrUrl ? `
+                  <div class="p-1 bg-white border border-slate-300 rounded-lg">
+                    <img src="${qrUrl}" alt="QR Verifikasi Raport" class="w-[62px] h-[62px] block">
+                  </div>
+                  <span class="text-[7px] font-bold text-slate-500 uppercase tracking-wider mt-0.5">Scan Ortu</span>
+                ` : ''}
+              </div>
             </div>
+            <div class="border-b-[3px] border-slate-900"></div>
+            <div class="border-b border-slate-700 mt-[2px]"></div>
+
             ${includeRaportTitle ? `
-            <h2 contenteditable="true" onblur="saveKopField('judulRaport', this)" title="Klik untuk edit judul laporan" class="text-base sm:text-lg font-extrabold text-slate-900 uppercase tracking-wider mt-3 underline ${editCls}">${kop.judulRaport}</h2>
-            <div contenteditable="true" onblur="saveKopField('subJudulRaport', this)" title="Klik untuk edit tahun ajaran / semester" class="text-[11px] text-slate-500 mt-0.5 ${editCls}">${kop.subJudulRaport}</div>
+            <div class="mt-3.5 text-center">
+              <h2 contenteditable="true" onblur="saveKopField('judulRaport', this)" title="Klik untuk edit judul raport" class="text-sm sm:text-[15px] font-black text-slate-900 uppercase tracking-wider ${editCls}">${kop.judulRaport}</h2>
+              <div class="flex flex-wrap items-center justify-center gap-2 mt-1 text-[10px] text-slate-600">
+                <span contenteditable="true" onblur="saveKopField('subJudulRaport', this)" title="Klik untuk edit tahun ajaran / semester" class="font-semibold ${editCls}">${kop.subJudulRaport}</span>
+                ${docId ? `<span class="text-slate-300">&bull;</span><span class="font-mono font-bold text-slate-700 bg-slate-100 px-2 py-0.5 rounded border border-slate-200">No. Dok: ${docId}</span>` : ''}
+              </div>
+            </div>
             ` : ''}
           </div>
       `;
@@ -3780,136 +4007,185 @@ if (jurusan !== 'ALL') {
 
       const kop = getKopCustom();
       const editCls = 'cursor-text hover:outline-dashed hover:outline-1 hover:outline-indigo-300 focus:outline-solid focus:outline-2 focus:outline-indigo-500 focus:bg-indigo-50/40 rounded px-1 print:outline-none print:bg-transparent';
+      const docId = buildRaportDocId(s.nis);
+      const verifyUrl = buildRaportVerifyUrl(s.nis, docId);
+      const qrImgUrl = `https://api.qrserver.com/v1/create-qr-code/?size=160x160&margin=4&data=${encodeURIComponent(verifyUrl)}`;
+      const existingRec = getRaportRecords().find(r => r.docId === docId);
+
+      renderRaportParentStatusBar(s, docId);
 
       let docHtml = "";
       if (docPreviewMode === 'raport') {
-        docHtml = `
-          ${renderKopHeaderHtml(true)}
+        const studentPhoto = s.foto || (s.linkPasfoto && s.linkPasfoto.startsWith('http') ? s.linkPasfoto : '') || 'logo-smk-300.png';
+        const hasRealPhoto = Boolean(s.foto || (s.linkPasfoto && s.linkPasfoto.startsWith('http')));
+        const statusText = computeStudentRaportStatus(s, saldo);
+        const isWarnStatus = saldo <= (Number(schoolSettings.sp1Threshold) || 700);
+        const isStarStatus = saldo > 1000;
+        const statusBadgeCls = isWarnStatus
+          ? 'bg-rose-100 text-rose-800 border-rose-300'
+          : (isStarStatus ? 'bg-indigo-100 text-indigo-800 border-indigo-300' : 'bg-emerald-100 text-emerald-800 border-emerald-300');
+        const defaultNote = isWarnStatus
+          ? 'Mohon perhatian dan pendampingan orang tua bersama Guru BK untuk pembinaan kedisiplinan ananda.'
+          : 'Pertahankan kedisiplinan, akhlak islami, dan prestasi belajar ananda di sekolah maupun di rumah.';
+        const savedNote = getRaportNoteForStudent(s.nis) || defaultNote;
 
-          <!-- BIODATA SISWA -->
-          <div class="grid grid-cols-2 gap-4 mb-5 pb-3 border-b border-slate-200 text-xs">
-            <div class="space-y-1">
-              <div class="flex"><span class="w-32 text-slate-500 font-medium">Nomor Induk (NIS)</span><strong class="font-mono text-slate-900">: ${s.nis}</strong></div>
-              <div class="flex"><span class="w-32 text-slate-500 font-medium">Nama Siswa</span><strong class="text-slate-900">: ${s.nama}</strong></div>
+        docHtml = `
+          ${renderKopHeaderHtml(true, docId, qrImgUrl)}
+
+          <!-- BIODATA SISWA + PASFOTO 3x4 -->
+          <div class="flex flex-col sm:flex-row items-center sm:items-stretch gap-4 mb-4 p-3.5 rounded-xl bg-slate-50/80 border border-slate-200">
+            <div class="shrink-0 flex flex-col items-center justify-center">
+              <div class="w-[84px] h-[112px] rounded-lg border-2 border-slate-300 bg-white overflow-hidden shadow-2xs flex items-center justify-center">
+                <img src="${studentPhoto}" alt="Foto ${s.nama}" class="w-full h-full ${hasRealPhoto ? 'object-cover object-top' : 'object-contain p-2 opacity-60'}">
+              </div>
+              <span class="text-[8px] font-bold uppercase tracking-wider text-slate-500 mt-1">${hasRealPhoto ? 'Pasfoto Siswa' : 'Belum Ada Foto'}</span>
             </div>
-            <div class="space-y-1">
-              <div class="flex"><span class="w-28 text-slate-500 font-medium">Kelas</span><strong class="text-slate-900">: ${s.kelas} (${s.prodi})</strong></div>
-              <div class="flex"><span class="w-28 text-slate-500 font-medium">Tahun Ajaran</span><span class="text-slate-800">: 2026/2027</span></div>
+            <div class="flex-1 grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-1.5 text-[11px] content-center w-full">
+              <div class="flex border-b border-slate-200/80 pb-1"><span class="w-28 text-slate-500 font-medium shrink-0">Nama Lengkap</span><strong class="text-slate-950 font-extrabold">: ${s.nama}</strong></div>
+              <div class="flex border-b border-slate-200/80 pb-1"><span class="w-28 text-slate-500 font-medium shrink-0">Nomor Induk (NIS)</span><strong class="font-mono text-slate-900">: ${s.nis}</strong></div>
+              <div class="flex border-b border-slate-200/80 pb-1"><span class="w-28 text-slate-500 font-medium shrink-0">Kelas / Prodi</span><strong class="text-slate-900">: ${s.kelas} (${s.prodi || '-'})</strong></div>
+              <div class="flex border-b border-slate-200/80 pb-1"><span class="w-28 text-slate-500 font-medium shrink-0">Tahun Ajaran</span><span class="text-slate-800 font-semibold">: ${schoolSettings.tahunAjaran || '2026/2027'} (${schoolSettings.semester || 'Ganjil'})</span></div>
+              <div class="flex border-b border-slate-200/80 pb-1"><span class="w-28 text-slate-500 font-medium shrink-0">Status Karakter</span><span class="ml-0.5"><span class="inline-block text-[9.5px] px-2 py-0.5 rounded-full font-black border ${statusBadgeCls}">${statusText}</span></span></div>
+              <div class="flex border-b border-slate-200/80 pb-1"><span class="w-28 text-slate-500 font-medium shrink-0">Status Ortu</span><span class="font-semibold ${existingRec?.ortuAck ? 'text-emerald-700' : 'text-slate-600'}">: ${existingRec?.ortuAck ? 'Sudah Diketahui Ortu' : 'Portal Orang Tua Aktif'}</span></div>
             </div>
           </div>
 
           <!-- RINGKASAN STATUS POIN -->
-          <div class="mb-5 bg-slate-50 p-4 rounded-xl border border-slate-200">
-            <div class="text-[11px] font-black uppercase text-slate-700 mb-2 border-b border-slate-200 pb-1">RINGKASAN STATUS POIN</div>
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
-              <div>
-                <span class="text-[10px] uppercase font-bold text-slate-500 block">Saldo Awal</span>
-                <strong class="text-sm font-mono text-slate-900">${s.saldoAwal}</strong>
-              </div>
-              <div>
-                <span class="text-[10px] uppercase font-bold text-rose-700 block">Poin Pelanggaran (-)</span>
-                <strong class="text-sm font-mono text-rose-700">${s.minus}</strong>
-              </div>
-              <div>
-                <span class="text-[10px] uppercase font-bold text-emerald-700 block">Poin Prestasi (+)</span>
-                <strong class="text-sm font-mono text-emerald-700">+${s.plus}</strong>
-              </div>
-              <div>
-                <span class="text-[10px] uppercase font-bold text-indigo-700 block">Saldo Akhir Poin</span>
-                <strong class="text-base font-mono font-black text-indigo-900">${saldo}</strong>
-              </div>
+          <div class="grid grid-cols-4 gap-2.5 mb-4">
+            <div class="p-2.5 rounded-xl border border-slate-200 bg-white text-center">
+              <span class="text-[9px] uppercase font-bold text-slate-500 block">Saldo Awal</span>
+              <strong class="text-base font-mono font-black text-slate-900">${s.saldoAwal}</strong>
             </div>
-            <div class="mt-3 pt-2 border-t border-slate-200 text-center">
-              <span class="text-[11px] font-bold text-slate-600">STATUS SAAT INI: </span>
-              <strong class="text-xs px-2.5 py-0.5 rounded-full font-black ${saldo <= (Number(schoolSettings.sp1Threshold) || 700) ? 'bg-rose-100 text-rose-800' : 'bg-emerald-100 text-emerald-800'}">
-                ${(s.statusPreset === 'custom' && s.customStatusText) ? s.customStatusText : (s.statusPreset && s.statusPreset !== 'auto' ? s.statusPreset : (saldo > 1000 ? 'BINTANG KELAS / SEKOLAH' : (saldo <= (Number(schoolSettings.sp1Threshold) || 700) ? 'PERINGATAN SP 1 / PEMANGGILAN ORTU' : 'AMAN / NAIK SEMESTER')))}
-              </strong>
+            <div class="p-2.5 rounded-xl border border-rose-200 bg-rose-50/50 text-center">
+              <span class="text-[9px] uppercase font-bold text-rose-700 block">Pelanggaran (-)</span>
+              <strong class="text-base font-mono font-black text-rose-700">${s.minus}</strong>
+            </div>
+            <div class="p-2.5 rounded-xl border border-emerald-200 bg-emerald-50/50 text-center">
+              <span class="text-[9px] uppercase font-bold text-emerald-700 block">Prestasi (+)</span>
+              <strong class="text-base font-mono font-black text-emerald-700">+${s.plus}</strong>
+            </div>
+            <div class="p-2.5 rounded-xl border-2 border-indigo-300 bg-indigo-50/70 text-center">
+              <span class="text-[9px] uppercase font-extrabold text-indigo-800 block">Saldo Akhir Poin</span>
+              <strong class="text-lg font-mono font-black text-indigo-950">${saldo}</strong>
             </div>
           </div>
 
           <!-- TABEL PELANGGARAN MINUS POIN (-) -->
-          <div class="mb-5">
-            <div class="text-[11px] font-black uppercase text-rose-800 mb-1 flex items-center gap-1.5">
-              <i data-lucide="alert-octagon" class="w-3.5 h-3.5"></i> CATATAN PELANGGARAN MINUS POIN (-)
+          <div class="mb-4 break-inside-avoid">
+            <div class="text-[10.5px] font-black uppercase text-rose-900 mb-1.5 flex items-center justify-between">
+              <span class="flex items-center gap-1.5"><i data-lucide="alert-octagon" class="w-3.5 h-3.5 text-rose-600"></i> A. CATATAN PELANGGARAN KEDISIPLINAN (-)</span>
+              <span class="text-[9.5px] font-bold text-slate-500">${pelLogs.length} Catatan</span>
             </div>
-            <table class="w-full text-left border border-slate-300 text-[11px]">
-              <thead class="bg-rose-50 border-b border-slate-300 font-bold uppercase text-[9px]">
+            <table class="w-full text-left border-collapse border border-slate-300 text-[10.5px]">
+              <thead class="bg-slate-800 text-white font-bold uppercase text-[9px]">
                 <tr>
-                  <th class="p-2 border-r border-slate-300">Tanggal</th>
-                  <th class="p-2 border-r border-slate-300 text-center">Kode</th>
-                  <th class="p-2 border-r border-slate-300">Bentuk Pelanggaran / Ketidakdisiplinan</th>
-                  <th class="p-2 border-r border-slate-300 text-center">Kekerapan</th>
-                  <th class="p-2 text-right">Total Poin (-)</th>
+                  <th class="py-1.5 px-2 border-r border-slate-600 w-24">Tanggal</th>
+                  <th class="py-1.5 px-2 border-r border-slate-600 text-center w-14">Kode</th>
+                  <th class="py-1.5 px-2 border-r border-slate-600">Bentuk Pelanggaran / Ketidakdisiplinan</th>
+                  <th class="py-1.5 px-2 border-r border-slate-600 text-center w-14">Qty</th>
+                  <th class="py-1.5 px-2 text-right w-20">Poin (-)</th>
                 </tr>
               </thead>
               <tbody class="divide-y divide-slate-200">
                 ${pelLogs.length > 0 ? pelLogs.map(l => `
                   <tr>
-                    <td class="p-2 border-r border-slate-300 font-mono text-slate-600">${l.tgl}</td>
-                    <td class="p-2 border-r border-slate-300 font-mono font-bold text-rose-700 text-center">${l.kode}</td>
-                    <td class="p-2 border-r border-slate-300 text-slate-800">${l.ket}</td>
-                    <td class="p-2 border-r border-slate-300 font-mono text-center">${l.qty || 1}</td>
-                    <td class="p-2 text-right font-mono font-bold text-rose-700">${l.total}</td>
+                    <td class="py-1.5 px-2 border-r border-slate-300 font-mono text-slate-600">${l.tgl}</td>
+                    <td class="py-1.5 px-2 border-r border-slate-300 font-mono font-bold text-rose-700 text-center">${l.kode}</td>
+                    <td class="py-1.5 px-2 border-r border-slate-300 text-slate-800">${l.ket}</td>
+                    <td class="py-1.5 px-2 border-r border-slate-300 font-mono text-center">${l.qty || 1}</td>
+                    <td class="py-1.5 px-2 text-right font-mono font-bold text-rose-700">${l.total}</td>
                   </tr>
-                `).join('') : `<tr><td colspan="5" class="p-3 text-center text-slate-400">Tidak ada catatan pelanggaran (Karakter Bersih).</td></tr>`}
+                `).join('') : `<tr><td colspan="5" class="py-2.5 px-2 text-center text-slate-500 italic">Tidak ada catatan pelanggaran (Karakter Bersih).</td></tr>`}
               </tbody>
-              <tfoot class="border-t border-slate-300 bg-slate-50 font-bold">
+              <tfoot class="border-t border-slate-300 bg-rose-50/60 font-bold">
                 <tr>
-                  <td colspan="4" class="p-2 text-right uppercase text-[10px]">TOTAL POIN PELANGGARAN:</td>
-                  <td class="p-2 text-right font-mono text-rose-700">${s.minus}</td>
+                  <td colspan="4" class="py-1.5 px-2 text-right uppercase text-[9.5px] text-slate-700">TOTAL POIN PELANGGARAN:</td>
+                  <td class="py-1.5 px-2 text-right font-mono text-rose-700">${s.minus}</td>
                 </tr>
               </tfoot>
             </table>
           </div>
 
           <!-- TABEL PRESTASI PLUS POIN (+) -->
-          <div class="mb-8">
-            <div class="text-[11px] font-black uppercase text-emerald-800 mb-1 flex items-center gap-1.5">
-              <i data-lucide="award" class="w-3.5 h-3.5"></i> CATATAN PENGHARGAAN & PRESTASI PLUS POIN (+)
+          <div class="mb-4 break-inside-avoid">
+            <div class="text-[10.5px] font-black uppercase text-emerald-900 mb-1.5 flex items-center justify-between">
+              <span class="flex items-center gap-1.5"><i data-lucide="award" class="w-3.5 h-3.5 text-emerald-600"></i> B. CATATAN PENGHARGAAN &amp; PRESTASI (+)</span>
+              <span class="text-[9.5px] font-bold text-slate-500">${presLogs.length} Catatan</span>
             </div>
-            <table class="w-full text-left border border-slate-300 text-[11px]">
-              <thead class="bg-emerald-50 border-b border-slate-300 font-bold uppercase text-[9px]">
+            <table class="w-full text-left border-collapse border border-slate-300 text-[10.5px]">
+              <thead class="bg-emerald-800 text-white font-bold uppercase text-[9px]">
                 <tr>
-                  <th class="p-2 border-r border-slate-300">Tanggal</th>
-                  <th class="p-2 border-r border-slate-300 text-center">Kode</th>
-                  <th class="p-2 border-r border-slate-300">Bentuk Penghargaan / Prestasi</th>
-                  <th class="p-2 border-r border-slate-300 text-center">Kekerapan</th>
-                  <th class="p-2 text-right">Total Poin (+)</th>
+                  <th class="py-1.5 px-2 border-r border-emerald-700 w-24">Tanggal</th>
+                  <th class="py-1.5 px-2 border-r border-emerald-700 text-center w-14">Kode</th>
+                  <th class="py-1.5 px-2 border-r border-emerald-700">Bentuk Penghargaan / Prestasi</th>
+                  <th class="py-1.5 px-2 border-r border-emerald-700 text-center w-14">Qty</th>
+                  <th class="py-1.5 px-2 text-right w-20">Poin (+)</th>
                 </tr>
               </thead>
               <tbody class="divide-y divide-slate-200">
                 ${presLogs.length > 0 ? presLogs.map(l => `
                   <tr>
-                    <td class="p-2 border-r border-slate-300 font-mono text-slate-600">${l.tgl}</td>
-                    <td class="p-2 border-r border-slate-300 font-mono font-bold text-emerald-700 text-center">${l.kode}</td>
-                    <td class="p-2 border-r border-slate-300 text-slate-800">${l.ket}</td>
-                    <td class="p-2 border-r border-slate-300 font-mono text-center">${l.qty || 1}</td>
-                    <td class="p-2 text-right font-mono font-bold text-emerald-700">+${l.total}</td>
+                    <td class="py-1.5 px-2 border-r border-slate-300 font-mono text-slate-600">${l.tgl}</td>
+                    <td class="py-1.5 px-2 border-r border-slate-300 font-mono font-bold text-emerald-700 text-center">${l.kode}</td>
+                    <td class="py-1.5 px-2 border-r border-slate-300 text-slate-800">${l.ket}</td>
+                    <td class="py-1.5 px-2 border-r border-slate-300 font-mono text-center">${l.qty || 1}</td>
+                    <td class="py-1.5 px-2 text-right font-mono font-bold text-emerald-700">+${l.total}</td>
                   </tr>
-                `).join('') : `<tr><td colspan="5" class="p-3 text-center text-slate-400">Tidak ada catatan prestasi.</td></tr>`}
+                `).join('') : `<tr><td colspan="5" class="py-2.5 px-2 text-center text-slate-500 italic">Belum ada catatan prestasi tercatat.</td></tr>`}
               </tbody>
-              <tfoot class="border-t border-slate-300 bg-slate-50 font-bold">
+              <tfoot class="border-t border-slate-300 bg-emerald-50/60 font-bold">
                 <tr>
-                  <td colspan="4" class="p-2 text-right uppercase text-[10px]">TOTAL POIN PRESTASI:</td>
-                  <td class="p-2 text-right font-mono text-emerald-700">+${s.plus}</td>
+                  <td colspan="4" class="py-1.5 px-2 text-right uppercase text-[9.5px] text-slate-700">TOTAL POIN PRESTASI:</td>
+                  <td class="py-1.5 px-2 text-right font-mono text-emerald-700">+${s.plus}</td>
                 </tr>
               </tfoot>
             </table>
           </div>
 
-          <!-- TANDA TANGAN RESMI -->
-          <div class="grid grid-cols-2 gap-8 text-center text-xs mt-6">
+          <!-- CATATAN PEMBINAAN SEKOLAH (EDITABLE) -->
+          <div class="mb-5 p-3 rounded-xl border border-slate-300 bg-slate-50/70 break-inside-avoid">
+            <div class="text-[9.5px] font-black uppercase tracking-wider text-slate-700 mb-1">C. CATATAN PEMBINAAN &amp; REKOMENDASI SEKOLAH</div>
+            <p contenteditable="true" onblur="saveRaportNoteForStudent('${s.nis}', this)" title="Klik untuk mengedit catatan pembinaan siswa ini" class="text-[11px] text-slate-800 leading-relaxed ${editCls}">${savedNote}</p>
+          </div>
+
+          <!-- TANDA TANGAN RESMI 3 KOLOM -->
+          <div class="grid grid-cols-3 gap-4 text-center text-[11px] mt-4 break-inside-avoid">
             <div>
-              <p class="text-slate-600">Mengetahui,<br><b>Kepala Sekolah,</b></p>
-              <div class="h-16 flex items-center justify-center">${getKepsekTtdDataUrl() ? `<img src="${getKepsekTtdDataUrl()}" alt="TTD Kepala Sekolah" class="max-h-14 max-w-[150px] object-contain" style="mix-blend-mode:multiply;">` : ''}</div>
-              <p class="font-extrabold underline text-slate-900">( ${schoolSettings.kepalaSekolah} )</p>
-              <p class="text-[10px] text-slate-500 font-mono">NBM : ${schoolSettings.nbmKepsek}</p>
+              <p class="text-slate-600">Diterima &amp; Diketahui,<br><b>Orang Tua / Wali Siswa</b></p>
+              <div class="h-14 flex flex-col items-center justify-center">
+                ${existingRec?.ortuAck ? `
+                  <span class="px-2 py-0.5 rounded border border-emerald-500 text-emerald-700 text-[9px] font-extrabold uppercase">TERKONFIRMASI DIGITAL</span>
+                  <span class="text-[8.5px] text-slate-500 mt-0.5">${existingRec.ortuAckAt ? new Date(existingRec.ortuAckAt).toLocaleDateString('id-ID') : ''}</span>
+                ` : ''}
+              </div>
+              <p class="font-bold text-slate-900">${existingRec?.ortuAckName ? `( ${existingRec.ortuAckName} )` : '( ........................................ )'}</p>
+              <p class="text-[9px] text-slate-500">Orang Tua / Wali</p>
             </div>
             <div>
-              <p class="text-slate-600"><span contenteditable="true" onblur="saveKopField('kotaTanggal', this)" title="Klik untuk edit kota & tanggal" class="${editCls}">${kop.kotaTanggal}</span><br><b>Kaur Kesiswaan,</b></p>
-              <div class="h-16"></div>
+              <p class="text-slate-600">Mengetahui,<br><b>Kepala Sekolah</b></p>
+              <div class="h-14 flex items-center justify-center">${getKepsekTtdDataUrl() ? `<img src="${getKepsekTtdDataUrl()}" alt="TTD Kepala Sekolah" class="max-h-12 max-w-[130px] object-contain" style="mix-blend-mode:multiply;">` : ''}</div>
+              <p class="font-extrabold underline text-slate-900">( ${schoolSettings.kepalaSekolah} )</p>
+              <p class="text-[9px] text-slate-500 font-mono">NBM : ${schoolSettings.nbmKepsek}</p>
+            </div>
+            <div>
+              <p class="text-slate-600"><span contenteditable="true" onblur="saveKopField('kotaTanggal', this)" title="Klik untuk edit kota & tanggal" class="${editCls}">${kop.kotaTanggal}</span><br><b>Kaur Kesiswaan</b></p>
+              <div class="h-14"></div>
               <p class="font-extrabold underline text-slate-900">( ${schoolSettings.kaurKesiswaan} )</p>
-              <p class="text-[10px] text-slate-500 font-mono">NBM : ${schoolSettings.nbmKaur}</p>
+              <p class="text-[9px] text-slate-500 font-mono">NBM : ${schoolSettings.nbmKaur}</p>
+            </div>
+          </div>
+
+          <!-- KOTAK VERIFIKASI DIGITAL QR CODE ORANG TUA -->
+          <div class="mt-5 pt-3 border-t border-dashed border-slate-300 flex items-center justify-between gap-3 break-inside-avoid">
+            <div class="flex items-center gap-3">
+              <div class="p-1 bg-white border border-slate-300 rounded-lg shrink-0">
+                <img src="${qrImgUrl}" alt="QR Verifikasi Portal Orang Tua" class="w-14 h-14 block">
+              </div>
+              <div class="text-[9.5px] text-slate-600 leading-snug">
+                <div class="font-extrabold text-slate-900 uppercase tracking-wide">Verifikasi Digital &amp; Konfirmasi Portal Orang Tua SKeMSA</div>
+                <div>Scan QR Code di samping dengan kamera HP untuk mengecek keaslian raport, melihat riwayat poin terbaru, dan mencatat konfirmasi penerimaan oleh Orang Tua.</div>
+                <div class="font-mono text-[8.5px] text-slate-500 mt-0.5">ID Dokumen: ${docId} &bull; NIS: ${s.nis}</div>
+              </div>
             </div>
           </div>
         `;
@@ -4572,11 +4848,23 @@ if (jurusan !== 'ALL') {
 
     function initCalonStudentsList() {
       try {
-        const raw = localStorage.getItem('smkm_spmb_students') || localStorage.getItem('smkm_calon_siswa_2027');
+        const raw = localStorage.getItem('smkm_spmb_students_data') || localStorage.getItem('smkm_spmb_students') || localStorage.getItem('smkm_calon_siswa_2027');
         if (raw) {
           const parsed = JSON.parse(raw);
           if (Array.isArray(parsed)) {
-            calonStudentsList = parsed.filter(s => s && s.nama && !s.isDummy && !(typeof isStudentDeleted === 'function' && isStudentDeleted(s.nama, s.regId, s.nis)));
+            calonStudentsList = parsed
+              .filter(s => s && s.nama && !s.isDummy && !String(s.statusSiswa || '').toLowerCase().includes('mundur') && !(typeof isStudentDeleted === 'function' && isStudentDeleted(s.nama, s.regId, s.nis)))
+              .map(s => {
+                const totalTag = Number(s.totalTagihan || s.totalBiaya || 0);
+                const totalByr = Number(s.totalBayar || s.totalDibayar || s.bayar || 0);
+                let stBayar = s.statusBayar || '';
+                if (!stBayar) {
+                  if (totalByr > 0 && (totalTag === 0 || totalByr >= totalTag)) stBayar = 'Lunas';
+                  else if (totalByr > 0) stBayar = 'Angsuran';
+                  else stBayar = 'Belum Bayar';
+                }
+                return Object.assign({}, s, { statusBayar: stBayar });
+              });
           } else {
             calonStudentsList = [];
           }
