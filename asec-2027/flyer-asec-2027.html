@@ -41,7 +41,7 @@
       text-align: center;
       gap: 2px;
     }
-    .qr-pos-tr-clean { right: 3mm; top: 34mm; }
+    .qr-pos-tr-clean { right: 2.5mm; top: 32mm; }
     .qr-pos-br { right: 9mm; bottom: 13mm; }
     .qr-pos-tr { right: 4mm; top: 6mm; }
     .qr-pos-bl { left: 9mm; bottom: 13mm; }
@@ -103,10 +103,10 @@
           <option value="qr-pos-bl">Posisi: Kiri Bawah</option>
         </select>
         <select id="flyerSizeSelect" onchange="rebuildFlyerQr()" class="px-2.5 py-1.5 rounded-xl bg-slate-800 border border-slate-600 text-white font-bold">
-          <option value="78" selected>QR Ramping (Pas Area Kosong)</option>
-          <option value="68">QR Sangat Ringkas</option>
-          <option value="90">QR Sedang</option>
-          <option value="110">QR Besar</option>
+          <option value="92" selected>QR Mudah Scan (Default)</option>
+          <option value="82">QR Ramping</option>
+          <option value="104">QR Sedang</option>
+          <option value="120">QR Besar</option>
         </select>
         <button type="button" onclick="window.print()" class="px-4 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black shadow-sm">
           🖨️ Cetak / Simpan PDF A4
@@ -121,7 +121,11 @@
 
     <!-- KOTAK QR UTAMA ASEC 2027 -->
     <div id="qrOverlayCard" class="qr-overlay qr-pos-tr-clean">
-      <div class="qr-badge-top">SCAN DAFTAR ASEC</div>
+      <div style="display:flex; align-items:center; gap:4px;">
+        <img src="../kesiswaan-app/logo-smk.png" alt="Logo SMK" style="width:16px; height:16px; object-fit:contain;">
+        <div class="qr-badge-top">SCAN DAFTAR ASEC</div>
+        <img src="./logo-asec.jpg" alt="Logo ASEC" style="width:18px; height:18px; object-fit:contain; border-radius:3px;">
+      </div>
       <div id="flyerQrBox" style="background:#fff; padding:2px; border-radius:4px;"></div>
       <div class="qr-sub">WA: 0851-1930-8504</div>
       <div id="flyerRefLabel" class="qr-ref-tag hidden">Ref: -</div>
@@ -163,7 +167,7 @@
 
     function rebuildFlyerQr() {
       const ref = document.getElementById('flyerRefSelect')?.value || '';
-      const size = parseInt(document.getElementById('flyerSizeSelect')?.value || '78', 10) || 78;
+      const size = parseInt(document.getElementById('flyerSizeSelect')?.value || '92', 10) || 92;
       const base = getAsecFormBaseUrl();
       const targetUrl = ref ? `${base}?ref=${encodeURIComponent(ref)}` : `${base}?daftar=1`;
 

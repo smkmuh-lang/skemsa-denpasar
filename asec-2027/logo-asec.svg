@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="240" height="240">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0b1d45"/>
+      <stop offset="55%" stop-color="#17387a"/>
+      <stop offset="100%" stop-color="#0b1d45"/>
+    </linearGradient>
+    <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fef08a"/>
+      <stop offset="45%" stop-color="#fbbf24"/>
+      <stop offset="100%" stop-color="#d97706"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Outer Crest Circle -->
+  <circle cx="120" cy="120" r="112" fill="url(#bgGrad)" stroke="url(#goldGrad)" stroke-width="8"/>
+  <circle cx="120" cy="120" r="98" fill="none" stroke="#38bdf8" stroke-opacity="0.35" stroke-width="2" stroke-dasharray="6 5"/>
+
+  <!-- Golden Trophy Emblem -->
+  <path d="M90 54 H150 V78 C150 96 137 109 120 111 C103 109 90 96 90 78 Z" fill="url(#goldGrad)" stroke="#78350f" stroke-width="2.5"/>
+  <!-- Trophy Handles -->
+  <path d="M90 62 H76 C73 62 72 82 88 86" fill="none" stroke="url(#goldGrad)" stroke-width="6" stroke-linecap="round"/>
+  <path d="M150 62 H164 C167 62 168 82 152 86" fill="none" stroke="url(#goldGrad)" stroke-width="6" stroke-linecap="round"/>
+  <!-- Trophy Stem & Base -->
+  <rect x="113" y="109" width="14" height="16" rx="3" fill="url(#goldGrad)"/>
+  <rect x="98" y="123" width="44" height="9" rx="4" fill="url(#goldGrad)" stroke="#78350f" stroke-width="1.5"/>
+
+  <!-- Top Sparkle Stars -->
+  <polygon points="120,26 123,34 131,34 125,39 127,47 120,42 113,47 115,39 109,34 117,34" fill="#fde047"/>
+  <circle cx="62" cy="54" r="3.5" fill="#fde047"/>
+  <circle cx="178" cy="54" r="3.5" fill="#fde047"/>
+
+  <!-- Ribbon Banner -->
+  <rect x="26" y="138" width="188" height="44" rx="12" fill="url(#goldGrad)" stroke="#0b1d45" stroke-width="3"/>
+  <text x="120" y="168" text-anchor="middle" font-family="'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="34" font-weight="900" fill="#0b1d45" letter-spacing="1.5">ASEC</text>
+
+  <!-- Sub-label SKeMSA 2027 -->
+  <text x="120" y="203" text-anchor="middle" font-family="'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="17" font-weight="800" fill="#fef08a" letter-spacing="2">SKeMSA 2027</text>
+</svg>

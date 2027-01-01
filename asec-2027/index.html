@@ -36,8 +36,13 @@
     <div class="max-w-2xl w-full mx-auto space-y-5">
       <!-- Banner Header ASEC 2027 -->
       <div class="text-center text-white space-y-2.5">
-        <div class="w-16 h-16 mx-auto rounded-2xl bg-white/10 ring-1 ring-white/20 p-2 shadow-md flex items-center justify-center">
-          <img src="../kesiswaan-app/logo-smk.png" alt="Logo SMK" class="w-full h-full object-contain">
+        <div class="flex items-center justify-center gap-3">
+          <div class="w-16 h-16 rounded-2xl bg-white/10 ring-1 ring-white/20 p-2 shadow-md flex items-center justify-center">
+            <img src="../kesiswaan-app/logo-smk.png" alt="Logo SMK Muhammadiyah Denpasar" class="w-full h-full object-contain">
+          </div>
+          <div class="w-16 h-16 rounded-2xl bg-white ring-2 ring-amber-300/70 p-1 shadow-md flex items-center justify-center overflow-hidden">
+            <img src="./logo-asec.jpg" alt="Logo SKeMSA ASEC 2027" class="w-full h-full object-contain">
+          </div>
         </div>
         <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-400/20 text-amber-300 border border-amber-400/40 text-[10.5px] font-extrabold uppercase tracking-wider">
           SMK Muhammadiyah Denpasar &bull; Berprestasi, Berkarakter, Berkemajuan
@@ -172,7 +177,10 @@
       <div class="max-w-7xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
         <div class="flex items-center gap-2.5 min-w-0">
           <a href="../index.html" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold shrink-0">&larr; Portal</a>
-          <div class="w-8 h-8 rounded-xl bg-blue-900 text-amber-300 flex items-center justify-center font-black text-[10px] shrink-0">ASEC</div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <div class="w-8 h-8 rounded-xl bg-slate-900 p-1 flex items-center justify-center"><img src="../kesiswaan-app/logo-smk.png" alt="Logo SMK" class="w-full h-full object-contain"></div>
+            <div class="w-8 h-8 rounded-xl bg-white border border-slate-200 p-0.5 flex items-center justify-center overflow-hidden"><img src="./logo-asec.jpg" alt="Logo ASEC" class="w-full h-full object-contain"></div>
+          </div>
           <div class="min-w-0">
             <h1 class="font-black text-slate-900 text-xs sm:text-sm truncate">SKeMSA ASEC 2027 — QR PENDAFTARAN &amp; PANITIA</h1>
             <p class="text-[10.5px] text-slate-500 truncate">QR Brosur &amp; Per-Guru • WA 085119308504 • Bank Muamalat 7510035364 (1 Pintu)</p>
@@ -1350,10 +1358,14 @@
       return `
         <div style="font-family:'Plus Jakarta Sans',sans-serif; color:#0f172a; font-size:11.5px; line-height:1.45;">
           <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:2.5px double #0f172a; padding-bottom:8px; margin-bottom:10px;">
-            <div>
-              <div style="font-size:10px; font-weight:800; color:#1e3a8a; letter-spacing:0.6px;">PANITIA SKeMSA ASEC 2027</div>
-              <div style="font-size:14px; font-weight:900;">SMK MUHAMMADIYAH DENPASAR</div>
-              <div style="font-size:9.5px; color:#475569;">Jl. Batanta No. 80, Denpasar • WA Resmi: ${SCHOOL_WA}</div>
+            <div style="display:flex; align-items:center; gap:8px;">
+              <img src="../kesiswaan-app/logo-smk.png" alt="Logo SMK" style="width:36px; height:36px; object-fit:contain;">
+              <img src="./logo-asec.jpg" alt="Logo ASEC" style="width:40px; height:40px; object-fit:contain; border-radius:6px;">
+              <div>
+                <div style="font-size:10px; font-weight:800; color:#1e3a8a; letter-spacing:0.6px;">PANITIA SKeMSA ASEC 2027</div>
+                <div style="font-size:14px; font-weight:900;">SMK MUHAMMADIYAH DENPASAR</div>
+                <div style="font-size:9.5px; color:#475569;">Jl. Batanta No. 80, Denpasar • WA Resmi: ${SCHOOL_WA}</div>
+              </div>
             </div>
             <div style="text-align:right;">
               <div style="display:inline-block; padding:3px 10px; border:2px solid #047857; color:#047857; border-radius:8px; font-weight:900; font-size:11px; letter-spacing:1px;">✓ LUNAS</div>
