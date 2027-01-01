@@ -121,9 +121,11 @@ function computeSppTarifByRule(angkatan, kelas, kategori) {
     const biayaMengaji = (kls === 'X' || kls === 'XI') ? 70000 : 0;
     return { angkatan: 'lama', kelas: kls, kategori: kat, discPct, sppDasar, sppPokok, biayaMengaji, totalTarif: sppPokok + biayaMengaji };
   }
+  // Siswa Baru (Kelas X): SPP 375rb (diskon 50% utk Afirmasi/Anak Guru) + Mengaji 70rb (kelas X & XI)
   const sppDasar = 375000;
   const sppPokok = Math.round(sppDasar * (1 - discPct / 100));
-  return { angkatan: 'baru', kelas: kls, kategori: kat, discPct, sppDasar, sppPokok, biayaMengaji: 0, totalTarif: sppPokok };
+  const biayaMengaji = (kls === 'X' || kls === 'XI') ? 70000 : 0;
+  return { angkatan: 'baru', kelas: kls, kategori: kat, discPct, sppDasar, sppPokok, biayaMengaji, totalTarif: sppPokok + biayaMengaji };
 }
 
 function formatTarifSubLabel(st) {
@@ -134,7 +136,7 @@ function formatTarifSubLabel(st) {
   if (ang === 'Lama') {
     parts.push(ngaji > 0 ? `Lama 300rb + Ngaji 70rb` : `Lama 300rb`);
   } else {
-    parts.push(`Baru 375rb`);
+    parts.push(ngaji > 0 ? `Baru 375rb + Ngaji 70rb` : `Baru 375rb`);
   }
   if (kat === 'afirmasi' || kat === 'tidak_mampu') parts.push(`-50% Afirmasi`);
   else if (kat === 'anak_guru') parts.push(`-50% Anak Guru`);
@@ -206,11 +208,11 @@ function syncFromSpmb(silent = false) {
             kategori,
             statusAngkatan: 'baru',
             sppPokok: rule.sppPokok,
-            biayaMengaji: 0,
+            biayaMengaji: rule.biayaMengaji,
             sisa: Math.max(0, tagihan - bayar),
             lebih: tagihan > 0 ? Math.max(0, bayar - tagihan) : 0,
             sppTarif: rule.totalTarif,
-            sppJuliLunas: sppJuliPaid >= rule.totalTarif && rule.totalTarif > 0
+            sppJuliLunas: sppJuliPaid >= rule.sppPokok && rule.sppPokok > 0
           };
         });
     } catch (e) {}
@@ -244,7 +246,7 @@ function syncFromSpmb(silent = false) {
         statusAngkatan: 'baru',
         kategori: kat,
         sppPokok: rule.sppPokok,
-        biayaMengaji: 0,
+        biayaMengaji: rule.biayaMengaji,
         sppTarif: finalTarif,
         piutangSpmbAwal: Number(src.sisa || 0),
         piutangSpmbDibayar: 0,
@@ -263,7 +265,7 @@ function syncFromSpmb(silent = false) {
       existing.statusAngkatan = 'baru';
       existing.kategori = kat;
       existing.sppPokok = rule.sppPokok;
-      existing.biayaMengaji = 0;
+      existing.biayaMengaji = rule.biayaMengaji;
       existing.sppTarif = finalTarif;
       if (Number(src.sisa || 0) > 0 && Number(existing.piutangSpmbAwal || 0) === 0) {
         existing.piutangSpmbAwal = Number(src.sisa || 0);
@@ -613,7 +615,9 @@ function printKartuSppA5(studentId) {
   const st = sppState.students.find(x => x.id === studentId);
   if (!st) return;
   const { sppPokok, biayaMengaji } = getStudentMonthlyRates(st);
-  const hasMengaji = biayaMengaji > 0;
+  const kls = normalizeKelasTingkat(st.kelas);
+  const isKls12Tunggakan = kls === 'XII' && biayaMengaji === 0;
+  const tarifNgajiKartu = biayaMengaji > 0 ? biayaMengaji : 70000;
   const sisaP = getSisaPiutangSpmb(st);
   const tglCetak = new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
   let ttdKepsek = '';
@@ -628,35 +632,28 @@ function printKartuSppA5(studentId) {
   }
   styleEl.textContent = '@media print { @page { size: A5 portrait; margin: 7mm; } }';
 
+  // Selalu jadikan 1 Kartu Gabungan: SPP + Mengaji (TPQ)
   const rowsHtml = BULAN_LIST.map((b, idx) => {
     const ms = getStudentMonthStatus(st, b.key);
     const rSpp = getMonthReceiptInfo(st, b.key, 'spp');
-    const rNgaji = hasMengaji ? getMonthReceiptInfo(st, b.key, 'mengaji') : null;
+    const rNgaji = getMonthReceiptInfo(st, b.key, 'mengaji');
     const sppCell = ms.sppPokok === 0
       ? '<span style="color:#1d4ed8;font-weight:700;">BEBAS</span>'
       : (ms.sppLunas
           ? `<span style="color:#047857;font-weight:800;">✓ LUNAS</span>${rSpp ? `<div style="font-size:8px;color:#475569;">${rSpp.tgl} (${rSpp.no})</div>` : ''}`
           : '<span style="color:#94a3b8;">Belum</span>');
-    if (hasMengaji) {
-      const ngajiCell = ms.ngajiLunas
-        ? `<span style="color:#0369a1;font-weight:800;">✓ LUNAS</span>${rNgaji ? `<div style="font-size:8px;color:#475569;">${rNgaji.tgl}</div>` : ''}`
-        : '<span style="color:#94a3b8;">Belum</span>';
-      return `
-        <tr>
-          <td style="border:1px solid #94a3b8;padding:4px 5px;text-align:center;">${idx + 1}</td>
-          <td style="border:1px solid #94a3b8;padding:4px 6px;font-weight:700;">${b.label}</td>
-          <td style="border:1px solid #94a3b8;padding:4px 6px;text-align:center;">${sppCell}</td>
-          <td style="border:1px solid #94a3b8;padding:4px 6px;text-align:center;">${ngajiCell}</td>
-          <td style="border:1px solid #94a3b8;padding:4px 6px;text-align:center;"></td>
-        </tr>`;
-    }
+    const paidNgajiVal = Number((st.mengajiPaid && st.mengajiPaid[b.key]) || 0);
+    const ngajiSudah = (biayaMengaji > 0 && ms.ngajiLunas) || (isKls12Tunggakan && paidNgajiVal > 0);
+    const ngajiCell = ngajiSudah
+      ? `<span style="color:#0369a1;font-weight:800;">✓ LUNAS</span>${rNgaji ? `<div style="font-size:8px;color:#475569;">${rNgaji.tgl}</div>` : ''}`
+      : (isKls12Tunggakan ? '<span style="color:#cbd5e1;">-</span>' : '<span style="color:#94a3b8;">Belum</span>');
     return `
       <tr>
-        <td style="border:1px solid #94a3b8;padding:4.5px 5px;text-align:center;">${idx + 1}</td>
-        <td style="border:1px solid #94a3b8;padding:4.5px 6px;font-weight:700;">${b.label}</td>
-        <td style="border:1px solid #94a3b8;padding:4.5px 6px;text-align:right;font-family:monospace;">${fmtRp(sppPokok)}</td>
-        <td style="border:1px solid #94a3b8;padding:4.5px 6px;text-align:center;">${sppCell}</td>
-        <td style="border:1px solid #94a3b8;padding:4.5px 6px;text-align:center;"></td>
+        <td style="border:1px solid #94a3b8;padding:4px 5px;text-align:center;">${idx + 1}</td>
+        <td style="border:1px solid #94a3b8;padding:4px 6px;font-weight:700;">${b.label}</td>
+        <td style="border:1px solid #94a3b8;padding:4px 6px;text-align:center;">${sppCell}</td>
+        <td style="border:1px solid #94a3b8;padding:4px 6px;text-align:center;">${ngajiCell}</td>
+        <td style="border:1px solid #94a3b8;padding:4px 6px;text-align:center;"></td>
       </tr>`;
   }).join('');
 
@@ -668,7 +665,7 @@ function printKartuSppA5(studentId) {
         <div style="flex:1;text-align:center;">
           <div style="font-size:12.5px;font-weight:900;letter-spacing:0.3px;">SMK MUHAMMADIYAH DENPASAR</div>
           <div style="font-size:8.5px;color:#475569;">NPSN: 69987343 &bull; Jl. Batanta No. 80, Denpasar, Bali</div>
-          <div style="font-size:11px;font-weight:900;margin-top:3px;color:#0f172a;">KARTU PEMBAYARAN ${hasMengaji ? 'SPP &amp; MENGAJI (TPQ)' : 'SPP BULANAN'}</div>
+          <div style="font-size:11px;font-weight:900;margin-top:3px;color:#0f172a;">KARTU PEMBAYARAN SPP &amp; MENGAJI (TPQ)</div>
           <div style="font-size:9px;font-weight:700;color:#334155;">Tahun Ajaran ${sppState.tahunAjaran}</div>
         </div>
       </div>
@@ -676,7 +673,7 @@ function printKartuSppA5(studentId) {
       <table style="width:100%;font-size:10px;margin-bottom:8px;line-height:1.45;">
         <tr>
           <td style="width:22%;font-weight:700;">Nama Siswa</td><td style="width:43%;">: <strong>${st.nama}</strong></td>
-          <td style="width:15%;font-weight:700;">Kelas</td><td>: <strong>${st.kelas} ${st.prodi}</strong></td>
+          <td style="width:16%;font-weight:700;">Kelas</td><td>: <strong>${st.kelas} ${st.prodi}</strong></td>
         </tr>
         <tr>
           <td style="font-weight:700;">NIS / NISN</td><td>: ${st.nisn || '-'}</td>
@@ -684,20 +681,19 @@ function printKartuSppA5(studentId) {
         </tr>
         <tr>
           <td style="font-weight:700;">Kategori</td><td>: ${formatTarifSubLabel(st)}</td>
-          <td style="font-weight:700;">${hasMengaji ? 'Mengaji/Bln' : 'Sisa SPMB'}</td><td>: <strong>${hasMengaji ? fmtRp(biayaMengaji) : (sisaP > 0 ? fmtRp(sisaP) : 'Lunas')}</strong></td>
+          <td style="font-weight:700;">Mengaji</td><td>: <strong>${isKls12Tunggakan ? 'Tunggakan XI (70rb)' : fmtRp(tarifNgajiKartu) + '/bln'}</strong></td>
         </tr>
-        ${hasMengaji && sisaP > 0 ? `<tr><td style="font-weight:700;">Sisa Piutang</td><td colspan="3">: <strong style="color:#b91c1c;">${fmtRp(sisaP)}</strong></td></tr>` : ''}
+        ${sisaP > 0 ? `<tr><td style="font-weight:700;">Sisa Piutang</td><td colspan="3">: <strong style="color:#b91c1c;">${fmtRp(sisaP)}</strong></td></tr>` : ''}
       </table>
 
       <table style="width:100%;border-collapse:collapse;font-size:9.5px;">
         <thead>
           <tr style="background:#f1f5f9;">
             <th style="border:1px solid #64748b;padding:4px;width:24px;text-align:center;">No</th>
-            <th style="border:1px solid #64748b;padding:4px 6px;text-align:left;width:72px;">Bulan</th>
-            ${hasMengaji
-              ? `<th style="border:1px solid #64748b;padding:4px;text-align:center;">SPP (${fmtRp(sppPokok)})</th><th style="border:1px solid #64748b;padding:4px;text-align:center;">Mengaji (${fmtRp(biayaMengaji)})</th>`
-              : `<th style="border:1px solid #64748b;padding:4px;text-align:right;width:78px;">Nominal</th><th style="border:1px solid #64748b;padding:4px;text-align:center;">Status &amp; Tgl Bayar</th>`}
-            <th style="border:1px solid #64748b;padding:4px;text-align:center;width:62px;">Paraf</th>
+            <th style="border:1px solid #64748b;padding:4px 6px;text-align:left;width:68px;">Bulan</th>
+            <th style="border:1px solid #64748b;padding:4px;text-align:center;">SPP (${fmtRp(sppPokok)})</th>
+            <th style="border:1px solid #64748b;padding:4px;text-align:center;">${isKls12Tunggakan ? 'Mengaji (Tunggakan XI)' : 'Mengaji (' + fmtRp(tarifNgajiKartu) + ')'}</th>
+            <th style="border:1px solid #64748b;padding:4px;text-align:center;width:58px;">Paraf</th>
           </tr>
         </thead>
         <tbody>${rowsHtml}</tbody>
@@ -845,25 +841,25 @@ function onPaySiswaChange() {
   const ngajiSec = document.getElementById('payMengajiSection');
   const ngajiGrid = document.getElementById('payMengajiGrid');
   const ngajiLbl = document.getElementById('payMengajiTarifLbl');
+  const kls = normalizeKelasTingkat(st.kelas);
+  const tarifNgajiBayar = biayaMengaji > 0 ? biayaMengaji : 70000;
+  const isKls12 = kls === 'XII';
   if (ngajiSec && ngajiGrid) {
-    if (biayaMengaji > 0) {
-      ngajiSec.classList.remove('hidden');
-      if (ngajiLbl) ngajiLbl.textContent = fmtRp(biayaMengaji);
-      ngajiGrid.innerHTML = BULAN_LIST.map(b => {
-        const ms = getStudentMonthStatus(st, b.key);
-        const lunas = ms.ngajiLunas;
-        return `
-          <label class="flex items-center gap-2 p-2 rounded-xl border ${lunas ? 'bg-sky-50 border-sky-200 text-sky-700 opacity-75 cursor-not-allowed' : 'bg-white border-sky-200 hover:border-sky-400 cursor-pointer'}">
-            <input type="checkbox" value="${b.key}" ${lunas ? 'disabled checked' : 'onchange="recalcPayTotal()"'} class="pay-mengaji-chk rounded text-sky-600">
-            <span class="font-bold text-[11px]">${b.label}</span>
-            ${lunas ? '<span class="ml-auto text-[9px] font-black">LUNAS</span>' : ''}
-          </label>
-        `;
-      }).join('');
-    } else {
-      ngajiSec.classList.add('hidden');
-      ngajiGrid.innerHTML = '';
-    }
+    // Kelas X (Baru/Lama), Kelas XI, dan Kelas XII (utk tunggakan mengaji dari Kelas XI) semua punya centang bulan Mengaji
+    ngajiSec.classList.remove('hidden');
+    if (ngajiLbl) ngajiLbl.textContent = isKls12 ? `${fmtRp(tarifNgajiBayar)} — Tunggakan Kelas XI` : fmtRp(tarifNgajiBayar);
+    ngajiGrid.innerHTML = BULAN_LIST.map(b => {
+      const paidNgajiVal = Number((st.mengajiPaid && st.mengajiPaid[b.key]) || 0);
+      const ms = getStudentMonthStatus(st, b.key);
+      const lunas = isKls12 ? (paidNgajiVal >= tarifNgajiBayar) : ms.ngajiLunas;
+      return `
+        <label class="flex items-center gap-2 p-2 rounded-xl border ${lunas ? 'bg-sky-50 border-sky-200 text-sky-700 opacity-75 cursor-not-allowed' : 'bg-white border-sky-200 hover:border-sky-400 cursor-pointer'}">
+          <input type="checkbox" value="${b.key}" ${lunas ? 'disabled checked' : 'onchange="recalcPayTotal()"'} class="pay-mengaji-chk rounded text-sky-600">
+          <span class="font-bold text-[11px]">${b.label}</span>
+          ${lunas ? '<span class="ml-auto text-[9px] font-black">LUNAS</span>' : ''}
+        </label>
+      `;
+    }).join('');
   }
   recalcPayTotal();
 }
@@ -881,10 +877,11 @@ function recalcPayTotal() {
   const st = sppState.students.find(x => x.id === id);
   if (!st) return;
   const { sppPokok, biayaMengaji } = getStudentMonthlyRates(st);
+  const tarifNgajiBayar = biayaMengaji > 0 ? biayaMengaji : 70000;
   const checkedSpp = Array.from(document.querySelectorAll('.pay-bulan-chk:not(:disabled):checked'));
   const checkedNgaji = Array.from(document.querySelectorAll('.pay-mengaji-chk:not(:disabled):checked'));
   const nomSpp = checkedSpp.length * sppPokok;
-  const nomMengaji = checkedNgaji.length * biayaMengaji;
+  const nomMengaji = checkedNgaji.length * tarifNgajiBayar;
   const nomPiutang = Math.max(0, Number(document.getElementById('payPiutangNominal').value) || 0);
   document.getElementById('payGrandTotal').textContent = fmtRp(nomSpp + nomMengaji + nomPiutang);
 }
@@ -896,10 +893,12 @@ function submitBayarSpp(e) {
   if (!st) return;
 
   const { sppPokok, biayaMengaji } = getStudentMonthlyRates(st);
+  const kls = normalizeKelasTingkat(st.kelas);
+  const tarifNgajiBayar = biayaMengaji > 0 ? biayaMengaji : 70000;
   const checkedSpp = Array.from(document.querySelectorAll('.pay-bulan-chk:not(:disabled):checked')).map(el => el.value);
   const checkedNgaji = Array.from(document.querySelectorAll('.pay-mengaji-chk:not(:disabled):checked')).map(el => el.value);
   const nomSpp = checkedSpp.length * sppPokok;
-  const nomMengaji = checkedNgaji.length * biayaMengaji;
+  const nomMengaji = checkedNgaji.length * tarifNgajiBayar;
   const sisaP = getSisaPiutangSpmb(st);
   const nomPiutang = Math.min(sisaP, Math.max(0, Number(document.getElementById('payPiutangNominal').value) || 0));
   const total = nomSpp + nomMengaji + nomPiutang;
@@ -912,14 +911,14 @@ function submitBayarSpp(e) {
   if (!st.sppPaid) st.sppPaid = {};
   if (!st.mengajiPaid) st.mengajiPaid = {};
   checkedSpp.forEach(bk => { st.sppPaid[bk] = sppPokok; });
-  checkedNgaji.forEach(bk => { st.mengajiPaid[bk] = biayaMengaji; });
+  checkedNgaji.forEach(bk => { st.mengajiPaid[bk] = tarifNgajiBayar; });
   st.piutangSpmbDibayar = (Number(st.piutangSpmbDibayar) || 0) + nomPiutang;
 
   const sppNames = checkedSpp.map(bk => (BULAN_LIST.find(b => b.key === bk) || {}).label || bk);
   const ngajiNames = checkedNgaji.map(bk => (BULAN_LIST.find(b => b.key === bk) || {}).label || bk);
   const parts = [];
   if (sppNames.length > 0) parts.push(`SPP (${sppNames.join(', ')})`);
-  if (ngajiNames.length > 0) parts.push(`Mengaji (${ngajiNames.join(', ')})`);
+  if (ngajiNames.length > 0) parts.push(kls === 'XII' ? `Tunggakan Mengaji XI (${ngajiNames.join(', ')})` : `Mengaji (${ngajiNames.join(', ')})`);
   if (nomPiutang > 0) parts.push(`Cicilan Piutang SPMB`);
 
   const noK = `SPP-${String(sppState.kuitansi.length + 1).padStart(4, '0')}`;
