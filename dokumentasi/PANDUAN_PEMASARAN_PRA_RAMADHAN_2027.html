@@ -3,13 +3,32 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Panduan Teknis & Rencana Pemasaran 1 Bulan Pra-Ramadhan 2027 — SMK Muhammadiyah Denpasar</title>
+  <title>Panduan Teknis &amp; Rencana Pemasaran 1 Bulan Pra-Ramadhan 2027 — SMK Muhammadiyah Denpasar</title>
+  <meta property="og:title" content="Panduan Teknis &amp; Rencana Pemasaran Pra-Ramadhan 2027 — SMK Muhammadiyah Denpasar" />
+  <meta property="og:description" content="Rencana aksi 4 pekan, SOP Goes to School 3 Prodi (DKV, Kuliner, Perhotelan), &amp; Pengenalan ASEC 2027." />
+  <meta property="og:image" content="https://smkmuh-lang.github.io/skemsa-denpasar/kesiswaan-app/logo-smk.png" />
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="../skemsa-cloud-sync.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
   <style>
     body { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; }
+    body.edit-active .pm-editable {
+      border-radius: 6px;
+      transition: outline 0.15s, background-color 0.15s;
+    }
+    body.edit-active .pm-editable:hover {
+      outline: 1px dashed #6366f1;
+      background-color: rgba(99, 102, 241, 0.06);
+      cursor: text;
+    }
+    body.edit-active .pm-editable:focus {
+      outline: 2px solid #4f46e5;
+      background-color: rgba(238, 242, 255, 0.85);
+    }
+    body:not(.edit-active) .edit-only { display: none !important; }
     @media print {
-      .no-print { display: none !important; }
+      .no-print, .edit-only { display: none !important; }
+      .pm-editable, .pm-editable:hover, .pm-editable:focus { outline: none !important; }
       body { background: #ffffff !important; padding: 0 !important; margin: 0 !important; }
       .page-wrap { box-shadow: none !important; border: none !important; border-radius: 0 !important; padding: 0 !important; max-width: none !important; }
       .break-avoid { break-inside: avoid; page-break-inside: avoid; }
@@ -19,46 +38,55 @@
   </style>
 </head>
 <body class="bg-slate-100 text-slate-800 py-5 px-3 sm:px-6">
-  <div class="max-w-5xl mx-auto space-y-5">
+  <div class="max-w-5xl mx-auto space-y-4">
 
     <!-- TOOLBAR ATAS (NO PRINT) -->
-    <div class="no-print bg-white rounded-2xl border border-slate-200 shadow-xs px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-      <div class="flex items-center gap-2.5">
-        <a href="./index.html" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">&larr; Pusat Dokumentasi</a>
-        <div class="text-xs font-extrabold text-slate-800">Panduan Teknis Pemasaran Pra-Ramadhan 2027</div>
+    <div class="no-print bg-white rounded-2xl border border-slate-200 shadow-xs px-4 py-3 flex flex-wrap items-center justify-between gap-2.5">
+      <div class="flex items-center gap-2">
+        <a href="./index.html" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">&larr; Dokumentasi</a>
+        <div id="editStatusHint" class="text-xs font-extrabold text-slate-800">Panduan Pemasaran Pra-Ramadhan 2027</div>
       </div>
-      <div class="flex flex-wrap items-center gap-2">
-        <a href="../prospek-spmb/flyer-spmb.html" target="_blank" class="px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-bold">🎨 Flyer SPMB</a>
-        <a href="../asec-2027/flyer-asec-2027.html" target="_blank" class="px-3 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 text-xs font-bold">🏆 Flyer ASEC</a>
-        <a href="../asec-2027/proposal-asec-2027.html" target="_blank" class="px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 text-xs font-bold">📄 Proposal ASEC</a>
-        <a href="../prospek-spmb/biaya-spmb.html" target="_blank" class="px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-bold">💰 4 Jalur Biaya</a>
-        <button type="button" onclick="window.print()" class="px-4 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold shadow-xs">🖨️ Cetak / Simpan PDF</button>
+      <div class="flex flex-wrap items-center gap-1.5">
+        <button type="button" id="btnTogglePmEdit" onclick="togglePmEditMode()" class="px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 text-xs font-bold transition">✏️ Edit Teks</button>
+        <button type="button" onclick="savePmToCloud(true)" class="edit-only px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition">💾 Simpan Cloud</button>
+        <button type="button" onclick="resetPmEdits()" class="edit-only px-2.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold transition">↺ Reset</button>
+        <button type="button" onclick="openForwardModal('semua')" class="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold transition shadow-xs">📤 Forward ke TU / Guru / Siswa</button>
+        <button type="button" onclick="window.print()" class="px-3.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold shadow-xs">🖨️ Cetak / PDF</button>
       </div>
     </div>
 
-    <!-- DOKUMEN UTAMA -->
-    <div class="page-wrap bg-white rounded-3xl border border-slate-200 shadow-lg p-6 sm:p-10 space-y-7">
+    <!-- SHORTCUT LINK CEPAT (NO PRINT) -->
+    <div class="no-print flex flex-wrap items-center gap-2 px-1 text-[11px] font-bold">
+      <span class="text-slate-500">Lampiran Siap Pakai:</span>
+      <a href="../prospek-spmb/flyer-spmb.html" target="_blank" class="px-2.5 py-1 rounded-xl bg-white hover:bg-amber-50 text-amber-800 border border-amber-200">🎨 Flyer SPMB A5/A4</a>
+      <a href="../asec-2027/flyer-asec-2027.html" target="_blank" class="px-2.5 py-1 rounded-xl bg-white hover:bg-sky-50 text-sky-800 border border-sky-200">🏆 Flyer ASEC A4</a>
+      <a href="../asec-2027/proposal-asec-2027.html" target="_blank" class="px-2.5 py-1 rounded-xl bg-white hover:bg-indigo-50 text-indigo-800 border border-indigo-200">📄 Proposal ASEC</a>
+      <a href="../prospek-spmb/biaya-spmb.html" target="_blank" class="px-2.5 py-1 rounded-xl bg-white hover:bg-emerald-50 text-emerald-800 border border-emerald-200">💰 4 Jalur Biaya</a>
+    </div>
+
+    <!-- DOKUMEN UTAMA (EDITABLE) -->
+    <div id="pmDocRoot" class="page-wrap bg-white rounded-3xl border border-slate-200 shadow-lg p-6 sm:p-10 space-y-7">
 
       <!-- KOP & JUDUL -->
       <div class="border-b-2 border-slate-900 pb-4 flex flex-col sm:flex-row items-center gap-4">
         <img src="../kesiswaan-app/logo-smk.png" alt="Logo SMK Muhammadiyah Denpasar" class="w-16 h-16 object-contain shrink-0">
         <div class="flex-1 text-center sm:text-left">
-          <div class="text-[10px] font-extrabold uppercase tracking-widest text-indigo-700">SMK Muhammadiyah Denpasar &bull; School Of Experts</div>
-          <h1 class="text-xl sm:text-2xl font-black text-slate-950 tracking-tight leading-tight mt-0.5">
+          <div data-pm-key="kop_sub" class="pm-editable text-[10px] font-extrabold uppercase tracking-widest text-indigo-700">SMK Muhammadiyah Denpasar &bull; School Of Experts</div>
+          <h1 data-pm-key="kop_judul" class="pm-editable text-xl sm:text-2xl font-black text-slate-950 tracking-tight leading-tight mt-0.5">
             PANDUAN TEKNIS &amp; RENCANA PEMASARAN 1 BULAN PRA-RAMADHAN
           </h1>
-          <p class="text-xs text-slate-600 mt-1">
+          <p data-pm-key="kop_periode" class="pm-editable text-xs text-slate-600 mt-1">
             Periode Eksekusi: <strong>3 Januari &ndash; 7 Februari 2027</strong> (Menjelang Ramadhan 1448 H &amp; Penutupan Gelombang 1 Potongan UPG 50% pada 15 Februari 2027)
           </p>
         </div>
         <div class="text-center sm:text-right shrink-0">
           <span class="inline-block px-3 py-1 rounded-full bg-indigo-950 text-white text-[10px] font-extrabold uppercase">SOP SPMB &amp; ASEC 2027</span>
-          <div class="text-[10px] font-mono text-slate-500 mt-1">Hotline 1-Pintu: 0851-1930-8504</div>
+          <div data-pm-key="kop_wa" class="pm-editable text-[10px] font-mono text-slate-500 mt-1">Hotline 1-Pintu: 0851-1930-8504</div>
         </div>
       </div>
 
       <!-- RINGKASAN TARGET 1 BULAN -->
-      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 break-avoid">
+      <div data-pm-key="target_cards" class="pm-editable grid grid-cols-2 lg:grid-cols-4 gap-3 break-avoid">
         <div class="p-3.5 rounded-2xl bg-indigo-50 border border-indigo-200">
           <div class="text-[10px] font-extrabold uppercase text-indigo-700">Target Sekolah Kunjungan</div>
           <div class="text-2xl font-black text-indigo-950 mt-0.5">12 &ndash; 15 SMP</div>
@@ -96,7 +124,7 @@
                 <th class="py-2 px-3 w-40">Output / Indikator</th>
               </tr>
             </thead>
-            <tbody class="divide-y divide-slate-200">
+            <tbody data-pm-key="timeline_tbody" class="pm-editable divide-y divide-slate-200">
               <tr>
                 <td class="py-2.5 px-3 border-r border-slate-200 font-bold text-indigo-900 bg-indigo-50/40">Pekan 1<br><span class="text-[10px] font-mono text-slate-500">3 &ndash; 10 Jan 2027</span></td>
                 <td class="py-2.5 px-3 border-r border-slate-200 font-bold">Persiapan &amp; Audiensi SMP</td>
@@ -152,7 +180,7 @@
 
         <!-- Susunan Tim & Rundown 45 Menit -->
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 break-avoid">
-          <div class="lg:col-span-5 p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2 text-xs">
+          <div data-pm-key="tim_susunan" class="pm-editable lg:col-span-5 p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2 text-xs">
             <div class="font-extrabold text-slate-900 uppercase text-[11px]">👥 Susunan Tim Lapangan (Ideal 7&ndash;8 Orang)</div>
             <ul class="space-y-1 text-slate-700">
               <li><strong>1. Koordinator / MC (Panitia SPMB):</strong> Memandu acara, presentasi profil SMK &amp; ASEC, memandu scan QR.</li>
@@ -163,7 +191,7 @@
             </ul>
           </div>
 
-          <div class="lg:col-span-7 p-4 rounded-2xl bg-emerald-50/60 border border-emerald-200 space-y-2 text-xs">
+          <div data-pm-key="rundown_45" class="pm-editable lg:col-span-7 p-4 rounded-2xl bg-emerald-50/60 border border-emerald-200 space-y-2 text-xs">
             <div class="font-extrabold text-emerald-950 uppercase text-[11px]">⏱️ Rundown Standar 45 Menit di Kelas IX / Aula SMP</div>
             <div class="space-y-1.5 text-slate-800">
               <div class="flex gap-2"><span class="font-mono font-extrabold text-emerald-800 w-16 shrink-0">00&ndash;05'</span><span><strong>Opening &amp; Ice Breaking:</strong> Salam energik, perkenalan SMK Muhammadiyah Denpasar ("Akreditasi A Unggul &bull; School of Experts").</span></div>
@@ -177,8 +205,7 @@
 
         <!-- DETAIL PERSIAPAN 3 PRODI -->
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4 break-avoid">
-          <!-- PRODI 1: DKV -->
-          <div class="rounded-2xl border-2 border-indigo-200 bg-indigo-50/30 p-4 space-y-2.5 text-xs">
+          <div data-pm-key="prodi_dkv" class="pm-editable rounded-2xl border-2 border-indigo-200 bg-indigo-50/30 p-4 space-y-2.5 text-xs">
             <div class="flex items-center justify-between">
               <span class="px-2.5 py-0.5 rounded-full bg-indigo-600 text-white text-[10px] font-extrabold uppercase">Prodi DKV</span>
               <span class="text-[10px] font-bold text-indigo-700">Dokumentasi &amp; Visual</span>
@@ -199,8 +226,7 @@
             </div>
           </div>
 
-          <!-- PRODI 2: KULINER -->
-          <div class="rounded-2xl border-2 border-amber-200 bg-amber-50/30 p-4 space-y-2.5 text-xs">
+          <div data-pm-key="prodi_kuliner" class="pm-editable rounded-2xl border-2 border-amber-200 bg-amber-50/30 p-4 space-y-2.5 text-xs">
             <div class="flex items-center justify-between">
               <span class="px-2.5 py-0.5 rounded-full bg-amber-600 text-white text-[10px] font-extrabold uppercase">Prodi Kuliner</span>
               <span class="text-[10px] font-bold text-amber-800">Demo Singkat + Tasting</span>
@@ -222,8 +248,7 @@
             </div>
           </div>
 
-          <!-- PRODI 3: PERHOTELAN -->
-          <div class="rounded-2xl border-2 border-teal-200 bg-teal-50/30 p-4 space-y-2.5 text-xs">
+          <div data-pm-key="prodi_hotel" class="pm-editable rounded-2xl border-2 border-teal-200 bg-teal-50/30 p-4 space-y-2.5 text-xs">
             <div class="flex items-center justify-between">
               <span class="px-2.5 py-0.5 rounded-full bg-teal-600 text-white text-[10px] font-extrabold uppercase">Prodi Perhotelan</span>
               <span class="text-[10px] font-bold text-teal-800">Towel Art &amp; Grooming</span>
@@ -254,7 +279,7 @@
         </h2>
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
-          <div class="p-4 rounded-2xl bg-amber-50/60 border border-amber-200 space-y-2">
+          <div data-pm-key="asec_paket" class="pm-editable p-4 rounded-2xl bg-amber-50/60 border border-amber-200 space-y-2">
             <div class="font-extrabold text-amber-950 uppercase text-[11px]">📦 Paket Wajib ASEC yang Dibawa ke Setiap SMP/MTs</div>
             <ol class="list-decimal pl-4 space-y-1 text-slate-700">
               <li><strong>1 Eksemplar Proposal Resmi ASEC 2027</strong> (cetak dari <code>asec-2027/proposal-asec-2027.html</code>) dalam map rapi berlogo SMK.</li>
@@ -264,7 +289,7 @@
             </ol>
           </div>
 
-          <div class="p-4 rounded-2xl bg-sky-50/60 border border-sky-200 space-y-2">
+          <div data-pm-key="asec_alur" class="pm-editable p-4 rounded-2xl bg-sky-50/60 border border-sky-200 space-y-2">
             <div class="font-extrabold text-sky-950 uppercase text-[11px]">🎯 Alur Akuisisi Peserta ASEC &rarr; Konversi SPMB</div>
             <ol class="list-decimal pl-4 space-y-1 text-slate-700">
               <li><strong>Temui 3 Kunci di SMP:</strong> Waka Kesiswaan, Guru PJOK/Seni/Pembina OSIS, dan Ketua OSIS SMP (bukan hanya dititipkan di satpam!).</li>
@@ -276,10 +301,52 @@
         </div>
       </section>
 
-      <!-- BAGIAN 4: CHECKLIST H-1 & ATURAN DIGITAL -->
+      <!-- BAGIAN 4: PEMBAGIAN TUGAS TU, GURU & SISWA TERLIBAT (EDITABLE + FORWARD PER PIHAK) -->
+      <section class="space-y-3 break-avoid">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-sm sm:text-base font-black text-slate-950 uppercase tracking-wide flex items-center gap-2 border-l-4 border-purple-600 pl-3">
+            4. Pembagian Tugas Tim Terlibat (TU, Guru &amp; Siswa)
+          </h2>
+          <div class="no-print flex flex-wrap gap-1.5 text-[11px] font-bold">
+            <button type="button" onclick="openForwardModal('tu')" class="px-2.5 py-1 rounded-xl bg-purple-50 hover:bg-purple-100 text-purple-800 border border-purple-200">📤 Fwd ke TU</button>
+            <button type="button" onclick="openForwardModal('guru')" class="px-2.5 py-1 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200">📤 Fwd ke Guru</button>
+            <button type="button" onclick="openForwardModal('siswa')" class="px-2.5 py-1 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200">📤 Fwd ke Siswa</button>
+          </div>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse border border-slate-300 text-xs">
+            <thead class="bg-purple-900 text-white text-[11px] uppercase">
+              <tr>
+                <th class="py-2 px-3 w-36 border-r border-purple-700">Unsur / Tim</th>
+                <th class="py-2 px-3 w-48 border-r border-purple-700">Nama Petugas (Klik Edit)</th>
+                <th class="py-2 px-3">Tugas Spesifik Sebelum &amp; Saat Kunjungan</th>
+              </tr>
+            </thead>
+            <tbody data-pm-key="tim_pembagian_tbody" class="pm-editable divide-y divide-slate-200">
+              <tr>
+                <td class="py-2 px-3 border-r border-slate-200 font-bold text-purple-900 bg-purple-50/40">Staf TU &amp; Logistik</td>
+                <td class="py-2 px-3 border-r border-slate-200 font-semibold">(Ketik nama staf TU...)</td>
+                <td class="py-2 px-3">Menyiapkan surat tugas &amp; surat izin SMP, cetak Proposal ASEC, Flyer ASEC A4, Flyer SPMB A5, Stand QR Biaya, konsumsi tim, &amp; doorprize siswa SMP.</td>
+              </tr>
+              <tr>
+                <td class="py-2 px-3 border-r border-slate-200 font-bold text-indigo-900 bg-indigo-50/40">Guru &amp; Kaprodi</td>
+                <td class="py-2 px-3 border-r border-slate-200 font-semibold">(Ketik nama Guru DKV, Kuliner, Hotel, Humas...)</td>
+                <td class="py-2 px-3">Koordinasi dengan Kepsek/Wakasis SMP, mendampingi demo 3 Prodi (DKV, Kuliner, Towel Art Hotel), presentasi ASEC &amp; SPMB, serta memandu Scan QR di kelas.</td>
+              </tr>
+              <tr>
+                <td class="py-2 px-3 border-r border-slate-200 font-bold text-emerald-900 bg-emerald-50/40">Siswa Tim Demo &amp; IPM</td>
+                <td class="py-2 px-3 border-r border-slate-200 font-semibold">(Ketik nama siswa DKV, Kuliner, Hotel...)</td>
+                <td class="py-2 px-3">Berpakaian praktik rapi (<em>Chef Jacket / Grooming Hotel / Seragam DKV</em>), mengeksekusi demo singkat &amp; dokumentasi Reels H+0, serta membagikan flyer dengan ramah (5S).</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- BAGIAN 5: CHECKLIST H-1 -->
       <section class="p-4 rounded-2xl bg-slate-900 text-white space-y-2.5 text-xs break-avoid">
         <div class="font-black uppercase tracking-wider text-amber-400 text-[11px]">✅ Checklist Wajib H-1 Sebelum Berangkat Goes to School</div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 text-[11px]">
+        <div data-pm-key="checklist_h1" class="pm-editable grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 text-[11px]">
           <label class="flex items-start gap-2"><input type="checkbox" class="mt-0.5 rounded"><span>Konfirmasi ulang jam &amp; ruang kelas ke pihak SMP (H-1 siang)</span></label>
           <label class="flex items-start gap-2"><input type="checkbox" class="mt-0.5 rounded"><span>Cetak Flyer SPMB A5 (50&ndash;100 lbr) + Flyer ASEC A4 (3 lbr) + Proposal ASEC</span></label>
           <label class="flex items-start gap-2"><input type="checkbox" class="mt-0.5 rounded"><span>Siapkan Stand/Lembar QR Besar (QR SPMB + QR ASEC + QR 4 Jalur Biaya)</span></label>
@@ -291,5 +358,171 @@
 
     </div>
   </div>
+
+  <!-- MODAL FORWARD / BAGIKAN KE TU, GURU, ATAU SISWA VIA WHATSAPP -->
+  <div id="modalForwardWa" class="no-print fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full shadow-2xl border border-slate-200 p-5 space-y-3.5 text-xs">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+        <div>
+          <h3 class="font-black text-slate-900 text-sm">📤 Forward Panduan &amp; Tugas via WhatsApp</h3>
+          <p class="text-[11px] text-slate-500">Pilih target penerima — isi pesan langsung disesuaikan &amp; bisa diedit sebelum kirim</p>
+        </div>
+        <button type="button" onclick="closeForwardModal()" class="text-slate-400 hover:text-slate-700 text-lg font-bold px-2">&times;</button>
+      </div>
+
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+        <button type="button" id="fwdTab-tu" onclick="selectForwardTarget('tu')" class="py-1.5 px-2 rounded-xl border text-[11px] font-bold">📋 Untuk TU</button>
+        <button type="button" id="fwdTab-guru" onclick="selectForwardTarget('guru')" class="py-1.5 px-2 rounded-xl border text-[11px] font-bold">👨‍🏫 Untuk Guru</button>
+        <button type="button" id="fwdTab-siswa" onclick="selectForwardTarget('siswa')" class="py-1.5 px-2 rounded-xl border text-[11px] font-bold">🎓 Untuk Siswa</button>
+        <button type="button" id="fwdTab-semua" onclick="selectForwardTarget('semua')" class="py-1.5 px-2 rounded-xl border text-[11px] font-bold">📢 Semua Tim</button>
+      </div>
+
+      <div>
+        <label class="block font-bold text-slate-700 mb-1">Nomor WA Tujuan (Opsional — kosongkan untuk pilih Grup / Kontak di WA)</label>
+        <input type="tel" id="fwdWaPhone" placeholder="Contoh: 081234567890 (kosongkan jika ingin kirim ke Grup WA)" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-mono text-xs">
+      </div>
+
+      <div>
+        <label class="block font-bold text-slate-700 mb-1">Teks Pesan Forward (Bisa Diedit Langsung)</label>
+        <textarea id="fwdWaText" rows="8" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs leading-relaxed"></textarea>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-end gap-2 pt-2 border-t border-slate-100">
+        <button type="button" onclick="copyForwardText()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold">📋 Salin Teks</button>
+        <button type="button" onclick="sendForwardWhatsApp()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold shadow-sm">💬 Kirim via WhatsApp</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const PM_STORAGE_KEY = 'smkm_pemasaran_praramadhan_v1';
+    const PM_ONLINE_URL = 'https://smkmuh-lang.github.io/skemsa-denpasar/dokumentasi/PANDUAN_PEMASARAN_PRA_RAMADHAN_2027.html';
+    let pmEditOn = false;
+
+    function loadPmSaved() {
+      try {
+        const raw = localStorage.getItem(PM_STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : {};
+        return (parsed && typeof parsed === 'object') ? parsed : {};
+      } catch (_) { return {}; }
+    }
+
+    function applyPmSaved() {
+      const saved = loadPmSaved();
+      document.querySelectorAll('[data-pm-key]').forEach(el => {
+        const k = el.getAttribute('data-pm-key');
+        if (saved[k] !== undefined) el.innerHTML = saved[k];
+      });
+    }
+
+    function savePmField(el) {
+      const k = el.getAttribute('data-pm-key');
+      if (!k) return;
+      const saved = loadPmSaved();
+      saved[k] = el.innerHTML;
+      try { localStorage.setItem(PM_STORAGE_KEY, JSON.stringify(saved)); } catch (_) {}
+    }
+
+    function togglePmEditMode() {
+      pmEditOn = !pmEditOn;
+      document.body.classList.toggle('edit-active', pmEditOn);
+      const btn = document.getElementById('btnTogglePmEdit');
+      const hint = document.getElementById('editStatusHint');
+      document.querySelectorAll('[data-pm-key]').forEach(el => {
+        el.setAttribute('contenteditable', pmEditOn ? 'true' : 'false');
+        el.onblur = pmEditOn ? () => savePmField(el) : null;
+      });
+      if (btn) {
+        btn.textContent = pmEditOn ? '✅ Selesai Edit' : '✏️ Edit Teks';
+        btn.className = pmEditOn
+          ? 'px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold transition shadow-xs'
+          : 'px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 text-xs font-bold transition';
+      }
+      if (hint) {
+        hint.textContent = pmEditOn
+          ? '✏️ Mode Edit Aktif — klik teks/tabel mana saja untuk ubah (auto-save)'
+          : 'Panduan Pemasaran Pra-Ramadhan 2027';
+      }
+    }
+
+    async function savePmToCloud(showAlert) {
+      const saved = loadPmSaved();
+      document.querySelectorAll('[data-pm-key]').forEach(el => {
+        saved[el.getAttribute('data-pm-key')] = el.innerHTML;
+      });
+      try { localStorage.setItem(PM_STORAGE_KEY, JSON.stringify(saved)); } catch (_) {}
+      if (window.SkemsaCloud && typeof window.SkemsaCloud.pushSingleKey === 'function' && window.SkemsaCloud.isConfigured()) {
+        try {
+          await window.SkemsaCloud.pushSingleKey(PM_STORAGE_KEY);
+          if (showAlert) alert('✅ Rencana pemasaran berhasil disimpan ke Cloud!');
+          return;
+        } catch (err) {
+          if (showAlert) alert('Tersimpan lokal (Cloud gagal: ' + err.message + ')');
+          return;
+        }
+      }
+      if (showAlert) alert('✅ Perubahan berhasil disimpan di perangkat ini.');
+    }
+
+    function resetPmEdits() {
+      if (!confirm('Kembalikan seluruh teks panduan pemasaran ke versi awal?')) return;
+      try { localStorage.removeItem(PM_STORAGE_KEY); } catch (_) {}
+      location.reload();
+    }
+
+    // --- FORWARD WHATSAPP KE TU / GURU / SISWA ---
+    function openForwardModal(target) {
+      const m = document.getElementById('modalForwardWa');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+      selectForwardTarget(target || 'semua');
+    }
+
+    function closeForwardModal() {
+      const m = document.getElementById('modalForwardWa');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    function selectForwardTarget(target) {
+      ['tu', 'guru', 'siswa', 'semua'].forEach(t => {
+        const b = document.getElementById('fwdTab-' + t);
+        if (!b) return;
+        b.className = (t === target)
+          ? 'py-1.5 px-2 rounded-xl border border-indigo-600 bg-indigo-600 text-white text-[11px] font-extrabold'
+          : 'py-1.5 px-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 text-[11px] font-bold';
+      });
+
+      const templates = {
+        tu: `Assalamualaikum Wr. Wb. Bapak/Ibu *Staf TU SMK Muhammadiyah Denpasar*,\n\nMohon bantuannya untuk persiapan logistik *Goes to School & ASEC 2027 (Pra-Ramadhan)*:\n1. Surat izin kunjungan SMP/MTs & surat tugas tim\n2. Cetak Proposal ASEC 2027 (1 eks/SMP) & Flyer ASEC A4 (3 lbr/SMP)\n3. Cetak Flyer SPMB A5 ber-QR & Stand QR 4 Jalur Biaya\n4. Konsumsi tim & doorprize siswa SMP\n\nPanduan lengkap dapat dibuka di sini:\n${PM_ONLINE_URL}\n\nTerima kasih atas kerjasamanya.`,
+        guru: `Assalamualaikum Wr. Wb. Bapak/Ibu *Guru & Kaprodi (DKV, Kuliner, Perhotelan, Humas)*,\n\nBerikut panduan teknis *Rencana Pemasaran 1 Bulan Pra-Ramadhan & Goes to School* (durasi 45 menit/SMP):\n• *DKV:* Dokumentasi foto/Reels H+0 & show karya siswa\n• *Kuliner:* Demo singkat 7 menit (tanpa kompor berat) + tasting\n• *Perhotelan:* Demo Towel Art + mini challenge siswa SMP\n• *ASEC 2027:* Penyerahan proposal & flyer ke Wakasis/OSIS SMP\n\nSilakan cek jadwal, rundown & checklist lengkapnya di:\n${PM_ONLINE_URL}\n\nTerima kasih, semangat berdakwah & berprestasi!`,
+        siswa: `Assalamualaikum teman-teman *Tim Demo Siswa (DKV, Kuliner, Perhotelan & IPM)*,\n\nKalian ditunjuk mewakili *SMK Muhammadiyah Denpasar* pada kegiatan *Goes to School & Pengenalan ASEC 2027*!\nHal yang wajib disiapkan:\n• Seragam praktik lengkap & rapi (Chef Jacket / Grooming Hotel / Seragam DKV)\n• Peralatan demo sesuai prodi masing-masing\n• Sikap ramah 5S & siap foto/video dokumentasi\n\nCek panduan & rundown lengkapnya di sini:\n${PM_ONLINE_URL}\n\nSemangat School Of Experts!`,
+        semua: `Assalamualaikum Wr. Wb. Bapak/Ibu *Tim SPMB, TU, Guru, Kaprodi & Siswa Terlibat*,\n\nBerikut *Panduan Teknis & Rencana Pemasaran 1 Bulan Pra-Ramadhan (3 Jan – 7 Feb 2027)* SMK Muhammadiyah Denpasar:\n1. Timeline 4 Pekan menuju penutupan Gel. 1 (UPG 50% s/d 15 Feb)\n2. SOP Goes to School 45 Menit & Persiapan 3 Prodi (DKV, Kuliner, Perhotelan)\n3. Paket Pengenalan ASEC 2027 ke SMP/MTs\n4. Pembagian tugas TU, Guru & Siswa\n\nBuka panduan lengkap & lampiran (Flyer, Proposal, Biaya):\n${PM_ONLINE_URL}`
+      };
+      document.getElementById('fwdWaText').value = templates[target] || templates.semua;
+    }
+
+    function copyForwardText() {
+      const txt = document.getElementById('fwdWaText').value;
+      navigator.clipboard.writeText(txt).then(() => alert('Teks pesan forward berhasil disalin! Silakan paste ke Grup WA TU/Guru/Siswa.'));
+    }
+
+    function sendForwardWhatsApp() {
+      const txt = document.getElementById('fwdWaText').value.trim();
+      if (!txt) return;
+      let phone = (document.getElementById('fwdWaPhone').value || '').replace(/[^0-9]/g, '');
+      if (phone.startsWith('0')) phone = '62' + phone.slice(1);
+      const url = phone
+        ? `https://wa.me/${phone}?text=${encodeURIComponent(txt)}`
+        : `https://wa.me/?text=${encodeURIComponent(txt)}`;
+      window.open(url, '_blank');
+    }
+
+    // --- INIT ---
+    applyPmSaved();
+    if (window.SkemsaCloud && typeof window.SkemsaCloud.pullSingleKey === 'function' && window.SkemsaCloud.isConfigured() && navigator.onLine) {
+      window.SkemsaCloud.pullSingleKey(PM_STORAGE_KEY).then(() => applyPmSaved()).catch(() => {});
+    }
+  </script>
 </body>
 </html>
