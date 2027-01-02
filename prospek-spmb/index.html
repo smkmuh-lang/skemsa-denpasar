@@ -1133,7 +1133,8 @@
       const val = sel.value || 'Reguler';
       const list = window.SPMB_BIAYA_2027.jalurList || [];
       const found = list.find(j => j.labelForm === val) || list[0];
-      const fullLink = `./biaya-spmb.html?jalur=${encodeURIComponent(found.id)}${activePublicAgen ? '&agen=' + encodeURIComponent(activePublicAgen) : ''}`;
+      const sTok = new URLSearchParams(window.location.search).get('s') || '';
+      const fullLink = `./biaya-spmb.html?view=1&jalur=${encodeURIComponent(found.id)}${activePublicAgen ? '&agen=' + encodeURIComponent(activePublicAgen) : ''}${sTok ? '&s=' + encodeURIComponent(sTok) : ''}`;
 
       box.style.borderColor = found.accentBorder;
       box.style.backgroundColor = found.accentSoft;
