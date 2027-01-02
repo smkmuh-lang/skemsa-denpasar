@@ -4508,7 +4508,7 @@ if (jurusan !== 'ALL') {
             </div>
           </div>
         `;
-            </div>
+      }
 
       container.innerHTML = docHtml;
       if (window.lucide) lucide.createIcons();
