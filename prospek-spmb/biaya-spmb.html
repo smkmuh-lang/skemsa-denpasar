@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rincian Biaya Pendidikan SPMB 2027/2028 — SMK Muhammadiyah Denpasar</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; }
+    .font-mono-num { font-variant-numeric: tabular-nums; }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #ffffff !important; padding: 0 !important; margin: 0 !important; }
+      #sheetCard {
+        box-shadow: none !important;
+        border: none !important;
+        border-radius: 0 !important;
+        margin: 0 !important;
+        max-width: none !important;
+        padding: 0 !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      @page { size: A4 portrait; margin: 10mm; }
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-900 min-h-screen py-4 px-3 sm:py-6 sm:px-6">
+  <div class="max-w-4xl mx-auto space-y-4">
+
+    <!-- TOP ACTION BAR (NO PRINT) -->
+    <div class="no-print bg-white rounded-2xl border border-slate-200 shadow-xs px-4 py-3 flex flex-wrap items-center justify-between gap-2.5">
+      <div class="flex items-center gap-2.5">
+        <img src="../kesiswaan-app/logo-smk.png" alt="Logo SMK" class="w-9 h-9 object-contain">
+        <div>
+          <div class="text-xs font-black text-slate-900 leading-tight">PUSAT INFORMASI BIAYA SPMB 2027/2028</div>
+          <div class="text-[11px] text-slate-500">SMK Muhammadiyah Denpasar &bull; Akreditasi A "Unggul"</div>
+        </div>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <button type="button" onclick="openQrSchoolModal()" class="px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 text-xs font-bold transition">
+          📱 QR Code Khusus Biaya
+        </button>
+        <button type="button" onclick="window.print()" class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition">
+          🖨️ Cetak / Simpan PDF
+        </button>
+      </div>
+    </div>
+
+    <!-- PILIH 4 JALUR BIAYA (INTERAKTIF - NO PRINT) -->
+    <div class="no-print space-y-2">
+      <div class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500 px-1">Pilih Kriteria / Jalur Pendaftaran:</div>
+      <div id="jalurTabsGrid" class="grid grid-cols-2 lg:grid-cols-4 gap-2.5"></div>
+    </div>
+
+    <!-- LEMBAR RESMI RINCIAN BIAYA (PRINTABLE A4) -->
+    <div id="sheetCard" class="bg-white rounded-3xl border border-slate-200 shadow-lg p-5 sm:p-8 space-y-4">
+      <!-- KOP SMK RESMI -->
+      <div class="flex items-center gap-3.5 pb-3 border-b-2 border-slate-900">
+        <img src="../kesiswaan-app/logo-smk.png" alt="Logo SMK Muhammadiyah Denpasar" class="w-16 h-16 sm:w-20 sm:h-20 object-contain shrink-0">
+        <div class="flex-1 min-w-0">
+          <div class="bg-[#1b2b5e] text-white px-3 py-1 rounded-t-lg font-black text-sm sm:text-base tracking-wide">
+            SMK MUHAMMADIYAH DENPASAR
+          </div>
+          <div class="bg-[#e85d04] text-white px-3 py-0.5 rounded-b-lg font-extrabold text-xs sm:text-sm tracking-wider">
+            SCHOOL OF EXPERTS &mdash; Mandiri, Sukses dan Berakhlak Islami
+          </div>
+          <div class="text-[10px] font-bold text-slate-600 mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5">
+            <span class="px-1.5 py-0.5 rounded bg-orange-600 text-white font-extrabold">AKREDITASI A "UNGGUL"</span>
+            <span>NPSN: 69987343 &bull; Jl. Batanta No. 80, Denpasar &bull; WA: 0851-1930-8504</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- BANNER JUDUL JALUR -->
+      <div class="rounded-xl overflow-hidden border border-slate-200">
+        <div class="bg-[#0f172a] text-white text-center py-2 px-3 font-black text-xs sm:text-sm tracking-wide">
+          RINCIAN BIAYA PENDIDIKAN SPMB TAHUN PELAJARAN 2027/2028
+        </div>
+        <div id="jalurBannerBar" class="text-white text-center py-1.5 px-3 font-extrabold text-[11px] sm:text-xs tracking-wider uppercase"></div>
+        <div id="jalurSubBar" class="bg-slate-50 text-slate-800 text-center py-1.5 px-3 text-[11px] font-bold border-t border-slate-200"></div>
+      </div>
+
+      <!-- TABEL 17 KOMPONEN BIAYA -->
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse border border-slate-300 text-[11.5px] sm:text-xs">
+          <thead class="bg-[#0f172a] text-white font-bold">
+            <tr>
+              <th class="py-2 px-2.5 text-center w-10 border-r border-slate-700">No</th>
+              <th class="py-2 px-3 border-r border-slate-700">Uraian Pembiayaan</th>
+              <th class="py-2 px-2.5 text-center w-28 border-r border-slate-700">Pembiayaan</th>
+              <th class="py-2 px-3 text-right w-36">Nominal Biaya</th>
+            </tr>
+          </thead>
+          <tbody id="biayaTableBody" class="divide-y divide-slate-200"></tbody>
+          <tfoot>
+            <tr>
+              <td colspan="3" class="py-2.5 px-3 text-right font-black text-white bg-[#0f172a] uppercase tracking-wide text-xs" id="totalLabelCell">TOTAL BIAYA</td>
+              <td class="py-2.5 px-3 text-right font-black font-mono-num text-white text-sm" id="totalNominalCell">Rp 0</td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+
+      <div id="diskonNote" class="text-[10.5px] italic text-slate-500"></div>
+      <div id="verifikasiAlert" class="hidden p-2.5 rounded-xl text-[11px] font-semibold border"></div>
+
+      <!-- KETENTUAN, SYARAT ADMIN & TANDA TANGAN -->
+      <div class="grid grid-cols-1 sm:grid-cols-12 gap-4 pt-1 items-start">
+        <div class="sm:col-span-7 p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-[11px] space-y-2">
+          <div>
+            <div class="font-extrabold text-slate-900 uppercase">Keterangan &amp; Ketentuan Pembayaran:</div>
+            <ul class="list-disc pl-4 mt-1 space-y-0.5 text-slate-700">
+              <li>Seluruh pembayaran dapat diangsur <strong>3x</strong> (pada saat daftar ulang sampai <strong>10 Oktober 2027</strong>).</li>
+              <li>Pembayaran dilakukan langsung ke <strong>Bendahara SPMB SMK Muhammadiyah Denpasar</strong> (Bank Muamalat <code>7510035364</code> a.n. SMK Muhammadiyah Penerimaan SPP).</li>
+            </ul>
+          </div>
+          <div>
+            <div class="font-extrabold text-slate-900 uppercase">Administrasi Umum Siswa Baru:</div>
+            <ol id="syaratAdminList" class="list-decimal pl-4 mt-1 space-y-0.5 text-slate-700"></ol>
+          </div>
+        </div>
+
+        <div class="sm:col-span-5 text-xs text-center sm:text-left sm:pl-4 pt-1 flex flex-col justify-between">
+          <div>
+            <div class="text-slate-600">Denpasar, ............................... 2026</div>
+            <div class="font-semibold text-slate-800">Kepala SMK Muhammadiyah Denpasar,</div>
+            <div class="h-14"></div>
+            <div class="font-black underline text-slate-950">Dewa Made Edy Suprayitno, S.Pd</div>
+            <div class="text-[11px] font-mono text-slate-600">NBM : 1.197.982</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CTA DAFTAR & WA (NO PRINT) -->
+      <div class="no-print pt-3 border-t border-slate-200 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5">
+        <a id="btnDaftarJalurIni" href="./index.html" class="flex-1 py-3 px-4 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-xs sm:text-sm text-center shadow-md transition">
+          📝 Daftar Jalur Ini Sekarang &rarr;
+        </a>
+        <a id="btnTanyaWaJalur" href="#" target="_blank" class="py-3 px-4 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm text-center shadow-sm transition">
+          💬 Tanya Panitia via WhatsApp
+        </a>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- MODAL QR CODE KHUSUS BIAYA SPMB SEKOLAH -->
+  <div id="modalQrBiaya" class="no-print fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full shadow-2xl border border-slate-200 p-5 space-y-4 text-center">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-2.5 text-left">
+        <div>
+          <h3 class="font-black text-slate-900 text-sm">QR Code Khusus Info 4 Jalur Biaya</h3>
+          <p class="text-[11px] text-slate-500">Siap ditempel di Front Office, Brosur, atau dibagikan ke WA</p>
+        </div>
+        <button type="button" onclick="closeQrSchoolModal()" class="text-slate-400 hover:text-slate-700 text-lg font-bold px-2">&times;</button>
+      </div>
+
+      <div id="qrPosterCard" class="p-4 rounded-2xl border-2 border-indigo-200 bg-gradient-to-b from-indigo-50/70 to-white space-y-2.5">
+        <div class="flex items-center justify-center gap-2">
+          <img src="../kesiswaan-app/logo-smk.png" alt="Logo" class="w-8 h-8 object-contain">
+          <div class="text-left leading-tight">
+            <div class="text-xs font-black text-slate-900">SMK MUHAMMADIYAH DENPASAR</div>
+            <div class="text-[10px] font-bold text-indigo-700">RINCIAN BIAYA SPMB 2027/2028</div>
+          </div>
+        </div>
+        <div class="inline-block p-2.5 bg-white rounded-2xl border border-slate-200 shadow-xs">
+          <img id="schoolBiayaQrImg" src="" alt="QR Info 4 Biaya SPMB" class="w-48 h-48 block">
+        </div>
+        <div class="text-[11px] font-extrabold text-slate-800">Scan QR untuk Cek 4 Jalur Biaya Pendidikan</div>
+        <div class="flex flex-wrap justify-center gap-1 text-[9.5px] font-bold">
+          <span class="px-2 py-0.5 rounded-full bg-orange-100 text-orange-800">Reguler</span>
+          <span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">Alumni Muh.</span>
+          <span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-800">Afirmasi</span>
+          <span class="px-2 py-0.5 rounded-full bg-teal-100 text-teal-800">Anak Guru</span>
+        </div>
+        <div id="schoolBiayaUrlText" class="text-[9.5px] font-mono text-slate-400 break-all"></div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-center gap-2">
+        <button type="button" onclick="copySchoolBiayaLink()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold">📋 Salin Link</button>
+        <a id="btnDownloadSchoolQr" href="#" download="QR-Biaya-SPMB-2027-SKEMSA.png" target="_blank" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">⬇️ Unduh PNG QR</a>
+      </div>
+    </div>
+  </div>
+
+  <script src="./biaya-spmb-data.js"></script>
+  <script>
+    const ONLINE_BIAYA_URL = 'https://smkmuh-lang.github.io/skemsa-denpasar/prospek-spmb/biaya-spmb.html';
+    const DATA = window.SPMB_BIAYA_2027;
+    const urlParams = new URLSearchParams(window.location.search);
+    const activeAgen = (urlParams.get('agen') || '').trim();
+    let activeJalurId = (urlParams.get('jalur') || 'reguler').toLowerCase();
+    if (!DATA.jalurList.some(j => j.id === activeJalurId)) activeJalurId = 'reguler';
+
+    function renderJalurTabs() {
+      const grid = document.getElementById('jalurTabsGrid');
+      grid.innerHTML = DATA.jalurList.map(j => {
+        const isActive = j.id === activeJalurId;
+        return `
+          <button type="button" onclick="selectJalur('${j.id}')"
+            class="text-left p-3 rounded-2xl border-2 transition ${isActive ? 'bg-white shadow-md scale-[1.01]' : 'bg-white/80 border-slate-200 hover:bg-white'}"
+            style="${isActive ? `border-color:${j.accentBg}; box-shadow:0 6px 18px -8px ${j.accentBg}66;` : ''}">
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full" style="background:${j.accentSoft}; color:${j.accentText};">${j.badge}</span>
+              ${isActive ? `<span class="w-2.5 h-2.5 rounded-full" style="background:${j.accentBg};"></span>` : ''}
+            </div>
+            <div class="font-black text-slate-900 text-xs sm:text-sm mt-1.5 leading-snug">${j.namaPendek}</div>
+            <div class="font-mono-num font-black text-sm sm:text-base mt-0.5" style="color:${j.accentBg};">${window.formatRpBiaya(j.total)}</div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderActiveSheet() {
+      const j = DATA.jalurList.find(x => x.id === activeJalurId) || DATA.jalurList[0];
+      const bar = document.getElementById('jalurBannerBar');
+      bar.style.backgroundColor = j.accentBg;
+      bar.textContent = `${j.judulBanner}  |  PROGRAM KEAHLIAN: ${DATA.prodiLabel}`;
+
+      document.getElementById('jalurSubBar').textContent = j.subJudul;
+
+      const tbody = document.getElementById('biayaTableBody');
+      tbody.innerHTML = j.items.map(it => {
+        const rowBg = it.diskon ? `style="background:${j.accentSoft};"` : '';
+        const txtCls = it.diskon ? `style="color:${j.accentText}; font-weight:800;"` : '';
+        const nomLabel = it.gratis ? 'Rp 0 (Gratis)' : (window.formatRpBiaya(it.nominal) + (it.diskon ? ' *' : ''));
+        return `
+          <tr ${rowBg}>
+            <td class="py-1.5 px-2.5 text-center border-r border-slate-200 font-mono-num text-slate-500">${it.no}</td>
+            <td class="py-1.5 px-3 border-r border-slate-200" ${txtCls}>${it.uraian}</td>
+            <td class="py-1.5 px-2.5 text-center border-r border-slate-200 text-slate-600">${it.periode}</td>
+            <td class="py-1.5 px-3 text-right font-mono-num" ${txtCls}>${nomLabel}</td>
+          </tr>
+        `;
+      }).join('');
+
+      document.getElementById('totalLabelCell').textContent = `TOTAL BIAYA (${j.judulBanner})`;
+      const totCell = document.getElementById('totalNominalCell');
+      totCell.textContent = window.formatRpBiaya(j.total);
+      totCell.style.backgroundColor = j.accentBg;
+
+      document.getElementById('diskonNote').textContent = j.hemat > 0
+        ? '* Keterangan tanda (*): Komponen biaya dengan potongan/keringanan khusus jalur ini.'
+        : '';
+
+      const verBox = document.getElementById('verifikasiAlert');
+      if (j.perluVerifikasi && j.catatanVerifikasi) {
+        verBox.classList.remove('hidden');
+        verBox.style.backgroundColor = j.accentSoft;
+        verBox.style.borderColor = j.accentBorder;
+        verBox.style.color = j.accentText;
+        verBox.textContent = 'ℹ️ ' + j.catatanVerifikasi;
+      } else {
+        verBox.classList.add('hidden');
+      }
+
+      document.getElementById('syaratAdminList').innerHTML = j.syaratAdmin.map(s => `<li>${s}</li>`).join('');
+
+      // CTA Links (bawa jalur & kode agen bila ada)
+      const daftarParams = new URLSearchParams();
+      daftarParams.set('jalur', j.id);
+      if (activeAgen) daftarParams.set('agen', activeAgen);
+      const daftarBtn = document.getElementById('btnDaftarJalurIni');
+      daftarBtn.href = `./index.html?${daftarParams.toString()}`;
+      daftarBtn.textContent = `📝 Daftar ${j.namaPendek} Sekarang (${window.formatRpBiaya(j.total)}) →`;
+
+      const waNum = '62' + DATA.hotlineWa.replace(/^0/, '');
+      const waMsg = `Assalamualaikum Panitia SPMB SMK Muhammadiyah Denpasar, saya ingin bertanya tentang pendaftaran ${j.judulBanner} (Total ${window.formatRpBiaya(j.total)})${activeAgen ? ' [Ref: ' + activeAgen + ']' : ''}.`;
+      document.getElementById('btnTanyaWaJalur').href = `https://wa.me/${waNum}?text=${encodeURIComponent(waMsg)}`;
+    }
+
+    function selectJalur(id) {
+      activeJalurId = id;
+      renderJalurTabs();
+      renderActiveSheet();
+    }
+
+    function openQrSchoolModal() {
+      const targetUrl = activeAgen ? `${ONLINE_BIAYA_URL}?agen=${encodeURIComponent(activeAgen)}` : ONLINE_BIAYA_URL;
+      const qrSrc = `https://api.qrserver.com/v1/create-qr-code/?size=360x360&margin=8&data=${encodeURIComponent(targetUrl)}`;
+      document.getElementById('schoolBiayaQrImg').src = qrSrc;
+      document.getElementById('schoolBiayaUrlText').textContent = targetUrl;
+      document.getElementById('btnDownloadSchoolQr').href = qrSrc;
+      const m = document.getElementById('modalQrBiaya');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function closeQrSchoolModal() {
+      const m = document.getElementById('modalQrBiaya');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    function copySchoolBiayaLink() {
+      const txt = document.getElementById('schoolBiayaUrlText').textContent;
+      navigator.clipboard.writeText(txt).then(() => alert('Link Info 4 Jalur Biaya berhasil disalin!\n' + txt));
+    }
+
+    renderJalurTabs();
+    renderActiveSheet();
+  </script>
+</body>
+</html>
