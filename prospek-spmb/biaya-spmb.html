@@ -9,8 +9,25 @@
   <style>
     body { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; }
     .font-mono-num { font-variant-numeric: tabular-nums; }
+    .editable-cell {
+      border-radius: 4px;
+      transition: outline 0.15s, background-color 0.15s;
+    }
+    .editable-cell:hover {
+      outline: 1px dashed #6366f1;
+      background-color: rgba(99, 102, 241, 0.06);
+      cursor: text;
+    }
+    .editable-cell:focus {
+      outline: 2px solid #4f46e5;
+      background-color: rgba(238, 242, 255, 0.85);
+    }
     @media print {
       .no-print { display: none !important; }
+      .editable-cell, .editable-cell:hover, .editable-cell:focus {
+        outline: none !important;
+        background-color: transparent !important;
+      }
       body { background: #ffffff !important; padding: 0 !important; margin: 0 !important; }
       #sheetCard {
         box-shadow: none !important;
@@ -35,15 +52,25 @@
         <img src="../kesiswaan-app/logo-smk.png" alt="Logo SMK" class="w-9 h-9 object-contain">
         <div>
           <div class="text-xs font-black text-slate-900 leading-tight">PUSAT INFORMASI BIAYA SPMB 2027/2028</div>
-          <div class="text-[11px] text-slate-500">SMK Muhammadiyah Denpasar &bull; Akreditasi A "Unggul"</div>
+          <div class="text-[11px] text-indigo-600 font-semibold">✏️ Klik teks mana saja (nominal, tanggal, syarat, nama) untuk edit langsung</div>
         </div>
       </div>
-      <div class="flex flex-wrap items-center gap-2">
-        <button type="button" onclick="openQrSchoolModal()" class="px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 text-xs font-bold transition">
-          📱 QR Code Khusus Biaya
+      <div class="flex flex-wrap items-center gap-1.5">
+        <label class="px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-bold transition cursor-pointer" title="Upload scan TTD / Stempel Kepala Sekolah (PNG / JPG)">
+          ✍️ Upload TTD Kepsek
+          <input type="file" accept="image/*" onchange="handleTtdKepsekUpload(event)" class="hidden">
+        </label>
+        <button type="button" id="btnRemoveTtd" onclick="removeTtdKepsek()" class="hidden px-2.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold transition" title="Hapus gambar TTD Kepala Sekolah">
+          🗑️ Hapus TTD
         </button>
-        <button type="button" onclick="window.print()" class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition">
-          🖨️ Cetak / Simpan PDF
+        <button type="button" onclick="openQrSchoolModal()" class="px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 text-xs font-bold transition">
+          📱 QR Biaya
+        </button>
+        <button type="button" onclick="resetCurrentJalurEdits()" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition" title="Kembalikan teks & nominal jalur ini ke default awal">
+          ↺ Reset
+        </button>
+        <button type="button" onclick="window.print()" class="px-3.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition shadow-xs">
+          🖨️ Cetak / PDF
         </button>
       </div>
     </div>
@@ -54,35 +81,35 @@
       <div id="jalurTabsGrid" class="grid grid-cols-2 lg:grid-cols-4 gap-2.5"></div>
     </div>
 
-    <!-- LEMBAR RESMI RINCIAN BIAYA (PRINTABLE A4) -->
+    <!-- LEMBAR RESMI RINCIAN BIAYA (PRINTABLE A4 + EDITABLE) -->
     <div id="sheetCard" class="bg-white rounded-3xl border border-slate-200 shadow-lg p-5 sm:p-8 space-y-4">
       <!-- KOP SMK RESMI -->
       <div class="flex items-center gap-3.5 pb-3 border-b-2 border-slate-900">
         <img src="../kesiswaan-app/logo-smk.png" alt="Logo SMK Muhammadiyah Denpasar" class="w-16 h-16 sm:w-20 sm:h-20 object-contain shrink-0">
         <div class="flex-1 min-w-0">
-          <div class="bg-[#1b2b5e] text-white px-3 py-1 rounded-t-lg font-black text-sm sm:text-base tracking-wide">
+          <div id="edKopNama" contenteditable="true" onblur="saveGlobalField('kopNama', this)" class="editable-cell bg-[#1b2b5e] text-white px-3 py-1 rounded-t-lg font-black text-sm sm:text-base tracking-wide">
             SMK MUHAMMADIYAH DENPASAR
           </div>
-          <div class="bg-[#e85d04] text-white px-3 py-0.5 rounded-b-lg font-extrabold text-xs sm:text-sm tracking-wider">
-            SCHOOL OF EXPERTS &mdash; Mandiri, Sukses dan Berakhlak Islami
+          <div id="edKopVisi" contenteditable="true" onblur="saveGlobalField('kopVisi', this)" class="editable-cell bg-[#e85d04] text-white px-3 py-0.5 rounded-b-lg font-extrabold text-xs sm:text-sm tracking-wider">
+            SCHOOL OF EXPERTS — Mandiri, Sukses dan Berakhlak Islami
           </div>
           <div class="text-[10px] font-bold text-slate-600 mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5">
             <span class="px-1.5 py-0.5 rounded bg-orange-600 text-white font-extrabold">AKREDITASI A "UNGGUL"</span>
-            <span>NPSN: 69987343 &bull; Jl. Batanta No. 80, Denpasar &bull; WA: 0851-1930-8504</span>
+            <span id="edKopAlamat" contenteditable="true" onblur="saveGlobalField('kopAlamat', this)" class="editable-cell px-1">NPSN: 69987343 • Jl. Batanta No. 80, Denpasar • WA: 0851-1930-8504</span>
           </div>
         </div>
       </div>
 
       <!-- BANNER JUDUL JALUR -->
       <div class="rounded-xl overflow-hidden border border-slate-200">
-        <div class="bg-[#0f172a] text-white text-center py-2 px-3 font-black text-xs sm:text-sm tracking-wide">
+        <div id="edJudulUtama" contenteditable="true" onblur="saveGlobalField('judulUtama', this)" class="editable-cell bg-[#0f172a] text-white text-center py-2 px-3 font-black text-xs sm:text-sm tracking-wide">
           RINCIAN BIAYA PENDIDIKAN SPMB TAHUN PELAJARAN 2027/2028
         </div>
-        <div id="jalurBannerBar" class="text-white text-center py-1.5 px-3 font-extrabold text-[11px] sm:text-xs tracking-wider uppercase"></div>
-        <div id="jalurSubBar" class="bg-slate-50 text-slate-800 text-center py-1.5 px-3 text-[11px] font-bold border-t border-slate-200"></div>
+        <div id="jalurBannerBar" contenteditable="true" onblur="saveJalurField('bannerBar', this)" class="editable-cell text-white text-center py-1.5 px-3 font-extrabold text-[11px] sm:text-xs tracking-wider uppercase"></div>
+        <div id="jalurSubBar" contenteditable="true" onblur="saveJalurField('subJudul', this)" class="editable-cell bg-slate-50 text-slate-800 text-center py-1.5 px-3 text-[11px] font-bold border-t border-slate-200"></div>
       </div>
 
-      <!-- TABEL 17 KOMPONEN BIAYA -->
+      <!-- TABEL 17 KOMPONEN BIAYA (EDITABLE + AUTO HITUNG TOTAL) -->
       <div class="overflow-x-auto">
         <table class="w-full text-left border-collapse border border-slate-300 text-[11.5px] sm:text-xs">
           <thead class="bg-[#0f172a] text-white font-bold">
@@ -90,7 +117,7 @@
               <th class="py-2 px-2.5 text-center w-10 border-r border-slate-700">No</th>
               <th class="py-2 px-3 border-r border-slate-700">Uraian Pembiayaan</th>
               <th class="py-2 px-2.5 text-center w-28 border-r border-slate-700">Pembiayaan</th>
-              <th class="py-2 px-3 text-right w-36">Nominal Biaya</th>
+              <th class="py-2 px-3 text-right w-40">Nominal Biaya</th>
             </tr>
           </thead>
           <tbody id="biayaTableBody" class="divide-y divide-slate-200"></tbody>
@@ -104,31 +131,40 @@
       </div>
 
       <div id="diskonNote" class="text-[10.5px] italic text-slate-500"></div>
-      <div id="verifikasiAlert" class="hidden p-2.5 rounded-xl text-[11px] font-semibold border"></div>
+      <div id="verifikasiAlert" contenteditable="true" onblur="saveJalurField('catatanVerifikasi', this)" class="editable-cell hidden p-2.5 rounded-xl text-[11px] font-semibold border"></div>
 
-      <!-- KETENTUAN, SYARAT ADMIN & TANDA TANGAN -->
+      <!-- KETENTUAN, SYARAT ADMIN & TANDA TANGAN (EDITABLE + TTD IMAGE) -->
       <div class="grid grid-cols-1 sm:grid-cols-12 gap-4 pt-1 items-start">
         <div class="sm:col-span-7 p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-[11px] space-y-2">
           <div>
             <div class="font-extrabold text-slate-900 uppercase">Keterangan &amp; Ketentuan Pembayaran:</div>
-            <ul class="list-disc pl-4 mt-1 space-y-0.5 text-slate-700">
+            <ul id="edKetentuanList" contenteditable="true" onblur="saveGlobalHtmlField('ketentuanHtml', this)" class="editable-cell list-disc pl-4 mt-1 space-y-0.5 text-slate-700">
               <li>Seluruh pembayaran dapat diangsur <strong>3x</strong> (pada saat daftar ulang sampai <strong>10 Oktober 2027</strong>).</li>
               <li>Pembayaran dilakukan langsung ke <strong>Bendahara SPMB SMK Muhammadiyah Denpasar</strong> (Bank Muamalat <code>7510035364</code> a.n. SMK Muhammadiyah Penerimaan SPP).</li>
             </ul>
           </div>
           <div>
             <div class="font-extrabold text-slate-900 uppercase">Administrasi Umum Siswa Baru:</div>
-            <ol id="syaratAdminList" class="list-decimal pl-4 mt-1 space-y-0.5 text-slate-700"></ol>
+            <ol id="syaratAdminList" contenteditable="true" onblur="saveJalurHtmlField('syaratHtml', this)" class="editable-cell list-decimal pl-4 mt-1 space-y-0.5 text-slate-700"></ol>
           </div>
         </div>
 
         <div class="sm:col-span-5 text-xs text-center sm:text-left sm:pl-4 pt-1 flex flex-col justify-between">
           <div>
-            <div class="text-slate-600">Denpasar, ............................... 2026</div>
-            <div class="font-semibold text-slate-800">Kepala SMK Muhammadiyah Denpasar,</div>
-            <div class="h-14"></div>
-            <div class="font-black underline text-slate-950">Dewa Made Edy Suprayitno, S.Pd</div>
-            <div class="text-[11px] font-mono text-slate-600">NBM : 1.197.982</div>
+            <div id="edTanggalSurat" contenteditable="true" onblur="saveGlobalField('tanggalSurat', this)" title="Klik untuk ketik tanggal" class="editable-cell text-slate-700 font-medium inline-block px-1">Denpasar, ............................... 2026</div>
+            <div id="edJabatanKepsek" contenteditable="true" onblur="saveGlobalField('jabatanKepsek', this)" class="editable-cell font-semibold text-slate-800 px-1">Kepala SMK Muhammadiyah Denpasar,</div>
+
+            <!-- AREA TANDA TANGAN + STEMPEL KEPALA SEKOLAH -->
+            <div id="ttdKepsekBox" class="h-20 my-1 flex items-center justify-center sm:justify-start relative">
+              <img id="ttdKepsekImg" src="" alt="TTD Kepala Sekolah" class="hidden max-h-20 max-w-[210px] object-contain" style="mix-blend-mode: multiply;">
+              <label id="ttdKepsekPlaceholder" class="no-print cursor-pointer px-3 py-2 rounded-xl border border-dashed border-slate-300 bg-slate-50 hover:bg-indigo-50 hover:border-indigo-400 text-[10.5px] font-bold text-slate-500 hover:text-indigo-700 transition">
+                + Klik Upload TTD / Stempel Kepsek
+                <input type="file" accept="image/*" onchange="handleTtdKepsekUpload(event)" class="hidden">
+              </label>
+            </div>
+
+            <div id="edNamaKepsek" contenteditable="true" onblur="saveGlobalField('namaKepsek', this)" class="editable-cell font-black underline text-slate-950 px-1">Dewa Made Edy Suprayitno, S.Pd</div>
+            <div id="edNbmKepsek" contenteditable="true" onblur="saveGlobalField('nbmKepsek', this)" class="editable-cell text-[11px] font-mono text-slate-600 px-1">NBM : 1.197.982</div>
           </div>
         </div>
       </div>
@@ -188,16 +224,210 @@
   <script src="./biaya-spmb-data.js"></script>
   <script>
     const ONLINE_BIAYA_URL = 'https://smkmuh-lang.github.io/skemsa-denpasar/prospek-spmb/biaya-spmb.html';
+    const EDITS_STORAGE_KEY = 'smkm_biaya_spmb_edits_v1';
+    const TTD_STORAGE_KEY = 'smkm_biaya_spmb_ttd_v1';
+    const GLOBAL_KEPSEK_TTD_KEY = 'kesiswaan_ttd_kepsek_global_v1';
+
     const DATA = window.SPMB_BIAYA_2027;
     const urlParams = new URLSearchParams(window.location.search);
     const activeAgen = (urlParams.get('agen') || '').trim();
     let activeJalurId = (urlParams.get('jalur') || 'reguler').toLowerCase();
     if (!DATA.jalurList.some(j => j.id === activeJalurId)) activeJalurId = 'reguler';
 
+    function loadSavedEdits() {
+      try {
+        const raw = localStorage.getItem(EDITS_STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : {};
+        return (parsed && typeof parsed === 'object') ? parsed : {};
+      } catch (_) { return {}; }
+    }
+
+    function writeSavedEdits(obj) {
+      try { localStorage.setItem(EDITS_STORAGE_KEY, JSON.stringify(obj || {})); } catch (_) {}
+    }
+
+    function getSavedGlobal() {
+      const all = loadSavedEdits();
+      return all.global || {};
+    }
+
+    function getSavedJalur(id) {
+      const all = loadSavedEdits();
+      return (all.jalur && all.jalur[id]) ? all.jalur[id] : {};
+    }
+
+    function saveGlobalField(key, el) {
+      if (!el) return;
+      const all = loadSavedEdits();
+      if (!all.global) all.global = {};
+      all.global[key] = el.innerText.trim();
+      writeSavedEdits(all);
+    }
+
+    function saveGlobalHtmlField(key, el) {
+      if (!el) return;
+      const all = loadSavedEdits();
+      if (!all.global) all.global = {};
+      all.global[key] = el.innerHTML;
+      writeSavedEdits(all);
+    }
+
+    function saveJalurField(key, el) {
+      if (!el) return;
+      const all = loadSavedEdits();
+      if (!all.jalur) all.jalur = {};
+      if (!all.jalur[activeJalurId]) all.jalur[activeJalurId] = {};
+      all.jalur[activeJalurId][key] = el.innerText.trim();
+      writeSavedEdits(all);
+    }
+
+    function saveJalurHtmlField(key, el) {
+      if (!el) return;
+      const all = loadSavedEdits();
+      if (!all.jalur) all.jalur = {};
+      if (!all.jalur[activeJalurId]) all.jalur[activeJalurId] = {};
+      all.jalur[activeJalurId][key] = el.innerHTML;
+      writeSavedEdits(all);
+    }
+
+    function parseNominalFromText(txt) {
+      const clean = String(txt || '').replace(/[^0-9]/g, '');
+      return clean ? parseInt(clean, 10) : 0;
+    }
+
+    function getEffectiveItems(j) {
+      const ov = getSavedJalur(j.id).items || {};
+      return j.items.map((it, idx) => {
+        const custom = ov[idx] || {};
+        return Object.assign({}, it, {
+          uraian: custom.uraian !== undefined ? custom.uraian : it.uraian,
+          periode: custom.periode !== undefined ? custom.periode : it.periode,
+          nominal: custom.nominal !== undefined ? Number(custom.nominal) : it.nominal,
+          gratis: custom.nominal !== undefined ? (Number(custom.nominal) === 0) : Boolean(it.gratis)
+        });
+      });
+    }
+
+    function getEffectiveTotal(j) {
+      return getEffectiveItems(j).reduce((acc, it) => acc + (Number(it.nominal) || 0), 0);
+    }
+
+    function saveItemCell(idx, field, el) {
+      if (!el) return;
+      const all = loadSavedEdits();
+      if (!all.jalur) all.jalur = {};
+      if (!all.jalur[activeJalurId]) all.jalur[activeJalurId] = {};
+      if (!all.jalur[activeJalurId].items) all.jalur[activeJalurId].items = {};
+      if (!all.jalur[activeJalurId].items[idx]) all.jalur[activeJalurId].items[idx] = {};
+
+      if (field === 'nominal') {
+        const num = parseNominalFromText(el.innerText);
+        all.jalur[activeJalurId].items[idx].nominal = num;
+        writeSavedEdits(all);
+        renderJalurTabs();
+        renderActiveSheet();
+      } else {
+        all.jalur[activeJalurId].items[idx][field] = el.innerText.trim();
+        writeSavedEdits(all);
+      }
+    }
+
+    function resetCurrentJalurEdits() {
+      const j = DATA.jalurList.find(x => x.id === activeJalurId) || DATA.jalurList[0];
+      if (!confirm(`Kembalikan seluruh teks & nominal "${j.namaPendek}" ke pengaturan awal?`)) return;
+      const all = loadSavedEdits();
+      if (all.jalur && all.jalur[activeJalurId]) delete all.jalur[activeJalurId];
+      writeSavedEdits(all);
+      renderJalurTabs();
+      renderActiveSheet();
+    }
+
+    // --- TTD KEPALA SEKOLAH ---
+    function getSavedTtdUrl() {
+      try {
+        return localStorage.getItem(TTD_STORAGE_KEY) || localStorage.getItem(GLOBAL_KEPSEK_TTD_KEY) || '';
+      } catch (_) { return ''; }
+    }
+
+    function renderTtdKepsek() {
+      const ttd = getSavedTtdUrl();
+      const img = document.getElementById('ttdKepsekImg');
+      const ph = document.getElementById('ttdKepsekPlaceholder');
+      const btnRem = document.getElementById('btnRemoveTtd');
+      if (ttd) {
+        img.src = ttd;
+        img.classList.remove('hidden');
+        if (ph) ph.classList.add('hidden');
+        if (btnRem) btnRem.classList.remove('hidden');
+      } else {
+        img.src = '';
+        img.classList.add('hidden');
+        if (ph) ph.classList.remove('hidden');
+        if (btnRem) btnRem.classList.add('hidden');
+      }
+    }
+
+    function handleTtdKepsekUpload(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(evt) {
+        const img = new Image();
+        img.onload = function() {
+          const canvas = document.createElement('canvas');
+          const maxW = 520;
+          const ratio = Math.min(maxW / img.width, 1);
+          canvas.width = Math.round(img.width * ratio);
+          canvas.height = Math.round(img.height * ratio);
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          const dataUrl = canvas.toDataURL('image/png');
+          try { localStorage.setItem(TTD_STORAGE_KEY, dataUrl); } catch (_) {}
+          renderTtdKepsek();
+        };
+        img.onerror = function() {
+          try { localStorage.setItem(TTD_STORAGE_KEY, evt.target.result); } catch (_) {}
+          renderTtdKepsek();
+        };
+        img.src = evt.target.result;
+      };
+      reader.readAsDataURL(file);
+      e.target.value = '';
+    }
+
+    function removeTtdKepsek() {
+      if (!confirm('Hapus gambar TTD Kepala Sekolah dari halaman biaya ini?')) return;
+      try { localStorage.removeItem(TTD_STORAGE_KEY); } catch (_) {}
+      renderTtdKepsek();
+    }
+
+    function applySavedGlobalFields() {
+      const g = getSavedGlobal();
+      const setTxt = (id, key) => { const el = document.getElementById(id); if (el && g[key]) el.innerText = g[key]; };
+      setTxt('edKopNama', 'kopNama');
+      setTxt('edKopVisi', 'kopVisi');
+      setTxt('edKopAlamat', 'kopAlamat');
+      setTxt('edJudulUtama', 'judulUtama');
+      setTxt('edTanggalSurat', 'tanggalSurat');
+      setTxt('edJabatanKepsek', 'jabatanKepsek');
+      setTxt('edNamaKepsek', 'namaKepsek');
+      setTxt('edNbmKepsek', 'nbmKepsek');
+      if (g.ketentuanHtml) {
+        const ketEl = document.getElementById('edKetentuanList');
+        if (ketEl) ketEl.innerHTML = g.ketentuanHtml;
+      }
+      if (!g.tanggalSurat) {
+        const todayStr = new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+        const tglEl = document.getElementById('edTanggalSurat');
+        if (tglEl) tglEl.innerText = `Denpasar, ${todayStr}`;
+      }
+    }
+
     function renderJalurTabs() {
       const grid = document.getElementById('jalurTabsGrid');
       grid.innerHTML = DATA.jalurList.map(j => {
         const isActive = j.id === activeJalurId;
+        const effTotal = getEffectiveTotal(j);
         return `
           <button type="button" onclick="selectJalur('${j.id}')"
             class="text-left p-3 rounded-2xl border-2 transition ${isActive ? 'bg-white shadow-md scale-[1.01]' : 'bg-white/80 border-slate-200 hover:bg-white'}"
@@ -207,7 +437,7 @@
               ${isActive ? `<span class="w-2.5 h-2.5 rounded-full" style="background:${j.accentBg};"></span>` : ''}
             </div>
             <div class="font-black text-slate-900 text-xs sm:text-sm mt-1.5 leading-snug">${j.namaPendek}</div>
-            <div class="font-mono-num font-black text-sm sm:text-base mt-0.5" style="color:${j.accentBg};">${window.formatRpBiaya(j.total)}</div>
+            <div class="font-mono-num font-black text-sm sm:text-base mt-0.5" style="color:${j.accentBg};">${window.formatRpBiaya(effTotal)}</div>
           </button>
         `;
       }).join('');
@@ -215,30 +445,34 @@
 
     function renderActiveSheet() {
       const j = DATA.jalurList.find(x => x.id === activeJalurId) || DATA.jalurList[0];
+      const ov = getSavedJalur(j.id);
+      const effItems = getEffectiveItems(j);
+      const effTotal = effItems.reduce((acc, it) => acc + (Number(it.nominal) || 0), 0);
+
       const bar = document.getElementById('jalurBannerBar');
       bar.style.backgroundColor = j.accentBg;
-      bar.textContent = `${j.judulBanner}  |  PROGRAM KEAHLIAN: ${DATA.prodiLabel}`;
+      bar.innerText = ov.bannerBar || `${j.judulBanner}  |  PROGRAM KEAHLIAN: ${DATA.prodiLabel}`;
 
-      document.getElementById('jalurSubBar').textContent = j.subJudul;
+      document.getElementById('jalurSubBar').innerText = ov.subJudul || j.subJudul;
 
       const tbody = document.getElementById('biayaTableBody');
-      tbody.innerHTML = j.items.map(it => {
+      tbody.innerHTML = effItems.map((it, idx) => {
         const rowBg = it.diskon ? `style="background:${j.accentSoft};"` : '';
-        const txtCls = it.diskon ? `style="color:${j.accentText}; font-weight:800;"` : '';
+        const txtStyle = it.diskon ? `style="color:${j.accentText}; font-weight:800;"` : '';
         const nomLabel = it.gratis ? 'Rp 0 (Gratis)' : (window.formatRpBiaya(it.nominal) + (it.diskon ? ' *' : ''));
         return `
           <tr ${rowBg}>
             <td class="py-1.5 px-2.5 text-center border-r border-slate-200 font-mono-num text-slate-500">${it.no}</td>
-            <td class="py-1.5 px-3 border-r border-slate-200" ${txtCls}>${it.uraian}</td>
-            <td class="py-1.5 px-2.5 text-center border-r border-slate-200 text-slate-600">${it.periode}</td>
-            <td class="py-1.5 px-3 text-right font-mono-num" ${txtCls}>${nomLabel}</td>
+            <td contenteditable="true" onblur="saveItemCell(${idx}, 'uraian', this)" class="editable-cell py-1.5 px-3 border-r border-slate-200" ${txtStyle}>${it.uraian}</td>
+            <td contenteditable="true" onblur="saveItemCell(${idx}, 'periode', this)" class="editable-cell py-1.5 px-2.5 text-center border-r border-slate-200 text-slate-600">${it.periode}</td>
+            <td contenteditable="true" onblur="saveItemCell(${idx}, 'nominal', this)" title="Klik untuk edit nominal (total otomatis terhitung)" class="editable-cell py-1.5 px-3 text-right font-mono-num" ${txtStyle}>${nomLabel}</td>
           </tr>
         `;
       }).join('');
 
       document.getElementById('totalLabelCell').textContent = `TOTAL BIAYA (${j.judulBanner})`;
       const totCell = document.getElementById('totalNominalCell');
-      totCell.textContent = window.formatRpBiaya(j.total);
+      totCell.textContent = window.formatRpBiaya(effTotal);
       totCell.style.backgroundColor = j.accentBg;
 
       document.getElementById('diskonNote').textContent = j.hemat > 0
@@ -246,17 +480,18 @@
         : '';
 
       const verBox = document.getElementById('verifikasiAlert');
-      if (j.perluVerifikasi && j.catatanVerifikasi) {
+      if (j.perluVerifikasi && (ov.catatanVerifikasi || j.catatanVerifikasi)) {
         verBox.classList.remove('hidden');
         verBox.style.backgroundColor = j.accentSoft;
         verBox.style.borderColor = j.accentBorder;
         verBox.style.color = j.accentText;
-        verBox.textContent = 'ℹ️ ' + j.catatanVerifikasi;
+        verBox.innerText = ov.catatanVerifikasi || ('ℹ️ ' + j.catatanVerifikasi);
       } else {
         verBox.classList.add('hidden');
       }
 
-      document.getElementById('syaratAdminList').innerHTML = j.syaratAdmin.map(s => `<li>${s}</li>`).join('');
+      const syaratEl = document.getElementById('syaratAdminList');
+      syaratEl.innerHTML = ov.syaratHtml || j.syaratAdmin.map(s => `<li>${s}</li>`).join('');
 
       // CTA Links (bawa jalur & kode agen bila ada)
       const daftarParams = new URLSearchParams();
@@ -264,10 +499,10 @@
       if (activeAgen) daftarParams.set('agen', activeAgen);
       const daftarBtn = document.getElementById('btnDaftarJalurIni');
       daftarBtn.href = `./index.html?${daftarParams.toString()}`;
-      daftarBtn.textContent = `📝 Daftar ${j.namaPendek} Sekarang (${window.formatRpBiaya(j.total)}) →`;
+      daftarBtn.textContent = `📝 Daftar ${j.namaPendek} Sekarang (${window.formatRpBiaya(effTotal)}) →`;
 
       const waNum = '62' + DATA.hotlineWa.replace(/^0/, '');
-      const waMsg = `Assalamualaikum Panitia SPMB SMK Muhammadiyah Denpasar, saya ingin bertanya tentang pendaftaran ${j.judulBanner} (Total ${window.formatRpBiaya(j.total)})${activeAgen ? ' [Ref: ' + activeAgen + ']' : ''}.`;
+      const waMsg = `Assalamualaikum Panitia SPMB SMK Muhammadiyah Denpasar, saya ingin bertanya tentang pendaftaran ${j.judulBanner} (Total ${window.formatRpBiaya(effTotal)})${activeAgen ? ' [Ref: ' + activeAgen + ']' : ''}.`;
       document.getElementById('btnTanyaWaJalur').href = `https://wa.me/${waNum}?text=${encodeURIComponent(waMsg)}`;
     }
 
@@ -299,6 +534,8 @@
       navigator.clipboard.writeText(txt).then(() => alert('Link Info 4 Jalur Biaya berhasil disalin!\n' + txt));
     }
 
+    applySavedGlobalFields();
+    renderTtdKepsek();
     renderJalurTabs();
     renderActiveSheet();
   </script>
