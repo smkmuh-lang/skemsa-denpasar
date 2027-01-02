@@ -382,6 +382,9 @@
               <option value="2027" selected>2027</option>
               <option value="2028">2028</option>
             </select>
+            <button type="button" onclick="tarikBastSpmbDanAsec()" class="px-3 py-1.5 bg-amber-400 hover:bg-amber-300 text-slate-950 rounded-xl text-xs font-extrabold flex items-center gap-1.5 shadow-sm" title="Tarik otomatis Saldo Bersih BAST SPMB (Pemasukan - Pengeluaran SPMB) &amp; Surplus Bersih Event ASEC ke Neraca Bendahara (Anti-Dobel)">
+              <i data-lucide="download-cloud" class="w-3.5 h-3.5"></i> Tarik BAST SPMB &amp; ASEC
+            </button>
             <button type="button" onclick="printNeracaBulananPdf()" class="px-3.5 py-1.5 bg-emerald-500 hover:bg-emerald-400 text-slate-950 rounded-xl text-xs font-extrabold flex items-center gap-1.5 shadow-sm">
               <i data-lucide="printer" class="w-3.5 h-3.5"></i> Cetak Neraca (PDF)
             </button>
@@ -533,6 +536,78 @@
                 </tr>
               </thead>
               <tbody id="neracaManualTxBody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+        <!-- D. BUKU EKSPEDISI SETORAN FISIK TUNAI HARIAN SPMB (LIMIT EDITABLE, ANTI-DOBEL HITUNG) -->
+        <div class="bg-white rounded-3xl border border-amber-200 shadow-xs overflow-hidden">
+          <div class="px-5 py-3.5 bg-amber-50 border-b border-amber-200 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-xs font-black text-amber-950 uppercase">💵 D. Buku Ekspedisi Setoran Fisik Tunai Harian SPMB &rarr; Bendahara Sekolah</h3>
+              <p class="text-[10.5px] text-amber-800">Kontrol serah terima fisik uang tunai harian (terpisah dari hitung Neraca agar tidak dobel saat Tarik BAST akhir bulan).</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-2.5 py-1 rounded-xl bg-white border border-amber-300 text-[11px] font-extrabold text-amber-950 font-mono-num">Total Disetor: <span id="totalSetoranHarianText">Rp 0</span></span>
+              <button type="button" onclick="printBukuEkspedisiSetoran()" class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold shadow-2xs">🖨️ Cetak Ekspedisi</button>
+            </div>
+          </div>
+
+          <form onsubmit="saveSetoranTunaiHarian(event)" class="p-4 border-b border-slate-100 bg-slate-50/60 space-y-3 text-xs">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">Tanggal Setor *</label>
+                <input type="date" id="setorTgl" required class="w-full px-3 py-1.5 border border-slate-300 rounded-xl bg-white font-semibold">
+              </div>
+              <div>
+                <label class="block font-bold text-amber-800 mb-1">Limit Kasir SPMB (Rp) ✏️</label>
+                <input type="number" id="setorLimitKasir" value="5000000" min="0" oninput="onSetorCalcChange()" class="w-full px-3 py-1.5 border border-amber-300 rounded-xl bg-amber-50/60 font-mono-num font-bold text-amber-950">
+              </div>
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">Total Cash di Laci (Rp) *</label>
+                <input type="number" id="setorSaldoLaci" required min="0" placeholder="Misal: 8500000" oninput="onSetorCalcChange()" class="w-full px-3 py-1.5 border border-slate-300 rounded-xl bg-white font-mono-num font-bold">
+              </div>
+              <div>
+                <label class="block font-bold text-emerald-800 mb-1">Nominal Disetor (Rp) *</label>
+                <input type="number" id="setorNominal" required min="1" placeholder="Otomatis terhitung" class="w-full px-3 py-1.5 border border-emerald-300 rounded-xl bg-emerald-50/60 font-mono-num font-black text-emerald-900">
+              </div>
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">Sisa di Laci Kasir</label>
+                <div id="setorSisaLaciPreview" class="px-3 py-1.5 border border-slate-200 rounded-xl bg-slate-100 font-mono-num font-bold text-slate-700">Rp 0</div>
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-end">
+              <div class="sm:col-span-3">
+                <label class="block font-bold text-slate-700 mb-1">Penyetor (Kasir SPMB)</label>
+                <input type="text" id="setorPenyetor" placeholder="Nama Kasir SPMB" class="w-full px-3 py-1.5 border border-slate-300 rounded-xl bg-white">
+              </div>
+              <div class="sm:col-span-3">
+                <label class="block font-bold text-slate-700 mb-1">Penerima (Bendahara Sekolah)</label>
+                <input type="text" id="setorPenerima" placeholder="Nama Bendahara Sekolah" class="w-full px-3 py-1.5 border border-slate-300 rounded-xl bg-white">
+              </div>
+              <div class="sm:col-span-4">
+                <label class="block font-bold text-slate-700 mb-1">Catatan (Opsional)</label>
+                <input type="text" id="setorCatatan" placeholder="Contoh: Setoran sore tutup kasir" class="w-full px-3 py-1.5 border border-slate-300 rounded-xl bg-white">
+              </div>
+              <div class="sm:col-span-2">
+                <button type="submit" class="w-full py-2 px-3 bg-amber-600 hover:bg-amber-700 text-white rounded-xl font-extrabold shadow-xs transition">+ Catat Setoran</button>
+              </div>
+            </div>
+          </form>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead class="bg-slate-50 border-b border-slate-200 text-[10px] font-bold uppercase text-slate-600">
+                <tr>
+                  <th class="py-2 px-3">Tanggal</th>
+                  <th class="py-2 px-3 text-right">Cash di Laci</th>
+                  <th class="py-2 px-3 text-right">Limit Kasir</th>
+                  <th class="py-2 px-3 text-right text-emerald-700">Disetor ke Bendahara</th>
+                  <th class="py-2 px-3">Penyetor &rarr; Penerima</th>
+                  <th class="py-2 px-3">Catatan</th>
+                  <th class="py-2 px-3 text-center">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="setoranHarianTableBody" class="divide-y divide-slate-100"></tbody>
             </table>
           </div>
         </div>

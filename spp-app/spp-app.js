@@ -23,7 +23,9 @@ let sppState = {
   students: [],
   kuitansi: [],
   manualTx: [],
-  saldoAwalMap: {}
+  saldoAwalMap: {},
+  limitKasirSpmb: 5000000,
+  setoranTunaiHarian: []
 };
 
 function fmtRp(n) {
@@ -41,7 +43,9 @@ function loadSppState() {
           students: parsed.students || [],
           kuitansi: parsed.kuitansi || [],
           manualTx: Array.isArray(parsed.manualTx) ? parsed.manualTx : [],
-          saldoAwalMap: (parsed.saldoAwalMap && typeof parsed.saldoAwalMap === 'object') ? parsed.saldoAwalMap : {}
+          saldoAwalMap: (parsed.saldoAwalMap && typeof parsed.saldoAwalMap === 'object') ? parsed.saldoAwalMap : {},
+          limitKasirSpmb: parsed.limitKasirSpmb !== undefined ? Number(parsed.limitKasirSpmb) : 5000000,
+          setoranTunaiHarian: Array.isArray(parsed.setoranTunaiHarian) ? parsed.setoranTunaiHarian : []
         };
       }
     }
@@ -1423,6 +1427,8 @@ const NERACA_KATEGORI_KELUAR = [
 ];
 
 const NERACA_KATEGORI_MASUK = [
+  'Serah Terima BAST SPMB',
+  'Surplus Bersih BAST ASEC',
   'Dana BOS / Bantuan Pemerintah',
   'Subsidi Yayasan / PDM',
   'Pemasukan Kantin / Koperasi / Unit Produksi',
@@ -1520,6 +1526,134 @@ function deleteNeracaManualTx(id) {
   sppState.manualTx = (sppState.manualTx || []).filter(x => x.id !== id);
   saveSppState();
   renderNeracaView();
+}
+
+async function tarikBastSpmbDanAsec() {
+  // Tarik dulu data terbaru dari Supabase Cloud jika online & terhubung
+  if (window.SkemsaCloud && typeof window.SkemsaCloud.pullSingleKey === 'function' && window.SkemsaCloud.isConfigured() && navigator.onLine) {
+    try {
+      await window.SkemsaCloud.pullSingleKey('smkm_kuitansi_list');
+      await window.SkemsaCloud.pullSingleKey('smkm_spmb_students_data');
+      await window.SkemsaCloud.pullSingleKey('smkm_spmb_pengeluaran');
+      await window.SkemsaCloud.pullSingleKey('smkm_spmb_pemasukan_lain');
+      await window.SkemsaCloud.pullSingleKey('smkm_asec_2027_registrations_v1');
+      await window.SkemsaCloud.pullSingleKey('smkm_asec_2027_keuangan_v1');
+    } catch (_) {}
+  }
+
+  // 1. HITUNG SALDO BERSIH BAST SPMB (PEMASUKAN SPMB - PENGELUARAN BAST SPMB)
+  let spmbInT = 0, spmbInB = 0;
+  let spmbOutT = 0, spmbOutB = 0;
+  try {
+    const kList = JSON.parse(localStorage.getItem('smkm_kuitansi_list') || '[]');
+    if (Array.isArray(kList) && kList.length > 0) {
+      kList.forEach(k => {
+        if (!k || k.isAsec || String(k.noKuitansi || '').startsWith('KWT-ASEC')) return;
+        const nom = Number(k.totalMasuk || k.bayar || k.total || k.nominal || 0);
+        if (nom <= 0) return;
+        if (isTransferMethod(k.metode || k.metodeBayar)) spmbInB += nom;
+        else spmbInT += nom;
+      });
+    } else {
+      const sList = JSON.parse(localStorage.getItem('smkm_spmb_students_data') || '[]');
+      if (Array.isArray(sList)) {
+        sList.forEach(s => {
+          const nom = (Number(s.pemb1) || 0) + (Number(s.pemb2) || 0) + (Number(s.pemb3) || 0);
+          if (nom > 0) spmbInT += nom;
+        });
+      }
+    }
+    const pLain = JSON.parse(localStorage.getItem('smkm_spmb_pemasukan_lain') || '[]');
+    if (Array.isArray(pLain)) {
+      pLain.forEach(x => {
+        const nom = Number(x.nominal || x.jumlah || 0);
+        if (nom <= 0) return;
+        if (isTransferMethod(x.metode || x.kas)) spmbInB += nom; else spmbInT += nom;
+      });
+    }
+    const pKel = JSON.parse(localStorage.getItem('smkm_spmb_pengeluaran') || '[]');
+    if (Array.isArray(pKel)) {
+      pKel.forEach(x => {
+        const nom = Number(x.nominal || x.jumlah || 0);
+        if (nom <= 0) return;
+        if (isTransferMethod(x.metode || x.kas)) spmbOutB += nom; else spmbOutT += nom;
+      });
+    }
+  } catch (_) {}
+
+  const spmbNetT = Math.max(0, spmbInT - spmbOutT);
+  const spmbNetB = Math.max(0, spmbInB - spmbOutB);
+  const spmbNetTotal = (spmbInT + spmbInB) - (spmbOutT + spmbOutB);
+
+  // 2. HITUNG SURPLUS BERSIH EVENT ASEC 2027
+  let asecInT = 0, asecInB = 0;
+  let asecOutT = 0, asecOutB = 0;
+  try {
+    const aRegs = JSON.parse(localStorage.getItem('smkm_asec_2027_registrations_v1') || '[]');
+    if (Array.isArray(aRegs)) {
+      aRegs.forEach(r => {
+        if (!r || String(r.statusBayar || '').toLowerCase() !== 'lunas') return;
+        const nom = Number(r.biaya || r.nominal || 0);
+        if (nom <= 0) return;
+        if (isTransferMethod(r.metodeBayar || r.metode || 'Transfer')) asecInB += nom; else asecInT += nom;
+      });
+    }
+    const aKeu = JSON.parse(localStorage.getItem('smkm_asec_2027_keuangan_v1') || '[]');
+    if (Array.isArray(aKeu)) {
+      aKeu.forEach(tx => {
+        const nom = Number(tx.nominal || 0);
+        if (nom <= 0) return;
+        const trf = isTransferMethod(tx.metode || tx.kas);
+        if (String(tx.tipe || '').toLowerCase() === 'masuk') {
+          if (trf) asecInB += nom; else asecInT += nom;
+        } else {
+          if (trf) asecOutB += nom; else asecOutT += nom;
+        }
+      });
+    }
+  } catch (_) {}
+
+  const asecNetT = Math.max(0, asecInT - asecOutT);
+  const asecNetB = Math.max(0, asecInB - asecOutB);
+  const asecNetTotal = (asecInT + asecInB) - (asecOutT + asecOutB);
+
+  if (spmbNetTotal <= 0 && asecNetTotal <= 0) {
+    alert('Belum ditemukan saldo bersih positif dari BAST SPMB maupun Event ASEC 2027.\n\nPastikan transaksi SPMB / ASEC sudah tersimpan di browser ini atau tersinkron ke Supabase Cloud.');
+    return;
+  }
+
+  const msg =
+    `RINGKASAN SERAH TERIMA BAST KE BENDAHARA SEKOLAH:\n\n` +
+    `1. BAST SPMB 2027/2028:\n` +
+    `   • Pemasukan SPMB: ${fmtRp(spmbInT + spmbInB)}\n` +
+    `   • Pengeluaran BAST SPMB: ${fmtRp(spmbOutT + spmbOutB)}\n` +
+    `   • Saldo Bersih SPMB: ${fmtRp(spmbNetTotal)} (Tunai: ${fmtRp(spmbNetT)} | Bank: ${fmtRp(spmbNetB)})\n\n` +
+    `2. BAST EVENT ASEC 2027:\n` +
+    `   • Pemasukan ASEC: ${fmtRp(asecInT + asecInB)}\n` +
+    `   • Pengeluaran ASEC: ${fmtRp(asecOutT + asecOutB)}\n` +
+    `   • Surplus Bersih ASEC: ${fmtRp(asecNetTotal)} (Tunai: ${fmtRp(asecNetT)} | Bank: ${fmtRp(asecNetB)})\n\n` +
+    `Catat/perbarui otomatis ke Pemasukan Neraca Bendahara (anti-dobel)?`;
+
+  if (!confirm(msg)) return;
+
+  const tglNow = new Date().toISOString().slice(0, 10);
+  if (!Array.isArray(sppState.manualTx)) sppState.manualTx = [];
+
+  const upsertBast = (id, kategori, kas, keterangan, nominal) => {
+    sppState.manualTx = sppState.manualTx.filter(x => x.id !== id);
+    if (nominal > 0) {
+      sppState.manualTx.unshift({ id, tipe: 'masuk', tglIso: tglNow, kategori, kas, keterangan, nominal });
+    }
+  };
+
+  upsertBast('BAST-SPMB-TUNAI', 'Serah Terima BAST SPMB', 'Tunai', `Serah Terima Saldo Bersih BAST SPMB (Netto Tunai — Pengeluaran sudah di BAST SPMB)`, spmbNetT);
+  upsertBast('BAST-SPMB-BANK', 'Serah Terima BAST SPMB', 'Transfer', `Serah Terima Saldo Bersih BAST SPMB (Netto Bank Muamalat 7510035364)`, spmbNetB);
+  upsertBast('BAST-ASEC-TUNAI', 'Surplus Bersih BAST ASEC', 'Tunai', `Surplus Bersih Event ASEC 2027 (Netto Tunai — Pengeluaran sudah di Neraca ASEC)`, asecNetT);
+  upsertBast('BAST-ASEC-BANK', 'Surplus Bersih BAST ASEC', 'Transfer', `Surplus Bersih Event ASEC 2027 (Netto Bank Muamalat 7510035364)`, asecNetB);
+
+  saveSppState();
+  renderNeracaView();
+  alert('✅ Saldo Bersih BAST SPMB & Surplus ASEC berhasil dicatat otomatis di Neraca Bendahara Sekolah (anti-dobel)!');
 }
 
 function computeNeracaData() {
@@ -1668,6 +1802,157 @@ function renderNeracaView() {
       </tr>
     `).join('') || '<tr><td colspan="7" class="py-6 text-center text-slate-400">Belum ada catatan pengeluaran umum / pemasukan lain di periode ini.</td></tr>';
   }
+  renderSetoranTunaiHarianTable();
+}
+
+// =========================================================================
+// BUKU EKSPEDISI SETORAN FISIK TUNAI HARIAN SPMB (LIMIT EDITABLE)
+// =========================================================================
+function onSetorCalcChange() {
+  const limit = Math.max(0, Number(document.getElementById('setorLimitKasir')?.value || 0));
+  const laci = Math.max(0, Number(document.getElementById('setorSaldoLaci')?.value || 0));
+  sppState.limitKasirSpmb = limit;
+  saveSppState();
+
+  const wajibSetor = Math.max(0, laci - limit);
+  const nomEl = document.getElementById('setorNominal');
+  if (nomEl) nomEl.value = wajibSetor > 0 ? wajibSetor : '';
+  const sisaEl = document.getElementById('setorSisaLaciPreview');
+  if (sisaEl) sisaEl.textContent = fmtRp(Math.max(0, laci - wajibSetor));
+}
+
+function saveSetoranTunaiHarian(e) {
+  e.preventDefault();
+  const tgl = document.getElementById('setorTgl').value || new Date().toISOString().slice(0, 10);
+  const limit = Math.max(0, Number(document.getElementById('setorLimitKasir').value || 0));
+  const saldoLaci = Math.max(0, Number(document.getElementById('setorSaldoLaci').value || 0));
+  const nominal = Math.max(0, Number(document.getElementById('setorNominal').value || 0));
+  const penyetor = (document.getElementById('setorPenyetor').value || '').trim() || 'Kasir SPMB';
+  const penerima = (document.getElementById('setorPenerima').value || '').trim() || 'Bendahara Sekolah';
+  const catatan = (document.getElementById('setorCatatan').value || '').trim() || 'Setoran fisik tunai harian';
+
+  if (nominal <= 0) {
+    alert('Nominal yang disetor harus lebih dari Rp 0 (saldo laci belum melebihi limit kasir).');
+    return;
+  }
+
+  sppState.limitKasirSpmb = limit;
+  if (!Array.isArray(sppState.setoranTunaiHarian)) sppState.setoranTunaiHarian = [];
+  sppState.setoranTunaiHarian.unshift({
+    id: 'STR-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
+    tgl,
+    limit,
+    saldoLaci,
+    nominal,
+    sisaLaci: Math.max(0, saldoLaci - nominal),
+    penyetor,
+    penerima,
+    catatan
+  });
+  saveSppState();
+  document.getElementById('setorSaldoLaci').value = '';
+  document.getElementById('setorNominal').value = '';
+  document.getElementById('setorCatatan').value = '';
+  const sisaEl = document.getElementById('setorSisaLaciPreview');
+  if (sisaEl) sisaEl.textContent = fmtRp(0);
+  renderSetoranTunaiHarianTable();
+}
+
+function deleteSetoranTunaiHarian(id) {
+  if (!confirm('Hapus catatan setoran tunai harian ini dari buku ekspedisi?')) return;
+  sppState.setoranTunaiHarian = (sppState.setoranTunaiHarian || []).filter(x => x.id !== id);
+  saveSppState();
+  renderSetoranTunaiHarianTable();
+}
+
+function renderSetoranTunaiHarianTable() {
+  const limEl = document.getElementById('setorLimitKasir');
+  if (limEl && document.activeElement !== limEl) {
+    limEl.value = sppState.limitKasirSpmb !== undefined ? sppState.limitKasirSpmb : 5000000;
+  }
+  const list = Array.isArray(sppState.setoranTunaiHarian) ? sppState.setoranTunaiHarian : [];
+  const totalSetor = list.reduce((acc, x) => acc + (Number(x.nominal) || 0), 0);
+  const totEl = document.getElementById('totalSetoranHarianText');
+  if (totEl) totEl.textContent = fmtRp(totalSetor);
+
+  const tbody = document.getElementById('setoranHarianTableBody');
+  if (!tbody) return;
+  tbody.innerHTML = list.map(x => `
+    <tr class="hover:bg-amber-50/40">
+      <td class="py-2 px-3 font-mono text-slate-600">${x.tgl}</td>
+      <td class="py-2 px-3 text-right font-mono-num text-slate-700">${fmtRp(x.saldoLaci)}</td>
+      <td class="py-2 px-3 text-right font-mono-num text-amber-800">${fmtRp(x.limit)}</td>
+      <td class="py-2 px-3 text-right font-mono-num font-black text-emerald-700">${fmtRp(x.nominal)}</td>
+      <td class="py-2 px-3 font-semibold text-slate-800">${x.penyetor} &rarr; ${x.penerima}</td>
+      <td class="py-2 px-3 text-slate-600">${x.catatan || '-'}</td>
+      <td class="py-2 px-3 text-center"><button type="button" onclick="deleteSetoranTunaiHarian('${x.id}')" class="px-2 py-0.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-[10.5px] font-bold">Hapus</button></td>
+    </tr>
+  `).join('') || '<tr><td colspan="7" class="py-5 text-center text-slate-400">Belum ada catatan setoran fisik tunai harian.</td></tr>';
+}
+
+function printBukuEkspedisiSetoran() {
+  const list = Array.isArray(sppState.setoranTunaiHarian) ? sppState.setoranTunaiHarian : [];
+  const totalSetor = list.reduce((acc, x) => acc + (Number(x.nominal) || 0), 0);
+  const logoAbs = new URL('../kesiswaan-app/logo-smk.png', window.location.href).href;
+  const w = window.open('', '_blank', 'width=900,height=860');
+  if (!w) { alert('Izinkan popup browser untuk mencetak Buku Ekspedisi Setoran.'); return; }
+  const rows = list.slice().reverse().map((x, i) => `
+    <tr>
+      <td style="text-align:center;">${i + 1}</td>
+      <td>${x.tgl}</td>
+      <td class="num">${fmtRp(x.saldoLaci)}</td>
+      <td class="num">${fmtRp(x.limit)}</td>
+      <td class="num" style="font-weight:800;">${fmtRp(x.nominal)}</td>
+      <td>${x.penyetor}</td>
+      <td>${x.penerima}</td>
+      <td style="width:62px;"></td>
+      <td style="width:62px;"></td>
+    </tr>
+  `).join('') || '<tr><td colspan="9" style="text-align:center;color:#64748b;">Belum ada data setoran tunai harian.</td></tr>';
+
+  w.document.write(`<!DOCTYPE html>
+<html lang="id"><head><meta charset="UTF-8"><title>Buku Ekspedisi Setoran Tunai Harian SPMB</title>
+<style>
+  * { box-sizing: border-box; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+  @page { size: A4 landscape; margin: 12mm; }
+  body { font-family: Arial, sans-serif; color: #0f172a; font-size: 11px; margin: 0; padding: 10px; }
+  .kop { display: flex; align-items: center; gap: 12px; border-bottom: 3px solid #0f172a; padding-bottom: 8px; margin-bottom: 12px; }
+  .kop img { width: 54px; height: 54px; object-fit: contain; }
+  table { width: 100%; border-collapse: collapse; font-size: 10.5px; }
+  th, td { border: 1px solid #94a3b8; padding: 6px 7px; }
+  th { background: #0f172a; color: #fff; text-align: left; }
+  .num { text-align: right; font-variant-numeric: tabular-nums; }
+  .tot { background: #f1f5f9; font-weight: 800; }
+</style></head><body>
+  <div class="kop">
+    <img src="${logoAbs}">
+    <div>
+      <div style="font-size:14px;font-weight:900;">BUKU EKSPEDISI SETORAN FISIK TUNAI HARIAN SPMB &rarr; BENDAHARA SEKOLAH</div>
+      <div style="font-size:11px;color:#475569;">SMK Muhammadiyah Denpasar &bull; Batas Kasir Operasional SPMB: <strong>${fmtRp(sppState.limitKasirSpmb || 5000000)}</strong></div>
+    </div>
+  </div>
+  <table>
+    <thead>
+      <tr>
+        <th style="width:28px;text-align:center;">No</th>
+        <th style="width:82px;">Tanggal</th>
+        <th class="num">Cash di Laci</th>
+        <th class="num">Limit Kasir</th>
+        <th class="num">Nominal Disetor</th>
+        <th>Penyetor (SPMB)</th>
+        <th>Penerima (Bendahara)</th>
+        <th style="text-align:center;">Paraf SPMB</th>
+        <th style="text-align:center;">Paraf Bend.</th>
+      </tr>
+    </thead>
+    <tbody>${rows}</tbody>
+    <tfoot>
+      <tr class="tot"><td colspan="4" style="text-align:right;">TOTAL SETORAN FISIK TUNAI TERKUMPUL</td><td class="num">${fmtRp(totalSetor)}</td><td colspan="4"></td></tr>
+    </tfoot>
+  </table>
+  <script>window.onload=function(){setTimeout(function(){window.print();},350);};<\/script>
+</body></html>`);
+  w.document.close();
 }
 
 function printNeracaBulananPdf() {
@@ -1779,9 +2064,11 @@ window.addEventListener('DOMContentLoaded', () => {
   const mSel = document.getElementById('neracaFilterMonth');
   const ySel = document.getElementById('neracaFilterYear');
   const tInp = document.getElementById('neracaTxTgl');
+  const sInp = document.getElementById('setorTgl');
   if (mSel) mSel.value = String(now.getMonth() + 1).padStart(2, '0');
   if (ySel) ySel.value = String(now.getFullYear());
   if (tInp) tInp.value = now.toISOString().slice(0, 10);
+  if (sInp) sInp.value = now.toISOString().slice(0, 10);
   onNeracaTxTipeChange();
   renderAll();
 });
