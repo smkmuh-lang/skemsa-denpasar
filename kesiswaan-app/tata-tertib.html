@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Buku Saku &amp; Tata Tertib Siswa — SMK Muhammadiyah Denpasar</title>
+  <meta property="og:title" content="Buku Saku &amp; Tata Tertib Siswa — SMK Muhammadiyah Denpasar" />
+  <meta property="og:description" content="Pedoman resmi tata tertib umum &amp; khusus, jadwal seragam, grooming industri, Sistem Merit 1.000 Poin, &amp; tahapan SP SMK Muhammadiyah Denpasar." />
+  <meta property="og:image" content="https://smkmuh-lang.github.io/skemsa-denpasar/kesiswaan-app/logo-smk.png" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style id="dynamicPageStyle">
+    @page { size: A4 portrait; margin: 12mm; }
+  </style>
+  <style>
+    body { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; }
+    .font-mono-num { font-variant-numeric: tabular-nums; }
+
+    /* Preview Mode Buku Saku A6 di layar */
+    body.mode-saku #handbookContainer {
+      max-width: 440px;
+      padding: 20px 18px !important;
+      font-size: 11px;
+    }
+    body.mode-saku #handbookContainer h1 { font-size: 16px !important; }
+    body.mode-saku #handbookContainer h2 { font-size: 12.5px !important; }
+    body.mode-saku #handbookContainer table { font-size: 9.5px !important; }
+    body.mode-saku #handbookContainer .saku-stack { grid-template-columns: 1fr !important; }
+
+    @media print {
+      * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      .no-print { display: none !important; }
+      body { background: #ffffff !important; padding: 0 !important; margin: 0 !important; }
+      #handbookContainer {
+        box-shadow: none !important;
+        border: none !important;
+        border-radius: 0 !important;
+        margin: 0 !important;
+        max-width: none !important;
+        padding: 0 !important;
+      }
+      .page-break { page-break-before: always; break-before: page; }
+      .break-avoid { break-inside: avoid; page-break-inside: avoid; }
+      body.mode-saku #handbookContainer {
+        font-size: 8.5pt !important;
+        line-height: 1.35 !important;
+      }
+      body.mode-saku #handbookContainer h1 { font-size: 12pt !important; }
+      body.mode-saku #handbookContainer h2 { font-size: 9.5pt !important; }
+      body.mode-saku #handbookContainer table { font-size: 7.5pt !important; }
+      body.mode-saku #handbookContainer .saku-stack { grid-template-columns: 1fr !important; }
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 py-4 px-3 sm:py-6 sm:px-5">
+  <div class="max-w-4xl mx-auto space-y-4">
+
+    <!-- TOOLBAR ATAS (NO PRINT) -->
+    <div class="no-print bg-white rounded-2xl border border-slate-200 shadow-xs px-4 py-3 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2.5">
+        <div class="flex items-center gap-2.5">
+          <img src="./logo-smk.png" alt="Logo SMK" class="w-9 h-9 object-contain">
+          <div>
+            <div class="text-xs font-black text-slate-900 leading-tight">BUKU SAKU &amp; TATA TERTIB SISWA</div>
+            <div class="text-[11px] text-slate-500">SMK Muhammadiyah Denpasar &bull; Akreditasi A "Unggul"</div>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-1.5">
+          <div class="inline-flex rounded-xl bg-slate-100 p-0.5 border border-slate-200">
+            <button type="button" id="btnModeA4" onclick="setPrintFormat('a4')" class="px-3 py-1.5 rounded-lg text-xs font-extrabold bg-white text-indigo-700 shadow-2xs transition">📄 Standar (A4)</button>
+            <button type="button" id="btnModeSaku" onclick="setPrintFormat('saku')" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition">📘 Buku Saku (A6)</button>
+          </div>
+          <button type="button" onclick="openQrTatibModal()" class="px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 text-xs font-bold transition">📱 QR Tata Tertib</button>
+          <button type="button" onclick="window.print()" class="px-3.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition shadow-xs">🖨️ Cetak / PDF</button>
+        </div>
+      </div>
+
+      <!-- PENCARIAN & NAVIGASI CEPAT (UNTUK ORANG TUA & SISWA DI HP) -->
+      <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 pt-2 border-t border-slate-100">
+        <input type="text" id="searchRuleInput" oninput="filterRulesBySearch()" placeholder="🔍 Cari aturan (misal: seragam, rambut, HP, rokok, PKL, SP 1, prestasi)..." class="flex-1 px-3 py-1.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white text-xs focus:ring-2 focus:ring-indigo-500 outline-none">
+        <div class="flex flex-wrap gap-1 text-[10.5px] font-bold">
+          <a href="#bab1" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-indigo-50 text-slate-700 hover:text-indigo-700">Bab I Umum</a>
+          <a href="#bab2" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-indigo-50 text-slate-700 hover:text-indigo-700">Bab II Seragam</a>
+          <a href="#bab3" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-indigo-50 text-slate-700 hover:text-indigo-700">Bab III Khusus</a>
+          <a href="#bab4" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-indigo-50 text-slate-700 hover:text-indigo-700">Bab IV Poin &amp; SP</a>
+          <a href="#bab5" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-indigo-50 text-slate-700 hover:text-indigo-700">Bab V Pernyataan</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- KONTEN UTAMA BUKU SAKU / STANDAR A4 -->
+    <div id="handbookContainer" class="mx-auto bg-white rounded-3xl border border-slate-200 shadow-lg p-6 sm:p-10 space-y-6 text-xs leading-relaxed transition-all">
+
+      <!-- HALAMAN SAMPUL / COVER RESMI -->
+      <section class="rounded-2xl border-2 border-indigo-900 bg-gradient-to-b from-indigo-950 via-[#1b2b5e] to-slate-900 text-white p-6 sm:p-8 text-center space-y-4 break-avoid">
+        <div class="text-[9.5px] font-bold uppercase tracking-widest text-indigo-200">
+          Majelis Pendidikan Dasar Menengah dan Pendidikan Nonformal<br>Pimpinan Daerah Muhammadiyah Kota Denpasar
+        </div>
+        <div class="flex justify-center">
+          <div class="p-2.5 bg-white rounded-2xl shadow-md">
+            <img src="./logo-smk.png" alt="Logo SMK Muhammadiyah Denpasar" class="w-20 h-20 object-contain">
+          </div>
+        </div>
+        <div class="space-y-1">
+          <div class="inline-block px-3 py-0.5 rounded-full bg-amber-400 text-slate-950 text-[10px] font-black uppercase tracking-wider">Pedoman Resmi Kesiswaan</div>
+          <h1 class="text-xl sm:text-2xl font-black tracking-tight text-white">BUKU SAKU TATA TERTIB &amp;<br>SISTEM MERIT KARAKTER SISWA</h1>
+          <div class="text-sm font-extrabold text-amber-300">SMK MUHAMMADIYAH DENPASAR</div>
+          <div class="text-[11px] italic text-indigo-100">School Of Experts, Mandiri, Sukses dan Berakhlak Islami</div>
+        </div>
+
+        <!-- Kotak Identitas Pemilik Buku Saku (untuk cetak) -->
+        <div class="bg-white/10 border border-white/20 rounded-xl p-3.5 text-left text-[11px] max-w-md mx-auto space-y-1.5">
+          <div class="text-[10px] font-extrabold uppercase tracking-wider text-amber-300 text-center mb-1">Identitas Pemilik Buku Saku</div>
+          <div class="flex gap-2"><span class="w-28 text-indigo-200 shrink-0">Nama Siswa</span><span>: ..................................................</span></div>
+          <div class="flex gap-2"><span class="w-28 text-indigo-200 shrink-0">NIS / Kelas</span><span>: ...................... / .........................</span></div>
+          <div class="flex gap-2"><span class="w-28 text-indigo-200 shrink-0">Program Keahlian</span><span>: Kuliner / Perhotelan / DKV</span></div>
+          <div class="flex gap-2"><span class="w-28 text-indigo-200 shrink-0">No. HP Orang Tua</span><span>: ..................................................</span></div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
+          <div class="p-1.5 bg-white rounded-xl inline-block">
+            <img id="coverQrImg" src="" alt="QR Tata Tertib Digital" class="w-16 h-16 block">
+          </div>
+          <div class="text-left text-[10px] text-indigo-100 leading-snug max-w-[230px]">
+            <div class="font-extrabold text-amber-300 uppercase">Scan QR Versi Digital</div>
+            <div>Orang tua &amp; siswa dapat mengecek aturan terbaru &amp; rincian poin karakter langsung dari HP kapan saja.</div>
+          </div>
+        </div>
+
+        <div class="text-[10px] text-indigo-200/90 pt-2 border-t border-white/15">
+          NPSN: 69987343 &bull; Akreditasi A "Unggul" &bull; Jl. Batanta No. 80, Denpasar &bull; WA: 0851-1930-8504
+        </div>
+      </section>
+
+      <!-- BAB I: KETENTUAN UMUM & WAKTU BELAJAR -->
+      <section id="bab1" class="rule-section space-y-2.5 page-break">
+        <div class="flex items-center gap-2 border-b-2 border-indigo-900 pb-1.5">
+          <span class="px-2 py-0.5 rounded-lg bg-indigo-900 text-white text-[10px] font-black">BAB I</span>
+          <h2 class="text-sm sm:text-base font-black text-slate-950 uppercase">Ketentuan Umum, Dasar Hukum &amp; Waktu Belajar</h2>
+        </div>
+
+        <div class="space-y-2">
+          <div class="rule-item p-3 rounded-xl bg-slate-50 border border-slate-200">
+            <div class="font-extrabold text-slate-900 mb-1">1. Tujuan &amp; Dasar Hukum</div>
+            <p class="text-slate-700">Tata tertib ini disusun sebagai pedoman pembinaan karakter Islami, kedisiplinan vokasi berstandar industri, dan perlindungan warga sekolah sesuai <strong>Permendikbudristek No. 46 Tahun 2023 (PPKSP)</strong> serta Pedoman Pendidikan Dasar dan Menengah Muhammadiyah.</p>
+          </div>
+
+          <div class="rule-item p-3 rounded-xl bg-slate-50 border border-slate-200">
+            <div class="font-extrabold text-slate-900 mb-1">2. Kehadiran, Apel Pagi &amp; Keterlambatan</div>
+            <ul class="list-disc pl-4 space-y-0.5 text-slate-700">
+              <li>Siswa wajib hadir di sekolah maksimal <strong>10 menit sebelum bel masuk / apel pagi &amp; pembiasaan Dhuha</strong>.</li>
+              <li>Siswa yang terlambat wajib melapor ke <strong>Guru Piket</strong> untuk memperoleh surat izin masuk kelas dan dicatat pada Sistem Merit Kesiswaan (<code>T01: -10 poin</code>).</li>
+              <li>Ketidakhadiran karena sakit/izin wajib disertai <strong>surat resmi orang tua/wali</strong> atau surat keterangan dokter (bila sakit &gt;2 hari). Tanpa keterangan dicatat <strong>Alpa</strong> (<code>T06: -20 poin</code>).</li>
+              <li><strong>Izin Keluar Sekolah di Jam KBM:</strong> Wajib mengajukan <strong>Surat Izin Keluar</strong> melalui Guru Piket / aplikasi SKeMSA Izin Keluar dengan persetujuan orang tua. Keluar tanpa izin dikategorikan membolos (<code>T07: -30 poin</code>).</li>
+            </ul>
+          </div>
+
+          <div class="rule-item p-3 rounded-xl bg-slate-50 border border-slate-200">
+            <div class="font-extrabold text-slate-900 mb-1">3. Etika, Sopan Santun &amp; Lingkungan Sekolah</div>
+            <ul class="list-disc pl-4 space-y-0.5 text-slate-700">
+              <li>Membiasakan budaya <strong>5S</strong> (<em>Senyum, Salam, Sapa, Sopan, Santun</em>) kepada Kepala Sekolah, Guru, Staf, Tamu, dan sesama siswa.</li>
+              <li>Wajib menjaga kebersihan kelas, melaksanakan piket harian (<code>T03: -5 poin</code>), dan merawat seluruh sarana/peralatan praktik sekolah (<code>T13: -100 poin</code> + ganti rugi).</li>
+              <li>Dilarang keras berkata kasar, merundung (<em>bullying</em>), atau tidak menaati arahan Guru/Staf (<code>T10: -35 poin</code>; <code>T14: -100 poin</code>).</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- BAB II: ATURAN SERAGAM, ATRIBUT & GROOMING INDUSTRI -->
+      <section id="bab2" class="rule-section space-y-3 break-avoid">
+        <div class="flex items-center gap-2 border-b-2 border-emerald-700 pb-1.5">
+          <span class="px-2 py-0.5 rounded-lg bg-emerald-700 text-white text-[10px] font-black">BAB II</span>
+          <h2 class="text-sm sm:text-base font-black text-slate-950 uppercase">Aturan Seragam, Atribut &amp; Kerapian (Grooming Industri)</h2>
+        </div>
+
+        <!-- Jadwal Seragam -->
+        <div class="rule-item overflow-x-auto">
+          <table class="w-full text-left border-collapse border border-slate-300 text-[11px]">
+            <thead class="bg-emerald-800 text-white font-bold uppercase text-[10px]">
+              <tr>
+                <th class="py-1.5 px-2.5 border-r border-emerald-700 w-28">Hari</th>
+                <th class="py-1.5 px-2.5 border-r border-emerald-700">Seragam Wajib</th>
+                <th class="py-1.5 px-2.5">Kelengkapan &amp; Atribut</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-200">
+              <tr>
+                <td class="py-1.5 px-2.5 border-r border-slate-200 font-bold text-slate-900">Senin &ndash; Selasa</td>
+                <td class="py-1.5 px-2.5 border-r border-slate-200 font-semibold">Putih Abu-abu (Nasional)</td>
+                <td class="py-1.5 px-2.5">Baju dimasukkan rapi, ikat pinggang hitam berlogo, dasi, badge IPM &amp; lokasi SMK, topi upacara (Senin).</td>
+              </tr>
+              <tr>
+                <td class="py-1.5 px-2.5 border-r border-slate-200 font-bold text-slate-900">Rabu</td>
+                <td class="py-1.5 px-2.5 border-r border-slate-200 font-semibold">Seragam Identitas / Khas Sekolah</td>
+                <td class="py-1.5 px-2.5">Sesuai ketentuan 6 setel seragam resmi SMK Muhammadiyah Denpasar, rapi &amp; bersepatu hitam.</td>
+              </tr>
+              <tr>
+                <td class="py-1.5 px-2.5 border-r border-slate-200 font-bold text-slate-900">Kamis</td>
+                <td class="py-1.5 px-2.5 border-r border-slate-200 font-semibold">Batik Muhammadiyah / Busana Adat Bali*</td>
+                <td class="py-1.5 px-2.5">Rapi &amp; sopan; mengikuti edaran sekolah pada hari Purnama / Tilem / Hari Besar Daerah.</td>
+              </tr>
+              <tr>
+                <td class="py-1.5 px-2.5 border-r border-slate-200 font-bold text-slate-900">Jumat</td>
+                <td class="py-1.5 px-2.5 border-r border-slate-200 font-semibold">Seragam Hizbul Wathan (HW) / Olahraga</td>
+                <td class="py-1.5 px-2.5">Lengkap dengan hasduk HW &amp; atribut; pakaian olahraga hanya dipakai saat jam PJOK / senam / ekskul.</td>
+              </tr>
+              <tr class="bg-amber-50/60">
+                <td class="py-1.5 px-2.5 border-r border-slate-200 font-bold text-amber-900">Jam Praktik Lab</td>
+                <td class="py-1.5 px-2.5 border-r border-slate-200 font-semibold text-amber-900">Seragam Praktik Prodi (APD)</td>
+                <td class="py-1.5 px-2.5"><strong>Kuliner:</strong> Chef Jacket, apron, topi koki, sepatu anti-slip. <strong>Perhotelan:</strong> Grooming &amp; pantofel. <strong>DKV:</strong> Wearpack/kaos lab rapi.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Kerapian Putra & Putri -->
+        <div class="saku-stack grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="rule-item p-3 rounded-xl bg-sky-50/60 border border-sky-200">
+            <div class="font-extrabold text-sky-950 mb-1">👔 Ketentuan Kerapian Siswa Putra</div>
+            <ul class="list-disc pl-4 space-y-0.5 text-slate-700">
+              <li>Rambut dipotong pendek rapi (tidak menyentuh kerah baju, telinga, atau alis), tidak dicat warna, dan tidak bergaya ekstrem/skin/gondrong.</li>
+              <li>Celana panjang standar (tidak ketat/pensil &amp; tidak robek), ikat pinggang hitam terlihat rapi.</li>
+              <li>Dilarang memakai anting/tindik, gelang/kalung berlebihan, bertato, atau berkuku panjang.</li>
+              <li>Sepatu hitam polos bertali/pantofel dengan kaos kaki menutupi mata kaki (bukan sandal).</li>
+            </ul>
+          </div>
+          <div class="rule-item p-3 rounded-xl bg-rose-50/60 border border-rose-200">
+            <div class="font-extrabold text-rose-950 mb-1">🧕 Ketentuan Kerapian Siswa Putri</div>
+            <ul class="list-disc pl-4 space-y-0.5 text-slate-700">
+              <li>Siswi Muslimah wajib mengenakan <strong>jilbab rapi menutup dada</strong> sesuai warna seragam harian, menggunakan dalaman/ciput agar rambut tidak keluar.</li>
+              <li>Rok panjang/celana sopan tidak ketat dan tidak transparan; tidak memakai riasan wajah (<em>make-up</em>) berlebihan.</li>
+              <li>Kuku pendek bersih, <strong>dilarang memakai kuteks/cat kuku</strong> (syarat wajib higienitas Kuliner &amp; Perhotelan).</li>
+              <li>Pelanggaran seragam/kerapian dicatat <code>T02 (-10 poin)</code> dan didokumentasikan foto oleh Guru Piket/Kesiswaan.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- BAB III: ATURAN KHUSUS KESISWAAN, IBADAH, LAB, HP & PKL -->
+      <section id="bab3" class="rule-section space-y-2.5 break-avoid">
+        <div class="flex items-center gap-2 border-b-2 border-amber-600 pb-1.5">
+          <span class="px-2 py-0.5 rounded-lg bg-amber-600 text-white text-[10px] font-black">BAB III</span>
+          <h2 class="text-sm sm:text-base font-black text-slate-950 uppercase">Aturan Khusus: Ibadah, Lab Praktik, HP, Ekskul &amp; PKL</h2>
+        </div>
+
+        <div class="saku-stack grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="rule-item p-3 rounded-xl bg-slate-50 border border-slate-200">
+            <div class="font-extrabold text-slate-900 mb-1">🕌 1. Pembiasaan Ibadah &amp; ISMUBA</div>
+            <ul class="list-disc pl-4 space-y-0.5 text-slate-700">
+              <li>Siswa Muslim wajib mengikuti pembiasaan <strong>Shalat Dhuha, Tadarus Al-Qur'an, TPQ, dan Shalat Dzuhur/Ashar berjamaah</strong> (<code>T05: -20 poin</code> bila mangkir).</li>
+              <li>Menghormati perbedaan keyakinan &amp; menjaga ketertiban selama jam ibadah.</li>
+            </ul>
+          </div>
+          <div class="rule-item p-3 rounded-xl bg-slate-50 border border-slate-200">
+            <div class="font-extrabold text-slate-900 mb-1">📱 2. Penggunaan HP &amp; Media Sosial</div>
+            <ul class="list-disc pl-4 space-y-0.5 text-slate-700">
+              <li>HP wajib disenyapkan dan disimpan saat KBM berlangsung, kecuali atas izin Guru untuk pembelajaran/asesmen digital (<code>T04: -15 poin</code>).</li>
+              <li>Dilarang keras menyebarkan konten pornografi, judi online, <em>cyberbullying</em>, atau mencemarkan nama baik sekolah (<code>T14: -100</code> s/d <code>T20: -500 poin</code>).</li>
+            </ul>
+          </div>
+          <div class="rule-item p-3 rounded-xl bg-slate-50 border border-slate-200">
+            <div class="font-extrabold text-slate-900 mb-1">🔧 3. Praktik Lab (DKV, Kuliner, Hotel) &amp; PKL</div>
+            <ul class="list-disc pl-4 space-y-0.5 text-slate-700">
+              <li>Wajib mematuhi <strong>SOP &amp; K3LH/APD</strong> di dapur, kamar praktik hotel, dan lab komputer (<code>T08: -25 poin</code>).</li>
+              <li>Saat <strong>PKL / Magang Industri</strong>, siswa wajib menaati jam kerja &amp; tata tertib DUDIKA. Pelanggaran berat saat PKL (<code>T16: -150</code>) atau dikeluarkan dari tempat PKL (<code>T19: -400 poin</code>).</li>
+            </ul>
+          </div>
+          <div class="rule-item p-3 rounded-xl bg-slate-50 border border-slate-200">
+            <div class="font-extrabold text-slate-900 mb-1">🥋 4. Ekstrakurikuler &amp; Larangan Mutlak</div>
+            <ul class="list-disc pl-4 space-y-0.5 text-slate-700">
+              <li><strong>Ekskul Wajib (HW, Tapak Suci, TPQ):</strong> Wajib diikuti oleh <strong>Kelas X &amp; XI</strong> (Kelas XII tidak diwajibkan ekskul karena fokus PKL &amp; UKK).</li>
+              <li><strong>Zero Tolerance (Larangan Mutlak):</strong> Rokok/Vape (<code>T12: -100</code>), Perkelahian (<code>T15: -150</code>), Pencurian (<code>T17: -250</code>), Senjata Tajam/Tawuran (<code>T18: -300</code>), Narkoba/Miras/Judi/Kekerasan Seksual (<code>T20: -500</code>).</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- BAB IV: SISTEM MERIT 1.000 POIN & TAHAPAN SP -->
+      <section id="bab4" class="rule-section space-y-3 page-break">
+        <div class="flex items-center gap-2 border-b-2 border-rose-700 pb-1.5">
+          <span class="px-2 py-0.5 rounded-lg bg-rose-700 text-white text-[10px] font-black">BAB IV</span>
+          <h2 class="text-sm sm:text-base font-black text-slate-950 uppercase">Sistem Merit 1.000 Poin, Pelanggaran, Prestasi &amp; Sanksi (SP)</h2>
+        </div>
+
+        <p class="text-slate-700">Setiap siswa aktif memulai tahun ajaran dengan <strong>Saldo Awal 1.000 Poin Karakter</strong>. Pelanggaran mengurangi saldo poin (<strong>-</strong>), sedangkan prestasi &amp; keaktifan positif menambah saldo poin (<strong>+</strong>). Orang tua dapat memantau saldo poin secara real-time melalui <strong>Portal Orang Tua SKeMSA</strong>.</p>
+
+        <!-- Ambang Batas SP -->
+        <div class="rule-item overflow-x-auto break-avoid">
+          <div class="font-extrabold text-slate-900 mb-1 text-[11px] uppercase">A. Tahapan Pembinaan &amp; Ambang Batas Surat Peringatan (SP)</div>
+          <table class="w-full text-left border-collapse border border-slate-300 text-[10.5px]">
+            <thead class="bg-slate-900 text-white font-bold uppercase text-[9.5px]">
+              <tr>
+                <th class="py-1.5 px-2.5 border-r border-slate-700 w-28 text-center">Saldo Poin</th>
+                <th class="py-1.5 px-2.5 border-r border-slate-700 w-44">Status Karakter</th>
+                <th class="py-1.5 px-2.5">Tindak Lanjut &amp; Pembinaan Sekolah</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-200">
+              <tr class="bg-indigo-50/60"><td class="py-1.5 px-2.5 text-center font-mono-num font-black text-indigo-800 border-r border-slate-200">&gt; 1.000</td><td class="py-1.5 px-2.5 font-bold text-indigo-900 border-r border-slate-200">⭐ Bintang Kelas / Sekolah</td><td class="py-1.5 px-2.5">Apresiasi, sertifikat prestasi, &amp; prioritas rekomendasi beasiswa/industri.</td></tr>
+              <tr class="bg-emerald-50/50"><td class="py-1.5 px-2.5 text-center font-mono-num font-black text-emerald-800 border-r border-slate-200">851 &ndash; 1.000</td><td class="py-1.5 px-2.5 font-bold text-emerald-900 border-r border-slate-200">🟢 Aman / Baik</td><td class="py-1.5 px-2.5">Memenuhi syarat kedisiplinan naik kelas / kelulusan.</td></tr>
+              <tr class="bg-amber-50/60"><td class="py-1.5 px-2.5 text-center font-mono-num font-black text-amber-800 border-r border-slate-200">701 &ndash; 850</td><td class="py-1.5 px-2.5 font-bold text-amber-900 border-r border-slate-200">⚠️ Pengawasan BK</td><td class="py-1.5 px-2.5">Konseling intensif oleh Wali Kelas &amp; Guru BK + pemberitahuan ke Orang Tua.</td></tr>
+              <tr class="bg-orange-50/70"><td class="py-1.5 px-2.5 text-center font-mono-num font-black text-orange-800 border-r border-slate-200">501 &ndash; 700</td><td class="py-1.5 px-2.5 font-bold text-orange-900 border-r border-slate-200">🟠 Surat Peringatan 1 (SP 1)</td><td class="py-1.5 px-2.5">Penerbitan SP 1 resmi ber-QR + pemanggilan Orang Tua/Wali ke ruang BK.</td></tr>
+              <tr class="bg-rose-50/70"><td class="py-1.5 px-2.5 text-center font-mono-num font-black text-rose-800 border-r border-slate-200">301 &ndash; 500</td><td class="py-1.5 px-2.5 font-bold text-rose-900 border-r border-slate-200">🔴 Surat Peringatan 2 (SP 2)</td><td class="py-1.5 px-2.5">Penerbitan SP 2 + Kontrak Perilaku bermeterai bersama Orang Tua &amp; Kaur Kesiswaan.</td></tr>
+              <tr class="bg-rose-100/80"><td class="py-1.5 px-2.5 text-center font-mono-num font-black text-rose-950 border-r border-slate-200">&le; 300</td><td class="py-1.5 px-2.5 font-black text-rose-950 border-r border-slate-200">⛔ SP 3 / Konferensi Kasus</td><td class="py-1.5 px-2.5">Sidang Dewan Guru &amp; Kepala Sekolah; pengembalian pembinaan kepada Orang Tua.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Tabel 20 Pelanggaran -->
+        <div class="rule-item overflow-x-auto">
+          <div class="font-extrabold text-rose-900 mb-1 text-[11px] uppercase">B. Katalog Poin Pelanggaran (T01 &ndash; T20)</div>
+          <table class="w-full text-left border-collapse border border-slate-300 text-[10.5px]">
+            <thead class="bg-rose-800 text-white font-bold uppercase text-[9.5px]">
+              <tr>
+                <th class="py-1.5 px-2 text-center w-12 border-r border-rose-700">Kode</th>
+                <th class="py-1.5 px-2.5 border-r border-rose-700">Bentuk Pelanggaran</th>
+                <th class="py-1.5 px-2 text-center w-24 border-r border-rose-700">Kategori</th>
+                <th class="py-1.5 px-2 text-right w-16">Poin</th>
+              </tr>
+            </thead>
+            <tbody id="pelanggaranTableBody" class="divide-y divide-slate-200"></tbody>
+          </table>
+        </div>
+
+        <!-- Tabel 15 Prestasi -->
+        <div class="rule-item overflow-x-auto break-avoid">
+          <div class="font-extrabold text-emerald-900 mb-1 text-[11px] uppercase">C. Katalog Poin Penghargaan &amp; Prestasi (P01 &ndash; P15)</div>
+          <table class="w-full text-left border-collapse border border-slate-300 text-[10.5px]">
+            <thead class="bg-emerald-800 text-white font-bold uppercase text-[9.5px]">
+              <tr>
+                <th class="py-1.5 px-2 text-center w-12 border-r border-emerald-700">Kode</th>
+                <th class="py-1.5 px-2.5 border-r border-emerald-700">Bentuk Prestasi / Penghargaan</th>
+                <th class="py-1.5 px-2 text-center w-24 border-r border-emerald-700">Bidang</th>
+                <th class="py-1.5 px-2 text-right w-16">Poin</th>
+              </tr>
+            </thead>
+            <tbody id="prestasiTableBody" class="divide-y divide-slate-200"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- BAB V: LEMBAR PERNYATAAN & PENGESAHAN + QR PORTAL ORANG TUA -->
+      <section id="bab5" class="rule-section space-y-4 page-break break-avoid">
+        <div class="flex items-center gap-2 border-b-2 border-slate-900 pb-1.5">
+          <span class="px-2 py-0.5 rounded-lg bg-slate-900 text-white text-[10px] font-black">BAB V</span>
+          <h2 class="text-sm sm:text-base font-black text-slate-950 uppercase">Lembar Pernyataan Kesanggupan &amp; Pengesahan</h2>
+        </div>
+
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-300 space-y-2 text-[11px]">
+          <p class="font-bold text-slate-900">SURAT PERNYATAAN SISWA &amp; ORANG TUA / WALI</p>
+          <p class="text-slate-700">Kami yang bertanda tangan di bawah ini menyatakan telah membaca, memahami, dan menyetujui seluruh ketentuan <strong>Buku Saku Tata Tertib &amp; Sistem Merit 1.000 Poin SMK Muhammadiyah Denpasar</strong>. Kami bersedia menaati seluruh peraturan sekolah, mendukung pembinaan karakter Islami, serta menerima pembinaan dan sanksi sesuai ketentuan yang berlaku apabila terjadi pelanggaran.</p>
+          <div class="grid grid-cols-3 gap-4 text-center pt-3 text-[10.5px]">
+            <div>
+              <div class="text-slate-600">Menyetujui,<br><strong>Orang Tua / Wali Siswa</strong></div>
+              <div class="h-14"></div>
+              <div class="font-bold text-slate-900">( .................................... )</div>
+            </div>
+            <div>
+              <div class="text-slate-600">Yang Menyatakan,<br><strong>Peserta Didik</strong></div>
+              <div class="h-14"></div>
+              <div class="font-bold text-slate-900">( .................................... )</div>
+            </div>
+            <div class="relative">
+              <div class="text-slate-600">Mengesahkan,<br><strong>Kepala Sekolah</strong></div>
+              <div class="h-14 flex items-center justify-center relative">
+                <img src="../prospek-spmb/ttd-kepsek.jpg" alt="TTD Kepala Sekolah" class="absolute max-h-20 max-w-[170px] object-contain pointer-events-none" style="top: -12px; mix-blend-mode: multiply;">
+              </div>
+              <div class="font-extrabold underline text-slate-950">Dewa Made Edy Suprayitno, S.Pd</div>
+              <div class="text-[9.5px] font-mono text-slate-600">NBM : 1.197.982</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2 QR CODE DIGITAL UNTUK ORANG TUA & SISWA -->
+        <div class="saku-stack grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
+          <div class="p-3 rounded-2xl border border-indigo-200 bg-indigo-50/50 flex items-center gap-3">
+            <div class="p-1.5 bg-white rounded-xl border border-slate-200 shrink-0">
+              <img id="footerQrTatib" src="" alt="QR Tata Tertib" class="w-16 h-16 block">
+            </div>
+            <div class="text-[10.5px] leading-snug">
+              <div class="font-extrabold text-indigo-950 uppercase">QR 1: Buku Tata Tertib Online</div>
+              <div class="text-slate-600 mt-0.5">Scan untuk membaca versi digital terbaru &amp; mencari aturan seragam/poin langsung di HP.</div>
+            </div>
+          </div>
+          <div class="p-3 rounded-2xl border border-emerald-200 bg-emerald-50/50 flex items-center gap-3">
+            <div class="p-1.5 bg-white rounded-xl border border-slate-200 shrink-0">
+              <img id="footerQrOrtu" src="" alt="QR Portal Orang Tua" class="w-16 h-16 block">
+            </div>
+            <div class="text-[10.5px] leading-snug">
+              <div class="font-extrabold text-emerald-950 uppercase">QR 2: Portal Orang Tua &amp; Siswa</div>
+              <div class="text-slate-600 mt-0.5">Scan untuk cek sisa poin karakter, absensi, jadwal, &amp; raport karakter anak secara real-time.</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </div>
+
+  <!-- MODAL QR CODE TATA TERTIB (SIAP CETAK MADING / KELAS / KIRIM WA) -->
+  <div id="modalQrTatib" class="no-print fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full shadow-2xl border border-slate-200 p-5 space-y-4 text-center">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-2.5 text-left">
+        <div>
+          <h3 class="font-black text-slate-900 text-sm">QR Code Tata Tertib Sekolah</h3>
+          <p class="text-[11px] text-slate-500">Bisa ditempel di mading kelas, buku saku, atau dibagikan ke grup WA Orang Tua</p>
+        </div>
+        <button type="button" onclick="closeQrTatibModal()" class="text-slate-400 hover:text-slate-700 text-lg font-bold px-2">&times;</button>
+      </div>
+      <div class="p-4 rounded-2xl border-2 border-indigo-200 bg-gradient-to-b from-indigo-50/70 to-white space-y-2.5">
+        <div class="flex items-center justify-center gap-2">
+          <img src="./logo-smk.png" alt="Logo" class="w-8 h-8 object-contain">
+          <div class="text-left leading-tight">
+            <div class="text-xs font-black text-slate-900">SMK MUHAMMADIYAH DENPASAR</div>
+            <div class="text-[10px] font-bold text-indigo-700">BUKU SAKU TATA TERTIB &amp; MERIT POIN</div>
+          </div>
+        </div>
+        <div class="inline-block p-2.5 bg-white rounded-2xl border border-slate-200 shadow-xs">
+          <img id="modalQrTatibImg" src="" alt="QR Tata Tertib" class="w-48 h-48 block">
+        </div>
+        <div class="text-[11px] font-extrabold text-slate-800">Scan QR untuk Membaca Aturan Sekolah &amp; Seragam</div>
+        <div class="text-[10px] font-bold text-slate-500">Dapat diakses Orang Tua &amp; Siswa kapan saja tanpa login</div>
+      </div>
+      <div class="flex flex-wrap items-center justify-center gap-2">
+        <button type="button" onclick="printQrTatibPoster('A5')" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold">🖨️ Cetak Poster QR (A5)</button>
+        <button type="button" onclick="copyTatibLink()" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold">📋 Salin Link</button>
+        <a id="btnDownloadQrTatib" href="#" download="QR-Tata-Tertib-SKEMSA.png" target="_blank" class="px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">⬇️ PNG QR</a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const TATIB_ONLINE_URL = 'https://smkmuh-lang.github.io/skemsa-denpasar/kesiswaan-app/tata-tertib.html';
+    const PORTAL_ORTU_URL = 'https://smkmuh-lang.github.io/skemsa-denpasar/siswa-app/index.html';
+
+    const PELANGGARAN_LIST = [
+      { kode: "T01", nama: "Terlambat masuk sekolah / apel pagi tanpa alasan sah", kategori: "Ringan", poin: -10 },
+      { kode: "T02", nama: "Seragam / atribut / sepatu tidak lengkap atau rambut tidak sesuai aturan", kategori: "Ringan", poin: -10 },
+      { kode: "T03", nama: "Tidak melaksanakan piket / menjaga kebersihan kelas", kategori: "Ringan", poin: -5 },
+      { kode: "T04", nama: "Menggunakan HP / bermain game saat KBM tanpa izin guru", kategori: "Ringan", poin: -15 },
+      { kode: "T05", nama: "Tidak mengikuti kegiatan Dhuha / Shalat Berjamaah di sekolah", kategori: "Sedang", poin: -20 },
+      { kode: "T06", nama: "Alpa / tidak hadir sekolah tanpa keterangan", kategori: "Sedang", poin: -20 },
+      { kode: "T07", nama: "Membolos jam pelajaran / keluar lingkungan sekolah tanpa izin", kategori: "Sedang", poin: -30 },
+      { kode: "T08", nama: "Tidak mematuhi standar K3LH / APD saat praktik di Lab atau Dapur", kategori: "Sedang", poin: -25 },
+      { kode: "T09", nama: "Menyontek / melakukan kecurangan saat ujian atau asesmen", kategori: "Sedang", poin: -25 },
+      { kode: "T10", nama: "Berkata kasar / tidak sopan atau tidak menaati perintah Guru/Staf", kategori: "Sedang", poin: -35 },
+      { kode: "T11", nama: "Memalsukan tanda tangan orang tua / guru / dokumen sekolah", kategori: "Berat", poin: -75 },
+      { kode: "T12", nama: "Membawa atau menggunakan rokok, vape, liquid, atau korek api di sekolah", kategori: "Berat", poin: -100 },
+      { kode: "T13", nama: "Merusak sarana, prasarana, atau peralatan praktik sekolah", kategori: "Berat", poin: -100 },
+      { kode: "T14", nama: "Perundungan / Bullying (Verbal, Sosial, Siber / Cyberbullying - PPKSP)", kategori: "Berat", poin: -100 },
+      { kode: "T15", nama: "Berkelahi di lingkungan sekolah atau luar sekolah memakai seragam", kategori: "Berat", poin: -150 },
+      { kode: "T16", nama: "Pelanggaran etika berat saat Praktik Kerja Lapangan (PKL / Magang)", kategori: "Berat", poin: -150 },
+      { kode: "T17", nama: "Pencurian / pemerasan / penipuan di lingkungan sekolah", kategori: "Sangat Berat", poin: -250 },
+      { kode: "T18", nama: "Membawa senjata tajam / kekerasan fisik berat / tawuran", kategori: "Sangat Berat", poin: -300 },
+      { kode: "T19", nama: "Dikeluarkan dari tempat Praktik Kerja Lapangan (PKL) karena pelanggaran berat", kategori: "Sangat Berat", poin: -400 },
+      { kode: "T20", nama: "Narkoba, Miras, Judi, Pornografi, atau Kekerasan Seksual (PPKSP 46/2023)", kategori: "Sangat Berat", poin: -500 }
+    ];
+
+    const PRESTASI_LIST = [
+      { kode: "P01", nama: "Menyetor hafalan surat Al-Qur'an (Target Keagamaan)", kategori: "Keagamaan", poin: 25 },
+      { kode: "P02", nama: "Aktif di Musholla, Imam Dhuha, Muadzin, Kultum, atau Petugas Upacara", kategori: "Keagamaan", poin: 20 },
+      { kode: "P03", nama: "Menyetor Hafalan 1 Juz Al-Qur'an (Tahfidz)", kategori: "Keagamaan", poin: 75 },
+      { kode: "P04", nama: "Juara Lomba Akademik / Vokasi / Olahraga / Seni Tingkat Sekolah", kategori: "Akademik", poin: 25 },
+      { kode: "P05", nama: "Juara Lomba (LKS / O2SN / FLS2N / ASEC / TS) Tingkat Kota/Kabupaten", kategori: "Akademik", poin: 50 },
+      { kode: "P06", nama: "Juara Lomba (LKS / O2SN / FLS2N / TS) Tingkat Provinsi", kategori: "Akademik", poin: 100 },
+      { kode: "P07", nama: "Juara Lomba Tingkat Nasional / Internasional", kategori: "Akademik", poin: 200 },
+      { kode: "P08", nama: "Lulus Sertifikasi Kompetensi (LSP/BNSP) predikat Kompeten Unggul", kategori: "Vokasi", poin: 40 },
+      { kode: "P09", nama: "Karya DKV / Kuliner / Perhotelan dipakai resmi sekolah atau pameran", kategori: "Vokasi", poin: 30 },
+      { kode: "P10", nama: "Evaluasi PKL / Magang Industri berpredikat Sangat Baik", kategori: "Vokasi", poin: 50 },
+      { kode: "P11", nama: "Pengurus Inti IPM / Ketua Kelas / Hizbul Wathan / Tapak Suci aktif 1 semester", kategori: "Organisasi", poin: 40 },
+      { kode: "P12", nama: "Panitia / Peserta aktif kegiatan resmi sekolah (Fortasi, ASEC, PHBI, Goes to School)", kategori: "Karakter", poin: 25 },
+      { kode: "P13", nama: "Kejujuran (menemukan & mengembalikan barang berharga) / Tindakan Terpuji", kategori: "Karakter", poin: 25 },
+      { kode: "P14", nama: "Kehadiran 100% (0 Alpa, 0 Terlambat) dalam 1 Semester", kategori: "Kedisiplinan", poin: 30 },
+      { kode: "P15", nama: "Pemulihan Poin (Menyelesaikan Kontrak Perilaku BK tanpa pelanggaran ulang)", kategori: "Pemulihan BK", poin: 50 }
+    ];
+
+    function renderKatalogTables() {
+      const katBadge = (k) => {
+        if (k === 'Sangat Berat') return 'bg-rose-900 text-white';
+        if (k === 'Berat') return 'bg-rose-100 text-rose-800';
+        if (k === 'Sedang') return 'bg-amber-100 text-amber-800';
+        return 'bg-slate-100 text-slate-700';
+      };
+      document.getElementById('pelanggaranTableBody').innerHTML = PELANGGARAN_LIST.map(r => `
+        <tr class="rule-row">
+          <td class="py-1.5 px-2 text-center font-mono font-bold text-rose-700 border-r border-slate-200">${r.kode}</td>
+          <td class="py-1.5 px-2.5 text-slate-800 border-r border-slate-200">${r.nama}</td>
+          <td class="py-1.5 px-2 text-center border-r border-slate-200"><span class="px-1.5 py-0.5 rounded-full text-[9px] font-bold ${katBadge(r.kategori)}">${r.kategori}</span></td>
+          <td class="py-1.5 px-2 text-right font-mono-num font-black text-rose-700">${r.poin}</td>
+        </tr>
+      `).join('');
+
+      document.getElementById('prestasiTableBody').innerHTML = PRESTASI_LIST.map(r => `
+        <tr class="rule-row">
+          <td class="py-1.5 px-2 text-center font-mono font-bold text-emerald-700 border-r border-slate-200">${r.kode}</td>
+          <td class="py-1.5 px-2.5 text-slate-800 border-r border-slate-200">${r.nama}</td>
+          <td class="py-1.5 px-2 text-center border-r border-slate-200"><span class="px-1.5 py-0.5 rounded-full text-[9px] font-bold bg-emerald-50 text-emerald-800">${r.kategori}</span></td>
+          <td class="py-1.5 px-2 text-right font-mono-num font-black text-emerald-700">+${r.poin}</td>
+        </tr>
+      `).join('');
+    }
+
+    function setPrintFormat(mode) {
+      const styleEl = document.getElementById('dynamicPageStyle');
+      const bA4 = document.getElementById('btnModeA4');
+      const bSaku = document.getElementById('btnModeSaku');
+      if (mode === 'saku') {
+        document.body.classList.add('mode-saku');
+        styleEl.textContent = '@page { size: 105mm 148mm; margin: 7mm; }';
+        bSaku.className = 'px-3 py-1.5 rounded-lg text-xs font-extrabold bg-white text-indigo-700 shadow-2xs transition';
+        bA4.className = 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition';
+      } else {
+        document.body.classList.remove('mode-saku');
+        styleEl.textContent = '@page { size: A4 portrait; margin: 12mm; }';
+        bA4.className = 'px-3 py-1.5 rounded-lg text-xs font-extrabold bg-white text-indigo-700 shadow-2xs transition';
+        bSaku.className = 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition';
+      }
+    }
+
+    function filterRulesBySearch() {
+      const q = (document.getElementById('searchRuleInput').value || '').trim().toLowerCase();
+      document.querySelectorAll('.rule-item').forEach(el => {
+        if (!q) { el.style.display = ''; return; }
+        el.style.display = el.innerText.toLowerCase().includes(q) ? '' : 'none';
+      });
+      document.querySelectorAll('.rule-row').forEach(tr => {
+        if (!q) { tr.style.display = ''; return; }
+        tr.style.display = tr.innerText.toLowerCase().includes(q) ? '' : 'none';
+      });
+    }
+
+    function initQrImages() {
+      const qrTatib = `https://api.qrserver.com/v1/create-qr-code/?size=320x320&margin=6&data=${encodeURIComponent(TATIB_ONLINE_URL)}`;
+      const qrOrtu = `https://api.qrserver.com/v1/create-qr-code/?size=240x240&margin=6&data=${encodeURIComponent(PORTAL_ORTU_URL)}`;
+      document.getElementById('coverQrImg').src = qrTatib;
+      document.getElementById('footerQrTatib').src = qrTatib;
+      document.getElementById('footerQrOrtu').src = qrOrtu;
+      document.getElementById('modalQrTatibImg').src = qrTatib;
+      document.getElementById('btnDownloadQrTatib').href = qrTatib;
+    }
+
+    function openQrTatibModal() {
+      const m = document.getElementById('modalQrTatib');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function closeQrTatibModal() {
+      const m = document.getElementById('modalQrTatib');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    function copyTatibLink() {
+      navigator.clipboard.writeText(TATIB_ONLINE_URL).then(() => alert('Link resmi Buku Tata Tertib berhasil disalin!\n' + TATIB_ONLINE_URL));
+    }
+
+    function printQrTatibPoster(paperSize) {
+      const qrSrc = document.getElementById('modalQrTatibImg').src;
+      const logoAbs = new URL('./logo-smk.png', window.location.href).href;
+      const w = window.open('', '_blank', 'width=760,height=880');
+      if (!w) { alert('Izinkan popup browser untuk mencetak poster QR.'); return; }
+      w.document.write(`<!DOCTYPE html>
+<html lang="id"><head><meta charset="UTF-8"><title>Poster QR Tata Tertib (${paperSize})</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@700;800;900&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+  @page { size: ${paperSize} portrait; margin: 8mm; }
+  body { margin: 0; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; display: flex; align-items: center; justify-content: center; min-height: 100vh; background: #fff; }
+  .card { width: 100%; max-width: 132mm; border: 3px solid #1e1b4b; border-radius: 24px; padding: 22px 18px; text-align: center; background: linear-gradient(180deg, #eef2ff 0%, #ffffff 35%); }
+  .hdr { display: flex; align-items: center; justify-content: center; gap: 10px; margin-bottom: 14px; }
+  .hdr img { width: 46px; height: 46px; object-fit: contain; }
+  .qr { display: inline-block; background: #fff; padding: 14px; border-radius: 20px; border: 2px solid #cbd5e1; }
+  .qr img { width: 220px; height: 220px; display: block; }
+  .cta { font-size: 14px; font-weight: 900; color: #0f172a; margin-top: 14px; }
+  .sub { font-size: 10.5px; font-weight: 700; color: #475569; margin-top: 6px; }
+</style></head><body>
+<div class="card">
+  <div class="hdr"><img src="${logoAbs}"><div style="text-align:left"><div style="font-size:14px;font-weight:900;color:#0f172a">SMK MUHAMMADIYAH DENPASAR</div><div style="font-size:10.5px;font-weight:800;color:#3730a3">BUKU SAKU TATA TERTIB &amp; MERIT POIN</div></div></div>
+  <div class="qr"><img src="${qrSrc}"></div>
+  <div class="cta">Scan QR untuk Cek Tata Tertib, Seragam &amp; Poin Siswa</div>
+  <div class="sub">Akreditasi A &ldquo;Unggul&rdquo; &bull; School Of Experts &bull; Jl. Batanta No. 80, Denpasar</div>
+</div>
+<script>window.onload=function(){setTimeout(function(){window.print();},350);};<\/script>
+</body></html>`);
+      w.document.close();
+    }
+
+    renderKatalogTables();
+    initQrImages();
+    if (new URLSearchParams(window.location.search).get('mode') === 'saku') {
+      setPrintFormat('saku');
+    }
+  </script>
+</body>
+</html>
