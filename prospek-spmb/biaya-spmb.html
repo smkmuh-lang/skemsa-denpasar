@@ -150,26 +150,33 @@
         </div>
 
         <div class="sm:col-span-5 text-xs text-center sm:text-left sm:pl-4 pt-1 flex flex-col justify-between">
-          <div>
-            <div id="edTanggalSurat" contenteditable="true" onblur="saveGlobalField('tanggalSurat', this)" title="Klik untuk ketik tanggal" class="editable-cell text-slate-700 font-medium inline-block px-1">Denpasar, ............................... 2026</div>
-            <div id="edJabatanKepsek" contenteditable="true" onblur="saveGlobalField('jabatanKepsek', this)" class="editable-cell font-semibold text-slate-800 px-1">Kepala SMK Muhammadiyah Denpasar,</div>
+          <div class="relative py-1">
+            <div id="edTanggalSurat" contenteditable="true" onblur="saveGlobalField('tanggalSurat', this)" title="Klik untuk ketik tanggal" class="editable-cell relative z-0 text-slate-700 font-medium inline-block px-1">Denpasar, ............................... 2026</div>
+            <div id="edJabatanKepsek" contenteditable="true" onblur="saveGlobalField('jabatanKepsek', this)" class="editable-cell relative z-0 font-semibold text-slate-800 px-1">Kepala SMK Muhammadiyah Denpasar,</div>
 
-            <!-- AREA TANDA TANGAN + STEMPEL KEPALA SEKOLAH -->
-            <div id="ttdKepsekBox" class="min-h-[118px] my-1 flex items-center justify-center sm:justify-start relative">
-              <img id="ttdKepsekImg" src="" alt="TTD Kepala Sekolah" class="hidden object-contain" style="height: 116px; max-width: 300px; mix-blend-mode: multiply;">
-              <label id="ttdKepsekPlaceholder" class="no-print cursor-pointer px-4 py-3 rounded-xl border border-dashed border-slate-300 bg-slate-50 hover:bg-indigo-50 hover:border-indigo-400 text-[11px] font-bold text-slate-500 hover:text-indigo-700 transition">
+            <!-- RUANG TTD (OVERLAY: BISA MENIMPA TEKS ATAS & NAMA BAWAH SEPERTI STEMPEL ASLI) -->
+            <div id="ttdKepsekBox" class="h-16 my-0.5 flex items-center justify-center sm:justify-start relative">
+              <img id="ttdKepsekImg" src="" alt="TTD Kepala Sekolah" class="hidden absolute left-1/2 sm:left-0 -translate-x-1/2 sm:translate-x-0 object-contain pointer-events-none z-10" style="height: 120px; max-width: 320px; top: -22px; mix-blend-mode: multiply;">
+              <label id="ttdKepsekPlaceholder" class="no-print cursor-pointer px-4 py-2.5 rounded-xl border border-dashed border-slate-300 bg-slate-50 hover:bg-indigo-50 hover:border-indigo-400 text-[11px] font-bold text-slate-500 hover:text-indigo-700 transition z-20">
                 + Klik Upload TTD / Stempel Kepsek
                 <input type="file" accept="image/*" onchange="handleTtdKepsekUpload(event)" class="hidden">
               </label>
             </div>
-            <div id="ttdSizeControls" class="no-print hidden items-center gap-1.5 mb-1 text-[10px] text-slate-500">
-              <span>Ukuran TTD:</span>
-              <input type="range" id="ttdSizeSlider" min="70" max="170" value="116" oninput="updateTtdSize(this.value)" class="w-24 accent-indigo-600 cursor-pointer">
-              <span id="ttdSizeVal" class="font-mono font-bold">116px</span>
-            </div>
 
-            <div id="edNamaKepsek" contenteditable="true" onblur="saveGlobalField('namaKepsek', this)" class="editable-cell font-black underline text-slate-950 px-1">Dewa Made Edy Suprayitno, S.Pd</div>
-            <div id="edNbmKepsek" contenteditable="true" onblur="saveGlobalField('nbmKepsek', this)" class="editable-cell text-[11px] font-mono text-slate-600 px-1">NBM : 1.197.982</div>
+            <div id="edNamaKepsek" contenteditable="true" onblur="saveGlobalField('namaKepsek', this)" class="editable-cell relative z-0 font-black underline text-slate-950 px-1">Dewa Made Edy Suprayitno, S.Pd</div>
+            <div id="edNbmKepsek" contenteditable="true" onblur="saveGlobalField('nbmKepsek', this)" class="editable-cell relative z-0 text-[11px] font-mono text-slate-600 px-1">NBM : 1.197.982</div>
+          </div>
+
+          <div id="ttdSizeControls" class="no-print hidden flex-wrap items-center gap-x-3 gap-y-1 mt-2 p-2 rounded-xl bg-slate-50 border border-slate-200 text-[10px] text-slate-600">
+            <label class="inline-flex items-center gap-1.5">
+              <span>Ukuran:</span>
+              <input type="range" id="ttdSizeSlider" min="70" max="200" value="120" oninput="updateTtdSize(this.value)" class="w-20 accent-indigo-600 cursor-pointer">
+              <span id="ttdSizeVal" class="font-mono font-bold">120px</span>
+            </label>
+            <label class="inline-flex items-center gap-1.5">
+              <span>Posisi:</span>
+              <input type="range" id="ttdTopSlider" min="-60" max="30" value="-22" oninput="updateTtdTop(this.value)" class="w-16 accent-indigo-600 cursor-pointer">
+            </label>
           </div>
         </div>
       </div>
@@ -355,19 +362,26 @@
     }
 
     function updateTtdSize(px) {
-      const val = Math.max(70, Math.min(170, parseInt(px, 10) || 116));
+      const val = Math.max(70, Math.min(200, parseInt(px, 10) || 120));
       const img = document.getElementById('ttdKepsekImg');
-      const box = document.getElementById('ttdKepsekBox');
       const lbl = document.getElementById('ttdSizeVal');
       const slider = document.getElementById('ttdSizeSlider');
       if (img) {
         img.style.height = val + 'px';
-        img.style.maxWidth = Math.round(val * 2.6) + 'px';
+        img.style.maxWidth = Math.round(val * 2.8) + 'px';
       }
-      if (box) box.style.minHeight = val + 'px';
       if (lbl) lbl.textContent = val + 'px';
       if (slider) slider.value = val;
       try { localStorage.setItem('smkm_biaya_spmb_ttd_size_v1', String(val)); } catch (_) {}
+    }
+
+    function updateTtdTop(px) {
+      const val = Math.max(-60, Math.min(30, parseInt(px, 10) || -22));
+      const img = document.getElementById('ttdKepsekImg');
+      const slider = document.getElementById('ttdTopSlider');
+      if (img) img.style.top = val + 'px';
+      if (slider) slider.value = val;
+      try { localStorage.setItem('smkm_biaya_spmb_ttd_top_v1', String(val)); } catch (_) {}
     }
 
     function renderTtdKepsek() {
@@ -382,9 +396,15 @@
         if (ph) ph.classList.add('hidden');
         if (btnRem) btnRem.classList.remove('hidden');
         if (sizeCtrl) { sizeCtrl.classList.remove('hidden'); sizeCtrl.classList.add('flex'); }
-        let savedSize = 116;
-        try { savedSize = parseInt(localStorage.getItem('smkm_biaya_spmb_ttd_size_v1') || '116', 10) || 116; } catch (_) {}
+        let savedSize = 120;
+        let savedTop = -22;
+        try {
+          savedSize = parseInt(localStorage.getItem('smkm_biaya_spmb_ttd_size_v1') || '120', 10) || 120;
+          const rawTop = localStorage.getItem('smkm_biaya_spmb_ttd_top_v1');
+          if (rawTop !== null) savedTop = parseInt(rawTop, 10);
+        } catch (_) {}
         updateTtdSize(savedSize);
+        updateTtdTop(savedTop);
       } else {
         img.src = '';
         img.classList.add('hidden');
