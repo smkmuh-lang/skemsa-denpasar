@@ -21,7 +21,9 @@ const BULAN_LIST = [
 let sppState = {
   tahunAjaran: '2026/2027',
   students: [],
-  kuitansi: []
+  kuitansi: [],
+  manualTx: [],
+  saldoAwalMap: {}
 };
 
 function fmtRp(n) {
@@ -37,7 +39,9 @@ function loadSppState() {
         sppState = {
           tahunAjaran: parsed.tahunAjaran || '2026/2027',
           students: parsed.students || [],
-          kuitansi: parsed.kuitansi || []
+          kuitansi: parsed.kuitansi || [],
+          manualTx: Array.isArray(parsed.manualTx) ? parsed.manualTx : [],
+          saldoAwalMap: (parsed.saldoAwalMap && typeof parsed.saldoAwalMap === 'object') ? parsed.saldoAwalMap : {}
         };
       }
     }
@@ -88,7 +92,7 @@ function toggleAppSidebar(forceClose) {
 }
 
 function switchTab(tab) {
-  const tabs = ['dashboard', 'matriks', 'kuitansi', 'tunggakan', 'pengaturan'];
+  const tabs = ['dashboard', 'matriks', 'kuitansi', 'tunggakan', 'neraca', 'pengaturan'];
   const inactiveCls = "w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100/80 hover:text-slate-900 transition text-left";
   const activeCls = "w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-bold bg-indigo-50 text-indigo-700 ring-1 ring-indigo-200/70 shadow-2xs transition text-left";
   tabs.forEach(t => {
@@ -402,6 +406,7 @@ function renderAll() {
   renderMatriks();
   renderKuitansi();
   renderTunggakan();
+  if (typeof renderNeracaView === 'function') renderNeracaView();
   if (typeof lucide !== 'undefined') lucide.createIcons();
 }
 
@@ -950,6 +955,7 @@ function submitBayarSpp(e) {
   const kObj = {
     noKuitansi: noK,
     tgl,
+    tglIso: new Date().toISOString().slice(0, 10),
     studentId: st.id,
     nama: st.nama,
     kelas: st.kelas,
@@ -1401,7 +1407,381 @@ function exportSppExcel() {
   XLSX.writeFile(wb, `LAPORAN_SPP_SMKM_${tgl}.xlsx`);
 }
 
+// =========================================================================
+// NERACA & LAPORAN PENGELUARAN BULANAN BENDAHARA SEKOLAH (TERPISAH DARI SPMB)
+// =========================================================================
+const NERACA_KATEGORI_KELUAR = [
+  'Gaji / Honor Guru & Staf',
+  'Listrik, Air & Internet (WiFi)',
+  'ATK, Fotokopi & Administrasi TU',
+  'Bahan Praktik Lab (DKV / Kuliner / Hotel)',
+  'Pemeliharaan & Perbaikan Sarpras',
+  'Kegiatan Siswa, PHBI & Rapat',
+  'Konsumsi & Transport Operasional',
+  'Setoran / Iuran PDM & Majelis Dikdasmen',
+  'Pengeluaran Operasional Lainnya'
+];
+
+const NERACA_KATEGORI_MASUK = [
+  'Dana BOS / Bantuan Pemerintah',
+  'Subsidi Yayasan / PDM',
+  'Pemasukan Kantin / Koperasi / Unit Produksi',
+  'Sumbangan / Infaq Pendidikan',
+  'Pemasukan Operasional Lainnya'
+];
+
+const NAMA_BULAN_ID = {
+  '01': 'Januari', '02': 'Februari', '03': 'Maret', '04': 'April',
+  '05': 'Mei', '06': 'Juni', '07': 'Juli', '08': 'Agustus',
+  '09': 'September', '10': 'Oktober', '11': 'November', '12': 'Desember'
+};
+
+function parseDateToYm(tglIso, tglStr) {
+  if (tglIso && /^\d{4}-\d{2}/.test(String(tglIso))) {
+    const parts = String(tglIso).split('-');
+    return { y: parts[0], m: parts[1] };
+  }
+  const s = String(tglStr || '').trim();
+  const m1 = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
+  if (m1) return { y: m1[3], m: m1[2].padStart(2, '0') };
+  const m2 = s.match(/^(\d{4})[\/\-](\d{1,2})/);
+  if (m2) return { y: m2[1], m: m2[2].padStart(2, '0') };
+  const now = new Date();
+  return { y: String(now.getFullYear()), m: String(now.getMonth() + 1).padStart(2, '0') };
+}
+
+function isTransferMethod(metode) {
+  return /transfer|bank|muamalat|qris/i.test(String(metode || ''));
+}
+
+function onNeracaTxTipeChange() {
+  const checked = document.querySelector('input[name="neracaTxTipe"]:checked');
+  const tipe = checked ? checked.value : 'keluar';
+  const sel = document.getElementById('neracaTxKategori');
+  const btn = document.getElementById('btnSaveNeracaTx');
+  const list = tipe === 'masuk' ? NERACA_KATEGORI_MASUK : NERACA_KATEGORI_KELUAR;
+  if (sel) sel.innerHTML = list.map(k => `<option value="${k}">${k}</option>`).join('');
+  if (btn) {
+    btn.textContent = tipe === 'masuk' ? '+ Simpan Pemasukan' : '+ Simpan Pengeluaran';
+    btn.className = tipe === 'masuk'
+      ? 'w-full py-2 px-3 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-extrabold shadow-xs transition'
+      : 'w-full py-2 px-3 bg-rose-600 hover:bg-rose-700 text-white rounded-xl font-extrabold shadow-xs transition';
+  }
+}
+
+function getActiveNeracaPeriodKey() {
+  const m = document.getElementById('neracaFilterMonth')?.value || 'ALL';
+  const y = document.getElementById('neracaFilterYear')?.value || String(new Date().getFullYear());
+  return `${y}-${m}`;
+}
+
+function saveNeracaSaldoAwal() {
+  const key = getActiveNeracaPeriodKey();
+  const tunai = Number(document.getElementById('neracaSaldoAwalTunai')?.value || 0);
+  const bank = Number(document.getElementById('neracaSaldoAwalBank')?.value || 0);
+  if (!sppState.saldoAwalMap) sppState.saldoAwalMap = {};
+  sppState.saldoAwalMap[key] = { tunai, bank };
+  saveSppState();
+  renderNeracaView();
+  alert('Saldo Awal Kas periode ini berhasil disimpan!');
+}
+
+function saveNeracaManualTx(e) {
+  e.preventDefault();
+  const checked = document.querySelector('input[name="neracaTxTipe"]:checked');
+  const tipe = checked ? checked.value : 'keluar';
+  const tglIso = document.getElementById('neracaTxTgl').value || new Date().toISOString().slice(0, 10);
+  const kategori = document.getElementById('neracaTxKategori').value || 'Lainnya';
+  const kas = document.getElementById('neracaTxKas').value || 'Tunai';
+  const keterangan = document.getElementById('neracaTxKet').value.trim();
+  const nominal = Number(document.getElementById('neracaTxNominal').value || 0);
+  if (!keterangan || nominal <= 0) {
+    alert('Uraian dan nominal wajib diisi dengan benar.');
+    return;
+  }
+  if (!Array.isArray(sppState.manualTx)) sppState.manualTx = [];
+  sppState.manualTx.unshift({
+    id: 'NTX-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
+    tipe,
+    tglIso,
+    kategori,
+    kas,
+    keterangan,
+    nominal
+  });
+  saveSppState();
+  document.getElementById('neracaTxKet').value = '';
+  document.getElementById('neracaTxNominal').value = '';
+  renderNeracaView();
+}
+
+function deleteNeracaManualTx(id) {
+  if (!confirm('Hapus catatan transaksi operasional ini?')) return;
+  sppState.manualTx = (sppState.manualTx || []).filter(x => x.id !== id);
+  saveSppState();
+  renderNeracaView();
+}
+
+function computeNeracaData() {
+  const fMonth = document.getElementById('neracaFilterMonth')?.value || 'ALL';
+  const fYear = document.getElementById('neracaFilterYear')?.value || String(new Date().getFullYear());
+  const periodKey = `${fYear}-${fMonth}`;
+  const periodLabel = fMonth === 'ALL' ? `Tahun ${fYear} (Kumulatif)` : `${NAMA_BULAN_ID[fMonth] || fMonth} ${fYear}`;
+
+  const saObj = (sppState.saldoAwalMap && sppState.saldoAwalMap[periodKey]) ? sppState.saldoAwalMap[periodKey] : { tunai: 0, bank: 0 };
+  const saTunai = Number(saObj.tunai || 0);
+  const saBank = Number(saObj.bank || 0);
+
+  const matchPeriod = (tglIso, tglStr) => {
+    const ym = parseDateToYm(tglIso, tglStr);
+    if (ym.y !== fYear) return false;
+    if (fMonth !== 'ALL' && ym.m !== fMonth) return false;
+    return true;
+  };
+
+  let sppT = 0, sppB = 0;
+  let ngajiT = 0, ngajiB = 0;
+  let piutT = 0, piutB = 0;
+
+  (sppState.kuitansi || []).forEach(k => {
+    if (!matchPeriod(k.tglIso, k.tgl)) return;
+    const isTrf = isTransferMethod(k.metode);
+    const nSpp = Number(k.nominalSpp || 0);
+    const nNgaji = Number(k.nominalMengaji || 0);
+    const nPiut = Number(k.nominalPiutang || 0);
+    if (isTrf) { sppB += nSpp; ngajiB += nNgaji; piutB += nPiut; }
+    else { sppT += nSpp; ngajiT += nNgaji; piutT += nPiut; }
+  });
+
+  let lainT = 0, lainB = 0;
+  let keluarT = 0, keluarB = 0;
+  const filteredManual = (sppState.manualTx || []).filter(tx => matchPeriod(tx.tglIso, tx.tglIso));
+  filteredManual.forEach(tx => {
+    const isTrf = isTransferMethod(tx.kas);
+    const nom = Number(tx.nominal || 0);
+    if (tx.tipe === 'masuk') {
+      if (isTrf) lainB += nom; else lainT += nom;
+    } else {
+      if (isTrf) keluarB += nom; else keluarT += nom;
+    }
+  });
+
+  const masukT = sppT + ngajiT + piutT + lainT;
+  const masukB = sppB + ngajiB + piutB + lainB;
+  const totalMasuk = masukT + masukB;
+  const totalKeluar = keluarT + keluarB;
+
+  const akhirTunai = saTunai + masukT - keluarT;
+  const akhirBank = saBank + masukB - keluarB;
+  const totalKasAkhir = akhirTunai + akhirBank;
+
+  // Hitung posisi piutang & deposit siswa aktif saat ini (untuk Standar Neraca)
+  let piutangSppAktif = 0;
+  let piutangSpmbAktif = 0;
+  let totalDepositSiswa = 0;
+  (sppState.students || []).forEach(st => {
+    piutangSpmbAktif += getSisaPiutangSpmb(st);
+    totalDepositSiswa += Number(st.depositAwal || 0);
+    BULAN_LIST.forEach(b => {
+      const ms = getStudentMonthStatus(st, b.key);
+      if (ms.sppPokok > 0) piutangSppAktif += Math.max(0, ms.sppPokok - ms.paidSpp);
+      if (ms.biayaMengaji > 0) piutangSppAktif += Math.max(0, ms.biayaMengaji - ms.paidNgaji);
+    });
+  });
+
+  const totalAktiva = totalKasAkhir + piutangSppAktif + piutangSpmbAktif;
+  const danaOperasionalBersih = totalKasAkhir - totalDepositSiswa;
+  const cadanganPiutang = piutangSppAktif + piutangSpmbAktif;
+  const totalPasiva = totalDepositSiswa + danaOperasionalBersih + cadanganPiutang;
+
+  return {
+    periodKey, periodLabel,
+    saTunai, saBank,
+    sppT, sppB, ngajiT, ngajiB, piutT, piutB, lainT, lainB,
+    masukT, masukB, totalMasuk,
+    keluarT, keluarB, totalKeluar,
+    akhirTunai, akhirBank, totalKasAkhir,
+    piutangSppAktif, piutangSpmbAktif, totalDepositSiswa,
+    danaOperasionalBersih, cadanganPiutang,
+    totalAktiva, totalPasiva,
+    filteredManual
+  };
+}
+
+function renderNeracaView() {
+  const d = computeNeracaData();
+  const setT = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+  setT('neracaKpiTunai', fmtRp(d.akhirTunai));
+  setT('neracaKpiBank', fmtRp(d.akhirBank));
+  setT('neracaKpiMasuk', fmtRp(d.totalMasuk));
+  setT('neracaKpiKeluar', fmtRp(d.totalKeluar));
+  setT('neracaPeriodeLabel1', d.periodLabel);
+  setT('neracaTxCountBadge', `${d.filteredManual.length} Transaksi`);
+
+  const inpSaT = document.getElementById('neracaSaldoAwalTunai');
+  const inpSaB = document.getElementById('neracaSaldoAwalBank');
+  if (inpSaT && document.activeElement !== inpSaT) inpSaT.value = d.saTunai;
+  if (inpSaB && document.activeElement !== inpSaB) inpSaB.value = d.saBank;
+
+  const akBody = document.getElementById('neracaArusKasBody');
+  if (akBody) {
+    akBody.innerHTML = `
+      <tr class="bg-slate-50/70 font-bold"><td class="py-2 px-3 font-sans">Saldo Awal Bulan</td><td class="py-2 px-2 text-right">${fmtRp(d.saTunai)}</td><td class="py-2 px-2 text-right">${fmtRp(d.saBank)}</td><td class="py-2 px-3 text-right">${fmtRp(d.saTunai + d.saBank)}</td></tr>
+      <tr><td class="py-2 px-3 font-sans text-slate-700">(+) Pembayaran SPP Pokok</td><td class="py-2 px-2 text-right text-emerald-700">${fmtRp(d.sppT)}</td><td class="py-2 px-2 text-right text-emerald-700">${fmtRp(d.sppB)}</td><td class="py-2 px-3 text-right font-bold text-emerald-800">${fmtRp(d.sppT + d.sppB)}</td></tr>
+      <tr><td class="py-2 px-3 font-sans text-slate-700">(+) Pembayaran Mengaji / TPQ</td><td class="py-2 px-2 text-right text-emerald-700">${fmtRp(d.ngajiT)}</td><td class="py-2 px-2 text-right text-emerald-700">${fmtRp(d.ngajiB)}</td><td class="py-2 px-3 text-right font-bold text-emerald-800">${fmtRp(d.ngajiT + d.ngajiB)}</td></tr>
+      <tr><td class="py-2 px-3 font-sans text-slate-700">(+) Pembayaran Terhutang / Piutang</td><td class="py-2 px-2 text-right text-emerald-700">${fmtRp(d.piutT)}</td><td class="py-2 px-2 text-right text-emerald-700">${fmtRp(d.piutB)}</td><td class="py-2 px-3 text-right font-bold text-emerald-800">${fmtRp(d.piutT + d.piutB)}</td></tr>
+      <tr><td class="py-2 px-3 font-sans text-slate-700">(+) Pemasukan Operasional Lain</td><td class="py-2 px-2 text-right text-emerald-700">${fmtRp(d.lainT)}</td><td class="py-2 px-2 text-right text-emerald-700">${fmtRp(d.lainB)}</td><td class="py-2 px-3 text-right font-bold text-emerald-800">${fmtRp(d.lainT + d.lainB)}</td></tr>
+      <tr class="bg-emerald-50/70 font-extrabold"><td class="py-2 px-3 font-sans text-emerald-950">Total Pemasukan</td><td class="py-2 px-2 text-right text-emerald-800">${fmtRp(d.masukT)}</td><td class="py-2 px-2 text-right text-emerald-800">${fmtRp(d.masukB)}</td><td class="py-2 px-3 text-right text-emerald-900">${fmtRp(d.totalMasuk)}</td></tr>
+      <tr class="bg-rose-50/60 font-bold"><td class="py-2 px-3 font-sans text-rose-900">(-) Pengeluaran Operasional Umum</td><td class="py-2 px-2 text-right text-rose-700">-${fmtRp(d.keluarT)}</td><td class="py-2 px-2 text-right text-rose-700">-${fmtRp(d.keluarB)}</td><td class="py-2 px-3 text-right text-rose-800">-${fmtRp(d.totalKeluar)}</td></tr>
+      <tr class="bg-slate-900 text-white font-black"><td class="py-2.5 px-3 font-sans">SALDO AKHIR KAS</td><td class="py-2.5 px-2 text-right">${fmtRp(d.akhirTunai)}</td><td class="py-2.5 px-2 text-right">${fmtRp(d.akhirBank)}</td><td class="py-2.5 px-3 text-right text-emerald-300">${fmtRp(d.totalKasAkhir)}</td></tr>
+    `;
+  }
+
+  const nsBody = document.getElementById('neracaStandarBody');
+  if (nsBody) {
+    nsBody.innerHTML = `
+      <tr class="bg-indigo-50/80"><td colspan="2" class="py-1.5 px-3 font-sans font-black text-indigo-950 uppercase text-[10.5px]">AKTIVA (HARTA &amp; TAGIHAN SEKOLAH)</td></tr>
+      <tr><td class="py-1.5 px-3 font-sans pl-5">1. Kas Tunai Bendahara (Brankas)</td><td class="py-1.5 px-3 text-right font-bold">${fmtRp(d.akhirTunai)}</td></tr>
+      <tr><td class="py-1.5 px-3 font-sans pl-5">2. Kas Bank Muamalat (7510035364)</td><td class="py-1.5 px-3 text-right font-bold">${fmtRp(d.akhirBank)}</td></tr>
+      <tr><td class="py-1.5 px-3 font-sans pl-5">3. Piutang SPP &amp; Mengaji Belum Lunas</td><td class="py-1.5 px-3 text-right">${fmtRp(d.piutangSppAktif)}</td></tr>
+      <tr><td class="py-1.5 px-3 font-sans pl-5">4. Piutang Cicilan SPMB Belum Lunas</td><td class="py-1.5 px-3 text-right">${fmtRp(d.piutangSpmbAktif)}</td></tr>
+      <tr class="bg-indigo-100/70 font-black"><td class="py-2 px-3 font-sans text-indigo-950">TOTAL AKTIVA</td><td class="py-2 px-3 text-right text-indigo-950">${fmtRp(d.totalAktiva)}</td></tr>
+      <tr class="bg-emerald-50/80"><td colspan="2" class="py-1.5 px-3 font-sans font-black text-emerald-950 uppercase text-[10.5px]">PASIVA (KEWAJIBAN &amp; DANA SEKOLAH)</td></tr>
+      <tr><td class="py-1.5 px-3 font-sans pl-5">1. Kewajiban Deposit / Lebih Bayar Siswa</td><td class="py-1.5 px-3 text-right">${fmtRp(d.totalDepositSiswa)}</td></tr>
+      <tr><td class="py-1.5 px-3 font-sans pl-5">2. Saldo Dana Operasional Bersih (Kas)</td><td class="py-1.5 px-3 text-right font-bold text-emerald-800">${fmtRp(d.danaOperasionalBersih)}</td></tr>
+      <tr><td class="py-1.5 px-3 font-sans pl-5">3. Cadangan Piutang Belum Terealisasi</td><td class="py-1.5 px-3 text-right">${fmtRp(d.cadanganPiutang)}</td></tr>
+      <tr class="bg-emerald-100/70 font-black"><td class="py-2 px-3 font-sans text-emerald-950">TOTAL PASIVA</td><td class="py-2 px-3 text-right text-emerald-950">${fmtRp(d.totalPasiva)}</td></tr>
+    `;
+  }
+
+  const txBody = document.getElementById('neracaManualTxBody');
+  if (txBody) {
+    txBody.innerHTML = d.filteredManual.map(tx => `
+      <tr class="hover:bg-slate-50">
+        <td class="py-2 px-3 font-mono text-slate-600">${tx.tglIso}</td>
+        <td class="py-2 px-3"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${tx.tipe === 'masuk' ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">${tx.tipe === 'masuk' ? 'Masuk (+)' : 'Keluar (-)'}</span></td>
+        <td class="py-2 px-3 font-semibold text-slate-700">${tx.kategori}</td>
+        <td class="py-2 px-3 text-slate-800">${tx.keterangan}</td>
+        <td class="py-2 px-3 text-[11px] font-bold ${isTransferMethod(tx.kas) ? 'text-indigo-700' : 'text-amber-700'}">${isTransferMethod(tx.kas) ? '🏦 Bank' : '💵 Tunai'}</td>
+        <td class="py-2 px-3 text-right font-mono-num font-bold ${tx.tipe === 'masuk' ? 'text-emerald-700' : 'text-rose-700'}">${tx.tipe === 'masuk' ? '+' : '-'}${fmtRp(tx.nominal)}</td>
+        <td class="py-2 px-3 text-center"><button type="button" onclick="deleteNeracaManualTx('${tx.id}')" class="px-2 py-0.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-[10.5px] font-bold">Hapus</button></td>
+      </tr>
+    `).join('') || '<tr><td colspan="7" class="py-6 text-center text-slate-400">Belum ada catatan pengeluaran umum / pemasukan lain di periode ini.</td></tr>';
+  }
+}
+
+function printNeracaBulananPdf() {
+  const d = computeNeracaData();
+  const logoAbs = new URL('../kesiswaan-app/logo-smk.png', window.location.href).href;
+  const ttdAbs = new URL('../prospek-spmb/ttd-kepsek.jpg', window.location.href).href;
+  const todayStr = new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+  const w = window.open('', '_blank', 'width=900,height=980');
+  if (!w) { alert('Izinkan popup browser untuk mencetak Laporan Neraca Bulanan.'); return; }
+  const txRows = d.filteredManual.filter(x => x.tipe === 'keluar').map((tx, i) => `
+    <tr>
+      <td style="text-align:center;">${i + 1}</td>
+      <td>${tx.tglIso}</td>
+      <td>${tx.kategori}</td>
+      <td>${tx.keterangan}</td>
+      <td>${isTransferMethod(tx.kas) ? 'Transfer Bank' : 'Kas Tunai'}</td>
+      <td style="text-align:right;font-weight:700;">${fmtRp(tx.nominal)}</td>
+    </tr>
+  `).join('') || '<tr><td colspan="6" style="text-align:center;color:#64748b;font-style:italic;">Tidak ada pengeluaran operasional manual pada periode ini.</td></tr>';
+
+  w.document.write(`<!DOCTYPE html>
+<html lang="id"><head><meta charset="UTF-8"><title>Neraca Bulanan Bendahara — ${d.periodLabel}</title>
+<style>
+  * { box-sizing: border-box; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+  @page { size: A4 portrait; margin: 12mm; }
+  body { font-family: Arial, sans-serif; color: #0f172a; font-size: 11px; margin: 0; padding: 12px; }
+  .kop { display: flex; align-items: center; gap: 12px; border-bottom: 3px solid #0f172a; padding-bottom: 8px; margin-bottom: 12px; }
+  .kop img { width: 64px; height: 64px; object-fit: contain; }
+  h1 { font-size: 15px; margin: 0; }
+  h2 { font-size: 12px; margin: 14px 0 6px; text-transform: uppercase; color: #1e293b; border-left: 4px solid #1e3a8a; padding-left: 6px; }
+  table { width: 100%; border-collapse: collapse; margin-bottom: 10px; font-size: 10.5px; }
+  th, td { border: 1px solid #cbd5e1; padding: 5px 7px; }
+  th { background: #0f172a; color: #fff; text-align: left; }
+  .num { text-align: right; font-variant-numeric: tabular-nums; }
+  .tot { background: #f1f5f9; font-weight: 800; }
+  .sig { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; text-align: center; margin-top: 24px; page-break-inside: avoid; }
+</style></head><body>
+  <div class="kop">
+    <img src="${logoAbs}">
+    <div>
+      <div style="font-size:10px;font-weight:700;color:#475569;">MAJELIS DIKDASMEN &amp; PNF PDM KOTA DENPASAR</div>
+      <h1>SMK MUHAMMADIYAH DENPASAR</h1>
+      <div style="font-size:10px;color:#475569;">Jl. Batanta No. 80, Denpasar &bull; NPSN: 69987343 &bull; Akreditasi A "Unggul"</div>
+    </div>
+  </div>
+  <div style="text-align:center;margin-bottom:12px;">
+    <div style="font-size:13px;font-weight:900;text-transform:uppercase;">LAPORAN NERACA &amp; ARUS KAS OPERASIONAL BULANAN SEKOLAH</div>
+    <div style="font-size:11px;color:#334155;">Periode: <strong>${d.periodLabel}</strong> &bull; Tahun Ajaran ${sppState.tahunAjaran} <em>(Terpisah dari Neraca SPMB)</em></div>
+  </div>
+
+  <h2>A. Laporan Arus Kas (Kas Tunai vs Bank Muamalat 7510035364)</h2>
+  <table>
+    <thead><tr><th>Pos Keuangan</th><th class="num">Kas Tunai</th><th class="num">Bank Muamalat</th><th class="num">Total</th></tr></thead>
+    <tbody>
+      <tr><td>Saldo Awal Bulan</td><td class="num">${fmtRp(d.saTunai)}</td><td class="num">${fmtRp(d.saBank)}</td><td class="num">${fmtRp(d.saTunai + d.saBank)}</td></tr>
+      <tr><td>(+) Pembayaran SPP Pokok</td><td class="num">${fmtRp(d.sppT)}</td><td class="num">${fmtRp(d.sppB)}</td><td class="num">${fmtRp(d.sppT + d.sppB)}</td></tr>
+      <tr><td>(+) Pembayaran Mengaji / TPQ</td><td class="num">${fmtRp(d.ngajiT)}</td><td class="num">${fmtRp(d.ngajiB)}</td><td class="num">${fmtRp(d.ngajiT + d.ngajiB)}</td></tr>
+      <tr><td>(+) Pembayaran Terhutang / Piutang</td><td class="num">${fmtRp(d.piutT)}</td><td class="num">${fmtRp(d.piutB)}</td><td class="num">${fmtRp(d.piutT + d.piutB)}</td></tr>
+      <tr><td>(+) Pemasukan Operasional Lain</td><td class="num">${fmtRp(d.lainT)}</td><td class="num">${fmtRp(d.lainB)}</td><td class="num">${fmtRp(d.lainT + d.lainB)}</td></tr>
+      <tr class="tot"><td>Total Pemasukan Bulan Ini</td><td class="num">${fmtRp(d.masukT)}</td><td class="num">${fmtRp(d.masukB)}</td><td class="num">${fmtRp(d.totalMasuk)}</td></tr>
+      <tr><td>(-) Total Pengeluaran Operasional</td><td class="num">-${fmtRp(d.keluarT)}</td><td class="num">-${fmtRp(d.keluarB)}</td><td class="num">-${fmtRp(d.totalKeluar)}</td></tr>
+      <tr class="tot" style="background:#e2e8f0;"><td>SALDO AKHIR KAS</td><td class="num">${fmtRp(d.akhirTunai)}</td><td class="num">${fmtRp(d.akhirBank)}</td><td class="num">${fmtRp(d.totalKasAkhir)}</td></tr>
+    </tbody>
+  </table>
+
+  <h2>B. Standar Neraca Operasional Bulanan (Aktiva = Pasiva)</h2>
+  <table>
+    <thead><tr><th>AKTIVA (Harta &amp; Piutang)</th><th class="num">Saldo</th><th>PASIVA (Kewajiban &amp; Dana)</th><th class="num">Saldo</th></tr></thead>
+    <tbody>
+      <tr><td>Kas Tunai Bendahara</td><td class="num">${fmtRp(d.akhirTunai)}</td><td>Deposit / Lebih Bayar Siswa</td><td class="num">${fmtRp(d.totalDepositSiswa)}</td></tr>
+      <tr><td>Kas Bank Muamalat (7510035364)</td><td class="num">${fmtRp(d.akhirBank)}</td><td>Dana Operasional Bersih (Kas)</td><td class="num">${fmtRp(d.danaOperasionalBersih)}</td></tr>
+      <tr><td>Piutang SPP &amp; Mengaji Siswa</td><td class="num">${fmtRp(d.piutangSppAktif)}</td><td>Cadangan Piutang Belum Terealisasi</td><td class="num">${fmtRp(d.cadanganPiutang)}</td></tr>
+      <tr><td>Piutang Cicilan SPMB Siswa</td><td class="num">${fmtRp(d.piutangSpmbAktif)}</td><td></td><td></td></tr>
+      <tr class="tot"><td>TOTAL AKTIVA</td><td class="num">${fmtRp(d.totalAktiva)}</td><td>TOTAL PASIVA</td><td class="num">${fmtRp(d.totalPasiva)}</td></tr>
+    </tbody>
+  </table>
+
+  <h2>C. Rincian Pengeluaran Operasional Umum (${d.periodLabel})</h2>
+  <table>
+    <thead><tr><th style="width:28px;text-align:center;">No</th><th style="width:76px;">Tanggal</th><th>Kategori</th><th>Uraian</th><th style="width:82px;">Sumber Kas</th><th class="num" style="width:95px;">Nominal</th></tr></thead>
+    <tbody>${txRows}</tbody>
+    <tfoot><tr class="tot"><td colspan="5" style="text-align:right;">TOTAL PENGELUARAN OPERASIONAL</td><td class="num">${fmtRp(d.totalKeluar)}</td></tr></tfoot>
+  </table>
+
+  <div class="sig">
+    <div>
+      <div>Mengetahui &amp; Mengesahkan,<br><strong>Kepala SMK Muhammadiyah Denpasar</strong></div>
+      <div style="height:64px;display:flex;align-items:center;justify-content:center;position:relative;">
+        <img src="${ttdAbs}" style="max-height:76px;max-width:190px;object-fit:contain;mix-blend-mode:multiply;">
+      </div>
+      <div style="font-weight:800;text-decoration:underline;">Dewa Made Edy Suprayitno, S.Pd</div>
+      <div style="font-size:9.5px;">NBM : 1.197.982</div>
+    </div>
+    <div>
+      <div>Denpasar, ${todayStr}<br><strong>Bendahara Sekolah</strong></div>
+      <div style="height:64px;"></div>
+      <div style="font-weight:800;">( .............................................. )</div>
+      <div style="font-size:9.5px;">Bendahara SMK Muhammadiyah Denpasar</div>
+    </div>
+  </div>
+  <script>window.onload=function(){setTimeout(function(){window.print();},350);};<\/script>
+</body></html>`);
+  w.document.close();
+}
+
 window.addEventListener('DOMContentLoaded', () => {
   loadSppState();
+  const now = new Date();
+  const mSel = document.getElementById('neracaFilterMonth');
+  const ySel = document.getElementById('neracaFilterYear');
+  const tInp = document.getElementById('neracaTxTgl');
+  if (mSel) mSel.value = String(now.getMonth() + 1).padStart(2, '0');
+  if (ySel) ySel.value = String(now.getFullYear());
+  if (tInp) tInp.value = now.toISOString().slice(0, 10);
+  onNeracaTxTipeChange();
   renderAll();
 });

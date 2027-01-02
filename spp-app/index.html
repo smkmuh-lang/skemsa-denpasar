@@ -75,6 +75,9 @@
             <i data-lucide="alert-triangle" class="w-4 h-4 text-rose-600 shrink-0"></i> <span class="truncate flex-1">Tunggakan &amp; WA</span>
             <span id="badgeTunggakanCount" class="px-1.5 py-0.2 rounded-full text-[9.5px] font-black bg-rose-100 text-rose-700">0</span>
           </button>
+          <button type="button" onclick="switchTab('neraca')" id="tab-btn-neraca" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100/80 hover:text-slate-900 transition text-left">
+            <i data-lucide="scale" class="w-4 h-4 text-indigo-600 shrink-0"></i> <span class="truncate">Neraca &amp; Pengeluaran</span>
+          </button>
           <button type="button" onclick="switchTab('pengaturan')" id="tab-btn-pengaturan" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100/80 hover:text-slate-900 transition text-left">
             <i data-lucide="settings" class="w-4 h-4 text-slate-500 shrink-0"></i> <span class="truncate">Pengaturan &amp; Naik Kelas</span>
           </button>
@@ -350,6 +353,191 @@
         </div>
       </section>
 
+      <!-- VIEW 6: NERACA & PENGELUARAN BULANAN BENDAHARA SEKOLAH (NON-SPMB) -->
+      <section id="view-neraca" class="hidden space-y-5">
+        <div class="bg-gradient-to-r from-indigo-950 via-slate-900 to-slate-900 text-white p-5 rounded-3xl shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div>
+            <span class="bg-indigo-500/25 text-indigo-200 border border-indigo-400/30 text-[10px] font-bold px-2.5 py-0.5 rounded-full uppercase">Akuntansi Bendahara Sekolah &bull; Terpisah dari Neraca SPMB</span>
+            <h2 class="text-lg font-black mt-1 tracking-tight">NERACA &amp; LAPORAN PENGELUARAN BULANAN SEKOLAH</h2>
+            <p class="text-xs text-slate-300 mt-0.5">Rekap otomatis pemasukan SPP, Mengaji/TPQ, &amp; pembayaran terhutang (Tunai vs Transfer Bank Muamalat 7510035364) + pencatatan pengeluaran operasional manual.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="neracaFilterMonth" onchange="renderNeracaView()" class="px-3 py-1.5 rounded-xl bg-white text-slate-900 text-xs font-bold">
+              <option value="ALL">Semua Bulan (Kumulatif)</option>
+              <option value="01">Januari</option>
+              <option value="02">Februari</option>
+              <option value="03">Maret</option>
+              <option value="04">April</option>
+              <option value="05">Mei</option>
+              <option value="06">Juni</option>
+              <option value="07">Juli</option>
+              <option value="08">Agustus</option>
+              <option value="09">September</option>
+              <option value="10">Oktober</option>
+              <option value="11">November</option>
+              <option value="12">Desember</option>
+            </select>
+            <select id="neracaFilterYear" onchange="renderNeracaView()" class="px-3 py-1.5 rounded-xl bg-white text-slate-900 text-xs font-bold font-mono-num">
+              <option value="2026">2026</option>
+              <option value="2027" selected>2027</option>
+              <option value="2028">2028</option>
+            </select>
+            <button type="button" onclick="printNeracaBulananPdf()" class="px-3.5 py-1.5 bg-emerald-500 hover:bg-emerald-400 text-slate-950 rounded-xl text-xs font-extrabold flex items-center gap-1.5 shadow-sm">
+              <i data-lucide="printer" class="w-3.5 h-3.5"></i> Cetak Neraca (PDF)
+            </button>
+          </div>
+        </div>
+
+        <!-- KPI 4 POSISI KAS -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+          <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-2xs">
+            <span class="text-[10.5px] font-bold uppercase text-amber-700 block">💵 Kas Tunai Bendahara</span>
+            <div id="neracaKpiTunai" class="text-xl font-black text-slate-900 font-mono-num mt-1">Rp 0</div>
+            <div class="text-[10.5px] text-slate-500 mt-0.5">Uang fisik di laci / brankas</div>
+          </div>
+          <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-2xs">
+            <span class="text-[10.5px] font-bold uppercase text-indigo-700 block">🏦 Kas Bank Muamalat</span>
+            <div id="neracaKpiBank" class="text-xl font-black text-indigo-700 font-mono-num mt-1">Rp 0</div>
+            <div class="text-[10.5px] text-slate-500 mt-0.5">Rek. 7510035364 (Transfer)</div>
+          </div>
+          <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-2xs">
+            <span class="text-[10.5px] font-bold uppercase text-emerald-700 block">Pemasukan Periode Ini</span>
+            <div id="neracaKpiMasuk" class="text-xl font-black text-emerald-700 font-mono-num mt-1">Rp 0</div>
+            <div class="text-[10.5px] text-slate-500 mt-0.5">SPP + Mengaji + Terhutang + Lain</div>
+          </div>
+          <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-2xs">
+            <span class="text-[10.5px] font-bold uppercase text-rose-700 block">Pengeluaran Periode Ini</span>
+            <div id="neracaKpiKeluar" class="text-xl font-black text-rose-700 font-mono-num mt-1">Rp 0</div>
+            <div class="text-[10.5px] text-slate-500 mt-0.5">Operasional umum sekolah</div>
+          </div>
+        </div>
+
+        <!-- SALDO AWAL KAS & FORM INPUT PENGELUARAN / PEMASUKAN MANUAL -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+          <!-- Form Catat Pengeluaran / Pemasukan Operasional Manual -->
+          <form onsubmit="saveNeracaManualTx(event)" class="lg:col-span-8 bg-white rounded-3xl border border-slate-200 shadow-xs p-5 space-y-3 text-xs">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2">
+              <h3 class="font-black text-slate-900 text-sm">📝 Catat Pengeluaran Umum / Pemasukan Operasional Manual</h3>
+              <div class="inline-flex rounded-xl bg-slate-100 p-0.5 border border-slate-200">
+                <label class="cursor-pointer"><input type="radio" name="neracaTxTipe" value="keluar" checked onchange="onNeracaTxTipeChange()" class="sr-only peer"><span class="px-2.5 py-1 rounded-lg text-[11px] font-bold block peer-checked:bg-rose-600 peer-checked:text-white text-slate-600">Pengeluaran (-)</span></label>
+                <label class="cursor-pointer"><input type="radio" name="neracaTxTipe" value="masuk" onchange="onNeracaTxTipeChange()" class="sr-only peer"><span class="px-2.5 py-1 rounded-lg text-[11px] font-bold block peer-checked:bg-emerald-600 peer-checked:text-white text-slate-600">Pemasukan Lain (+)</span></label>
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">Tanggal *</label>
+                <input type="date" id="neracaTxTgl" required class="w-full px-3 py-1.5 border border-slate-300 rounded-xl bg-white font-semibold">
+              </div>
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">Kategori *</label>
+                <select id="neracaTxKategori" class="w-full px-3 py-1.5 border border-slate-300 rounded-xl bg-white font-semibold"></select>
+              </div>
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">Sumber / Tujuan Kas *</label>
+                <select id="neracaTxKas" class="w-full px-3 py-1.5 border border-slate-300 rounded-xl bg-white font-semibold">
+                  <option value="Tunai">💵 Kas Tunai Bendahara</option>
+                  <option value="Transfer">🏦 Transfer Bank Muamalat (7510035364)</option>
+                </select>
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-end">
+              <div class="sm:col-span-6">
+                <label class="block font-bold text-slate-700 mb-1">Uraian / Keterangan *</label>
+                <input type="text" id="neracaTxKet" required placeholder="Contoh: Bayar listrik & WiFi Januari / Beli ATK & Kertas A4..." class="w-full px-3 py-1.5 border border-slate-300 rounded-xl">
+              </div>
+              <div class="sm:col-span-3">
+                <label class="block font-bold text-slate-700 mb-1">Nominal (Rp) *</label>
+                <input type="number" id="neracaTxNominal" required min="1" placeholder="0" class="w-full px-3 py-1.5 border border-slate-300 rounded-xl font-mono-num font-bold">
+              </div>
+              <div class="sm:col-span-3">
+                <button type="submit" id="btnSaveNeracaTx" class="w-full py-2 px-3 bg-rose-600 hover:bg-rose-700 text-white rounded-xl font-extrabold shadow-xs transition">+ Simpan Pengeluaran</button>
+              </div>
+            </div>
+          </form>
+
+          <!-- Saldo Awal Kas Periode -->
+          <div class="lg:col-span-4 bg-white rounded-3xl border border-slate-200 shadow-xs p-5 space-y-3 text-xs">
+            <h3 class="font-black text-slate-900 text-sm border-b border-slate-100 pb-2">💼 Saldo Awal Kas (Bulan Lalu)</h3>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Saldo Awal Kas Tunai (Rp)</label>
+              <input type="number" id="neracaSaldoAwalTunai" value="0" min="0" class="w-full px-3 py-1.5 border border-slate-300 rounded-xl font-mono-num font-bold">
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Saldo Awal Bank Muamalat (Rp)</label>
+              <input type="number" id="neracaSaldoAwalBank" value="0" min="0" class="w-full px-3 py-1.5 border border-slate-300 rounded-xl font-mono-num font-bold">
+            </div>
+            <button type="button" onclick="saveNeracaSaldoAwal()" class="w-full py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-xl font-bold transition">Simpan Saldo Awal</button>
+          </div>
+        </div>
+
+        <!-- TABEL ARUS KAS & STANDAR NERACA BULANAN (AKTIVA VS PASIVA) -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <!-- KIRI: RINCIAN ARUS KAS (TUNAI VS BANK) -->
+          <div class="bg-white rounded-3xl border border-slate-200 shadow-xs overflow-hidden">
+            <div class="px-5 py-3.5 bg-slate-900 text-white flex items-center justify-between">
+              <h3 class="text-xs font-black uppercase tracking-wider">A. Laporan Arus Kas Bulanan (Tunai vs Bank)</h3>
+              <span id="neracaPeriodeLabel1" class="text-[10.5px] font-bold text-indigo-300">-</span>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead class="bg-slate-50 border-b border-slate-200 text-[10px] font-bold uppercase text-slate-600">
+                  <tr>
+                    <th class="py-2 px-3">Pos Keuangan</th>
+                    <th class="py-2 px-2 text-right">Kas Tunai</th>
+                    <th class="py-2 px-2 text-right">Bank Muamalat</th>
+                    <th class="py-2 px-3 text-right">Jumlah</th>
+                  </tr>
+                </thead>
+                <tbody id="neracaArusKasBody" class="divide-y divide-slate-100 font-mono-num"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- KANAN: STANDAR NERACA (AKTIVA = PASIVA) -->
+          <div class="bg-white rounded-3xl border border-slate-200 shadow-xs overflow-hidden">
+            <div class="px-5 py-3.5 bg-indigo-950 text-white flex items-center justify-between">
+              <h3 class="text-xs font-black uppercase tracking-wider">B. Standar Neraca Operasional (Aktiva = Pasiva)</h3>
+              <span id="neracaBalanceBadge" class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-[10px] font-extrabold">SEIMBANG</span>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead class="bg-slate-50 border-b border-slate-200 text-[10px] font-bold uppercase text-slate-600">
+                  <tr>
+                    <th class="py-2 px-3">Uraian Pos Neraca</th>
+                    <th class="py-2 px-3 text-right">Saldo (Rp)</th>
+                  </tr>
+                </thead>
+                <tbody id="neracaStandarBody" class="divide-y divide-slate-100 font-mono-num"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- TABEL RIWAYAT PENGELUARAN & PEMASUKAN MANUAL -->
+        <div class="bg-white rounded-3xl border border-slate-200 shadow-xs overflow-hidden">
+          <div class="px-5 py-3.5 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-xs font-black text-slate-900 uppercase">C. Rincian Pengeluaran Umum &amp; Pemasukan Lain (Manual)</h3>
+            <span id="neracaTxCountBadge" class="text-[11px] font-bold text-slate-500">0 Transaksi</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead class="bg-slate-50 border-b border-slate-200 text-[10px] font-bold uppercase text-slate-600">
+                <tr>
+                  <th class="py-2 px-3">Tanggal</th>
+                  <th class="py-2 px-3">Jenis</th>
+                  <th class="py-2 px-3">Kategori</th>
+                  <th class="py-2 px-3">Uraian / Keterangan</th>
+                  <th class="py-2 px-3">Kas</th>
+                  <th class="py-2 px-3 text-right">Nominal</th>
+                  <th class="py-2 px-3 text-center">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="neracaManualTxBody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
       <!-- VIEW 5: PENGATURAN & KENAIKAN KELAS -->
       <section id="view-pengaturan" class="hidden space-y-4">
         <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
@@ -412,8 +600,8 @@
           <div>
             <label class="block font-bold text-slate-700 mb-1">Metode Pembayaran</label>
             <select id="payMetode" class="w-full px-3 py-2 border border-slate-300 rounded-xl font-semibold bg-white">
-              <option value="Tunai (Kasir)">Tunai (Kasir)</option>
-              <option value="Transfer Bank Muamalat (7510035364 an. SMK Muhammadiyah Penerimaan SPP)">Transfer Bank Muamalat (7510035364)</option>
+              <option value="Tunai (Kasir)">💵 Tunai (Masuk Kas Tunai Bendahara)</option>
+              <option value="Transfer Bank Muamalat (7510035364 an. SMK Muhammadiyah Penerimaan SPP)">🏦 Transfer Bank Muamalat (7510035364)</option>
             </select>
           </div>
         </div>
