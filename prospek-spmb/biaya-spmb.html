@@ -259,6 +259,7 @@
     const TTD_TOP_KEY = 'smkm_biaya_spmb_ttd_top_v1';
     const CLOUD_SNAPSHOT_KEY = 'smkm_biaya_spmb_cloud_v1';
     const GLOBAL_KEPSEK_TTD_KEY = 'kesiswaan_ttd_kepsek_global_v1';
+    const DEFAULT_PERMANENT_TTD_URL = './ttd-kepsek.jpg';
     const PUBLIC_CLOUD_KEY = 'smkm_prospek_public_cloud_v1';
 
     const DATA = window.SPMB_BIAYA_2027;
@@ -518,8 +519,8 @@
     // --- TTD KEPALA SEKOLAH ---
     function getSavedTtdUrl() {
       try {
-        return localStorage.getItem(TTD_STORAGE_KEY) || localStorage.getItem(GLOBAL_KEPSEK_TTD_KEY) || '';
-      } catch (_) { return ''; }
+        return localStorage.getItem(TTD_STORAGE_KEY) || localStorage.getItem(GLOBAL_KEPSEK_TTD_KEY) || DEFAULT_PERMANENT_TTD_URL;
+      } catch (_) { return DEFAULT_PERMANENT_TTD_URL; }
     }
 
     function updateTtdSize(px) {
