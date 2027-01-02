@@ -4,6 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Rincian Biaya Pendidikan SPMB 2027/2028 — SMK Muhammadiyah Denpasar</title>
+  <meta property="og:title" content="Rincian Biaya Pendidikan SPMB 2027/2028 — SMK Muhammadiyah Denpasar" />
+  <meta property="og:description" content="Cek resmi 4 jalur biaya pendidikan (Reguler, Alumni Muhammadiyah, Afirmasi, Anak Guru) SMK Muhammadiyah Denpasar — Akreditasi A Unggul." />
+  <meta property="og:image" content="https://smkmuh-lang.github.io/skemsa-denpasar/kesiswaan-app/logo-smk.png" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="../skemsa-cloud-sync.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
@@ -734,19 +737,12 @@
     }
 
     async function openQrSchoolModal() {
-      // Otomatis simpan dulu ke Cloud sebelum QR ditampilkan agar hasil scan 100% terbaru!
+      // Karena TTD Kepala Sekolah sudah permanen (./ttd-kepsek.jpg), link cukup bersih & pendek tanpa token ?s=...
       await saveAllBiayaToCloud(false);
 
-      const params = new URLSearchParams();
-      params.set('view', '1');
-      if (activeAgen) params.set('agen', activeAgen);
-      const cfg = getCloudCfg();
-      if (cfg) {
-        try {
-          params.set('s', btoa(unescape(encodeURIComponent(`${cfg.url}|${cfg.anonKey}`))));
-        } catch (_) {}
-      }
-      const targetUrl = `${ONLINE_BIAYA_URL}?${params.toString()}`;
+      const targetUrl = activeAgen
+        ? `${ONLINE_BIAYA_URL}?agen=${encodeURIComponent(activeAgen)}`
+        : ONLINE_BIAYA_URL;
       const qrSrc = `https://api.qrserver.com/v1/create-qr-code/?size=360x360&margin=8&data=${encodeURIComponent(targetUrl)}`;
       document.getElementById('schoolBiayaQrImg').src = qrSrc;
       document.getElementById('schoolBiayaUrlText').textContent = targetUrl;
@@ -764,7 +760,7 @@
 
     function copySchoolBiayaLink() {
       const txt = document.getElementById('schoolBiayaUrlText').textContent;
-      navigator.clipboard.writeText(txt).then(() => alert('Link Info 4 Jalur Biaya (termasuk TTD Cloud) berhasil disalin!'));
+      navigator.clipboard.writeText(txt).then(() => alert('Link resmi Info 4 Jalur Biaya berhasil disalin!\n' + txt));
     }
 
     function printQrStandCard(paperSize) {
