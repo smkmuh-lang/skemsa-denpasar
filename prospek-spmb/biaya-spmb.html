@@ -48,8 +48,8 @@
 <body class="bg-slate-100 text-slate-900 min-h-screen py-4 px-3 sm:py-6 sm:px-6">
   <div class="max-w-4xl mx-auto space-y-4">
 
-    <!-- TOP ACTION BAR (NO PRINT) -->
-    <div class="no-print bg-white rounded-2xl border border-slate-200 shadow-xs px-4 py-3 flex flex-wrap items-center justify-between gap-2.5">
+    <!-- TOP ACTION BAR (HANYA MUNCUL DI MODE ADMIN ?admin=1; TIDAK TERLIHAT SAAT SCAN QR / BUKA LINK PUBLIK) -->
+    <div id="adminTopToolbar" class="no-print admin-only bg-white rounded-2xl border border-slate-200 shadow-xs px-4 py-3 flex flex-wrap items-center justify-between gap-2.5">
       <div class="flex items-center gap-2.5">
         <img src="../kesiswaan-app/logo-smk.png" alt="Logo SMK" class="w-9 h-9 object-contain">
         <div>
@@ -82,9 +82,12 @@
 
     <!-- PILIH 4 JALUR BIAYA (INTERAKTIF - NO PRINT) -->
     <div class="no-print space-y-2">
-      <div class="flex items-center justify-between px-1">
+      <div class="flex flex-wrap items-center justify-between gap-2 px-1">
         <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500">Pilih Kriteria / Jalur Pendaftaran:</span>
-        <span id="cloudSyncBadge" class="text-[10.5px] font-bold text-slate-500"></span>
+        <div class="flex items-center gap-2">
+          <span id="cloudSyncBadge" class="admin-only text-[10.5px] font-bold text-slate-500"></span>
+          <button type="button" onclick="window.print()" class="px-3 py-1 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-bold transition shadow-2xs">🖨️ Cetak / Simpan PDF</button>
+        </div>
       </div>
       <div id="jalurTabsGrid" class="grid grid-cols-2 lg:grid-cols-4 gap-2.5"></div>
     </div>
@@ -255,7 +258,8 @@
     const DATA = window.SPMB_BIAYA_2027;
     const urlParams = new URLSearchParams(window.location.search);
     const activeAgen = (urlParams.get('agen') || '').trim();
-    const isPublicReadOnly = urlParams.get('view') === '1' || Boolean(urlParams.get('s'));
+    const isAdminEditMode = urlParams.get('admin') === '1';
+    const isPublicReadOnly = !isAdminEditMode;
     let activeJalurId = (urlParams.get('jalur') || 'reguler').toLowerCase();
     if (!DATA.jalurList.some(j => j.id === activeJalurId)) activeJalurId = 'reguler';
 
