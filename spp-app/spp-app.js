@@ -48,12 +48,24 @@ function loadSppState() {
     if (gTa && gTa.trim()) sppState.tahunAjaran = gTa.trim();
   } catch (e) {}
 
-  // Jika belum ada siswa, otomatis cek apakah ada data handover dari Tutup Buku SPMB
+  // Normalisasi tarif siswa baru agar diskon 50% selalu dari Rp 375.000 (= Rp 187.500), bukan Rp 150.000
+  let normChanged = false;
+  (sppState.students || []).forEach(st => {
+    if (st && st.statusAngkatan === 'baru') {
+      const rule = computeSppTarifByRule('baru', st.kelas || 'X', st.kategori || 'reguler');
+      if (Number(st.sppPokok) !== rule.sppPokok || Number(st.biayaMengaji) !== rule.biayaMengaji) {
+        st.sppPokok = rule.sppPokok;
+        st.biayaMengaji = rule.biayaMengaji;
+        st.sppTarif = rule.totalTarif;
+        normChanged = true;
+      }
+    }
+  });
+  if (normChanged) saveSppState();
+
+  // Jika belum ada siswa, otomatis tarik Siswa Lama (Aktif X, XI, XII) dari Kesiswaan
   if (sppState.students.length === 0) {
-    try {
-      const hRaw = localStorage.getItem('smkm_spp_handover_v1');
-      if (hRaw) syncFromSpmb(true);
-    } catch (e) {}
+    try { syncFromKesiswaanLama(true); } catch (e) {}
   }
 }
 
@@ -157,7 +169,7 @@ function pushPiutangHistory(st, entry) {
 }
 
 // =========================================================================
-// SINKRONISASI DATA DARI TUTUP BUKU SPMB / DATABASE SPMB UTAMA (SISWA BARU)
+// SINKRONISASI DATA DARI TUTUP BUKU SPMB (HANYA SETELAH TUTUP BUKU RESMI)
 // =========================================================================
 function syncFromSpmb(silent = false) {
   let sourceList = [];
@@ -171,55 +183,10 @@ function syncFromSpmb(silent = false) {
     }
   } catch (e) {}
 
-  // Fallback langsung baca database SPMB jika belum klik Transfer dari Tutup Buku
   if (sourceList.length === 0) {
-    try {
-      const sRaw = localStorage.getItem('smkm_spmb_students_data');
-      const expRaw = localStorage.getItem('smkm_spmb_students');
-      const kRaw = localStorage.getItem('smkm_kuitansi_list');
-      const spmbList = sRaw ? JSON.parse(sRaw) : [];
-      const expList = expRaw ? JSON.parse(expRaw) : [];
-      const kuitList = kRaw ? JSON.parse(kRaw) : [];
-      const expByNama = {};
-      if (Array.isArray(expList)) {
-        expList.forEach(x => { if (x && x.nama) expByNama[x.nama.trim().toLowerCase()] = x; });
-      }
-      sourceList = spmbList
-        .filter(s => !String(s.statusSiswa || '').toLowerCase().includes('mundur'))
-        .map(s => {
-          const nk = (s.nama || '').trim().toLowerCase();
-          const expMatch = expByNama[nk] || {};
-          const bayar = Math.max(
-            (Number(s.pemb1) || 0) + (Number(s.pemb2) || 0) + (Number(s.pemb3) || 0),
-            Number(expMatch.totalBayar) || 0
-          );
-          const tagihan = Number(s.tagihan || expMatch.tagihan || 0);
-          let sppJuliPaid = 0;
-          kuitList.filter(k => (k.nama || '').trim().toLowerCase() === nk).forEach(k => {
-            if (k.items) Object.keys(k.items).forEach(kn => { if (/spp/i.test(kn)) sppJuliPaid += Number(k.items[kn]) || 0; });
-          });
-          const kategori = s.ag ? 'anak_guru' : (s.tm ? 'afirmasi' : 'reguler');
-          const rule = computeSppTarifByRule('baru', 'X', kategori);
-          return {
-            nama: s.nama,
-            nisn: s.nisn || '',
-            prodi: s.prodi || 'DKV',
-            telp: s.telp || '',
-            kategori,
-            statusAngkatan: 'baru',
-            sppPokok: rule.sppPokok,
-            biayaMengaji: rule.biayaMengaji,
-            sisa: Math.max(0, tagihan - bayar),
-            lebih: tagihan > 0 ? Math.max(0, bayar - tagihan) : 0,
-            sppTarif: rule.totalTarif,
-            sppJuliLunas: sppJuliPaid >= rule.sppPokok && rule.sppPokok > 0
-          };
-        });
-    } catch (e) {}
-  }
-
-  if (sourceList.length === 0) {
-    if (!silent) alert('Belum ada data siswa aktif dari SPMB / Tutup Buku di browser ini. Anda juga dapat menambahkan siswa secara manual.');
+    if (!silent) {
+      alert('Belum ada data Tutup Buku SPMB.\n\nSelama masih berstatus Calon Siswa Baru (belum masuk Tahun Ajaran Baru), pembayaran cukup dicatat di Kasir SPMB.\nUntuk SPP siswa aktif berjalan saat ini, gunakan tombol "Tarik Siswa Lama".');
+    }
     return;
   }
 
@@ -287,7 +254,7 @@ function syncFromSpmb(silent = false) {
 // SINKRONISASI SISWA LAMA (KELAS X, XI, XII) DARI DATABASE KESISWAAN
 // Tarif Lama: SPP Rp 300.000 + Mengaji Rp 70.000 khusus Kelas X & XI (XII = 300.000)
 // =========================================================================
-function syncFromKesiswaanLama() {
+function syncFromKesiswaanLama(silent = false) {
   let list = [];
   try {
     const raw = localStorage.getItem('kesiswaan_master_students_v3') || localStorage.getItem('kesiswaan_master_students');
@@ -304,7 +271,7 @@ function syncFromKesiswaanLama() {
   });
 
   if (active.length === 0) {
-    alert('Data siswa lama di database Kesiswaan belum ditemukan di browser ini. Buka SIM Kesiswaan terlebih dahulu atau tambah siswa manual.');
+    if (!silent) alert('Data siswa lama di database Kesiswaan belum ditemukan di browser ini. Buka SIM Kesiswaan terlebih dahulu atau tambah siswa manual.');
     return;
   }
 
@@ -351,7 +318,47 @@ function syncFromKesiswaanLama() {
 
   saveSppState();
   renderAll();
-  alert(`Sinkronisasi Siswa Lama selesai!\n- Kelas X & XI (Lama): SPP Rp 300.000 + Mengaji Rp 70.000 = Rp 370.000/bln\n- Kelas XII (Lama): SPP Rp 300.000/bln\n- Ditambahkan: ${added} siswa | Diperbarui: ${updated} siswa`);
+  if (!silent) alert(`Sinkronisasi Siswa Lama selesai!\n- Kelas X & XI (Lama): SPP Rp 300.000 + Mengaji Rp 70.000 = Rp 370.000/bln\n- Kelas XII (Lama): SPP Rp 300.000/bln\n- Ditambahkan: ${added} siswa | Diperbarui: ${updated} siswa`);
+}
+
+function bersihkanCalonSpmbDariSpp() {
+  const spmbNames = new Set();
+  ['smkm_spmb_students_data', 'smkm_spmb_students', 'smkm_calon_siswa_2027'].forEach(k => {
+    try {
+      const arr = JSON.parse(localStorage.getItem(k) || '[]');
+      if (Array.isArray(arr)) {
+        arr.forEach(s => { if (s && s.nama) spmbNames.add(String(s.nama).trim().toLowerCase()); });
+      }
+    } catch (_) {}
+  });
+  const kesiswaanNames = new Set();
+  try {
+    const kArr = JSON.parse(localStorage.getItem('kesiswaan_master_students_v3') || localStorage.getItem('kesiswaan_master_students') || '[]');
+    if (Array.isArray(kArr)) {
+      kArr.forEach(s => { if (s && s.nama) kesiswaanNames.add(String(s.nama).trim().toLowerCase()); });
+    }
+  } catch (_) {}
+
+  const candidates = (sppState.students || []).filter(st => {
+    const nm = String(st.nama || '').trim().toLowerCase();
+    const isInSpmb = spmbNames.has(nm) && !kesiswaanNames.has(nm);
+    const isBaru = st.statusAngkatan === 'baru' && !kesiswaanNames.has(nm);
+    return isInSpmb || isBaru;
+  });
+
+  if (candidates.length === 0) {
+    alert('Daftar SPP sudah bersih! Tidak ditemukan calon siswa baru SPMB di Kartu SPP.');
+    return;
+  }
+
+  const ok = confirm(`Ditemukan ${candidates.length} calon siswa baru SPMB yang belum seharusnya masuk Kartu SPP (contoh: ${candidates.slice(0, 3).map(x => x.nama).join(', ')}).\n\nKeluarkan dari Kartu SPP sekarang? (Data mereka tetap aman 100% di aplikasi SPMB)`);
+  if (!ok) return;
+
+  const removeIds = new Set(candidates.map(x => x.id));
+  sppState.students = sppState.students.filter(st => !removeIds.has(st.id));
+  saveSppState();
+  renderAll();
+  alert(`Berhasil mengeluarkan ${candidates.length} calon siswa baru SPMB dari Kartu SPP.\nSekarang Kartu SPP hanya menampilkan siswa lama aktif (${sppState.students.length} siswa).`);
 }
 
 function getStudentMonthlyRates(st) {
