@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Panduan Arsip Cetak &amp; Backup Berkala — SMK Muhammadiyah Denpasar</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; }
+    @media print {
+      * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+      .no-print { display: none !important; }
+      body { background: #ffffff !important; padding: 0 !important; margin: 0 !important; }
+      .page-wrap { box-shadow: none !important; border: none !important; border-radius: 0 !important; padding: 0 !important; max-width: none !important; }
+      .break-avoid { break-inside: avoid; page-break-inside: avoid; }
+      @page { size: A4 portrait; margin: 12mm; }
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 py-5 px-3 sm:px-6">
+  <div class="max-w-5xl mx-auto space-y-4">
+
+    <!-- TOOLBAR ATAS (NO PRINT) -->
+    <div class="no-print bg-white rounded-2xl border border-slate-200 shadow-xs px-4 py-3 flex flex-wrap items-center justify-between gap-2.5">
+      <div class="flex items-center gap-2">
+        <a href="./index.html" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">&larr; Dokumentasi</a>
+        <div class="text-xs font-extrabold text-slate-800">SOP Arsip Cetak &amp; Backup Fisik Sekolah</div>
+      </div>
+      <div class="flex items-center gap-2">
+        <button type="button" onclick="window.print()" class="px-4 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold shadow-xs">🖨️ Cetak / Simpan PDF</button>
+      </div>
+    </div>
+
+    <!-- DOKUMEN UTAMA -->
+    <div class="page-wrap bg-white rounded-3xl border border-slate-200 shadow-lg p-6 sm:p-10 space-y-6 text-xs leading-relaxed">
+
+      <!-- HEADER -->
+      <div class="border-b-2 border-slate-900 pb-4 flex flex-col sm:flex-row items-center gap-4">
+        <img src="../kesiswaan-app/logo-smk.png" alt="Logo SMK" class="w-16 h-16 object-contain shrink-0">
+        <div class="flex-1 text-center sm:text-left">
+          <div class="text-[10px] font-extrabold uppercase tracking-widest text-indigo-700">SMK Muhammadiyah Denpasar &bull; Tata Kelola Arsip &amp; Akreditasi A "Unggul"</div>
+          <h1 class="text-xl sm:text-2xl font-black text-slate-950 tracking-tight leading-tight mt-0.5">
+            PANDUAN ARSIP CETAK (PRINTING) &amp; BACKUP BERKALA SEKOLAH
+          </h1>
+          <p class="text-xs text-slate-600 mt-1">
+            Pedoman dokumen wajib cetak per <strong>Mingguan, Bulanan, &amp; Semesteran</strong> untuk <strong>Bendahara, Staf TU, Guru/Wali Kelas, &amp; 4 Kaur</strong>.
+          </p>
+        </div>
+        <div class="text-center sm:text-right shrink-0">
+          <span class="inline-block px-3 py-1 rounded-full bg-slate-900 text-white text-[10px] font-extrabold uppercase">SOP Arsip Hybrid 3-2-1</span>
+          <div class="text-[10px] text-slate-500 mt-1">Online Cloud + Drive D: + Ordner Cetak</div>
+        </div>
+      </div>
+
+      <!-- PRINSIP EMAS ARSIP HYBRID -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-3 break-avoid">
+        <div class="p-3.5 rounded-2xl bg-indigo-50 border border-indigo-200">
+          <div class="font-black text-indigo-950 text-xs mb-1">1. Cetak yang Bernilai Hukum &amp; Akreditasi</div>
+          <p class="text-[11px] text-indigo-900/80">Tidak perlu cetak setiap hari agar hemat kertas. Cetak fisik khusus untuk <strong>laporan keuangan, kuitansi, tanda tangan basah/SP, jurnal bulanan, &amp; bukti akreditasi</strong>.</p>
+        </div>
+        <div class="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200">
+          <div class="font-black text-emerald-950 text-xs mb-1">2. Aturan Backup Digital 3-2-1</div>
+          <p class="text-[11px] text-emerald-900/80"><strong>3 Salinan</strong> data (Supabase Cloud Online + Harddisk Laptop TU <code>D:\BACKUP_SKEMSA</code> + Flashdisk/Google Drive) — diekspor rutin tiap Jumat sore.</p>
+        </div>
+        <div class="p-3.5 rounded-2xl bg-amber-50 border border-amber-200">
+          <div class="font-black text-amber-950 text-xs mb-1">3. Tanda Tangan &amp; Ordner Terkode</div>
+          <p class="text-[11px] text-amber-900/80">Setiap laporan cetak bulanan wajib diparaf pelaksana, disahkan Kepala Sekolah, dan disimpan rapi sesuai <strong>8 Kode Warna Ordner</strong> di Ruang TU.</p>
+        </div>
+      </div>
+
+      <!-- TABEL MATRIKS CETAK PER PERAN -->
+      <section class="space-y-3">
+        <h2 class="text-sm sm:text-base font-black text-slate-950 uppercase border-l-4 border-indigo-600 pl-3">
+          1. Jadwal Wajib Cetak (Print) &amp; Backup per Peran
+        </h2>
+
+        <!-- 1. BENDAHARA -->
+        <div class="rounded-2xl border-2 border-rose-200 overflow-hidden break-avoid">
+          <div class="bg-rose-800 text-white px-4 py-2 font-black text-xs flex items-center justify-between">
+            <span>💰 A. BENDAHARA &amp; KASIR (SPMB, SPP, ASEC, &amp; KAS IPM)</span>
+            <span class="px-2 py-0.5 rounded-full bg-white/20 text-[10px]">PRIORITAS TERTINGGI • ORDNER MERAH</span>
+          </div>
+          <table class="w-full text-left border-collapse text-[11px]">
+            <thead class="bg-rose-50 text-rose-950 font-bold uppercase text-[10px] border-b border-rose-200">
+              <tr>
+                <th class="py-2 px-3 w-28 border-r border-rose-200">Periode</th>
+                <th class="py-2 px-3 border-r border-rose-200">Dokumen yang Wajib Dicetak / Diarsipkan</th>
+                <th class="py-2 px-3 w-44">Sumber Aplikasi &amp; Pengesahan</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-rose-100">
+              <tr>
+                <td class="py-2 px-3 font-extrabold text-rose-800 border-r border-rose-100">Mingguan<br><span class="text-[9.5px] font-normal text-slate-500">(Jumat/Sabtu)</span></td>
+                <td class="py-2 px-3 border-r border-rose-100">
+                  &bull; Arsip <strong>Kuitansi Pembayaran</strong> (salinan sekolah): Kuitansi SPMB, SPP, &amp; Kuitansi ASEC (<code>KWT-ASEC27-XXXX</code>).<br>
+                  &bull; Print <strong>Rekap Kas Masuk &amp; Keluar Mingguan</strong> + lampirkan nota pengeluaran asli.<br>
+                  &bull; Backup digital file <code>.json</code> / Excel Kasir ke <code>D:\BACKUP_SKEMSA\BENDAHARA\</code>.
+                </td>
+                <td class="py-2 px-3 text-[10.5px]">SPMB Kasir, SPP App, ASEC 2027<br><em>Paraf: Bendahara</em></td>
+              </tr>
+              <tr>
+                <td class="py-2 px-3 font-extrabold text-rose-800 border-r border-rose-100">Bulanan<br><span class="text-[9.5px] font-normal text-slate-500">(Tgl 1&ndash;3)</span></td>
+                <td class="py-2 px-3 border-r border-rose-100">
+                  &bull; Print <strong>Laporan Keuangan &amp; Neraca Bulanan</strong> (SPP, SPMB, dan <strong>Neraca Terpisah ASEC</strong>).<br>
+                  &bull; Print <strong>Rekap Tunggakan SPP Bulanan</strong> per kelas (dibagikan ke Wali Kelas untuk koordinasi).<br>
+                  &bull; Print <strong>Buku Kas Bulanan PR IPM</strong> (dari <code>ipm-app</code>).
+                </td>
+                <td class="py-2 px-3 text-[10.5px]">SPP, SPMB, ASEC, &amp; IPM<br><em>TTD: Bendahara &amp; Kepsek</em></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- 2. STAF TU -->
+        <div class="rounded-2xl border-2 border-sky-200 overflow-hidden break-avoid">
+          <div class="bg-sky-800 text-white px-4 py-2 font-black text-xs flex items-center justify-between">
+            <span>🗂️ B. STAF TATA USAHA (TU) &amp; OPERATOR PUSAT</span>
+            <span class="px-2 py-0.5 rounded-full bg-white/20 text-[10px]">ORDNER BIRU &amp; ORANYE</span>
+          </div>
+          <table class="w-full text-left border-collapse text-[11px]">
+            <thead class="bg-sky-50 text-sky-950 font-bold uppercase text-[10px] border-b border-sky-200">
+              <tr>
+                <th class="py-2 px-3 w-28 border-r border-sky-200">Periode</th>
+                <th class="py-2 px-3 border-r border-sky-200">Dokumen yang Wajib Dicetak / Diarsipkan</th>
+                <th class="py-2 px-3 w-44">Sumber Aplikasi &amp; Pengesahan</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-sky-100">
+              <tr>
+                <td class="py-2 px-3 font-extrabold text-sky-800 border-r border-sky-100">Mingguan<br><span class="text-[9.5px] font-normal text-slate-500">(Jumat Sore)</span></td>
+                <td class="py-2 px-3 border-r border-sky-100">
+                  &bull; <strong>Backup Full Database (`.json`)</strong> dari Portal Utama SKeMSA &rarr; simpan ke Harddisk <code>D:\</code> &amp; Flashdisk Arsip TU.<br>
+                  &bull; Arsip fisik <strong>Surat Masuk / Surat Keluar</strong> &amp; Surat Izin Keluar Siswa yang terbit minggu tersebut.
+                </td>
+                <td class="py-2 px-3 text-[10.5px]">Portal SKeMSA, SIM TU, Izin Keluar<br><em>Paraf: Kepala TU</em></td>
+              </tr>
+              <tr>
+                <td class="py-2 px-3 font-extrabold text-sky-800 border-r border-sky-100">Bulanan<br><span class="text-[9.5px] font-normal text-slate-500">(Akhir Bulan)</span></td>
+                <td class="py-2 px-3 border-r border-sky-100">
+                  &bull; Print <strong>Rekap Kehadiran / Absensi Guru &amp; Karyawan Bulanan</strong> (dasar tunjangan &amp; laporan PDM).<br>
+                  &bull; Print <strong>Buku Agenda Surat Masuk &amp; Keluar Bulanan</strong>.<br>
+                  &bull; Print <strong>Rekap Pendaftar SPMB &amp; Calon Siswa Baru</strong> bulanan (selama musim SPMB).
+                </td>
+                <td class="py-2 px-3 text-[10.5px]">SIM TU &amp; SPMB Utama<br><em>TTD: Kepala TU &amp; Kepsek</em></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- 3. GURU & WALI KELAS -->
+        <div class="rounded-2xl border-2 border-emerald-200 overflow-hidden break-avoid">
+          <div class="bg-emerald-800 text-white px-4 py-2 font-black text-xs flex items-center justify-between">
+            <span>👩‍🏫 C. GURU MATA PELAJARAN &amp; WALI KELAS</span>
+            <span class="px-2 py-0.5 rounded-full bg-white/20 text-[10px]">ORDNER HIJAU</span>
+          </div>
+          <table class="w-full text-left border-collapse text-[11px]">
+            <thead class="bg-emerald-50 text-emerald-950 font-bold uppercase text-[10px] border-b border-emerald-200">
+              <tr>
+                <th class="py-2 px-3 w-28 border-r border-emerald-200">Periode</th>
+                <th class="py-2 px-3 border-r border-emerald-200">Dokumen yang Wajib Dicetak / Diarsipkan</th>
+                <th class="py-2 px-3 w-44">Sumber Aplikasi &amp; Pengesahan</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-emerald-100">
+              <tr>
+                <td class="py-2 px-3 font-extrabold text-emerald-800 border-r border-emerald-100">Mingguan<br><span class="text-[9.5px] font-normal text-slate-500">(Tanpa Print)</span></td>
+                <td class="py-2 px-3 border-r border-emerald-100">
+                  &bull; <strong>Tidak perlu mencetak kertas tiap minggu.</strong> Cukup pastikan seluruh Absensi Kelas, Jurnal Mengajar, &amp; Nilai harian sudah <strong>terkirim ke Cloud Supabase</strong> tiap Jumat.
+                </td>
+                <td class="py-2 px-3 text-[10.5px]">Buku Guru Auto-Cloud<br><em>Digital Sync</em></td>
+              </tr>
+              <tr>
+                <td class="py-2 px-3 font-extrabold text-emerald-800 border-r border-emerald-100">Bulanan<br><span class="text-[9.5px] font-normal text-slate-500">(Akhir Bulan)</span></td>
+                <td class="py-2 px-3 border-r border-emerald-100">
+                  &bull; <strong>Guru Mapel:</strong> Print <strong>Rekap Jurnal Mengajar &amp; Presensi Bulanan</strong> (1&ndash;2 lbr/kelas) sebagai bukti fisik jam mengajar.<br>
+                  &bull; <strong>Wali Kelas:</strong> Print <strong>Rekap Kehadiran Siswa 1 Kelas (S/I/A)</strong> untuk diserahkan ke Kesiswaan/BK.
+                </td>
+                <td class="py-2 px-3 text-[10.5px]">Buku Guru<br><em>TTD: Guru &amp; Kaur Kurikulum</em></td>
+              </tr>
+              <tr>
+                <td class="py-2 px-3 font-extrabold text-emerald-800 border-r border-emerald-100">Semesteran</td>
+                <td class="py-2 px-3 border-r border-emerald-100">
+                  &bull; Print <strong>Leger Nilai Kelas</strong>, <strong>E-Rapor SMK</strong> (ditandatangani Wali Kelas, Kepsek, &amp; Ortu), serta arsip <strong>Modul Ajar / ATP / Asesmen</strong>.
+                </td>
+                <td class="py-2 px-3 text-[10.5px]">E-Rapor SMK &amp; Buku Guru<br><em>TTD: Wali Kelas &amp; Kepsek</em></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- 4. EMPAT KAUR -->
+        <div class="rounded-2xl border-2 border-indigo-200 overflow-hidden break-avoid">
+          <div class="bg-indigo-900 text-white px-4 py-2 font-black text-xs flex items-center justify-between">
+            <span>🏛️ D. EMPAT KAUR (KURIKULUM, KESISWAAN/BK, SARPRAS/LAB, HUMAS/BKK)</span>
+            <span class="px-2 py-0.5 rounded-full bg-white/20 text-[10px]">ORDNER KUNING, UNGU, ABU, HITAM</span>
+          </div>
+          <table class="w-full text-left border-collapse text-[11px]">
+            <thead class="bg-indigo-50 text-indigo-950 font-bold uppercase text-[10px] border-b border-indigo-200">
+              <tr>
+                <th class="py-2 px-3 w-36 border-r border-indigo-200">Jabatan Kaur</th>
+                <th class="py-2 px-3 border-r border-indigo-200">Cetak Bulanan / Insidental</th>
+                <th class="py-2 px-3 w-52">Cetak Semesteran / Tahunan</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-indigo-100">
+              <tr>
+                <td class="py-2 px-3 font-extrabold text-indigo-900 border-r border-indigo-100">Kaur Kurikulum</td>
+                <td class="py-2 px-3 border-r border-indigo-100">Rekap ketercapaian jurnal mengajar guru &amp; laporan supervisi/piket KBM bulanan.</td>
+                <td class="py-2 px-3">SK Pembagian Tugas Mengajar, Jadwal Pelajaran Resmi (TTD Kepsek), Leger Nilai, &amp; Berita Acara SAS/UKK.</td>
+              </tr>
+              <tr>
+                <td class="py-2 px-3 font-extrabold text-amber-900 border-r border-indigo-100">Kaur Kesiswaan &amp; Guru BK</td>
+                <td class="py-2 px-3 border-r border-indigo-100">
+                  &bull; <em>Insidental:</em> <strong>Surat Peringatan (SP 1/2/3)</strong> ber-QR + TTD Ortu &amp; Kontrak Perilaku BK.<br>
+                  &bull; <em>Bulanan:</em> Rekap Poin Pelanggaran/Prestasi, Rekap Absensi Ekskul, &amp; Log Konseling BK (Ordner Rahasia).
+                </td>
+                <td class="py-2 px-3"><strong>Raport Karakter Siswa</strong> ber-QR (TTD Ortu, Kaur, Kepsek), Buku Saku Tata Tertib, &amp; Laporan Program PR IPM.</td>
+              </tr>
+              <tr>
+                <td class="py-2 px-3 font-extrabold text-slate-800 border-r border-indigo-100">Kaur Sarpras &amp; Kepala Lab</td>
+                <td class="py-2 px-3 border-r border-indigo-100">Rekap peminjaman/pengembalian alat Lab (DKV, Kuliner, Hotel), laporan perbaikan aset, &amp; mutasi stok seragam/buku.</td>
+                <td class="py-2 px-3"><strong>Buku Induk Inventaris Aset &amp; Sarpras Sekolah</strong> (untuk laporan PDM &amp; bukti akreditasi).</td>
+              </tr>
+              <tr>
+                <td class="py-2 px-3 font-extrabold text-purple-900 border-r border-indigo-100">Kaur Humas &amp; BKK</td>
+                <td class="py-2 px-3 border-r border-indigo-100"><strong>Laporan Monitoring PKL per Sesi Bulan</strong> (dari <code>humas-app</code> + foto kunjungan) &amp; rekap prospek <em>Goes to School</em>.</td>
+                <td class="py-2 px-3">Arsip fisik MoU DUDIKA (stempel basah), Sertifikat PKL, &amp; Laporan <strong>Tracer Study Alumni (BKK)</strong>.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- KODE WARNA ORDNER RUANG ARSIP -->
+      <section class="space-y-2.5 break-avoid">
+        <h2 class="text-sm sm:text-base font-black text-slate-950 uppercase border-l-4 border-slate-900 pl-3">
+          2. Standar 8 Ordner Fisik di Ruang TU / Arsip Sekolah
+        </h2>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px]">
+          <div class="p-2.5 rounded-xl bg-rose-50 border border-rose-200"><strong class="text-rose-900 block">🔴 Ordner Merah</strong>Keuangan, Kuitansi &amp; Neraca (Bendahara)</div>
+          <div class="p-2.5 rounded-xl bg-sky-50 border border-sky-200"><strong class="text-sky-900 block">🔵 Ordner Biru</strong>Surat Masuk/Keluar &amp; Absensi Guru (TU)</div>
+          <div class="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200"><strong class="text-emerald-900 block">🟢 Ordner Hijau</strong>Kurikulum, Jurnal Guru &amp; Leger E-Rapor</div>
+          <div class="p-2.5 rounded-xl bg-amber-50 border border-amber-200"><strong class="text-amber-900 block">🟡 Ordner Kuning</strong>Kesiswaan, Raport Karakter, SP, Ekskul &amp; IPM</div>
+          <div class="p-2.5 rounded-xl bg-purple-50 border border-purple-200"><strong class="text-purple-900 block">🟣 Ordner Ungu</strong>Humas, MoU DUDIKA, Monitoring PKL &amp; BKK</div>
+          <div class="p-2.5 rounded-xl bg-orange-50 border border-orange-200"><strong class="text-orange-900 block">🟠 Ordner Oranye</strong>SPMB, Calon Siswa Baru &amp; Event ASEC</div>
+          <div class="p-2.5 rounded-xl bg-slate-100 border border-slate-300"><strong class="text-slate-900 block">⚪ Ordner Abu-abu</strong>Sarpras, Inventaris Aset &amp; Log 3 Lab</div>
+          <div class="p-2.5 rounded-xl bg-slate-900 text-white"><strong class="text-amber-300 block">⚫ Ordner Hitam (Rahasia)</strong>Catatan Konseling BK &amp; Berita Acara Kasus</div>
+        </div>
+      </section>
+
+      <!-- RITUAL JUMAT SORE 15 MENIT -->
+      <section class="p-4 rounded-2xl bg-slate-900 text-white space-y-2 break-avoid">
+        <div class="font-black text-amber-400 uppercase text-[11px]">⏱️ Ritual "Jumat Sore 15 Menit" — Anti Kehilangan Data</div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-[11px]">
+          <div class="p-2.5 rounded-xl bg-white/10"><strong>1. Guru &amp; Kaur (5 Menit):</strong> Klik <em>Kirim Cloud</em> di Buku Guru / modul masing-masing sebelum tutup laptop.</div>
+          <div class="p-2.5 rounded-xl bg-white/10"><strong>2. Bendahara (5 Menit):</strong> Cetak Rekap Kas Mingguan + simpan salinan kuitansi ke Ordner Merah.</div>
+          <div class="p-2.5 rounded-xl bg-white/10"><strong>3. Staf TU (5 Menit):</strong> Klik <em>Backup Full JSON</em> di Portal Utama &rarr; simpan ke <code>D:\BACKUP_SKEMSA\</code> &amp; Flashdisk/Drive.</div>
+        </div>
+      </section>
+
+    </div>
+  </div>
+</body>
+</html>
